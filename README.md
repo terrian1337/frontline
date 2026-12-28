@@ -1,34 +1,80 @@
 ﻿# Frontline
 
-Frontline is a free, local-first web and Android suite for daily organization, grounding, and private encrypted peer circles. Everything runs in your browser or on your phone with no central account database, no sign-up forms, and no analytics tracking.
+**Local-first, zero-account wellness tools and encrypted peer circles** — in your browser or as an offline-first Android app.
 
-## What Is Included
+No sign-up, no analytics trackers, and no central database. Your notes, routines, and profiles stay on your device (`localStorage` and `IndexedDB`), and peer circles use client-side **AES-256-GCM** encryption before touching any relay.
 
-Frontline opens in **Everyday Mode** by default, focusing on practical tools for daily life, studying, and bad memory days:
+- **Android APK (Latest Release):** [Download from GitHub Releases](https://github.com/terrian1337/frontline/releases/latest)
 
-- **Frontline Social & Messenger:** Encrypted peer circles, 1-on-1 and group DMs, topic channels, and 24-hour check-ins.
-- **Routines & Nightstand:** Resettable daily checklists, a "Where Things Live" tracker, and a dim wind-down space for late nights.
-- **Grounding & Care Card:** 5-4-3-2-1 sensory grounding, guided breathing, and shareable communication cards for when talking feels hard.
-- **Handoff, Session Prep & Patterns:** Medication logs, appointment prep notes, and personal trend tracking.
-- **Exporter & Device Sync:** Full portable JSON backups, 12-word Recovery Phrases, and QR-code device pairing.
-- **Optional Plural / System Mode:** Fronting Board, Headspace, System Agreements, Sequestered Journal, and PluralKit token sync stay hidden unless you turn them on.
+---
 
-## Privacy & Android Permissions
+## Install on Android
 
-Frontline is built as a static HTML/JS bundle so anyone can inspect the code directly:
+1. Open [**GitHub Releases**](https://github.com/terrian1337/frontline/releases/latest) and download **`Frontline-v*.apk`**.
+2. Tap the downloaded `.apk` file to install it.
 
-- **Local storage only:** Your notes, routines, and keys stay in `localStorage` and `IndexedDB` on your device.
-- **Client-side encryption:** Live circles, DMs, and device sync messages are encrypted on your device with `AES-256-GCM` before touching a relay.
-- **Android APK permissions:**
-  - `INTERNET` & `ACCESS_NETWORK_STATE`: Used only when you connect to a live `wss://` relay for circles, DMs, or sync. Offline tools work with zero signal.
-  - `RECORD_AUDIO`, `CAMERA` & `MODIFY_AUDIO_SETTINGS`: Used only if you start a peer-to-peer voice/video call or attach media in Messenger.
+### Automatic Updates with Obtainium (Optional)
 
-## Building & Self-Hosting
+You can track new Frontline releases automatically without Google Play using **Obtainium**:
 
-Frontline is a pure static site built with Python 3:
+1. Install **Obtainium** on your Android device.
+2. Tap **Add App** and paste:
+   ```text
+   https://github.com/terrian1337/frontline
+   ```
 
+---
+
+## What's Inside the Suite
+
+### Communication & Encrypted Peer Circles
+- **Frontline Social** — Local-first social feed, Live Circles, Friend Directory, and profile-based posting over encrypted MQTT + P2P WebRTC media.
+- **Frontline Messenger** — End-to-end encrypted DMs and group threads, P2P voice/video calls, and a Body Doubling focus timer.
+- **Frontline Channels** — Topic-based encrypted peer channels with background sync.
+- **Frontline Moments** — 24-hour ephemeral check-ins for private circles.
+- **Public Profiles** — Shareable profile cards with PluralKit-compatible import/sync.
+
+### Grounding, Safety & Daily Support
+- **Frontline Hub & Routines** — Daily check-ins, routines, and lightweight care tracking.
+- **Fronting Board & Handoff & Meds** — Active fronter tracking, shift handoff notes, and medication logs.
+- **Live Care Card** — Shareable communication cards for boundaries, sensory preferences, and support needs.
+- **Frontline Grounding & Nightstand** — Quick sensory grounding tools and low-stimulation nighttime support.
+- **Frontline Journal & Polls, Headspace & Patterns** — Private journaling, headspace mapping, and pattern logs.
+- **Frontline Gatekeeper** — Optional quick lock and privacy controls.
+
+### Portability & Self-Hosting
+- **Frontline Exporter & Recovery** — Export/import full JSON backups or restore across devices with a 12-word Recovery Phrase or Recovery Kit.
+- **Frontline Stash** — Passphrase-encrypted (`AES-GCM`) personal vault.
+- **Server Peer & Self-Host** — Run your own static copy of Frontline or a lightweight peer relay helper.
+
+---
+
+## Privacy & Architecture
+
+- **Zero-Server Storage:** User data lives in your browser or on-device Android WebView (`https://localhost` via Capacitor 7), never on a central server.
+- **Client-Side Encryption:** Live Circles, DMs, and channels derive keys locally and encrypt payloads with Web Crypto (`AES-256-GCM`) before sending over `wss://` MQTT relays.
+- **Verifiable & Open:** Static HTML/JS pages built into `dist/` via `build.py`, with no hidden tracking SDKs.
+
+---
+
+## Run Locally or Build from Source
+
+### Local Web Server
 ```bash
 python3 build.py
+python3 dev_server.py
 ```
+Then open `http://localhost:8080` in your browser.
 
-This outputs the complete 31-page static site into `dist/`, which you can host on any static web host or wrap into an Android APK using `capacitor.config.json` and `.github/workflows/build-android-apk.yml`. See `README-ANDROID.md` for APK signing instructions.
+### Build the Android APK
+GitHub Actions automatically builds both debug and signed release APKs in [`.github/workflows/build-android-apk.yml`](.github/workflows/build-android-apk.yml) using Capacitor 7.
+
+To build locally (requires Node.js 20, Python 3, and Android SDK / Java 21):
+```bash
+python3 build.py
+npm install
+npx cap add android   # first time only
+python3 scripts/configure_android.py
+npx cap sync android
+cd android && ./gradlew assembleDebug
+```

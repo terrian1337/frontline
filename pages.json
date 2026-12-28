@@ -1,4 +1,4 @@
-{
+﻿{
   "siteName": "Frontline",
   "layoutHtml": "layout/comicfury-overall-layout-v84.txt",
   "layoutCss": "layout/comicfury-layout-css-v18.txt",
@@ -143,7 +143,7 @@
     {
       "slug": "FrontlineHost",
       "title": "Self-Host & Download",
-      "file": "apps/frontline-self-host-comicfury-v5.txt"
+      "file": "apps/frontline-self-host-comicfury-v6.txt"
     },
     {
       "slug": "FrontlineHelp",
