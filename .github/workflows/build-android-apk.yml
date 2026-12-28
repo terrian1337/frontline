@@ -9,6 +9,8 @@ on:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -86,3 +88,19 @@ jobs:
         with:
           name: frontline-release-apk
           path: android/app/build/outputs/apk/release/app-release.apk
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') && hashFiles('android/app/build/outputs/apk/release/app-release.apk') != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          APK_NAME="Frontline-${TAG}.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "${APK_NAME}"
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" "${APK_NAME}" --clobber
+          else
+            gh release create "${TAG}" "${APK_NAME}" \
+              --title "Frontline ${TAG}" \
+              --notes "Signed Android APK release for Frontline (${TAG}). Download ${APK_NAME} below to install, or add this repository to Obtainium for automatic updates."
+          fi
