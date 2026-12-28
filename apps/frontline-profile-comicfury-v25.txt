@@ -1,0 +1,2414 @@
+<div id="frontline-profile-app" class="min-h-screen bg-[#0d0f14] text-slate-100 antialiased">
+  <div class="max-w-5xl mx-auto px-3 sm:px-4 pt-4 pb-16 space-y-4">
+
+    <!-- TOP HEADER -->
+    <header class="fl-card p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <img src="data:image/png;base64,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" alt="Frontline Public Profiles icon" width="44" height="44" class="w-10 h-10 sm:w-11 sm:h-11 object-contain shrink-0 select-none pointer-events-none" />
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-100 truncate">Frontline Public Profiles</h1>
+            <span id="pub-conn-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-[11px] font-medium text-slate-300">
+              <span id="pub-conn-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+              <span id="pub-conn-text">Connecting...</span>
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 truncate">Opt-in, per-profile public cards &amp; directory &middot; Private by default, zero tracking</p>
+        </div>
+      </div>
+
+      <nav class="flex flex-wrap items-center gap-1.5" aria-label="Public Profiles Navigation">
+        <button id="tab-pub-manage" type="button" class="tap-btn px-3 py-1.5 rounded-xl bg-[#5865f2] text-white text-xs font-semibold">My Profiles</button>
+        <button id="tab-pub-directory" type="button" class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-200 text-xs font-semibold">Opt-In Directory</button>
+        <button id="tab-pub-viewer" type="button" class="hidden tap-btn px-3 py-1.5 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-200 text-xs font-semibold">Viewing Card</button>
+        <button id="btn-pub-demo-toggle" type="button" class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-300 text-xs font-semibold">Demo Mode</button>
+      </nav>
+    </header>
+
+    <!-- DEMO MODE BANNER -->
+    <div id="pub-demo-banner" class="hidden fl-card p-3 sm:p-4 border-amber-400/45 bg-amber-500/10 flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="min-w-0 space-y-0.5">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[10px] font-bold uppercase tracking-wider">Interactive Demo Mode</span>
+          <span class="text-xs sm:text-sm font-bold text-slate-100">Exploring Frontline Public Profiles with sample friends</span>
+        </div>
+        <p class="text-[11px] text-slate-300">Nothing here is saved or sent online. Toggling Demo Mode applies across all Frontline Social apps.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button id="btn-pub-demo-preview" type="button" class="tap-btn px-3 py-1.5 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-semibold shadow-sm">Preview My Demo Card</button>
+        <button id="btn-pub-demo-dir" type="button" class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-indigo-300">Browse Customized Profiles</button>
+        <a href="/FrontlineSocial/?onboarding=1" id="btn-pub-demo-onboarding" class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-200 text-xs font-semibold no-underline">Setup / Onboarding &rarr;</a>
+        <button id="btn-pub-demo-exit" type="button" class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-300">Exit Demo</button>
+      </div>
+    </div>
+
+    <!-- VIEW 1: MY PUBLIC PROFILES (PER-PROFILE MANAGER) -->
+    <section id="view-pub-manage" class="space-y-4">
+      <div class="fl-card p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3 bg-[#151822]">
+        <div class="space-y-0.5">
+          <h2 class="text-sm font-bold text-slate-100">Each Profile Is Independent</h2>
+          <p class="text-xs text-slate-400">Every profile starts <strong class="text-slate-200">private</strong>. Publishing one profile never reveals your other profiles, account ID, or private circles.</p>
+        </div>
+        <a href="/FrontlineSocial/" class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-indigo-300 shrink-0">Account, Login &amp; Sync in Social &rarr;</a>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- PROFILE PICKER -->
+        <aside class="lg:col-span-4 fl-card p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Your Profiles</h3>
+            <span id="pub-prof-count" class="text-[11px] text-slate-400">0</span>
+          </div>
+          <div id="pub-profile-list" class="space-y-1.5 max-h-[520px] overflow-y-auto pr-0.5"></div>
+        </aside>
+
+        <!-- PER-PROFILE PUBLIC EDITOR -->
+        <div class="lg:col-span-8 fl-card p-4 sm:p-5 space-y-4" id="pub-editor-panel">
+          <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-[#252a3a]">
+            <div class="flex items-center gap-3 min-w-0">
+              <div id="pub-ed-avatar-preview" class="w-11 h-11 rounded-xl bg-[#5865f2] flex items-center justify-center text-base font-bold text-white overflow-hidden shrink-0 border border-[#252a3a]">?</div>
+              <div class="min-w-0">
+                <h2 id="pub-ed-title" class="text-base font-bold text-slate-100 truncate">Select a Profile</h2>
+                <p id="pub-ed-handle" class="text-xs text-slate-400 truncate">@handle</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#0d0f14] border border-[#252a3a] cursor-pointer select-none">
+                <input id="pub-ed-enabled" type="checkbox" class="rounded bg-[#151822] border-[#252a3a] text-[#5865f2] focus:ring-0" />
+                <span class="text-xs font-semibold text-slate-200">Publish Public Profile</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- SHARE LINKS BAR (VISIBLE WHEN PUBLISHED) -->
+          <div id="pub-share-box" class="hidden rounded-xl bg-emerald-950/25 border border-emerald-500/35 p-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-emerald-300">Live Public Link Ready</span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button id="btn-pub-copy-link" type="button" class="tap-btn px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold">Copy #pub Link</button>
+                <button id="btn-pub-qr-link" type="button" class="tap-btn px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-200 text-[11px] font-semibold">Show QR</button>
+                <button id="btn-pub-copy-snapshot" type="button" class="tap-btn px-2.5 py-1 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-indigo-300 text-[11px] font-semibold" title="Offline self-contained link (no relay needed)">Copy Offline #card</button>
+                <button id="btn-pub-preview" type="button" class="tap-btn px-2.5 py-1 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-200 text-[11px] font-semibold">Preview</button>
+              </div>
+            </div>
+            <input id="pub-share-url" type="text" readonly class="w-full rounded-lg bg-[#0d0f14] border border-[#252a3a] px-2.5 py-1.5 text-[11px] text-slate-300 font-mono select-all" />
+          </div>
+
+          <!-- FIELDS -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="pub-ed-name" class="block text-xs font-semibold text-slate-300 mb-1">Public Display Name</label>
+              <input id="pub-ed-name" type="text" maxlength="60" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+            </div>
+            <div>
+              <label for="pub-ed-pronouns" class="block text-xs font-semibold text-slate-300 mb-1">Pronouns (optional)</label>
+              <input id="pub-ed-pronouns" type="text" maxlength="40" placeholder="e.g. they/them" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+            </div>
+            <div>
+              <label for="pub-ed-status" class="block text-xs font-semibold text-slate-300 mb-1">Status Banner (optional)</label>
+              <input id="pub-ed-status" type="text" maxlength="90" placeholder="e.g. Open for webcomic & art mutuals" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+            </div>
+            <div>
+              <label for="pub-ed-tags" class="block text-xs font-semibold text-slate-300 mb-1">Tags (comma-separated)</label>
+              <input id="pub-ed-tags" type="text" maxlength="120" placeholder="webcomics, art, cozy, tech" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+            </div>
+          </div>
+
+          <div>
+            <label for="pub-ed-bio" class="block text-xs font-semibold text-slate-300 mb-1">Public Bio</label>
+            <textarea id="pub-ed-bio" rows="3" maxlength="500" placeholder="Tell visitors about this profile..." class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2] resize-y"></textarea>
+          </div>
+
+          <div>
+            <label for="pub-ed-theme" class="block text-xs font-semibold text-slate-300 mb-1">Card Theme</label>
+            <select id="pub-ed-theme" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]">
+              <option value="slate">Default Dark Slate</option>
+              <option value="indigo">Midnight Indigo</option>
+              <option value="forest">Deep Forest</option>
+              <option value="rose">Soft Rose</option>
+              <option value="amber">Warm Amber</option>
+            </select>
+          </div>
+          <div>
+            <label for="pub-ed-pinned" class="block text-xs font-semibold text-slate-300 mb-1">Pinned Intro / Note (optional)</label>
+            <textarea id="pub-ed-pinned" rows="2" maxlength="400" placeholder="Optional pinned announcement, DNI/BYF, or current project..." class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2] resize-y"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="pub-ed-invite" class="block text-xs font-semibold text-slate-300 mb-1">Open Circle / Server Invite Link (optional)</label>
+              <input id="pub-ed-invite" type="url" placeholder="https://...#live=... or #chan=..." class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+            </div>
+            <div>
+              <label for="pub-ed-avatar" class="block text-xs font-semibold text-slate-300 mb-1">Public Avatar URL (optional)</label>
+              <input id="pub-ed-avatar" type="url" placeholder="https://..." class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+            </div>
+          </div>
+
+          <!-- CUSTOM LINKS -->
+          <div class="space-y-2 pt-2 border-t border-[#252a3a]/70">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-300">External Links (up to 6)</span>
+              <button id="btn-pub-add-link" type="button" class="tap-btn px-2.5 py-1 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-[11px] font-semibold text-indigo-300">+ Add Link</button>
+            </div>
+            <div id="pub-ed-links-list" class="space-y-1.5"></div>
+          </div>
+
+          <!-- MYSPACE STUDIO: LOOK, LAYOUT & CUSTOM CSS -->
+          <details id="pub-ed-myspace-details" class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3 space-y-3">
+            <summary class="cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-bold text-indigo-300">
+              <span>Profile Studio: MySpace-Style Look, Modules &amp; Custom CSS</span>
+              <span class="text-[10px] font-normal text-slate-400">Expand to customize</span>
+            </summary>
+            <div class="pt-2 border-t border-[#252a3a]/70 space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="pub-ed-bg-pattern" class="block text-[11px] font-semibold text-slate-300 mb-1">Background Pattern</label>
+                  <select id="pub-ed-bg-pattern" class="w-full rounded-xl bg-[#151822] border border-[#252a3a] px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]">
+                    <option value="none">Default (Clean Card)</option>
+                    <option value="dots">Polka / Dot Grid</option>
+                    <option value="grid">Sketchbook Graph Grid</option>
+                    <option value="stripes">Diagonal Notebook Stripes</option>
+                    <option value="stars">Starry Night Speckles</option>
+                    <option value="glow">Soft Gradient Glow</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="pub-ed-border-style" class="block text-[11px] font-semibold text-slate-300 mb-1">Border &amp; Frame Style</label>
+                  <select id="pub-ed-border-style" class="w-full rounded-xl bg-[#151822] border border-[#252a3a] px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]">
+                    <option value="default">Default Smooth Border</option>
+                    <option value="ink">Hard Comic-Ink Shadow</option>
+                    <option value="dashed">Stitched Dashed Patch</option>
+                    <option value="double">Retro Double Frame</option>
+                    <option value="glow">Soft Accent Glow</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="pub-ed-font-style" class="block text-[11px] font-semibold text-slate-300 mb-1">Profile Font Voice</label>
+                  <select id="pub-ed-font-style" class="w-full rounded-xl bg-[#151822] border border-[#252a3a] px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]">
+                    <option value="sans">Clean Sans (Default)</option>
+                    <option value="serif">Editorial Serif (Zine / Journal)</option>
+                    <option value="mono">Retro Monospace (Typewriter)</option>
+                    <option value="rounded">Soft Rounded</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="pub-ed-banner-url" class="block text-[11px] font-semibold text-slate-300 mb-1">Custom Banner Image URL (optional)</label>
+                  <input id="pub-ed-banner-url" type="url" placeholder="https://..." class="w-full rounded-xl bg-[#151822] border border-[#252a3a] px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="flex items-center justify-between gap-2 rounded-xl bg-[#151822] border border-[#252a3a] px-3 py-2">
+                  <label for="pub-ed-custom-bg" class="text-[11px] font-semibold text-slate-300">Custom Card Color</label>
+                  <div class="flex items-center gap-2">
+                    <input id="pub-ed-custom-bg-on" type="checkbox" class="rounded bg-[#0d0f14] border-[#252a3a] text-[#5865f2] focus:ring-0" title="Enable custom card color" />
+                    <input id="pub-ed-custom-bg" type="color" value="#1c1f1c" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0" />
+                  </div>
+                </div>
+                <div class="flex items-center justify-between gap-2 rounded-xl bg-[#151822] border border-[#252a3a] px-3 py-2">
+                  <label for="pub-ed-custom-text" class="text-[11px] font-semibold text-slate-300">Custom Text Color</label>
+                  <div class="flex items-center gap-2">
+                    <input id="pub-ed-custom-text-on" type="checkbox" class="rounded bg-[#0d0f14] border-[#252a3a] text-[#5865f2] focus:ring-0" title="Enable custom text color" />
+                    <input id="pub-ed-custom-text" type="color" value="#eef1ee" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                <div>
+                  <label for="pub-ed-mood" class="block text-[11px] font-semibold text-slate-300 mb-1">Current Mood (optional)</label>
+                  <input id="pub-ed-mood" type="text" maxlength="60" placeholder="e.g. cozy &amp; sketching" class="w-full rounded-xl bg-[#151822] border border-[#252a3a] px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+                </div>
+                <div>
+                  <label for="pub-ed-stickers" class="block text-[11px] font-semibold text-slate-300 mb-1">Sticker Badges (comma-separated, up to 6)</label>
+                  <input id="pub-ed-stickers" type="text" maxlength="120" placeholder="e.g. indie web, tea drinker, night owl" class="w-full rounded-xl bg-[#151822] border border-[#252a3a] px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div>
+                  <label for="pub-ed-cur-listening" class="block text-[11px] font-semibold text-slate-300 mb-1">Listening To</label>
+                  <input id="pub-ed-cur-listening" type="text" maxlength="80" placeholder="Album / track / rain..." class="w-full rounded-xl bg-[#151822] border border-[#252a3a] px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+                </div>
+                <div>
+                  <label for="pub-ed-cur-reading" class="block text-[11px] font-semibold text-slate-300 mb-1">Reading / Watching</label>
+                  <input id="pub-ed-cur-reading" type="text" maxlength="80" placeholder="Comic / book / show..." class="w-full rounded-xl bg-[#151822] border border-[#252a3a] px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+                </div>
+                <div>
+                  <label for="pub-ed-cur-making" class="block text-[11px] font-semibold text-slate-300 mb-1">Working On</label>
+                  <input id="pub-ed-cur-making" type="text" maxlength="80" placeholder="Zine, art, resting..." class="w-full rounded-xl bg-[#151822] border border-[#252a3a] px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label for="pub-ed-int-music" class="block text-[11px] font-semibold text-slate-300 mb-1">Interests: Music</label>
+                  <input id="pub-ed-int-music" type="text" maxlength="140" placeholder="Favorite bands, genres, lo-fi..." class="w-full rounded-xl bg-[#151822] border border-[#252a3a] px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+                </div>
+                <div>
+                  <label for="pub-ed-int-media" class="block text-[11px] font-semibold text-slate-300 mb-1">Interests: Art, Comics &amp; Media</label>
+                  <input id="pub-ed-int-media" type="text" maxlength="140" placeholder="Webcomics, animation, books..." class="w-full rounded-xl bg-[#151822] border border-[#252a3a] px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+                </div>
+                <div>
+                  <label for="pub-ed-int-games" class="block text-[11px] font-semibold text-slate-300 mb-1">Interests: Games &amp; Hobbies</label>
+                  <input id="pub-ed-int-games" type="text" maxlength="140" placeholder="Cozy games, crafts, TTRPGs..." class="w-full rounded-xl bg-[#151822] border border-[#252a3a] px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+                </div>
+                <div>
+                  <label for="pub-ed-int-comfort" class="block text-[11px] font-semibold text-slate-300 mb-1">Comfort Things / Heroes</label>
+                  <input id="pub-ed-int-comfort" type="text" maxlength="140" placeholder="Warm tea, plushies, rainy days..." class="w-full rounded-xl bg-[#151822] border border-[#252a3a] px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+                </div>
+              </div>
+
+              <div class="pt-2 border-t border-[#252a3a]/70 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-semibold text-indigo-300">Profile Music / Audio Embed (Opt-In, Never Auto-Play)</span>
+                  <span class="text-[10px] text-slate-400">Visitor-initiated only</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div>
+                    <label for="pub-ed-song-title" class="block text-[11px] font-semibold text-slate-300 mb-1">Track / Audio Title</label>
+                    <input id="pub-ed-song-title" type="text" maxlength="80" placeholder="e.g. Rainy Lo-Fi Mix" class="w-full rounded-xl bg-[#151822] border border-[#252a3a] px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+                  </div>
+                  <div>
+                    <label for="pub-ed-song-artist" class="block text-[11px] font-semibold text-slate-300 mb-1">Artist / Note</label>
+                    <input id="pub-ed-song-artist" type="text" maxlength="80" placeholder="e.g. Study Loop" class="w-full rounded-xl bg-[#151822] border border-[#252a3a] px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+                  </div>
+                  <div>
+                    <label for="pub-ed-song-url" class="block text-[11px] font-semibold text-slate-300 mb-1">Direct Audio URL (https://)</label>
+                    <input id="pub-ed-song-url" type="url" placeholder="https://... (.mp3, .ogg, .wav)" class="w-full rounded-xl bg-[#151822] border border-[#252a3a] px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-2 border-t border-[#252a3a]/70 space-y-2">
+                <label class="flex items-start gap-2 text-xs text-slate-300 cursor-pointer select-none">
+                  <input id="pub-ed-guestbook-on" type="checkbox" class="mt-0.5 rounded bg-[#151822] border-[#252a3a] text-[#5865f2] focus:ring-0" />
+                  <span><strong>Enable Visitor Guestbook</strong> <span class="text-slate-400">(Lets friends leave short notes on your card; you can remove entries anytime.)</span></span>
+                </label>
+                <div>
+                  <label for="pub-ed-guestbook-prompt" class="block text-[11px] font-semibold text-slate-300 mb-1">Guestbook Prompt (optional)</label>
+                  <input id="pub-ed-guestbook-prompt" type="text" maxlength="120" placeholder="e.g. Leave a friendly note or say hi!" class="w-full rounded-xl bg-[#151822] border border-[#252a3a] px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+                </div>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <label for="pub-ed-custom-css" class="block text-[11px] font-semibold text-slate-300">Scoped Custom CSS (MySpace Tinkerer Mode)</label>
+                  <span class="text-[10px] text-slate-400">Auto-scoped to your profile card</span>
+                </div>
+                <textarea id="pub-ed-custom-css" rows="4" maxlength="2000" placeholder=".pub-v-bio { letter-spacing: 0.02em; }&#10;#pub-v-banner { filter: saturate(1.1); }" class="w-full rounded-xl bg-[#151822] border border-[#252a3a] px-3 py-2 text-[11px] font-mono text-slate-100 focus:outline-none focus:border-[#5865f2] resize-y"></textarea>
+                <p class="text-[10px] text-slate-400 mt-1">Safe &amp; sandboxed: external @import and scripts are stripped, and visitors can toggle their own Accessibility Theme anytime.</p>
+              </div>
+            </div>
+          </details>
+
+          <!-- VISIBILITY & PLURAL OPTIONS -->
+          <div class="pt-2 border-t border-[#252a3a]/70 space-y-2">
+            <label class="flex items-start gap-2 text-xs text-slate-300 cursor-pointer select-none">
+              <input id="pub-ed-directory" type="checkbox" class="mt-0.5 rounded bg-[#0d0f14] border-[#252a3a] text-[#5865f2] focus:ring-0" />
+              <span><strong>List in Opt-In Public Directory</strong> <span class="text-slate-400">(Leave unchecked to keep this profile Unlisted - only people with the link can find it.)</span></span>
+            </label>
+            <label id="pub-ed-roster-wrap" class="hidden flex items-start gap-2 text-xs text-slate-300 cursor-pointer select-none">
+              <input id="pub-ed-roster" type="checkbox" class="mt-0.5 rounded bg-[#0d0f14] border-[#252a3a] text-[#5865f2] focus:ring-0" />
+              <span><strong>Show System / Alter Roster Links</strong> <span class="text-slate-400">(Links to your other enabled public profile cards at the bottom.)</span></span>
+            </label>
+            <label id="pub-ed-fronting-wrap" class="hidden flex items-start gap-2 text-xs text-slate-300 cursor-pointer select-none">
+              <input id="pub-ed-fronting" type="checkbox" class="mt-0.5 rounded bg-[#0d0f14] border-[#252a3a] text-[#5865f2] focus:ring-0" />
+              <span><strong>Show "Currently Fronting" badge</strong> <span class="text-slate-400">(Off by default. Automatically hidden if Gatekeeper is locked.)</span></span>
+            </label>
+            <label class="flex items-start gap-2 text-xs text-slate-300 cursor-pointer select-none">
+              <input id="pub-ed-carecard" type="checkbox" class="mt-0.5 rounded bg-[#0d0f14] border-[#252a3a] text-[#5865f2] focus:ring-0" />
+              <span><strong>Include Care Card button</strong> <span class="text-slate-400">(Links visitors to your Frontline Care Card page.)</span></span>
+            </label>
+          </div>
+
+
+          <div id="pub-ed-singlet-bio-wrap" class="hidden rounded-xl bg-[#0d0f14] border border-amber-500/35 p-3 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="block text-xs font-semibold text-amber-300">Singlet-Mode Alternative Identity <span class="text-slate-400 font-normal">(optional)</span></span>
+              <label class="inline-flex items-center gap-1.5 text-[11px] text-amber-200 cursor-pointer select-none">
+                <input id="pub-ed-use-singlet" type="checkbox" class="rounded bg-[#0d0f14] border-[#252a3a] text-amber-400 focus:ring-0" />
+                <span>Use Singlet identity on this public card</span>
+              </label>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div><label for="pub-ed-singlet-name" class="block text-[11px] font-semibold text-amber-200/90 mb-1">Singlet Display Name</label><input id="pub-ed-singlet-name" type="text" maxlength="60" placeholder="Optional alternative name" class="w-full rounded-xl bg-[#151822] border border-amber-500/30 px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400" /></div>
+              <div><label for="pub-ed-singlet-pronouns" class="block text-[11px] font-semibold text-amber-200/90 mb-1">Singlet Pronouns</label><input id="pub-ed-singlet-pronouns" type="text" maxlength="40" placeholder="Optional alternative pronouns" class="w-full rounded-xl bg-[#151822] border border-amber-500/30 px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400" /></div>
+            </div>
+            <div><label for="pub-ed-singlet-bio" class="block text-[11px] font-semibold text-amber-200/90 mb-1">Singlet Bio</label><textarea id="pub-ed-singlet-bio" rows="2" maxlength="500" placeholder="Safer public bio without DID/system details..." class="w-full rounded-xl bg-[#151822] border border-amber-500/30 px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-400 resize-y"></textarea></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div><label for="pub-ed-singlet-status" class="block text-[11px] font-semibold text-amber-200/90 mb-1">Singlet Status Banner</label><input id="pub-ed-singlet-status" type="text" maxlength="90" placeholder="Optional alternative status" class="w-full rounded-xl bg-[#151822] border border-amber-500/30 px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400" /></div>
+              <div><label for="pub-ed-singlet-tags" class="block text-[11px] font-semibold text-amber-200/90 mb-1">Singlet Tags</label><input id="pub-ed-singlet-tags" type="text" maxlength="120" placeholder="Optional alternative tags" class="w-full rounded-xl bg-[#151822] border border-amber-500/30 px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400" /></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div><label for="pub-ed-singlet-avatar" class="block text-[11px] font-semibold text-amber-200/90 mb-1">Singlet Avatar URL</label><input id="pub-ed-singlet-avatar" type="url" placeholder="https://..." class="w-full rounded-xl bg-[#151822] border border-amber-500/30 px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400" /></div>
+              <div><label for="pub-ed-singlet-pinned" class="block text-[11px] font-semibold text-amber-200/90 mb-1">Singlet Pinned Note</label><input id="pub-ed-singlet-pinned" type="text" maxlength="400" placeholder="Optional alternative pinned note" class="w-full rounded-xl bg-[#151822] border border-amber-500/30 px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400" /></div>
+            </div>
+          </div>
+          <div class="pt-3 border-t border-[#252a3a] flex flex-wrap items-center justify-between gap-2">
+            <button id="btn-pub-sync-social" type="button" class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-300">↻ Pull Bio &amp; Avatar from Social</button>
+            <button id="btn-pub-save" type="button" class="tap-btn px-4 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-bold shadow-sm">Save &amp; Publish Changes</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: OPT-IN PUBLIC DIRECTORY -->
+    <section id="view-pub-directory" class="hidden space-y-4">
+      <div class="fl-card p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-100">Opt-In Public Directory</h2>
+            <p class="text-xs text-slate-400">Profiles that explicitly opted into public discovery. Unlisted profiles never appear here.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="pub-dir-search" type="search" placeholder="Search name, @handle, or #tag..." class="rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+            <button id="btn-pub-dir-hidden-toggle" type="button" class="hidden tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-amber-300">Hidden (<span id="pub-dir-hidden-count">0</span>)</button>
+            <button id="btn-pub-dir-refresh" type="button" class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200">Refresh</button>
+          </div>
+        </div>
+        <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2.5 text-[11px] text-slate-300 leading-relaxed flex flex-wrap items-center justify-between gap-2">
+          <span><strong class="text-indigo-300">Public vs. Private:</strong> Unlike private encrypted Circles &amp; DMs, opt-in directory cards are public and unencrypted. Frontline has no central moderation server, so use <strong>Hide</strong> on any card to block it from your view, or review <a href="/FrontlineLegal/#acceptable-use" class="text-indigo-300 underline hover:text-indigo-200">Acceptable Use &amp; Reporting</a>.</span>
+        </div>
+        <div id="pub-dir-hidden-drawer" class="hidden rounded-xl bg-[#0d0f14] border border-amber-500/35 p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-amber-300">Hidden / Blocked Directory Cards</span>
+            <button id="btn-pub-dir-unhide-all" type="button" class="text-[11px] font-semibold text-slate-400 hover:text-slate-200">Unhide All</button>
+          </div>
+          <div id="pub-dir-hidden-list" class="space-y-1.5"></div>
+        </div>
+        <div id="pub-dir-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: PUBLIC PROFILE CARD VIEWER (FOR VISITORS & PREVIEWS) -->
+    <section id="view-pub-viewer" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <button id="btn-pub-viewer-back" type="button" class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200">&larr; Back to Profiles</button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-pub-v-a11y-override" type="button" aria-pressed="false" class="tap-btn px-2.5 py-1 rounded-full bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-[11px] font-semibold text-slate-300" title="Strip custom profile colors, patterns, and CSS to use your own theme">Use My Accessibility Theme: Off</button>
+          <span id="pub-viewer-source-pill" class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-slate-400">Public Card</span>
+        </div>
+      </div>
+
+      <article id="pub-viewer-card" class="fl-card overflow-hidden max-w-2xl mx-auto">
+        <div id="pub-v-banner" class="h-24 sm:h-28 bg-[#5865f2] relative"></div>
+        <div class="p-4 sm:p-6 -mt-12 space-y-4 relative z-10">
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div class="flex items-end gap-3 min-w-0">
+              <div id="pub-v-avatar" class="w-20 h-20 rounded-2xl bg-[#1c202e] border-4 border-[#151822] flex items-center justify-center text-2xl font-bold text-white overflow-hidden shrink-0 shadow-lg">?</div>
+              <div class="min-w-0 pb-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h2 id="pub-v-name" class="text-xl font-bold text-slate-100 truncate">Loading...</h2>
+                  <span id="pub-v-fronting" class="hidden px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold">● Currently Fronting</span>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap text-xs text-slate-400">
+                  <span id="pub-v-handle">@handle</span>
+                  <span id="pub-v-pronouns" class="hidden px-2 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-[11px] text-slate-300"></span>
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="btn-pub-v-copy-handle" type="button" class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200">Copy Handle</button>
+              <button id="btn-pub-v-add-friend" type="button" class="tap-btn px-3 py-1.5 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-semibold">+ Add to Friends</button>
+              <a href="/FrontlineMessenger/" class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-indigo-300">Messenger</a>
+              <button id="btn-pub-v-hide-card" type="button" class="hidden tap-btn px-3 py-1.5 rounded-xl bg-rose-950/40 hover:bg-rose-900/50 border border-rose-500/30 text-xs font-semibold text-rose-200" title="Hide this card from your Public Directory">Hide Card</button>
+            </div>
+          </div>
+
+          <div id="pub-v-mood-stickers" class="hidden flex flex-wrap items-center gap-2">
+            <span id="pub-v-mood-pill" class="hidden px-2.5 py-1 rounded-full bg-[#0d0f14]/85 border border-[#252a3a] text-xs font-semibold text-amber-200"></span>
+            <div id="pub-v-stickers" class="hidden flex flex-wrap items-center gap-1.5"></div>
+          </div>
+
+          <div id="pub-v-status-wrap" class="hidden px-3 py-2 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-xs text-indigo-200"></div>
+          <p id="pub-v-bio" class="pub-v-bio text-sm text-slate-200 whitespace-pre-wrap leading-relaxed"></p>
+
+          <div id="pub-v-currently-wrap" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+          <div id="pub-v-interests-wrap" class="hidden rounded-xl bg-[#0d0f14]/80 border border-[#252a3a] overflow-hidden">
+            <div class="px-3 py-1.5 border-b border-[#252a3a] text-[11px] font-bold uppercase tracking-wider text-indigo-300">Interests &amp; Favorites</div>
+            <div id="pub-v-interests-grid" class="divide-y divide-[#252a3a]/70 text-xs"></div>
+          </div>
+
+          <div id="pub-v-tags" class="hidden flex flex-wrap gap-1.5"></div>
+
+          <div id="pub-v-pinned-wrap" class="hidden rounded-xl bg-[#0d0f14] border border-indigo-500/30 p-3.5 space-y-1">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">Pinned Note</div>
+            <p id="pub-v-pinned" class="text-xs sm:text-sm text-slate-200 whitespace-pre-wrap"></p>
+          </div>
+
+          <div id="pub-v-song-wrap" class="hidden rounded-xl bg-[#0d0f14]/85 border border-[#252a3a] p-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-indigo-300">Profile Audio (No Auto-Play)</div>
+                <div id="pub-v-song-label" class="text-xs font-semibold text-slate-100 truncate"></div>
+              </div>
+              <button id="btn-pub-v-demo-audio" type="button" class="hidden tap-btn px-3 py-1.5 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-semibold shrink-0">&#9654; Play Calm Preview</button>
+            </div>
+            <audio id="pub-v-song-audio" controls preload="none" class="hidden w-full h-9"></audio>
+          </div>
+
+          <div id="pub-v-links" class="hidden flex flex-wrap gap-2 pt-1"></div>
+
+          <div id="pub-v-guestbook-wrap" class="hidden rounded-xl bg-[#0d0f14]/85 border border-[#252a3a] p-3.5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">Visitor Guestbook</div>
+                <div id="pub-v-gb-prompt" class="text-xs text-slate-400"></div>
+              </div>
+              <span id="pub-v-gb-count" class="px-2 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-[10px] font-semibold text-slate-300">0 notes</span>
+            </div>
+            <div id="pub-v-gb-list" class="space-y-2"></div>
+            <div class="pt-2 border-t border-[#252a3a]/70 space-y-2">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input id="pub-v-gb-name" type="text" maxlength="40" placeholder="Your name or @handle" class="rounded-xl bg-[#151822] border border-[#252a3a] px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+                <input id="pub-v-gb-msg" type="text" maxlength="240" placeholder="Leave a friendly note..." class="sm:col-span-2 rounded-xl bg-[#151822] border border-[#252a3a] px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+              </div>
+              <div class="flex justify-end">
+                <button id="btn-pub-v-gb-sign" type="button" class="tap-btn px-3.5 py-1.5 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-semibold">Sign Guestbook</button>
+              </div>
+            </div>
+          </div>
+          <div id="pub-v-roster-wrap" class="hidden pt-3 border-t border-[#252a3a] space-y-2"><div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Other Alters in This System</div><div id="pub-v-roster" class="flex flex-wrap gap-1.5"></div></div>
+
+          <div id="pub-v-actions-extra" class="hidden pt-3 border-t border-[#252a3a] flex flex-wrap items-center gap-2">
+            <a id="pub-v-invite-btn" href="#" class="hidden tap-btn px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Join Open Circle / Server</a>
+            <a id="pub-v-carecard-btn" href="/CareCard/" class="hidden tap-btn px-3.5 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-200 text-xs font-semibold">View Care Card</a>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <div id="pub-toast" role="status" aria-live="polite" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-[#1c202e] border border-[#5865f2]/60 text-xs font-semibold text-slate-100 shadow-xl"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const SOCIAL_STATE_KEY = 'frontline_social_state_v1';
+  const PUB_STORE_KEY = 'frontline_public_profiles_v1';
+  const BLOCKED_DIR_KEY = 'frontline_pub_blocked_v1';
+  const RELAY_BASE_KEY = 'frontline_social_relay_base_v1';
+  const LIVE_FRONTERS_KEY = 'frontline_live_fronters_v1';
+  const DEFAULT_RELAY = 'wss://broker.emqx.io:8084/mqtt';
+  const DIRECTORY_TOPIC = 'fl-frontline-public-dir-v1/entries';
+
+  function getTokenScope() {
+    try {
+      const keys = [
+        'frontline_pk_token', 'frontline_social_pk_token', 'frontline_social_pk_token_v1', 'pk_token', 'frontline_token',
+        'pluralkit_token', 'fl_token', 'pkToken', 'frontlineToken', 'pluralkitToken',
+        'frontline_handoff_pk_token_v1', 'frontline_care_pk_token_v1',
+        'bunnys_corner_pk_token_v1', 'frontline_littles_pk_token_v1', 'token'
+      ];
+      let t = '';
+      for (let i = 0; i < keys.length; i++) {
+        const v = (localStorage.getItem(keys[i]) || '').trim();
+        if (v.length >= 32 && v.length <= 128 && /^[A-Za-z0-9+/=_-]+$/.test(v)) { t = v; break; }
+      }
+      if (!t) {
+        try {
+          const vault = JSON.parse(localStorage.getItem('frontline_gk_vault_v1') || 'null');
+          const vt = vault && vault.tokens && typeof vault.tokens === 'object' ? vault.tokens : null;
+          if (vt) {
+            for (let i = 0; i < keys.length; i++) {
+              const v = String(vt[keys[i]] || '').trim();
+              if (v.length >= 32 && v.length <= 128 && /^[A-Za-z0-9+/=_-]+$/.test(v)) { t = v; break; }
+            }
+          }
+        } catch (_) {}
+      }
+      if (!t) return '';
+      let h = 0;
+      for (let i = 0; i < t.length; i++) h = ((h << 5) - h + t.charCodeAt(i)) | 0;
+      return 'pk_' + Math.abs(h).toString(36);
+    } catch (_) { return ''; }
+  }
+  function scopeId(base) {
+    const sc = getTokenScope();
+    return sc ? (base + '_' + sc) : base;
+  }
+  function isGatekeeperLocked() {
+    try {
+      const gk = JSON.parse(localStorage.getItem('frontline_gatekeeper_state_v1') || 'null');
+      return Boolean(gk && gk.locked);
+    } catch (_) { return false; }
+  }
+  function isPluralMode() {
+    if (isGatekeeperLocked()) return false;
+    try {
+      const sm = localStorage.getItem('frontline_suite_mode_v1') || '';
+      if (sm === 'everyday' || sm === 'standard') return false;
+      if (sm === 'plural') return true;
+      if (getTokenScope()) return true;
+    } catch (_) {}
+    return false;
+  }
+
+  function esc(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('pub-toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+  }
+  function safeUrl(u) {
+    const s = String(u || '').trim();
+    if (!s) return '';
+    if (/^https?:\/\/\S+$/i.test(s)) return s;
+    return '';
+  }
+
+  const HANDLE_ALNUM36 = '0123456789abcdefghijklmnopqrstuvwxyz';
+  const EXPANDED_HANDLE_RE = /\d{4}-[0-9a-z]{2}$/i;
+  function getProfileAccountSeed() {
+    try {
+      return String(localStorage.getItem(scopeId('frontline_social_account_id_v1')) || localStorage.getItem('frontline_social_account_id_v1') || '');
+    } catch (_) { return ''; }
+  }
+  function deterministicAlnumTag2(base, fourDigits, accountSeed) {
+    const s = String(base || 'member').toLowerCase() + '|' + String(fourDigits || '0000') + '|' + String(accountSeed || getProfileAccountSeed() || '');
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    const idx = (h >>> 0) % 1296;
+    return HANDLE_ALNUM36[Math.floor(idx / 36)] + HANDLE_ALNUM36[idx % 36];
+  }
+  function deterministic4DigitCode(seedStr) {
+    const s = String(seedStr || 'member');
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return String(1000 + ((h >>> 0) % 9000));
+  }
+  function stripStackedHandleTags(baseStr) {
+    let b = String(baseStr || '');
+    while (/(?:\d{4}-[0-9a-z]{2}|\d{4}[0-9a-z]{2})$/i.test(b)) {
+      const next = b.replace(/(?:\d{4}-[0-9a-z]{2}|\d{4}[0-9a-z]{2})$/i, '');
+      if (!next) break;
+      b = next;
+    }
+    return b;
+  }
+  function ensureNumberedHandle(p) {
+    const cur = String((p && p.handle) || '').trim();
+    const expMatch = cur.match(/^@?([a-z0-9_]+?)(\d{4})-([0-9a-z]{2})$/i);
+    if (expMatch) {
+      const base = stripStackedHandleTags(expMatch[1].toLowerCase()) || 'member';
+      return '@' + base + expMatch[2] + '-' + expMatch[3].toLowerCase();
+    }
+    if (cur && EXPANDED_HANDLE_RE.test(cur) && !/(?:\d{4}[0-9a-z]{2}|\d{4}-[0-9a-z]{2})(?:\d{4}(?:-[0-9a-z]{2})?)$/i.test(cur)) return cur;
+    const accSeed = getProfileAccountSeed() || (p && (p.pkId || String(p.id || '').replace(/^pk-/, '') || p.id)) || '';
+    const flatMatch = cur.match(/^@?([a-z0-9_]+?)(\d{4})([0-9a-z]{2})$/i);
+    if (flatMatch && /[a-z]/i.test(flatMatch[3])) {
+      const base = stripStackedHandleTags(flatMatch[1].toLowerCase()) || 'member';
+      return '@' + base + flatMatch[2] + '-' + flatMatch[3].toLowerCase();
+    }
+    const legMatch = cur.match(/^@?([a-z0-9_]+?)(\d+)$/i);
+    if (legMatch) {
+      const base = stripStackedHandleTags(legMatch[1].toLowerCase()) || 'member';
+      const leg4 = legMatch[2].length >= 4 ? legMatch[2].slice(-4) : legMatch[2].padStart(4, '0');
+      return '@' + base + leg4 + '-' + deterministicAlnumTag2(base, leg4, accSeed);
+    }
+    let base = stripStackedHandleTags(cur.toLowerCase().replace(/^@+/, '').replace(/[^a-z0-9_]/g, '')) || String((p && p.displayName) || 'member').toLowerCase().replace(/[^a-z0-9_]/g, '') || 'member';
+    const seed = (p && (p.pkId || String(p.id || '').replace(/^pk-/, '') || p.id || p.displayName)) || base;
+    const num4 = deterministic4DigitCode(seed);
+    return '@' + base + num4 + '-' + deterministicAlnumTag2(base, num4, accSeed);
+  }
+  function readSocialState() {
+    try {
+      const primary = JSON.parse(localStorage.getItem(scopeId(SOCIAL_STATE_KEY)) || localStorage.getItem(SOCIAL_STATE_KEY) || 'null');
+      if (primary && typeof primary === 'object' && Array.isArray(primary.profiles) && primary.profiles.length > 1) return primary;
+      let best = (primary && typeof primary === 'object') ? primary : {};
+      let bestScore = Array.isArray(best.profiles) ? best.profiles.length : -1;
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || !k.startsWith(SOCIAL_STATE_KEY)) continue;
+        try {
+          const cand = JSON.parse(localStorage.getItem(k) || 'null');
+          if (!cand || typeof cand !== 'object' || !Array.isArray(cand.profiles)) continue;
+          const score = cand.profiles.length + (Array.isArray(cand.circles) ? cand.circles.length * 10 : 0);
+          if (score > bestScore) { best = cand; bestScore = score; }
+        } catch (_) {}
+      }
+      return best;
+    } catch (_) { return {}; }
+  }
+  function getProfiles() {
+    if (isDemoMode) {
+      return {
+        list: [{ id: 'jordan', displayName: 'Jordan', handle: '@jordan-demo', pronouns: 'she/they', accent: '#5e806a', bio: 'Public Profiles are opt-in and private by default. Publishing one profile never reveals your other profiles or private circles.' }],
+        activeId: 'jordan'
+      };
+    }
+    const s = readSocialState();
+    const rawList = Array.isArray(s.profiles) && s.profiles.length ? s.profiles : [
+      { id: 'local', displayName: 'Local Profile', handle: '@local', pronouns: '', bio: '', avatar: '', accent: '#5865f2' }
+    ];
+    const list = rawList.map((p) => p ? { ...p, handle: ensureNumberedHandle(p) } : p);
+    return { list, activeId: s.activeProfileId || list[0].id };
+  }
+  function getFronterSet() {
+    if (isGatekeeperLocked()) return new Set();
+    try {
+      const raw = JSON.parse(localStorage.getItem(LIVE_FRONTERS_KEY) || 'null');
+      const arr = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.members) ? raw.members : []);
+      return new Set(arr.map((m) => String(m && (m.display_name || m.name) || '').trim().toLowerCase()).filter(Boolean));
+    } catch (_) { return new Set(); }
+  }
+
+  let pubConfigs = {};
+  try {
+    pubConfigs = JSON.parse(localStorage.getItem(scopeId(PUB_STORE_KEY)) || localStorage.getItem(PUB_STORE_KEY) || '{}') || {};
+  } catch (_) { pubConfigs = {}; }
+  let isDemoMode = false;
+  let syncingDemoEvent = false;
+  let preDemoConfigs = null;
+  let preDemoDirectory = null;
+  function savePubConfigs() {
+    if (isDemoMode) return;
+    try {
+      const json = JSON.stringify(pubConfigs);
+      localStorage.setItem(scopeId(PUB_STORE_KEY), json);
+      localStorage.setItem(PUB_STORE_KEY, json);
+    } catch (_) {}
+  }
+  function syncPubEditsToSocialProfile(profId, cfg) {
+    if (!profId || !cfg) return;
+    try {
+      const sKey = scopeId(SOCIAL_STATE_KEY);
+      const raw = localStorage.getItem(sKey) || localStorage.getItem(SOCIAL_STATE_KEY);
+      if (!raw) return;
+      const soc = JSON.parse(raw);
+      if (!soc || !Array.isArray(soc.profiles)) return;
+      const target = soc.profiles.find((p) => p && p.id === profId);
+      if (!target) return;
+      if (!target.localEdits || typeof target.localEdits !== 'object') target.localEdits = {};
+      if (cfg.name) { target.displayName = cfg.name; target.localEdits.displayName = cfg.name; }
+      target.pronouns = cfg.pronouns || '';
+      target.localEdits.pronouns = target.pronouns;
+      target.bio = cfg.bio || '';
+      target.localEdits.bio = target.bio;
+      if (cfg.avatar !== undefined) { target.avatar = cfg.avatar || ''; target.localEdits.avatar = target.avatar; }
+      if (cfg.singletName !== undefined) { target.singletName = cfg.singletName || ''; target.localEdits.singletName = target.singletName; }
+      if (cfg.singletPronouns !== undefined) { target.singletPronouns = cfg.singletPronouns || ''; target.localEdits.singletPronouns = target.singletPronouns; }
+      if (cfg.singletBio !== undefined) { target.singletBio = cfg.singletBio || ''; target.localEdits.singletBio = target.singletBio; }
+      if (cfg.singletAvatar !== undefined) { target.singletAvatar = cfg.singletAvatar || ''; target.localEdits.singletAvatar = target.singletAvatar; }
+      target.updatedAt = Date.now();
+      const nextJson = JSON.stringify(soc);
+      if (localStorage.getItem(sKey)) localStorage.setItem(sKey, nextJson);
+      else localStorage.setItem(SOCIAL_STATE_KEY, nextJson);
+    } catch (_) {}
+  }
+
+  function bytesToB64u(bytes) {
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function b64uToBytes(str) {
+    const pad = str.length % 4 === 0 ? '' : '='.repeat(4 - (str.length % 4));
+    const bin = atob(str.replace(/-/g, '+').replace(/_/g, '/') + pad);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function generatePubSecret() {
+    const b = new Uint8Array(24);
+    crypto.getRandomValues(b);
+    return bytesToB64u(b);
+  }
+  async function derivePubCrypto(secret) {
+    if (!window.crypto || !window.crypto.subtle) throw new Error('HTTPS required');
+    const enc = new TextEncoder();
+    const th = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode('fl-pub-topic-v1:' + secret)));
+    let hex = '';
+    for (let i = 0; i < 16; i++) hex += th[i].toString(16).padStart(2, '0');
+    const km = await crypto.subtle.digest('SHA-256', enc.encode('fl-pub-aes-v1:' + secret));
+    const key = await crypto.subtle.importKey('raw', km, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+    return { topic: 'flp-' + hex, pubId: hex.slice(0, 16), key };
+  }
+  async function encryptCard(obj, key) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(obj))));
+    const packed = new Uint8Array(12 + ct.length);
+    packed.set(iv, 0);
+    packed.set(ct, 12);
+    return 'FLP1.' + bytesToB64u(packed);
+  }
+  async function decryptCard(text, key) {
+    const s = String(text || '').trim();
+    if (!s.startsWith('FLP1.')) return null;
+    const raw = b64uToBytes(s.slice(5));
+    if (raw.length < 28) return null;
+    const buf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: raw.slice(0, 12) }, key, raw.slice(12));
+    return JSON.parse(new TextDecoder().decode(buf));
+  }
+
+  function getOrCreateConfig(profile) {
+    if (!pubConfigs[profile.id] || typeof pubConfigs[profile.id] !== 'object') {
+      pubConfigs[profile.id] = {
+        enabled: false,
+        listInDirectory: false,
+        showFrontingBadge: false,
+        includeCareCard: false,
+        pubSecret: '',
+        name: profile.displayName || profile.handle || 'Profile',
+        handle: profile.handle || '@local',
+        pronouns: profile.pronouns || '',
+        accent: profile.accent || '#5865f2',
+        avatar: (profile.avatar && !String(profile.avatar).startsWith('data:')) ? profile.avatar : '',
+        statusBanner: '',
+        tags: '',
+        bio: profile.bio || '',
+        pinnedNote: '',
+        inviteUrl: '',
+        links: [],
+        updatedAt: 0
+      };
+    }
+    const cfg = pubConfigs[profile.id];
+    cfg.handle = profile.handle || cfg.handle || '@local';
+    cfg.accent = profile.accent || cfg.accent || '#5865f2';
+    if (!Array.isArray(cfg.links)) cfg.links = [];
+    return cfg;
+  }
+
+  let selectedProfileId = (() => { try { return new URLSearchParams(window.location.search).get('prof') || getProfiles().activeId; } catch (_) { return getProfiles().activeId; } })();
+  let mqttClient = null;
+  let mqttConnected = false;
+  const directoryEntries = new Map();
+  let activeViewerCard = null;
+  let pendingViewerSecret = '';
+  let viewerFetchTimer = null;
+  let blockedDirCards = (() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(scopeKey(BLOCKED_DIR_KEY)) || '[]');
+      return Array.isArray(raw) ? raw : [];
+    } catch (_) { return []; }
+  })();
+  let blockedDirUpdatedAt = (() => {
+    try { return Number(localStorage.getItem(scopeKey(BLOCKED_DIR_KEY + '_ts')) || '0') || 0; } catch (_) { return 0; }
+  })();
+  function saveBlockedDirCards(touchTs) {
+    if (touchTs) blockedDirUpdatedAt = Date.now();
+    try {
+      localStorage.setItem(scopeKey(BLOCKED_DIR_KEY), JSON.stringify(blockedDirCards.slice(0, 500)));
+      localStorage.setItem(scopeKey(BLOCKED_DIR_KEY + '_ts'), String(blockedDirUpdatedAt));
+    } catch (_) {}
+  }
+  const pubSyncClientId = 'flps-' + Math.random().toString(36).slice(2, 10);
+  let pubPrefsSyncTopic = '';
+  let pubPrefsSyncKey = null;
+  let pubPrefsReceivedThisSession = false;
+
+  async function derivePubPrefsSyncCrypto() {
+    const seed = getProfileAccountSeed();
+    if (!seed || !window.crypto || !window.crypto.subtle) return null;
+    const raw = new TextEncoder().encode('frontline-pub-prefs-sync-v1:' + seed);
+    const hash = await crypto.subtle.digest('SHA-256', raw);
+    const hex = Array.from(new Uint8Array(hash)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    const key = await crypto.subtle.importKey('raw', hash, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+    return { topic: 'fl-frontline-pub-prefs-v1/' + hex.slice(0, 24), key };
+  }
+
+  async function publishPubPrefsSync() {
+    if (!mqttClient || !mqttConnected) return false;
+    try {
+      if (!pubPrefsSyncTopic || !pubPrefsSyncKey) {
+        const d = await derivePubPrefsSyncCrypto();
+        if (!d) return false;
+        pubPrefsSyncTopic = d.topic;
+        pubPrefsSyncKey = d.key;
+      }
+      const payload = {
+        v: 1,
+        from: pubSyncClientId,
+        pubConfigs: pubConfigs || {},
+        blockedDirCards: Array.isArray(blockedDirCards) ? blockedDirCards.slice(0, 500) : [],
+        blockedUpdatedAt: blockedDirUpdatedAt || 0,
+        updatedAt: Date.now()
+      };
+      const cipher = await encryptCard(payload, pubPrefsSyncKey);
+      mqttClient.publish(pubPrefsSyncTopic + '/prefs', cipher, { qos: 0, retain: true });
+      return true;
+    } catch (_) { return false; }
+  }
+
+  async function mergeRemotePubPrefs(cipherStr) {
+    if (!cipherStr || !pubPrefsSyncKey) return;
+    try {
+      const remote = await decryptCard(cipherStr, pubPrefsSyncKey);
+      if (!remote || remote.from === pubSyncClientId) return;
+      pubPrefsReceivedThisSession = true;
+      let changed = false;
+      let localNewer = false;
+
+      const rConfigs = (remote.pubConfigs && typeof remote.pubConfigs === 'object') ? remote.pubConfigs : {};
+      Object.keys(rConfigs).forEach((pid) => {
+        const rc = rConfigs[pid];
+        if (!rc || typeof rc !== 'object') return;
+        const lc = pubConfigs[pid];
+        const rTs = Number(rc.updatedAt) || 0;
+        const lTs = lc ? (Number(lc.updatedAt) || 0) : -1;
+        if (!lc || rTs > lTs) {
+          pubConfigs[pid] = rc;
+          changed = true;
+        } else if (lTs > rTs) {
+          localNewer = true;
+        }
+      });
+      Object.keys(pubConfigs || {}).forEach((pid) => {
+        if (!rConfigs[pid] && pubConfigs[pid] && (pubConfigs[pid].updatedAt || pubConfigs[pid].enabled)) {
+          localNewer = true;
+        }
+      });
+
+      const rBlockedTs = Number(remote.blockedUpdatedAt) || 0;
+      if (Array.isArray(remote.blockedDirCards) && rBlockedTs > (blockedDirUpdatedAt || 0)) {
+        blockedDirCards = remote.blockedDirCards.slice(0, 500);
+        blockedDirUpdatedAt = rBlockedTs;
+        saveBlockedDirCards(false);
+        changed = true;
+      } else if ((blockedDirUpdatedAt || 0) > rBlockedTs) {
+        localNewer = true;
+      }
+
+      if (changed) {
+        savePubConfigs();
+        renderProfileList();
+        renderEditor();
+        renderDirectory();
+      }
+      if (localNewer) {
+        setTimeout(() => { publishPubPrefsSync(); }, 300);
+      }
+    } catch (_) {}
+  }
+  function isDirEntryBlocked(entry) {
+    if (!entry) return false;
+    const sec = String(entry.pubSecret || '').trim();
+    const pid = String(entry.pubId || '').trim();
+    const hLow = String(entry.handle || '').trim().toLowerCase();
+    return blockedDirCards.some((b) =>
+      (sec && b.pubSecret === sec) || (pid && b.pubId === pid) || (hLow && b.handleLow === hLow)
+    );
+  }
+  function blockDirEntry(entry) {
+    if (!entry) return;
+    const sec = String(entry.pubSecret || '').trim();
+    const pid = String(entry.pubId || '').trim();
+    const hLow = String(entry.handle || '').trim().toLowerCase();
+    if (!sec && !pid && !hLow) return;
+    if (!isDirEntryBlocked(entry)) {
+      blockedDirCards.unshift({
+        pubSecret: sec,
+        pubId: pid,
+        name: String(entry.name || entry.handle || 'Profile'),
+        handle: String(entry.handle || ''),
+        handleLow: hLow,
+        blockedAt: Date.now()
+      });
+      saveBlockedDirCards(true);
+      publishPubPrefsSync();
+    }
+  }
+  function unblockDirEntry(idx) {
+    if (idx < 0 || idx >= blockedDirCards.length) return;
+    blockedDirCards.splice(idx, 1);
+    saveBlockedDirCards(true);
+    publishPubPrefsSync();
+  }
+
+  function setConnUI(label, mode) {
+    const dot = document.getElementById('pub-conn-dot');
+    const txt = document.getElementById('pub-conn-text');
+    if (txt) txt.textContent = label;
+    if (dot) {
+      dot.className = 'w-2 h-2 rounded-full ' + (mode === 'online' ? 'bg-emerald-400' : mode === 'connecting' ? 'bg-amber-400 animate-pulse' : 'bg-slate-500');
+    }
+  }
+
+  function ensureMqttLibrary() {
+    if (typeof mqtt !== 'undefined') return Promise.resolve();
+    return new Promise((resolve) => {
+      const s = document.createElement('script');
+      s.src = 'https://unpkg.com/mqtt/dist/mqtt.min.js';
+      s.onload = () => resolve();
+      s.onerror = () => resolve();
+      document.head.appendChild(s);
+    });
+  }
+
+  function getRelayUrl() {
+    try {
+      const r = (localStorage.getItem(RELAY_BASE_KEY) || '').trim().replace(/\/+$/, '');
+      if (/^wss:\/\/\S+$/.test(r)) return r;
+    } catch (_) {}
+    return DEFAULT_RELAY;
+  }
+
+  function getEffectivePublicFields(cfg) {
+    if (!cfg) return { name: '', pronouns: '', bio: '', avatar: '', statusBanner: '', tags: '', pinnedNote: '' };
+    const useSinglet = isGatekeeperLocked() || !isPluralMode() || Boolean(cfg.useSingletBio);
+    if (!useSinglet) {
+      return { name: cfg.name || '', pronouns: cfg.pronouns || '', bio: cfg.bio || '', avatar: cfg.avatar || '', statusBanner: cfg.statusBanner || '', tags: cfg.tags || '', pinnedNote: cfg.pinnedNote || '' };
+    }
+    return {
+      name: String(cfg.singletName || '').trim() || cfg.name || '',
+      pronouns: String(cfg.singletPronouns || '').trim() || cfg.pronouns || '',
+      bio: String(cfg.singletBio || '').trim() || cfg.bio || '',
+      avatar: String(cfg.singletAvatar || '').trim() || cfg.avatar || '',
+      statusBanner: String(cfg.singletStatusBanner || '').trim() || cfg.statusBanner || '',
+      tags: String(cfg.singletTags || '').trim() || cfg.tags || '',
+      pinnedNote: String(cfg.singletPinnedNote || '').trim() || cfg.pinnedNote || ''
+    };
+  }
+  function getEffectivePublicBio(cfg) {
+    return getEffectivePublicFields(cfg).bio;
+  }
+  async function publishProfileToRelay(cfg) {
+    if (!mqttClient || !mqttConnected || !cfg || !cfg.pubSecret) return false;
+    try {
+      const d = await derivePubCrypto(cfg.pubSecret);
+      if (!cfg.enabled) {
+        mqttClient.publish(d.topic + '/card', '', { qos: 0, retain: true });
+        mqttClient.publish(DIRECTORY_TOPIC + '/' + d.pubId, '', { qos: 0, retain: true });
+        return true;
+      }
+      const plural = isPluralMode();
+      const fronters = plural ? getFronterSet() : new Set();
+      const isF = Boolean(plural && cfg.showFrontingBadge && !isGatekeeperLocked() && fronters.has(String(cfg.name || '').trim().toLowerCase()));
+      const effPub = getEffectivePublicFields(cfg);
+      const card = {
+        v: 1,
+        name: effPub.name,
+        handle: cfg.handle,
+        pronouns: effPub.pronouns || '',
+        accent: cfg.accent || '#5865f2',
+        avatar: safeUrl(effPub.avatar),
+        statusBanner: effPub.statusBanner || '',
+        tags: effPub.tags || '',
+        bio: effPub.bio,
+        theme: cfg.theme || 'slate',
+        myspace: cfg.myspace || {},
+        roster: (plural && cfg.showRoster) ? Object.values(pubConfigs || {}).filter((x) => x && x.enabled && x.pubSecret && x.pubSecret !== cfg.pubSecret).map((x) => ({ name: x.name, handle: x.handle, accent: x.accent, pubSecret: x.pubSecret })).slice(0, 12) : [],
+        pinnedNote: effPub.pinnedNote || '',
+        inviteUrl: safeUrl(cfg.inviteUrl),
+      includeCareCard: Boolean(cfg.includeCareCard),
+        isFronting: isF,
+        links: (cfg.links || []).filter((l) => l && l.label && safeUrl(l.url)).slice(0, 6),
+        updatedAt: Date.now()
+      };
+      const cipher = await encryptCard(card, d.key);
+      mqttClient.publish(d.topic + '/card', cipher, { qos: 0, retain: true });
+
+      if (cfg.listInDirectory) {
+        const dirObj = {
+          pubId: d.pubId,
+          pubSecret: cfg.pubSecret,
+          name: card.name,
+          handle: card.handle,
+          pronouns: card.pronouns,
+          accent: card.accent,
+          avatar: card.avatar,
+          statusBanner: card.statusBanner,
+          tags: card.tags,
+          bio: String(card.bio || '').slice(0, 160),
+          isFronting: card.isFronting,
+          updatedAt: card.updatedAt
+        };
+        mqttClient.publish(DIRECTORY_TOPIC + '/' + d.pubId, JSON.stringify(dirObj), { qos: 0, retain: true });
+      } else {
+        mqttClient.publish(DIRECTORY_TOPIC + '/' + d.pubId, '', { qos: 0, retain: true });
+      }
+      return true;
+    } catch (_) { return false; }
+  }
+
+  function resetViewerCardLoading(isRelayReady) {
+    if (viewerFetchTimer) { clearTimeout(viewerFetchTimer); viewerFetchTimer = null; }
+    document.getElementById('pub-viewer-source-pill').textContent = 'Public Card';
+    document.getElementById('pub-v-banner').style.backgroundColor = '#5865f2';
+    const av = document.getElementById('pub-v-avatar');
+    if (av) { av.style.backgroundColor = '#5865f2'; av.textContent = '?'; }
+    document.getElementById('pub-v-name').textContent = 'Fetching public profile...';
+    document.getElementById('pub-v-handle').textContent = '';
+    document.getElementById('pub-v-fronting')?.classList.add('hidden');
+    document.getElementById('pub-v-pronouns')?.classList.add('hidden');
+    document.getElementById('pub-v-status-wrap')?.classList.add('hidden');
+    document.getElementById('pub-v-bio').textContent = isRelayReady ? 'Waiting for encrypted card from relay...' : 'Connecting to encrypted relay...';
+    document.getElementById('pub-v-tags')?.classList.add('hidden');
+    document.getElementById('pub-v-pinned-wrap')?.classList.add('hidden');
+    document.getElementById('pub-v-links')?.classList.add('hidden');
+    document.getElementById('pub-v-roster-wrap')?.classList.add('hidden');
+    document.getElementById('pub-v-actions-extra')?.classList.add('hidden');
+    resetViewerCustomLook();
+    document.getElementById('pub-v-mood-stickers')?.classList.add('hidden');
+    document.getElementById('pub-v-currently-wrap')?.classList.add('hidden');
+    document.getElementById('pub-v-interests-wrap')?.classList.add('hidden');
+    document.getElementById('pub-v-song-wrap')?.classList.add('hidden');
+    document.getElementById('pub-v-guestbook-wrap')?.classList.add('hidden');
+    if (typeof stopDemoProfileAudio === 'function') stopDemoProfileAudio();
+  }
+
+  function armViewerTimeout(secret) {
+    if (viewerFetchTimer) clearTimeout(viewerFetchTimer);
+    viewerFetchTimer = setTimeout(() => {
+      if (pendingViewerSecret !== secret) return;
+      const dirHit = Array.from(directoryEntries.values()).find((x) => x && x.pubSecret === secret);
+      if (dirHit) {
+        renderViewerCard(dirHit, 'Directory Snapshot (Full card offline)');
+        return;
+      }
+      const ownHit = Object.values(pubConfigs || {}).find((c) => c && c.enabled && c.pubSecret === secret);
+      if (ownHit) {
+        renderViewerCard({ ...ownHit, bio: getEffectivePublicBio(ownHit) }, 'Local Profile (Re-publishing)');
+        publishProfileToRelay(ownHit);
+        return;
+      }
+      document.getElementById('pub-v-name').textContent = 'Card Not Found on Relay';
+      document.getElementById('pub-v-bio').textContent = 'No retained card was found on the relay for this link. It may have been unpublished, or the public broker cleared old retained data. Ask the owner to click Save & Publish Live.';
+    }, 5000);
+  }
+
+  async function fetchPublicProfileBySecret(secret) {
+    if (!secret || secret.length < 16) return;
+    if (isDemoMode) {
+      const demoOwn = Object.values(pubConfigs || {}).find((c) => c && c.pubSecret === secret);
+      if (demoOwn) {
+        pendingViewerSecret = secret;
+        renderViewerCard({ ...demoOwn, bio: getEffectivePublicBio(demoOwn) }, 'Demo Profile Preview');
+        return;
+      }
+      const demoDir = Array.from(directoryEntries.values()).find((x) => x && x.pubSecret === secret);
+      if (demoDir) {
+        pendingViewerSecret = secret;
+        renderViewerCard(demoDir, 'Demo Directory Profile');
+        return;
+      }
+    }
+    pendingViewerSecret = secret;
+    activeViewerCard = null;
+    switchTab('viewer');
+    resetViewerCardLoading(Boolean(mqttClient && mqttConnected));
+    if (!mqttClient || !mqttConnected) return;
+    try {
+      const d = await derivePubCrypto(secret);
+      armViewerTimeout(secret);
+      mqttClient.unsubscribe(d.topic + '/card', () => {
+        if (mqttClient && mqttConnected && pendingViewerSecret === secret) {
+          mqttClient.subscribe(d.topic + '/card', { qos: 0 });
+        }
+      });
+    } catch (_) {
+      document.getElementById('pub-v-name').textContent = 'HTTPS Required';
+      document.getElementById('pub-v-bio').textContent = 'Viewing encrypted #pub= links requires HTTPS.';
+    }
+  }
+
+  async function connectMqtt() {
+    if (isDemoMode) { setConnUI('Demo Mode (Local)', 'online'); return; }
+    await ensureMqttLibrary();
+    if (typeof mqtt === 'undefined') { setConnUI('Relay Unavailable', 'offline'); return; }
+    setConnUI('Connecting...', 'connecting');
+    const client = mqtt.connect(getRelayUrl(), {
+      clientId: 'flp-' + Math.random().toString(36).slice(2, 10),
+      clean: true, keepalive: 30, reconnectPeriod: 2000, connectTimeout: 6000
+    });
+    mqttClient = client;
+    client.on('connect', async () => {
+      mqttConnected = true;
+      setConnUI('Live Relay Ready', 'online');
+      client.subscribe(DIRECTORY_TOPIC + '/+', { qos: 0 });
+      derivePubPrefsSyncCrypto().then((sd) => {
+        if (!sd || mqttClient !== client || !mqttConnected) return;
+        pubPrefsSyncTopic = sd.topic;
+        pubPrefsSyncKey = sd.key;
+        client.subscribe(sd.topic + '/prefs', { qos: 0 });
+        setTimeout(() => {
+          if (!pubPrefsReceivedThisSession && mqttClient === client && mqttConnected) {
+            const hasLocal = Object.values(pubConfigs || {}).some((c) => c && (c.updatedAt || c.enabled)) || blockedDirCards.length > 0;
+            if (hasLocal) publishPubPrefsSync();
+          }
+        }, 2500);
+      }).catch(() => {});
+      if (pendingViewerSecret) {
+        document.getElementById('pub-v-bio').textContent = 'Waiting for encrypted card from relay...';
+        const d = await derivePubCrypto(pendingViewerSecret).catch(() => null);
+        if (d) {
+          armViewerTimeout(pendingViewerSecret);
+          client.subscribe(d.topic + '/card', { qos: 0 });
+        }
+      }
+    });
+    client.on('offline', () => { mqttConnected = false; setConnUI('Reconnecting...', 'connecting'); });
+    client.on('close', () => { mqttConnected = false; setConnUI('Offline', 'offline'); });
+    client.on('message', async (topic, payload) => {
+      const str = (payload ? payload.toString() : '').trim();
+      if (topic.startsWith(DIRECTORY_TOPIC + '/')) {
+        const pubId = topic.slice(DIRECTORY_TOPIC.length + 1);
+        if (!str) {
+          directoryEntries.delete(pubId);
+          renderDirectory();
+          return;
+        }
+        try {
+          const obj = JSON.parse(str);
+          if (obj && obj.pubSecret && obj.name) {
+            directoryEntries.set(pubId, obj);
+            renderDirectory();
+          }
+        } catch (_) {}
+        return;
+      }
+      if (pubPrefsSyncTopic && topic === pubPrefsSyncTopic + '/prefs') {
+        await mergeRemotePubPrefs(str);
+        return;
+      }
+      if (pendingViewerSecret && topic.endsWith('/card')) {
+        try {
+          const d = await derivePubCrypto(pendingViewerSecret);
+          if (topic === d.topic + '/card') {
+            if (!str) {
+              if (viewerFetchTimer) { clearTimeout(viewerFetchTimer); viewerFetchTimer = null; }
+              document.getElementById('pub-v-name').textContent = 'Profile Unpublished';
+              document.getElementById('pub-v-bio').textContent = 'This public profile is currently private or has been unpublished.';
+              return;
+            }
+            const card = await decryptCard(str, d.key);
+            if (card) renderViewerCard(card, 'Live #pub Profile');
+          }
+        } catch (_) {}
+      }
+    });
+  }
+
+  function switchTab(tab) {
+    const views = {
+      manage: document.getElementById('view-pub-manage'),
+      directory: document.getElementById('view-pub-directory'),
+      viewer: document.getElementById('view-pub-viewer')
+    };
+    const btns = {
+      manage: document.getElementById('tab-pub-manage'),
+      directory: document.getElementById('tab-pub-directory'),
+      viewer: document.getElementById('tab-pub-viewer')
+    };
+    Object.keys(views).forEach((k) => {
+      if (views[k]) views[k].classList.toggle('hidden', k !== tab);
+      if (btns[k]) {
+        if (k === tab) btns[k].className = 'tap-btn px-3 py-1.5 rounded-xl bg-[#5865f2] text-white text-xs font-semibold';
+        else btns[k].className = 'tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-200 text-xs font-semibold' + (k === 'viewer' && !activeViewerCard && !pendingViewerSecret ? ' hidden' : '');
+      }
+    });
+    if (tab === 'viewer') btns.viewer?.classList.remove('hidden');
+  }
+
+  function renderProfileList() {
+    const { list } = getProfiles();
+    if (!list.some((p) => p.id === selectedProfileId)) selectedProfileId = list[0].id;
+    document.getElementById('pub-prof-count').textContent = list.length + ' profile' + (list.length === 1 ? '' : 's');
+    const wrap = document.getElementById('pub-profile-list');
+    wrap.innerHTML = list.map((p) => {
+      const cfg = getOrCreateConfig(p);
+      const isSel = p.id === selectedProfileId;
+      const badge = cfg.enabled
+        ? (cfg.listInDirectory ? '<span class="px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-semibold">Directory</span>' : '<span class="px-1.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 text-[10px] font-semibold">Unlisted</span>')
+        : '<span class="px-1.5 py-0.5 rounded-full bg-[#1c202e] text-slate-500 text-[10px]">Private</span>';
+      return '<button type="button" data-pick-prof="' + esc(p.id) + '" class="w-full text-left flex items-center justify-between gap-2 p-2.5 rounded-xl border transition ' + (isSel ? 'bg-[#5865f2]/20 border-[#5865f2] text-slate-100' : 'bg-[#0d0f14] border-[#252a3a] text-slate-300 hover:border-slate-600') + '">'
+        + '<div class="flex items-center gap-2 min-w-0">'
+        + '<span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold text-white shrink-0" style="background:' + esc(p.accent || '#5865f2') + '">' + esc((p.displayName || '?').charAt(0).toUpperCase()) + '</span>'
+        + '<div class="min-w-0"><div class="text-xs font-bold truncate">' + esc(p.displayName || p.handle) + '</div><div class="text-[11px] text-slate-400 truncate">' + esc(p.handle || '') + '</div></div>'
+        + '</div>' + badge + '</button>';
+    }).join('');
+    wrap.querySelectorAll('[data-pick-prof]').forEach((b) => {
+      b.addEventListener('click', () => {
+        selectedProfileId = b.getAttribute('data-pick-prof');
+        renderProfileList();
+        renderEditor();
+      });
+    });
+  }
+
+  function renderEditorLinks(cfg) {
+    const listEl = document.getElementById('pub-ed-links-list');
+    if (!cfg.links.length) {
+      listEl.innerHTML = '<p class="text-[11px] text-slate-500">No external links added yet.</p>';
+      return;
+    }
+    listEl.innerHTML = cfg.links.map((l, idx) =>
+      '<div class="flex items-center gap-2">'
+      + '<input type="text" data-link-label="' + idx + '" value="' + esc(l.label || '') + '" placeholder="Label (e.g. ComicFury)" maxlength="30" class="w-1/3 rounded-lg bg-[#0d0f14] border border-[#252a3a] px-2.5 py-1.5 text-xs text-slate-100" />'
+      + '<input type="url" data-link-url="' + idx + '" value="' + esc(l.url || '') + '" placeholder="https://..." class="flex-1 rounded-lg bg-[#0d0f14] border border-[#252a3a] px-2.5 py-1.5 text-xs text-slate-100" />'
+      + '<button type="button" data-link-del="' + idx + '" class="px-2 py-1.5 rounded-lg bg-rose-950/50 text-rose-300 text-xs">✕</button>'
+      + '</div>'
+    ).join('');
+    listEl.querySelectorAll('[data-link-label]').forEach((inp) => {
+      inp.addEventListener('input', () => { cfg.links[Number(inp.dataset.linkLabel)].label = inp.value; });
+    });
+    listEl.querySelectorAll('[data-link-url]').forEach((inp) => {
+      inp.addEventListener('input', () => { cfg.links[Number(inp.dataset.linkUrl)].url = inp.value; });
+    });
+    listEl.querySelectorAll('[data-link-del]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        cfg.links.splice(Number(btn.dataset.linkDel), 1);
+        renderEditorLinks(cfg);
+      });
+    });
+  }
+
+  function renderEditor() {
+    const { list } = getProfiles();
+    const prof = list.find((p) => p.id === selectedProfileId) || list[0];
+    if (!prof) return;
+    const cfg = getOrCreateConfig(prof);
+    document.getElementById('pub-ed-title').textContent = cfg.name || prof.displayName;
+    document.getElementById('pub-ed-handle').textContent = cfg.handle || prof.handle;
+    const av = document.getElementById('pub-ed-avatar-preview');
+    av.style.backgroundColor = cfg.accent || '#5865f2';
+    av.innerHTML = safeUrl(cfg.avatar) ? '<img src="' + esc(safeUrl(cfg.avatar)) + '" alt="" class="w-full h-full object-cover" />' : esc((cfg.name || '?').charAt(0).toUpperCase());
+
+    document.getElementById('pub-ed-enabled').checked = Boolean(cfg.enabled);
+    document.getElementById('pub-ed-name').value = cfg.name || '';
+    document.getElementById('pub-ed-pronouns').value = cfg.pronouns || '';
+    document.getElementById('pub-ed-status').value = cfg.statusBanner || '';
+    document.getElementById('pub-ed-tags').value = cfg.tags || '';
+    document.getElementById('pub-ed-bio').value = cfg.bio || '';
+    const sbEl = document.getElementById('pub-ed-singlet-bio');
+    const sbChk = document.getElementById('pub-ed-use-singlet');
+    const sbWrap = document.getElementById('pub-ed-singlet-bio-wrap');
+    const snEl = document.getElementById('pub-ed-singlet-name');
+    const spEl = document.getElementById('pub-ed-singlet-pronouns');
+    const ssEl = document.getElementById('pub-ed-singlet-status');
+    const stEl = document.getElementById('pub-ed-singlet-tags');
+    const saEl = document.getElementById('pub-ed-singlet-avatar');
+    const spinEl = document.getElementById('pub-ed-singlet-pinned');
+    const sbVal = String(cfg.singletBio || '');
+    if (snEl) snEl.value = cfg.singletName || '';
+    if (spEl) spEl.value = cfg.singletPronouns || '';
+    if (sbEl) sbEl.value = sbVal;
+    if (ssEl) ssEl.value = cfg.singletStatusBanner || '';
+    if (stEl) stEl.value = cfg.singletTags || '';
+    if (saEl) saEl.value = cfg.singletAvatar || '';
+    if (spinEl) spinEl.value = cfg.singletPinnedNote || '';
+    if (sbChk) sbChk.checked = Boolean(cfg.useSingletBio);
+    const hasAnyPubSinglet = Boolean(sbVal.trim() || String(cfg.singletName || '').trim() || String(cfg.singletPronouns || '').trim() || String(cfg.singletStatusBanner || '').trim() || String(cfg.singletTags || '').trim() || String(cfg.singletAvatar || '').trim() || String(cfg.singletPinnedNote || '').trim());
+    if (sbWrap) sbWrap.classList.toggle('hidden', isGatekeeperLocked() || (!isPluralMode() && !hasAnyPubSinglet));
+    document.getElementById('pub-ed-pinned').value = cfg.pinnedNote || '';
+    if (document.getElementById('pub-ed-theme')) document.getElementById('pub-ed-theme').value = cfg.theme || 'slate';
+    const ms = cfg.myspace && typeof cfg.myspace === 'object' ? cfg.myspace : {};
+    if (document.getElementById('pub-ed-bg-pattern')) document.getElementById('pub-ed-bg-pattern').value = ms.bgPattern || 'none';
+    if (document.getElementById('pub-ed-border-style')) document.getElementById('pub-ed-border-style').value = ms.borderStyle || 'default';
+    if (document.getElementById('pub-ed-font-style')) document.getElementById('pub-ed-font-style').value = ms.fontStyle || 'sans';
+    if (document.getElementById('pub-ed-banner-url')) document.getElementById('pub-ed-banner-url').value = ms.bannerUrl || '';
+    if (document.getElementById('pub-ed-custom-bg-on')) document.getElementById('pub-ed-custom-bg-on').checked = Boolean(ms.customBg);
+    if (document.getElementById('pub-ed-custom-bg')) document.getElementById('pub-ed-custom-bg').value = ms.customBg || '#1c1f1c';
+    if (document.getElementById('pub-ed-custom-text-on')) document.getElementById('pub-ed-custom-text-on').checked = Boolean(ms.customText);
+    if (document.getElementById('pub-ed-custom-text')) document.getElementById('pub-ed-custom-text').value = ms.customText || '#eef1ee';
+    if (document.getElementById('pub-ed-mood')) document.getElementById('pub-ed-mood').value = ms.mood || '';
+    if (document.getElementById('pub-ed-stickers')) document.getElementById('pub-ed-stickers').value = ms.stickers || '';
+    if (document.getElementById('pub-ed-cur-listening')) document.getElementById('pub-ed-cur-listening').value = ms.curListening || '';
+    if (document.getElementById('pub-ed-cur-reading')) document.getElementById('pub-ed-cur-reading').value = ms.curReading || '';
+    if (document.getElementById('pub-ed-cur-making')) document.getElementById('pub-ed-cur-making').value = ms.curMaking || '';
+    if (document.getElementById('pub-ed-int-music')) document.getElementById('pub-ed-int-music').value = ms.intMusic || '';
+    if (document.getElementById('pub-ed-int-media')) document.getElementById('pub-ed-int-media').value = ms.intMedia || '';
+    if (document.getElementById('pub-ed-int-games')) document.getElementById('pub-ed-int-games').value = ms.intGames || '';
+    if (document.getElementById('pub-ed-int-comfort')) document.getElementById('pub-ed-int-comfort').value = ms.intComfort || '';
+    if (document.getElementById('pub-ed-song-title')) document.getElementById('pub-ed-song-title').value = ms.songTitle || '';
+    if (document.getElementById('pub-ed-song-artist')) document.getElementById('pub-ed-song-artist').value = ms.songArtist || '';
+    if (document.getElementById('pub-ed-song-url')) document.getElementById('pub-ed-song-url').value = ms.songUrl || '';
+    if (document.getElementById('pub-ed-guestbook-on')) document.getElementById('pub-ed-guestbook-on').checked = Boolean(ms.guestbookEnabled);
+    if (document.getElementById('pub-ed-guestbook-prompt')) document.getElementById('pub-ed-guestbook-prompt').value = ms.guestbookPrompt || '';
+    if (document.getElementById('pub-ed-custom-css')) document.getElementById('pub-ed-custom-css').value = ms.customCss || '';
+    if (document.getElementById('pub-ed-roster')) document.getElementById('pub-ed-roster').checked = Boolean(cfg.showRoster);
+    document.getElementById('pub-ed-invite').value = cfg.inviteUrl || '';
+    document.getElementById('pub-ed-avatar').value = cfg.avatar || '';
+    document.getElementById('pub-ed-directory').checked = Boolean(cfg.listInDirectory);
+    document.getElementById('pub-ed-fronting').checked = Boolean(cfg.showFrontingBadge);
+    document.getElementById('pub-ed-carecard').checked = Boolean(cfg.includeCareCard);
+    document.getElementById('pub-ed-fronting-wrap').classList.toggle('hidden', !isPluralMode());
+    document.getElementById('pub-ed-roster-wrap')?.classList.toggle('hidden', !isPluralMode());
+
+    const shareBox = document.getElementById('pub-share-box');
+    if (cfg.enabled && cfg.pubSecret) {
+      shareBox.classList.remove('hidden');
+      document.getElementById('pub-share-url').value = (window.__flGetPublicShareOrigin ? window.__flGetPublicShareOrigin() : window.location.origin) + window.location.pathname + '#pub=' + encodeURIComponent(cfg.pubSecret);
+    } else {
+      shareBox.classList.add('hidden');
+    }
+    renderEditorLinks(cfg);
+  }
+
+  let pubVisitorA11yOverride = false;
+  function isReducedMotionActive() {
+    try {
+      if (document.documentElement.classList.contains('fl-reduced-motion')) return true;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+    } catch (_) {}
+    return false;
+  }
+  function shouldStripCustomProfileLook() {
+    if (pubVisitorA11yOverride) return true;
+    try { return document.documentElement.classList.contains('fl-high-contrast'); } catch (_) { return false; }
+  }
+  let demoAudioCtx = null;
+  let demoAudioTimer = null;
+  let demoAudioPlaying = false;
+  function stopDemoProfileAudio() {
+    if (demoAudioTimer) { clearInterval(demoAudioTimer); demoAudioTimer = null; }
+    if (demoAudioCtx) { try { demoAudioCtx.close(); } catch (_) {} demoAudioCtx = null; }
+    demoAudioPlaying = false;
+    const btn = document.getElementById('btn-pub-v-demo-audio');
+    if (btn) btn.innerHTML = '&#9654; Play Calm Preview';
+    const aud = document.getElementById('pub-v-song-audio');
+    if (aud && !aud.paused) { try { aud.pause(); } catch (_) {} }
+  }
+  function toggleDemoProfileAudio(mode) {
+    if (demoAudioPlaying) { stopDemoProfileAudio(); return; }
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) { showToast('Audio preview not supported in this browser'); return; }
+    try {
+      demoAudioCtx = new AudioCtx();
+      demoAudioPlaying = true;
+      const btn = document.getElementById('btn-pub-v-demo-audio');
+      if (btn) btn.innerHTML = '&#9632; Stop Preview';
+      const chords = mode === 'ambient'
+        ? [[220, 277.18, 329.63], [196, 246.94, 293.66]]
+        : [[261.63, 329.63, 392.0], [293.66, 349.23, 440.0]];
+      let step = 0;
+      const playChord = () => {
+        if (!demoAudioCtx || !demoAudioPlaying) return;
+        const notes = chords[step % chords.length];
+        step++;
+        const now = demoAudioCtx.currentTime;
+        notes.forEach((freq) => {
+          const osc = demoAudioCtx.createOscillator();
+          const gain = demoAudioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.025, now + 0.35);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.9);
+          osc.connect(gain);
+          gain.connect(demoAudioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 2.0);
+        });
+      };
+      playChord();
+      demoAudioTimer = setInterval(playChord, 2100);
+    } catch (_) {
+      stopDemoProfileAudio();
+    }
+  }
+  const GUESTBOOK_KEY = 'frontline_pub_guestbook_v1';
+  const demoGuestbookMap = new Map();
+  function getGuestbookKeyForCard(card) {
+    return String((card && (card.pubSecret || card.pubId || card.handle)) || 'local');
+  }
+  function loadGuestbookEntries(card) {
+    const k = getGuestbookKeyForCard(card);
+    if (isDemoMode) {
+      if (!demoGuestbookMap.has(k)) {
+        const seed = Array.isArray(card && card.demoGuestbook) ? card.demoGuestbook.slice() : [];
+        demoGuestbookMap.set(k, seed);
+      }
+      return demoGuestbookMap.get(k);
+    }
+    try {
+      const all = JSON.parse(localStorage.getItem(scopeId(GUESTBOOK_KEY)) || localStorage.getItem(GUESTBOOK_KEY) || '{}') || {};
+      return Array.isArray(all[k]) ? all[k] : [];
+    } catch (_) { return []; }
+  }
+  function saveGuestbookEntries(card, entries) {
+    const k = getGuestbookKeyForCard(card);
+    const trimmed = Array.isArray(entries) ? entries.slice(-40) : [];
+    if (isDemoMode) {
+      demoGuestbookMap.set(k, trimmed);
+      return;
+    }
+    try {
+      const storeKey = scopeId(GUESTBOOK_KEY);
+      const all = JSON.parse(localStorage.getItem(storeKey) || localStorage.getItem(GUESTBOOK_KEY) || '{}') || {};
+      all[k] = trimmed;
+      localStorage.setItem(storeKey, JSON.stringify(all));
+    } catch (_) {}
+  }
+  function sanitizeAndScopeProfileCss(rawCss) {
+    let css = String(rawCss || '').slice(0, 2000);
+    if (!css.trim()) return '';
+    css = css.replace(/<\/?style[^>]*>/gi, '');
+    css = css.replace(/@import[^;]*;?/gi, '');
+    css = css.replace(/expression\s*\([^)]*\)/gi, '');
+    css = css.replace(/javascript\s*:/gi, '');
+    css = css.replace(/vbscript\s*:/gi, '');
+    css = css.replace(/behavior\s*:[^;]*(;|$)/gi, '');
+    css = css.replace(/position\s*:\s*fixed/gi, 'position: relative');
+    if (isReducedMotionActive()) {
+      css = css.replace(/(animation|transition)[^;]*(;|$)/gi, '');
+    }
+    const out = [];
+    const ruleRe = /([^{}]+)\{([^{}]*)\}/g;
+    let m;
+    while ((m = ruleRe.exec(css)) !== null) {
+      const selRaw = m[1].trim();
+      const bodyRaw = m[2].trim();
+      if (!selRaw || !bodyRaw || selRaw.startsWith('@')) continue;
+      const scopedSel = selRaw.split(',').map((s) => {
+        let p = s.trim();
+        if (!p) return '';
+        if (/^(html|body|:root|\*)$/i.test(p)) return '#pub-viewer-card.pub-custom-active';
+        p = p.replace(/#pub-viewer-card/gi, '').trim();
+        return '#pub-viewer-card.pub-custom-active ' + p;
+      }).filter(Boolean).join(', ');
+      if (scopedSel) out.push(scopedSel + ' { ' + bodyRaw + ' }');
+    }
+    return out.join('\n');
+  }
+  function getOrCreateCustomStyleEl() {
+    let el = document.getElementById('pub-v-custom-style');
+    if (!el) {
+      el = document.createElement('style');
+      el.id = 'pub-v-custom-style';
+      document.head.appendChild(el);
+    }
+    return el;
+  }
+  function resetViewerCustomLook() {
+    const vCardEl = document.getElementById('pub-viewer-card');
+    if (vCardEl) {
+      vCardEl.classList.remove('pub-custom-active');
+      vCardEl.style.backgroundImage = '';
+      vCardEl.style.backgroundSize = '';
+      vCardEl.style.backgroundColor = '';
+      vCardEl.style.color = '';
+      vCardEl.style.borderStyle = '';
+      vCardEl.style.borderWidth = '';
+      vCardEl.style.boxShadow = '';
+      vCardEl.style.fontFamily = '';
+    }
+    const bannerEl = document.getElementById('pub-v-banner');
+    if (bannerEl) {
+      bannerEl.style.backgroundImage = '';
+      bannerEl.style.backgroundSize = '';
+      bannerEl.style.backgroundPosition = '';
+    }
+    const stEl = document.getElementById('pub-v-custom-style');
+    if (stEl) stEl.textContent = '';
+  }
+  function syncA11yOverrideBtn() {
+    const btn = document.getElementById('btn-pub-v-a11y-override');
+    if (!btn) return;
+    const active = shouldStripCustomProfileLook();
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    btn.textContent = active ? 'Use My Accessibility Theme: On' : 'Use My Accessibility Theme: Off';
+    btn.className = active
+      ? 'tap-btn px-2.5 py-1 rounded-full bg-[#5865f2] border border-[#5865f2] text-[11px] font-semibold text-white'
+      : 'tap-btn px-2.5 py-1 rounded-full bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-[11px] font-semibold text-slate-300';
+  }
+
+    function renderViewerCard(card, sourceLabel) {
+    if (viewerFetchTimer) { clearTimeout(viewerFetchTimer); viewerFetchTimer = null; }
+    activeViewerCard = card;
+    switchTab('viewer');
+    document.getElementById('pub-viewer-source-pill').textContent = sourceLabel || 'Public Card';
+    resetViewerCustomLook();
+    syncA11yOverrideBtn();
+    const ms = card.myspace && typeof card.myspace === 'object' ? card.myspace : {};
+    const stripCustom = shouldStripCustomProfileLook();
+    const vCardEl = document.getElementById('pub-viewer-card');
+    if (vCardEl) {
+      const themeMap = { slate: '', indigo: 'linear-gradient(180deg, rgba(88,101,242,0.12), transparent)', forest: 'linear-gradient(180deg, rgba(16,185,129,0.12), transparent)', rose: 'linear-gradient(180deg, rgba(244,63,94,0.12), transparent)', amber: 'linear-gradient(180deg, rgba(245,158,11,0.12), transparent)' };
+      if (!stripCustom) {
+        vCardEl.classList.add('pub-custom-active');
+        const pat = ms.bgPattern || 'none';
+        if (pat === 'dots') {
+          vCardEl.style.backgroundImage = 'radial-gradient(rgba(255,255,255,0.1) 1.2px, transparent 1.2px)';
+          vCardEl.style.backgroundSize = '16px 16px';
+        } else if (pat === 'grid') {
+          vCardEl.style.backgroundImage = 'linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px)';
+          vCardEl.style.backgroundSize = '20px 20px';
+        } else if (pat === 'stripes') {
+          vCardEl.style.backgroundImage = 'repeating-linear-gradient(135deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 8px, transparent 8px, transparent 16px)';
+        } else if (pat === 'stars') {
+          vCardEl.style.backgroundImage = 'radial-gradient(rgba(255,248,210,0.22) 1px, transparent 1px), radial-gradient(rgba(180,210,255,0.15) 1.5px, transparent 1.5px)';
+          vCardEl.style.backgroundSize = '34px 34px';
+        } else if (pat === 'glow') {
+          vCardEl.style.backgroundImage = 'radial-gradient(circle at top right, rgba(169,203,180,0.18), transparent 55%), radial-gradient(circle at bottom left, rgba(138,154,196,0.15), transparent 55%)';
+        } else {
+          vCardEl.style.backgroundImage = themeMap[card.theme || 'slate'] || '';
+        }
+        if (ms.customBg && /^#[0-9a-f]{6}$/i.test(ms.customBg)) vCardEl.style.backgroundColor = ms.customBg;
+        if (ms.customText && /^#[0-9a-f]{6}$/i.test(ms.customText)) vCardEl.style.color = ms.customText;
+        const bStyle = ms.borderStyle || 'default';
+        if (bStyle === 'ink') {
+          vCardEl.style.borderWidth = '2px';
+          vCardEl.style.boxShadow = '5px 5px 0 rgba(0, 0, 0, 0.72)';
+        } else if (bStyle === 'dashed') {
+          vCardEl.style.borderStyle = 'dashed';
+          vCardEl.style.borderWidth = '2px';
+        } else if (bStyle === 'double') {
+          vCardEl.style.borderStyle = 'double';
+          vCardEl.style.borderWidth = '4px';
+        } else if (bStyle === 'glow') {
+          vCardEl.style.boxShadow = '0 0 24px rgba(144, 184, 158, 0.22)';
+        }
+        const fStyle = ms.fontStyle || 'sans';
+        if (fStyle === 'serif') vCardEl.style.fontFamily = 'Georgia, "Times New Roman", serif';
+        else if (fStyle === 'mono') vCardEl.style.fontFamily = 'ui-monospace, SFMono-Regular, Menlo, monospace';
+        else if (fStyle === 'rounded') vCardEl.style.fontFamily = '"Trebuchet MS", "Nunito", system-ui, sans-serif';
+        const scopedCss = sanitizeAndScopeProfileCss(ms.customCss || '');
+        if (scopedCss) getOrCreateCustomStyleEl().textContent = scopedCss;
+      } else {
+        vCardEl.style.backgroundImage = themeMap[card.theme || 'slate'] || '';
+      }
+    }
+    const rWrap = document.getElementById('pub-v-roster-wrap');
+    const rEl = document.getElementById('pub-v-roster');
+    if (rWrap && rEl) {
+      const rList = Array.isArray(card.roster) ? card.roster : [];
+      if (rList.length) {
+        rWrap.classList.remove('hidden');
+        rEl.innerHTML = rList.map((r) => '<a href="#pub=' + encodeURIComponent(r.pubSecret) + '" class="px-2.5 py-1 rounded-xl bg-[#0d0f14] hover:bg-[#1c202e] border border-[#252a3a] text-xs text-slate-200">' + esc(r.name) + ' <span class="text-slate-400">' + esc(r.handle) + '</span></a>').join('');
+      } else {
+        rWrap.classList.add('hidden');
+      }
+    }
+    document.getElementById('pub-v-banner').style.backgroundColor = card.accent || '#5865f2';
+    const bUrl = !stripCustom ? safeUrl(ms.bannerUrl || '') : '';
+    const vBannerEl = document.getElementById('pub-v-banner');
+    if (vBannerEl && bUrl) {
+      vBannerEl.style.backgroundImage = 'url("' + bUrl.replace(/"/g, '') + '")';
+      vBannerEl.style.backgroundSize = 'cover';
+      vBannerEl.style.backgroundPosition = 'center';
+    }
+    const av = document.getElementById('pub-v-avatar');
+    av.style.backgroundColor = card.accent || '#5865f2';
+    av.innerHTML = safeUrl(card.avatar) ? '<img src="' + esc(safeUrl(card.avatar)) + '" alt="" class="w-full h-full object-cover" />' : esc((card.name || '?').charAt(0).toUpperCase());
+    document.getElementById('pub-v-name').textContent = card.name || 'Profile';
+    document.getElementById('pub-v-handle').textContent = card.handle || '';
+    document.getElementById('pub-v-fronting').classList.toggle('hidden', !card.isFronting);
+
+    const pronEl = document.getElementById('pub-v-pronouns');
+    pronEl.textContent = card.pronouns || '';
+    pronEl.classList.toggle('hidden', !card.pronouns);
+
+    const stWrap = document.getElementById('pub-v-status-wrap');
+    stWrap.textContent = card.statusBanner ? ('' + card.statusBanner) : '';
+    stWrap.classList.toggle('hidden', !card.statusBanner);
+
+    document.getElementById('pub-v-bio').textContent = card.bio || 'No bio provided.';
+
+    const moodWrap = document.getElementById('pub-v-mood-stickers');
+    const moodEl = document.getElementById('pub-v-mood-pill');
+    const stickersEl = document.getElementById('pub-v-stickers');
+    const moodTxt = String(ms.mood || '').trim();
+    const stickersList = String(ms.stickers || '').split(',').map((s) => s.trim()).filter(Boolean).slice(0, 6);
+    if (moodWrap && moodEl && stickersEl) {
+      if (moodTxt || stickersList.length) {
+        moodWrap.classList.remove('hidden');
+        if (moodTxt) { moodEl.classList.remove('hidden'); moodEl.textContent = 'Mood: ' + moodTxt; }
+        else { moodEl.classList.add('hidden'); }
+        if (stickersList.length) {
+          stickersEl.classList.remove('hidden');
+          const noTilt = stripCustom || isReducedMotionActive();
+          stickersEl.innerHTML = stickersList.map((st, idx) => '<span class="px-2 py-0.5 rounded-md bg-[#1c202e] border border-[#252a3a] text-[10px] font-bold text-emerald-200 inline-block" style="' + (noTilt ? '' : ('transform:rotate(' + (idx % 2 === 0 ? '-1.5deg' : '1.5deg') + ');')) + '">' + esc(st) + '</span>').join('');
+        } else { stickersEl.classList.add('hidden'); }
+      } else {
+        moodWrap.classList.add('hidden');
+      }
+    }
+
+    const curWrap = document.getElementById('pub-v-currently-wrap');
+    if (curWrap) {
+      const curItems = [
+        ['Listening', ms.curListening],
+        ['Reading / Watching', ms.curReading],
+        ['Working On', ms.curMaking]
+      ].filter((pair) => String(pair[1] || '').trim());
+      if (curItems.length) {
+        curWrap.classList.remove('hidden');
+        curWrap.innerHTML = curItems.map((pair) => '<div class="rounded-xl bg-[#0d0f14]/80 border border-[#252a3a] px-3 py-2"><div class="text-[10px] font-bold uppercase tracking-wider text-indigo-300">' + esc(pair[0]) + '</div><div class="text-xs text-slate-200 truncate" title="' + esc(pair[1]) + '">' + esc(pair[1]) + '</div></div>').join('');
+      } else {
+        curWrap.classList.add('hidden');
+      }
+    }
+
+    const intWrap = document.getElementById('pub-v-interests-wrap');
+    const intGrid = document.getElementById('pub-v-interests-grid');
+    if (intWrap && intGrid) {
+      const intRows = [
+        ['Music', ms.intMusic],
+        ['Art & Media', ms.intMedia],
+        ['Games & Hobbies', ms.intGames],
+        ['Comfort Things', ms.intComfort]
+      ].filter((pair) => String(pair[1] || '').trim());
+      if (intRows.length) {
+        intWrap.classList.remove('hidden');
+        intGrid.innerHTML = intRows.map((pair) => '<div class="grid grid-cols-1 sm:grid-cols-3 gap-1 px-3 py-2"><div class="font-semibold text-slate-400">' + esc(pair[0]) + '</div><div class="sm:col-span-2 text-slate-200 break-words">' + esc(pair[1]) + '</div></div>').join('');
+      } else {
+        intWrap.classList.add('hidden');
+      }
+    }
+
+    const tagsEl = document.getElementById('pub-v-tags');
+    const tags = String(card.tags || '').split(',').map((t) => t.trim()).filter(Boolean).slice(0, 10);
+    if (tags.length) {
+      tagsEl.classList.remove('hidden');
+      tagsEl.innerHTML = tags.map((t) => '<span class="px-2 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-[11px] text-indigo-300">' + esc(t.startsWith('#') ? t : '#' + t) + '</span>').join('');
+    } else {
+      tagsEl.classList.add('hidden');
+    }
+
+    const pinWrap = document.getElementById('pub-v-pinned-wrap');
+    if (card.pinnedNote) {
+      pinWrap.classList.remove('hidden');
+      document.getElementById('pub-v-pinned').textContent = card.pinnedNote;
+    } else {
+      pinWrap.classList.add('hidden');
+    }
+
+    const linksEl = document.getElementById('pub-v-links');
+    const validLinks = (card.links || []).filter((l) => l && l.label && safeUrl(l.url));
+    if (validLinks.length) {
+      linksEl.classList.remove('hidden');
+      linksEl.innerHTML = validLinks.map((l) => '<a href="' + esc(safeUrl(l.url)) + '" target="_blank" rel="noopener noreferrer" class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200">' + esc(l.label) + '</a>').join('');
+    } else {
+      linksEl.classList.add('hidden');
+    }
+
+    // Profile Audio / Song (strictly opt-in, never auto-play)
+    const songWrap = document.getElementById('pub-v-song-wrap');
+    const songLabel = document.getElementById('pub-v-song-label');
+    const songAudio = document.getElementById('pub-v-song-audio');
+    const demoAudBtn = document.getElementById('btn-pub-v-demo-audio');
+    if (songWrap && songLabel && songAudio && demoAudBtn) {
+      const sTitle = String(ms.songTitle || '').trim();
+      const sArtist = String(ms.songArtist || '').trim();
+      const sUrlRaw = String(ms.songUrl || '').trim();
+      const isDemoAud = /^demo:\/\//i.test(sUrlRaw);
+      const sSafeUrl = isDemoAud ? '' : safeUrl(sUrlRaw);
+      if (sTitle || sArtist || sSafeUrl || isDemoAud) {
+        songWrap.classList.remove('hidden');
+        songLabel.textContent = (sTitle || 'Profile Track') + (sArtist ? ' by ' + sArtist : '');
+        if (isDemoAud) {
+          demoAudBtn.classList.remove('hidden');
+          demoAudBtn.dataset.demoAudioMode = sUrlRaw.replace(/^demo:\/\//i, '') || 'lofi';
+          songAudio.classList.add('hidden');
+          songAudio.removeAttribute('src');
+        } else if (sSafeUrl) {
+          demoAudBtn.classList.add('hidden');
+          songAudio.classList.remove('hidden');
+          songAudio.src = sSafeUrl;
+        } else {
+          demoAudBtn.classList.add('hidden');
+          songAudio.classList.add('hidden');
+        }
+      } else {
+        songWrap.classList.add('hidden');
+        stopDemoProfileAudio();
+      }
+    }
+
+    // Visitor Guestbook
+    const gbWrap = document.getElementById('pub-v-guestbook-wrap');
+    const gbPromptEl = document.getElementById('pub-v-gb-prompt');
+    const gbCountEl = document.getElementById('pub-v-gb-count');
+    const gbListEl = document.getElementById('pub-v-gb-list');
+    const gbNameInput = document.getElementById('pub-v-gb-name');
+    if (gbWrap && gbListEl) {
+      if (ms.guestbookEnabled) {
+        gbWrap.classList.remove('hidden');
+        if (gbPromptEl) gbPromptEl.textContent = String(ms.guestbookPrompt || '').trim() || 'Leave a friendly note or say hi!';
+        if (gbNameInput && !gbNameInput.value) {
+          const profs = getProfiles();
+          const curP = (profs && profs.list && profs.list[0]) ? profs.list[0] : null;
+          if (curP) gbNameInput.value = curP.displayName || curP.handle || '';
+        }
+        const entries = loadGuestbookEntries(card);
+        if (gbCountEl) gbCountEl.textContent = entries.length + (entries.length === 1 ? ' note' : ' notes');
+        if (!entries.length) {
+          gbListEl.innerHTML = '<p class="text-xs text-slate-400 italic">No guestbook notes yet. Be the first to sign!</p>';
+        } else {
+          gbListEl.innerHTML = entries.map((en, idx) =>
+            '<div class="rounded-lg bg-[#151822] border border-[#252a3a] px-3 py-2 flex items-start justify-between gap-2">'
+            + '<div class="min-w-0 space-y-0.5">'
+            + '<div class="text-[11px] font-bold text-indigo-300">' + esc(en.author || 'Visitor') + ' <span class="font-normal text-slate-500">· ' + esc(en.date || '') + '</span></div>'
+            + '<p class="text-xs text-slate-200 break-words">' + esc(en.message || '') + '</p>'
+            + '</div>'
+            + '<button type="button" data-gb-del="' + idx + '" class="tap-btn px-2 py-0.5 rounded bg-[#1c202e] hover:bg-rose-950/60 border border-[#252a3a] text-[10px] font-semibold text-slate-400 hover:text-rose-200 shrink-0" title="Remove note">Remove</button>'
+            + '</div>'
+          ).join('');
+          gbListEl.querySelectorAll('[data-gb-del]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const idx = Number(btn.getAttribute('data-gb-del'));
+              const cur = loadGuestbookEntries(card);
+              cur.splice(idx, 1);
+              saveGuestbookEntries(card, cur);
+              renderViewerCard(card, document.getElementById('pub-viewer-source-pill')?.textContent || 'Public Card');
+              showToast('Guestbook note removed');
+            });
+          });
+        }
+      } else {
+        gbWrap.classList.add('hidden');
+      }
+    }
+
+    const invBtn = document.getElementById('pub-v-invite-btn');
+    const ccBtn = document.getElementById('pub-v-carecard-btn');
+    const hasInv = Boolean(safeUrl(card.inviteUrl));
+    const hasCc = Boolean(card.includeCareCard);
+    invBtn.classList.toggle('hidden', !hasInv);
+    if (hasInv) invBtn.href = safeUrl(card.inviteUrl);
+    ccBtn.classList.toggle('hidden', !hasCc);
+    document.getElementById('pub-v-actions-extra').classList.toggle('hidden', !hasInv && !hasCc);
+    const hideBtn = document.getElementById('btn-pub-v-hide-card');
+    if (hideBtn) {
+      const isOwnCard = Object.values(pubConfigs || {}).some((c) => c && c.pubSecret && c.pubSecret === pendingViewerSecret);
+      hideBtn.classList.toggle('hidden', !pendingViewerSecret || isOwnCard);
+    }
+  }
+
+  function renderDirectory() {
+    const grid = document.getElementById('pub-dir-grid');
+    if (!grid) return;
+    const hiddenBtn = document.getElementById('btn-pub-dir-hidden-toggle');
+    const hiddenCnt = document.getElementById('pub-dir-hidden-count');
+    const hiddenDrawer = document.getElementById('pub-dir-hidden-drawer');
+    const hiddenList = document.getElementById('pub-dir-hidden-list');
+    if (hiddenCnt) hiddenCnt.textContent = String(blockedDirCards.length);
+    if (hiddenBtn) hiddenBtn.classList.toggle('hidden', blockedDirCards.length === 0);
+    if (hiddenDrawer && blockedDirCards.length === 0) hiddenDrawer.classList.add('hidden');
+    if (hiddenList) {
+      hiddenList.innerHTML = blockedDirCards.map((b, idx) =>
+        '<div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#151822] border border-[#252a3a] text-xs">'
+        + '<span class="truncate text-slate-200"><strong>' + esc(b.name || 'Profile') + '</strong>' + (b.handle ? ' <span class="text-slate-400">' + esc(b.handle) + '</span>' : '') + '</span>'
+        + '<button type="button" data-unhide-dir-idx="' + idx + '" class="shrink-0 px-2 py-0.5 rounded bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-[11px] font-semibold text-emerald-300">Unhide</button>'
+        + '</div>'
+      ).join('');
+      hiddenList.querySelectorAll('[data-unhide-dir-idx]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          unblockDirEntry(Number(btn.getAttribute('data-unhide-dir-idx')));
+          renderDirectory();
+          showToast('Card unhidden');
+        });
+      });
+    }
+    const q = (document.getElementById('pub-dir-search')?.value || '').trim().toLowerCase();
+    const list = Array.from(directoryEntries.values())
+      .filter((e) => !isDirEntryBlocked(e))
+      .filter((e) => !q || String(e.name + ' ' + e.handle + ' ' + e.tags + ' ' + e.bio).toLowerCase().includes(q))
+      .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    if (!list.length) {
+      grid.innerHTML = '<p class="text-xs text-slate-400 col-span-full py-6 text-center">No public profiles listed yet - or none match your search.</p>';
+      return;
+    }
+    grid.innerHTML = list.map((e) =>
+      '<div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 flex flex-col justify-between gap-3">'
+      + '<div class="space-y-2">'
+      + '<div class="flex items-center gap-2.5">'
+      + '<div class="w-10 h-10 rounded-xl flex items-center justify-center text-sm font-bold text-white overflow-hidden shrink-0" style="background:' + esc(e.accent || '#5865f2') + '">' + (safeUrl(e.avatar) ? '<img src="' + esc(safeUrl(e.avatar)) + '" alt="" class="w-full h-full object-cover" />' : esc((e.name || '?').charAt(0).toUpperCase())) + '</div>'
+      + '<div class="min-w-0 flex-1"><div class="flex items-center gap-1.5"><span class="text-sm font-bold text-slate-100 truncate">' + esc(e.name) + '</span>' + (e.isFronting ? '<span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0" title="Currently Fronting"></span>' : '') + '</div>'
+      + '<div class="text-[11px] text-slate-400 truncate">' + esc(e.handle) + (e.pronouns ? ' &middot; ' + esc(e.pronouns) : '') + '</div></div></div>'
+      + (e.statusBanner ? '<div class="text-[11px] text-indigo-300 truncate">' + esc(e.statusBanner) + '</div>' : '')
+      + '<p class="text-xs text-slate-300 line-clamp-3">' + esc(e.bio || 'No bio provided.') + '</p>'
+      + '</div>'
+      + '<div class="flex items-center gap-1.5">'
+      + '<button type="button" data-open-pub="' + esc(e.pubSecret) + '" class="tap-btn flex-1 py-1.5 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-indigo-300">Open Public Profile &rarr;</button>'
+      + '<button type="button" data-hide-pub="' + esc(e.pubSecret) + '" class="tap-btn px-2.5 py-1.5 rounded-lg bg-[#1c202e] hover:bg-rose-950/60 border border-[#252a3a] hover:border-rose-500/40 text-xs font-semibold text-slate-400 hover:text-rose-200" title="Hide this card from your Public Directory">Hide</button>'
+      + '</div>'
+      + '</div>'
+    ).join('');
+    grid.querySelectorAll('[data-open-pub]').forEach((btn) => {
+      btn.addEventListener('click', () => fetchPublicProfileBySecret(btn.getAttribute('data-open-pub')));
+    });
+    grid.querySelectorAll('[data-hide-pub]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const sec = btn.getAttribute('data-hide-pub');
+        const entry = Array.from(directoryEntries.values()).find((x) => x && x.pubSecret === sec) || { pubSecret: sec };
+        blockDirEntry(entry);
+        renderDirectory();
+        showToast('Card hidden from your directory');
+      });
+    });
+  }
+
+  // ==================== EVENT WIRING ====================
+  document.getElementById('tab-pub-manage')?.addEventListener('click', () => switchTab('manage'));
+  document.getElementById('tab-pub-directory')?.addEventListener('click', () => { switchTab('directory'); renderDirectory(); });
+  document.getElementById('tab-pub-viewer')?.addEventListener('click', () => switchTab('viewer'));
+  window.addEventListener('fl-suite-mode-changed', () => { renderEditor(); });
+  document.getElementById('btn-pub-viewer-back')?.addEventListener('click', () => switchTab('manage'));
+  document.getElementById('pub-dir-search')?.addEventListener('input', renderDirectory);
+  document.getElementById('btn-pub-dir-hidden-toggle')?.addEventListener('click', () => {
+    document.getElementById('pub-dir-hidden-drawer')?.classList.toggle('hidden');
+  });
+  document.getElementById('btn-pub-dir-unhide-all')?.addEventListener('click', () => {
+    blockedDirCards = [];
+    saveBlockedDirCards(true);
+    publishPubPrefsSync();
+    renderDirectory();
+    showToast('All hidden cards restored');
+  });
+  document.getElementById('btn-pub-v-hide-card')?.addEventListener('click', () => {
+    if (!pendingViewerSecret) return;
+    const entry = Array.from(directoryEntries.values()).find((x) => x && x.pubSecret === pendingViewerSecret) || {
+      pubSecret: pendingViewerSecret,
+      name: (activeViewerCard && activeViewerCard.name) || 'Profile',
+      handle: (activeViewerCard && activeViewerCard.handle) || ''
+    };
+    blockDirEntry(entry);
+    switchTab('directory');
+    renderDirectory();
+    showToast('Card hidden from your directory');
+  });
+  document.getElementById('btn-pub-dir-refresh')?.addEventListener('click', () => {
+    if (mqttClient && mqttConnected) {
+      mqttClient.unsubscribe(DIRECTORY_TOPIC + '/+', () => mqttClient.subscribe(DIRECTORY_TOPIC + '/+'));
+    }
+    showToast('Refreshing directory...');
+  });
+
+  document.getElementById('btn-pub-add-link')?.addEventListener('click', () => {
+    const { list } = getProfiles();
+    const prof = list.find((p) => p.id === selectedProfileId) || list[0];
+    const cfg = getOrCreateConfig(prof);
+    if (cfg.links.length >= 6) return showToast('Up to 6 links per profile');
+    cfg.links.push({ label: '', url: '' });
+    renderEditorLinks(cfg);
+  });
+
+  document.getElementById('btn-pub-sync-social')?.addEventListener('click', () => {
+    const { list } = getProfiles();
+    const prof = list.find((p) => p.id === selectedProfileId) || list[0];
+    const cfg = getOrCreateConfig(prof);
+    cfg.name = prof.displayName || prof.handle;
+    cfg.handle = prof.handle || '@local';
+    cfg.pronouns = prof.pronouns || '';
+    cfg.bio = prof.bio || '';
+    if (prof.singletName !== undefined) cfg.singletName = prof.singletName || '';
+    if (prof.singletPronouns !== undefined) cfg.singletPronouns = prof.singletPronouns || '';
+    if (prof.singletBio !== undefined) cfg.singletBio = prof.singletBio || '';
+    if (prof.singletAvatar !== undefined && !String(prof.singletAvatar).startsWith('data:')) cfg.singletAvatar = prof.singletAvatar || '';
+    cfg.accent = prof.accent || '#5865f2';
+    if (prof.avatar && !String(prof.avatar).startsWith('data:')) cfg.avatar = prof.avatar;
+    savePubConfigs();
+    publishPubPrefsSync();
+    renderEditor();
+    showToast('Pulled latest details from Frontline Social');
+  });
+
+  document.getElementById('btn-pub-save')?.addEventListener('click', async () => {
+    const { list } = getProfiles();
+    const prof = list.find((p) => p.id === selectedProfileId) || list[0];
+    const cfg = getOrCreateConfig(prof);
+    cfg.enabled = Boolean(document.getElementById('pub-ed-enabled').checked);
+    cfg.name = (document.getElementById('pub-ed-name').value || '').trim() || prof.displayName || 'Profile';
+    cfg.pronouns = (document.getElementById('pub-ed-pronouns').value || '').trim();
+    cfg.statusBanner = (document.getElementById('pub-ed-status').value || '').trim();
+    cfg.tags = (document.getElementById('pub-ed-tags').value || '').trim();
+    cfg.bio = (document.getElementById('pub-ed-bio').value || '').trim();
+    const snSaveEl = document.getElementById('pub-ed-singlet-name');
+    if (snSaveEl) cfg.singletName = snSaveEl.value.trim();
+    const spSaveEl = document.getElementById('pub-ed-singlet-pronouns');
+    if (spSaveEl) cfg.singletPronouns = spSaveEl.value.trim();
+    const sbSaveEl = document.getElementById('pub-ed-singlet-bio');
+    if (sbSaveEl) cfg.singletBio = sbSaveEl.value.trim();
+    const ssSaveEl = document.getElementById('pub-ed-singlet-status');
+    if (ssSaveEl) cfg.singletStatusBanner = ssSaveEl.value.trim();
+    const stSaveEl = document.getElementById('pub-ed-singlet-tags');
+    if (stSaveEl) cfg.singletTags = stSaveEl.value.trim();
+    const saSaveEl = document.getElementById('pub-ed-singlet-avatar');
+    if (saSaveEl) cfg.singletAvatar = saSaveEl.value.trim();
+    const spinSaveEl = document.getElementById('pub-ed-singlet-pinned');
+    if (spinSaveEl) cfg.singletPinnedNote = spinSaveEl.value.trim();
+    const sbSaveChk = document.getElementById('pub-ed-use-singlet');
+    if (sbSaveChk) cfg.useSingletBio = Boolean(sbSaveChk.checked);
+    cfg.pinnedNote = (document.getElementById('pub-ed-pinned').value || '').trim();
+    cfg.theme = document.getElementById('pub-ed-theme')?.value || 'slate';
+    cfg.myspace = {
+      bgPattern: document.getElementById('pub-ed-bg-pattern')?.value || 'none',
+      borderStyle: document.getElementById('pub-ed-border-style')?.value || 'default',
+      fontStyle: document.getElementById('pub-ed-font-style')?.value || 'sans',
+      bannerUrl: (document.getElementById('pub-ed-banner-url')?.value || '').trim(),
+      customBg: document.getElementById('pub-ed-custom-bg-on')?.checked ? (document.getElementById('pub-ed-custom-bg')?.value || '') : '',
+      customText: document.getElementById('pub-ed-custom-text-on')?.checked ? (document.getElementById('pub-ed-custom-text')?.value || '') : '',
+      mood: (document.getElementById('pub-ed-mood')?.value || '').trim(),
+      stickers: (document.getElementById('pub-ed-stickers')?.value || '').trim(),
+      curListening: (document.getElementById('pub-ed-cur-listening')?.value || '').trim(),
+      curReading: (document.getElementById('pub-ed-cur-reading')?.value || '').trim(),
+      curMaking: (document.getElementById('pub-ed-cur-making')?.value || '').trim(),
+      intMusic: (document.getElementById('pub-ed-int-music')?.value || '').trim(),
+      intMedia: (document.getElementById('pub-ed-int-media')?.value || '').trim(),
+      intGames: (document.getElementById('pub-ed-int-games')?.value || '').trim(),
+      intComfort: (document.getElementById('pub-ed-int-comfort')?.value || '').trim(),
+      songTitle: (document.getElementById('pub-ed-song-title')?.value || '').trim(),
+      songArtist: (document.getElementById('pub-ed-song-artist')?.value || '').trim(),
+      songUrl: (document.getElementById('pub-ed-song-url')?.value || '').trim(),
+      guestbookEnabled: Boolean(document.getElementById('pub-ed-guestbook-on')?.checked),
+      guestbookPrompt: (document.getElementById('pub-ed-guestbook-prompt')?.value || '').trim(),
+      customCss: (document.getElementById('pub-ed-custom-css')?.value || '').slice(0, 2000)
+    };
+    cfg.showRoster = Boolean(document.getElementById('pub-ed-roster')?.checked);
+    cfg.inviteUrl = (document.getElementById('pub-ed-invite').value || '').trim();
+    cfg.avatar = (document.getElementById('pub-ed-avatar').value || '').trim();
+    cfg.listInDirectory = Boolean(document.getElementById('pub-ed-directory').checked);
+    cfg.showFrontingBadge = Boolean(document.getElementById('pub-ed-fronting').checked);
+    cfg.includeCareCard = Boolean(document.getElementById('pub-ed-carecard').checked);
+    if (cfg.enabled && !cfg.pubSecret) cfg.pubSecret = generatePubSecret();
+    cfg.updatedAt = Date.now();
+    savePubConfigs();
+    syncPubEditsToSocialProfile(prof.id, cfg);
+    renderProfileList();
+    renderEditor();
+    if (isDemoMode) {
+      showToast('Demo edits updated! Click Preview to see your customized card.');
+      return;
+    }
+    publishPubPrefsSync();
+    const ok = await publishProfileToRelay(cfg);
+    if (!cfg.enabled) showToast('Profile set to private & unpublished');
+    else showToast(ok ? 'Public profile saved & published live!' : 'Saved locally (will publish when relay connects)');
+  });
+
+  document.getElementById('btn-pub-v-a11y-override')?.addEventListener('click', () => {
+    pubVisitorA11yOverride = !pubVisitorA11yOverride;
+    if (activeViewerCard) renderViewerCard(activeViewerCard, document.getElementById('pub-viewer-source-pill')?.textContent || 'Public Card');
+  });
+  document.getElementById('btn-pub-v-demo-audio')?.addEventListener('click', (e) => {
+    const mode = e.currentTarget?.dataset?.demoAudioMode || 'lofi';
+    toggleDemoProfileAudio(mode);
+  });
+  document.getElementById('btn-pub-v-gb-sign')?.addEventListener('click', () => {
+    if (!activeViewerCard) return;
+    const nameEl = document.getElementById('pub-v-gb-name');
+    const msgEl = document.getElementById('pub-v-gb-msg');
+    const msg = (msgEl?.value || '').trim();
+    if (!msg) return showToast('Write a short note first');
+    const author = (nameEl?.value || '').trim() || 'Visitor';
+    const cur = loadGuestbookEntries(activeViewerCard);
+    cur.push({ author, message: msg, date: 'Just now' });
+    saveGuestbookEntries(activeViewerCard, cur);
+    if (msgEl) msgEl.value = '';
+    renderViewerCard(activeViewerCard, document.getElementById('pub-viewer-source-pill')?.textContent || 'Public Card');
+    showToast('Signed guestbook!');
+  });
+  try {
+    const a11yObs = new MutationObserver(() => {
+      if (activeViewerCard && !document.getElementById('view-pub-viewer')?.classList.contains('hidden')) {
+        renderViewerCard(activeViewerCard, document.getElementById('pub-viewer-source-pill')?.textContent || 'Public Card');
+      }
+    });
+    a11yObs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  } catch (_) {}
+
+  document.getElementById('btn-pub-copy-link')?.addEventListener('click', async () => {
+    const url = document.getElementById('pub-share-url')?.value || '';
+    if (!url) return;
+    try { await navigator.clipboard.writeText(url); showToast('Copied public #pub link!'); } catch (_) { showToast('Copy the link from the box'); }
+  });
+
+  document.getElementById('btn-pub-qr-link')?.addEventListener('click', () => {
+    const url = document.getElementById('pub-share-url')?.value || '';
+    if (!url || !window.FrontlineQR) return;
+    window.FrontlineQR.show({
+      title: 'Public Profile QR',
+      subtitle: 'Scan to view this Frontline Public Profile.',
+      badge: 'Public Profile',
+      value: url,
+      filename: 'frontline-public-profile-qr.png'
+    });
+  });
+
+  document.getElementById('btn-pub-copy-snapshot')?.addEventListener('click', async () => {
+    const { list } = getProfiles();
+    const prof = list.find((p) => p.id === selectedProfileId) || list[0];
+    const cfg = getOrCreateConfig(prof);
+    const snap = {
+      name: cfg.name, handle: cfg.handle, pronouns: cfg.pronouns, accent: cfg.accent,
+      avatar: safeUrl(cfg.avatar), statusBanner: cfg.statusBanner, tags: cfg.tags,
+      bio: getEffectivePublicBio(cfg), pinnedNote: cfg.pinnedNote, inviteUrl: safeUrl(cfg.inviteUrl),
+      includeCareCard: Boolean(cfg.includeCareCard),
+      links: (cfg.links || []).filter((l) => l && l.label && safeUrl(l.url)).slice(0, 6)
+    };
+    const encoded = bytesToB64u(new TextEncoder().encode(JSON.stringify(snap)));
+    const url = (window.__flGetPublicShareOrigin ? window.__flGetPublicShareOrigin() : window.location.origin) + window.location.pathname + '#card=' + encoded;
+    try { await navigator.clipboard.writeText(url); showToast('Copied offline #card snapshot link!'); } catch (_) { showToast('Could not copy'); }
+  });
+
+  document.getElementById('btn-pub-preview')?.addEventListener('click', () => {
+    const { list } = getProfiles();
+    const prof = list.find((p) => p.id === selectedProfileId) || list[0];
+    const cfg = getOrCreateConfig(prof);
+    const fronters = getFronterSet();
+    const isF = Boolean(cfg.showFrontingBadge && !isGatekeeperLocked() && fronters.has(String(cfg.name || '').trim().toLowerCase()));
+    renderViewerCard({ ...cfg, bio: getEffectivePublicBio(cfg), isFronting: isF }, 'Preview');
+  });
+
+  document.getElementById('btn-pub-v-copy-handle')?.addEventListener('click', async () => {
+    if (!activeViewerCard || !activeViewerCard.handle) return;
+    try { await navigator.clipboard.writeText(activeViewerCard.handle); showToast('Copied ' + activeViewerCard.handle); } catch (_) {}
+  });
+
+  document.getElementById('btn-pub-v-add-friend')?.addEventListener('click', () => {
+    if (!activeViewerCard || !activeViewerCard.handle) return;
+    try {
+      const key = scopeId(SOCIAL_STATE_KEY);
+      const raw = localStorage.getItem(key) || localStorage.getItem(SOCIAL_STATE_KEY);
+      const s = raw ? JSON.parse(raw) : {};
+      if (!Array.isArray(s.friends)) s.friends = [];
+      const hLow = activeViewerCard.handle.trim().toLowerCase();
+      if (s.friends.some((f) => String(f.handle || '').trim().toLowerCase() === hLow)) {
+        return showToast(activeViewerCard.handle + ' is already in your Social friends');
+      }
+      s.friends.push({
+        id: 'f-' + Date.now(),
+        displayName: activeViewerCard.name || activeViewerCard.handle,
+        handle: activeViewerCard.handle,
+        muted: false,
+        addedAt: Date.now(),
+        updatedAt: Date.now()
+      });
+      localStorage.setItem(key, JSON.stringify(s));
+      showToast('Added ' + activeViewerCard.handle + ' to Social Friends!');
+    } catch (_) {
+      showToast('Open Frontline Social first to add friends');
+    }
+  });
+
+  // ==================== INIT & HASH ROUTING ====================
+  const params = new URLSearchParams(window.location.search);
+  const editId = params.get('edit');
+  if (editId) selectedProfileId = editId;
+
+  function updateDemoModeUI() {
+    const banner = document.getElementById('pub-demo-banner');
+    const btn = document.getElementById('btn-pub-demo-toggle');
+    if (banner) { banner.classList.toggle('hidden', !isDemoMode); banner.classList.toggle('flex', isDemoMode); }
+    if (btn) btn.textContent = isDemoMode ? 'Exit Demo' : 'Demo Mode';
+  }
+  function enterDemoMode(silent) {
+    if (!isDemoMode) {
+      preDemoConfigs = JSON.parse(JSON.stringify(pubConfigs || {}));
+      preDemoDirectory = Array.from(directoryEntries.entries());
+    }
+    if (mqttClient) { try { mqttClient.end(true); } catch (_) {} mqttClient = null; mqttConnected = false; }
+    demoGuestbookMap.clear();
+    isDemoMode = true;
+    const now = Date.now();
+    pubConfigs = {
+      jordan: {
+        id: 'jordan',
+        enabled: true,
+        listInDirectory: true,
+        pubSecret: 'demo-pub-jordan-card-00',
+        name: 'Jordan',
+        handle: '@jordan-demo',
+        accent: '#5e806a',
+        theme: 'forest',
+        statusBanner: 'Open to study mutuals & privacy-first tools',
+        bio: 'Public Profiles are opt-in and private by default. Publishing one profile never reveals your other profiles or private circles.\n\nTry tweaking the Profile Studio controls below and clicking Preview!',
+        pronouns: 'she/they',
+        tags: 'college, privacy, everyday-mode, cozy',
+        pinnedNote: 'Share this card via #pub= link or QR code, no sign-up required.',
+        links: [
+          { label: 'Frontline Social', url: 'https://frontline.example/#social' },
+          { label: 'Study Zine', url: 'https://frontline.example/#zine' }
+        ],
+        myspace: {
+          bgPattern: 'dots',
+          borderStyle: 'ink',
+          fontStyle: 'serif',
+          bannerUrl: '',
+          customBg: '',
+          customText: '',
+          mood: '🌿 Cozy & Focused',
+          stickers: '✨ Night Owl, 📚 Study Mode, ☕ Iced Coffee, 🔒 Zero-Server',
+          curListening: 'Rainy Lo-Fi Beats',
+          curReading: 'Indie Webcomics',
+          curMaking: 'Semester notes & sketchbook',
+          intMusic: 'Ambient, acoustic folk, video game OSTs',
+          intMedia: 'Cozy mysteries, indie animation, webcomics',
+          intGames: 'Stardew Valley, Hollow Knight, Picross',
+          intComfort: 'Warm tea, soft blankets, quiet mornings',
+          songTitle: 'Rainy Desk Chords (Demo)',
+          songArtist: 'Jordan Study Loop',
+          songUrl: 'demo://lofi',
+          guestbookEnabled: true,
+          guestbookPrompt: 'Leave a cozy study note or test the accessibility override!',
+          customCss: '.pub-v-bio { letter-spacing: 0.01em; }'
+        },
+        demoGuestbook: [
+          { author: 'Sam Chen (@sam-demo)', message: 'Love the serif font + dot grid combo! Very zine-like.', date: '2h ago' },
+          { author: 'Maya Patel (@maya-demo)', message: 'Stopping by between flashcards. Good luck on your project!', date: 'Yesterday' }
+        ],
+        updatedAt: now - 3600000
+      }
+    };
+    selectedProfileId = 'jordan';
+    directoryEntries.clear();
+    [
+      {
+        pubId: 'demo-alex-01',
+        pubSecret: 'demo-pub-alex-card-01',
+        name: 'Alex Rivera',
+        handle: '@alex-demo',
+        pronouns: 'he/they',
+        accent: '#34d399',
+        theme: 'forest',
+        statusBanner: 'Building static web tools',
+        bio: 'Using Frontline Social + Messenger for zero-tracking group chats. Every profile card can have its own layout, font, and custom CSS.',
+        tags: 'webdev, privacy, keycaps',
+        pinnedNote: 'Always down to talk about static HTML, local-first apps, and mechanical keyboards.',
+        links: [{ label: 'Tool Notes', url: 'https://frontline.example/#tools' }],
+        myspace: {
+          bgPattern: 'grid',
+          borderStyle: 'double',
+          fontStyle: 'mono',
+          customBg: '#101815',
+          customText: '#d9f2e4',
+          mood: '⌨️ In the Zone',
+          stickers: '🛠️ Static Web, 🔒 Zero-Server, ⌨️ Keycaps',
+          curListening: 'Synthwave & rain noise',
+          curReading: 'Local-first software essays',
+          curMaking: 'Custom CSS themes',
+          intMusic: 'Chiptune, synthwave, post-rock',
+          intMedia: 'Sci-fi shorts, devlogs',
+          intGames: 'Factorio, Celeste, Balatro',
+          intComfort: 'Clean desk, warm lamp, tactile switches',
+          songTitle: 'Late Night Terminal Pad',
+          songArtist: 'Alex Synth Loop',
+          songUrl: 'demo://ambient',
+          guestbookEnabled: true,
+          guestbookPrompt: 'Drop your favorite keyboard switch or static web tip!',
+          customCss: '#pub-v-status-wrap { border-left: 3px solid #34d399; }'
+        },
+        demoGuestbook: [
+          { author: 'Jordan (@jordan-demo)', message: 'The double frame + monospace font looks so crisp!', date: '1h ago' }
+        ],
+        updatedAt: now - 1800000
+      },
+      {
+        pubId: 'demo-maya-02',
+        pubSecret: 'demo-pub-maya-card-02',
+        name: 'Maya Patel',
+        handle: '@maya-demo',
+        pronouns: 'she/her',
+        accent: '#e2a9b4',
+        theme: 'rose',
+        statusBanner: 'Finals week mode ☕',
+        bio: 'Routines, Nightstand, and 24h Moments keep my semester organized without overwhelming notifications.',
+        tags: 'studying, routines, cozy',
+        pinnedNote: 'Low-energy days still count. Take your meds and drink some water!',
+        myspace: {
+          bgPattern: 'glow',
+          borderStyle: 'glow',
+          fontStyle: 'rounded',
+          mood: '☕ Finals Mode',
+          stickers: '🌙 Nightstand, 🎧 Lo-Fi, 📖 Sketchbook, 🍓 Matcha',
+          curListening: 'Coffee shop jazz',
+          curReading: 'Biology notes & cozy fantasy',
+          curMaking: 'Flashcard decks',
+          intMusic: 'Indie pop, lo-fi, acoustic covers',
+          intMedia: 'Studio Ghibli, cozy slice-of-life',
+          intGames: 'Animal Crossing, Unpacking',
+          intComfort: 'Fairy lights, weighted blanket, cinnamon tea',
+          songTitle: 'Warm Matcha Chords',
+          songArtist: 'Maya Study Mix',
+          songUrl: 'demo://lofi',
+          guestbookEnabled: true,
+          guestbookPrompt: 'Hydration check! Say hi below.'
+        },
+        demoGuestbook: [
+          { author: 'Devon Brooks (@devon-demo)', message: 'Drinking water right now because of your pinned note!', date: '3h ago' }
+        ],
+        updatedAt: now - 5400000
+      },
+      {
+        pubId: 'demo-sam-03',
+        pubSecret: 'demo-pub-sam-card-03',
+        name: 'Sam Chen',
+        handle: '@sam-demo',
+        pronouns: 'they/them',
+        accent: '#7ea6c8',
+        theme: 'indigo',
+        statusBanner: 'Quiet evenings & webcomic pages',
+        bio: 'Sharing only the details I choose on each independent profile card. Styled like an old-school sketchbook zine.',
+        tags: 'art, webcomics, calm',
+        pinnedNote: 'Commissions closed this month, but always happy to chat art & ink brushes!',
+        myspace: {
+          bgPattern: 'stars',
+          borderStyle: 'dashed',
+          fontStyle: 'serif',
+          mood: '🎨 Inking Pages',
+          stickers: '🖍️ Comic Artist, 🌿 Quiet Evenings, 🍵 Matcha, ✨ Stargazing',
+          curListening: 'Rain on a tin roof',
+          curReading: 'Indie sci-fi webcomics',
+          curMaking: 'Chapter 4 thumbnails',
+          intMusic: 'Chamber folk, cello suites, ambient',
+          intMedia: 'Graphic novels, animation artbooks',
+          intGames: 'Gris, Journey, A Short Hike',
+          intComfort: 'iPad sketching, midnight snacks, overcast skies',
+          songTitle: 'Midnight Ink Pad',
+          songArtist: 'Sam Studio Loop',
+          songUrl: 'demo://ambient',
+          guestbookEnabled: true,
+          guestbookPrompt: 'Tell me what comic or art piece you are working on!',
+          customCss: '#pub-v-name { text-shadow: 0 2px 10px rgba(126,166,200,0.35); }'
+        },
+        demoGuestbook: [
+          { author: 'Jordan (@jordan-demo)', message: 'Cannot wait to see Chapter 4 once your iPad finishes charging!', date: '30m ago' }
+        ],
+        updatedAt: now - 7200000
+      },
+      {
+        pubId: 'demo-devon-04',
+        pubSecret: 'demo-pub-devon-card-04',
+        name: 'Devon Brooks',
+        handle: '@devon-demo',
+        pronouns: 'they/he',
+        accent: '#d6b47a',
+        theme: 'amber',
+        includeCareCard: true,
+        statusBanner: 'Grounding & Care Cards',
+        bio: 'Check out Live Care Card and Grounding tools in the menu. Visitors can always toggle "Use My Accessibility Theme" at the top of any card.',
+        tags: 'wellness, accessibility, grounding',
+        pinnedNote: 'Need a breather? Try the 4-7-8 timer in Frontline Grounding.',
+        myspace: {
+          bgPattern: 'stripes',
+          borderStyle: 'ink',
+          fontStyle: 'sans',
+          mood: '🌱 Grounded',
+          stickers: '💛 Care Card, ♿ Easy-Tap, 🫁 Breathwork',
+          curListening: 'Brown noise & forest birds',
+          curReading: 'Somatic grounding guides',
+          curMaking: 'Low-spoon routine templates',
+          intMusic: 'Binaural calm, acoustic guitar',
+          intMedia: 'Nature documentaries, baking shows',
+          intGames: 'Dorfromantik, Mini Metro',
+          intComfort: 'Heating pad, sunglasses indoors, quiet rooms',
+          guestbookEnabled: true,
+          guestbookPrompt: 'Accessibility check: try High Contrast, Easy-Tap, or Reduced Motion in Settings!'
+        },
+        demoGuestbook: [
+          { author: 'Alex Rivera (@alex-demo)', message: 'Tested with High Contrast & Reduced Motion. Super clean.', date: '4h ago' }
+        ],
+        updatedAt: now - 9000000
+      }
+    ].forEach((c) => directoryEntries.set(c.pubId, c));
+    const msDet = document.getElementById('pub-ed-myspace-details');
+    if (msDet) msDet.open = true;
+    if (!syncingDemoEvent && window.FrontlineDemoMode && !window.FrontlineDemoMode.isActive()) {
+      syncingDemoEvent = true;
+      try { window.FrontlineDemoMode.set(true, { silent: true }); } finally { syncingDemoEvent = false; }
+    }
+    renderProfileList();
+    renderEditor();
+    if (typeof renderDirectory === 'function') renderDirectory();
+    connectMqtt();
+    updateDemoModeUI();
+    if (!silent) showToast('Entered Demo Mode. Try Preview or Browse Customized Profiles!');
+  }
+  function exitDemoMode(silent) {
+    isDemoMode = false;
+    pubConfigs = preDemoConfigs || loadPubConfigs();
+    directoryEntries.clear();
+    if (Array.isArray(preDemoDirectory)) {
+      preDemoDirectory.forEach(([k, v]) => directoryEntries.set(k, v));
+    }
+    preDemoConfigs = null;
+    preDemoDirectory = null;
+    const profs = getProfiles();
+    selectedProfileId = profs[0] ? profs[0].id : '';
+    if (!syncingDemoEvent && window.FrontlineDemoMode && window.FrontlineDemoMode.isActive()) {
+      syncingDemoEvent = true;
+      try { window.FrontlineDemoMode.set(false, { silent: true }); } finally { syncingDemoEvent = false; }
+    }
+    renderProfileList();
+    renderEditor();
+    if (typeof renderDirectory === 'function') renderDirectory();
+    updateDemoModeUI();
+    connectMqtt();
+    if (!silent) showToast('Exited Demo Mode');
+  }
+  document.getElementById('btn-pub-demo-toggle')?.addEventListener('click', () => {
+    if (isDemoMode) exitDemoMode(false);
+    else enterDemoMode(false);
+  });
+  document.getElementById('btn-pub-demo-preview')?.addEventListener('click', () => {
+    document.getElementById('btn-pub-preview')?.click();
+  });
+  document.getElementById('btn-pub-demo-dir')?.addEventListener('click', () => {
+    switchTab('directory');
+    renderDirectory();
+  });
+  document.getElementById('btn-pub-demo-exit')?.addEventListener('click', () => exitDemoMode(false));
+  document.getElementById('btn-pub-demo-onboarding')?.addEventListener('click', () => {
+    if (window.FrontlineDemoMode) window.FrontlineDemoMode.set(false, { silent: true });
+  });
+  window.addEventListener('fl-demo-mode-changed', (e) => {
+    if (syncingDemoEvent) return;
+    const active = Boolean(e && e.detail && e.detail.active);
+    syncingDemoEvent = true;
+    try {
+      if (active && !isDemoMode) enterDemoMode(Boolean(e.detail && e.detail.silent));
+      else if (!active && isDemoMode) exitDemoMode(Boolean(e.detail && e.detail.silent));
+    } finally { syncingDemoEvent = false; }
+  });
+  window.addEventListener('storage', (e) => {
+    if (!e || e.key !== 'frontline_demo_mode_v1') return;
+    const active = e.newValue === '1';
+    syncingDemoEvent = true;
+    try {
+      if (active && !isDemoMode) enterDemoMode(true);
+      else if (!active && isDemoMode) exitDemoMode(true);
+    } finally { syncingDemoEvent = false; }
+  });
+  if (window.FrontlineDemoMode && window.FrontlineDemoMode.isActive()) {
+    enterDemoMode(true);
+  } else {
+    renderProfileList();
+    renderEditor();
+    updateDemoModeUI();
+    connectMqtt();
+  }
+
+  const refreshFromSocialStorage = () => {
+    renderProfileList();
+    renderEditor();
+  };
+  window.addEventListener('storage', (e) => {
+    if (e && e.key && e.key.startsWith(SOCIAL_STATE_KEY)) refreshFromSocialStorage();
+  });
+  window.addEventListener('focus', refreshFromSocialStorage);
+
+  function handleHashRoute() {
+    const h = window.location.hash || '';
+    if (h.startsWith('#pub=')) {
+      const sec = decodeURIComponent(h.slice(5).split('&')[0] || '');
+      if (sec) fetchPublicProfileBySecret(sec);
+    } else if (h.startsWith('#card=')) {
+      try {
+        const raw = b64uToBytes(h.slice(6).split('&')[0]);
+        const card = JSON.parse(new TextDecoder().decode(raw));
+        if (card && card.name) renderViewerCard(card, 'Offline #card Snapshot');
+      } catch (_) {}
+    }
+  }
+  handleHashRoute();
+  window.addEventListener('hashchange', handleHashRoute);
+})();
+</script>

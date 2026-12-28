@@ -1,0 +1,2067 @@
+<div id="frontline-channels-app" class="min-h-screen bg-[#0d0f14] text-slate-100 antialiased">
+  <div class="max-w-7xl mx-auto px-2 sm:px-4 pt-3 pb-14 space-y-3">
+
+    <!-- TOP HEADER -->
+    <header class="fl-card p-3 sm:p-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div aria-hidden="true" class="w-10 h-10 rounded-xl bg-[#5865f2] flex items-center justify-center text-lg font-bold text-white shadow-md shrink-0">#️⃣</div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-100 truncate">Frontline Channels</h1>
+            <button id="ch-conn-badge" type="button" title="Click to reconnect relay" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-[11px] font-medium text-slate-300 hover:border-[#5865f2]">
+              <span id="ch-conn-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+              <span id="ch-conn-text">Offline / Local</span>
+            </button>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-400 truncate">Discord-style encrypted servers, #channels &amp; Discord Webhook proxy synced with <a href="/FrontlineSocial/" class="text-indigo-300 hover:underline">Frontline Social</a></p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <label for="ch-status-select" class="sr-only">Your status</label>
+        <select id="ch-status-select" class="rounded-xl bg-[#1c202e] border border-[#252a3a] px-2.5 py-1.5 text-xs font-medium text-slate-200 focus:outline-none focus:border-[#5865f2]">
+          <option value="available">Online</option>
+          <option value="low_energy">Low Energy</option>
+          <option value="quiet">Do Not Disturb</option>
+        </select>
+        <button id="btn-ch-webhooks" type="button" class="tap-btn px-2.5 sm:px-3 py-1.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/35 border border-indigo-500/40 text-indigo-200 text-xs font-semibold">Discord Webhooks</button>
+        <button id="btn-ch-new-server" type="button" class="tap-btn px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-semibold">+ Server</button>
+        <button id="btn-ch-join-server" type="button" class="tap-btn px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-200 text-xs font-semibold">Join #chan</button>
+      </div>
+    </header>
+
+    <!-- 3-PANE DISCORD-STYLE WORKSPACE -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+
+      <!-- LEFT: SERVERS RAIL + CHANNELS LIST -->
+      <aside class="lg:col-span-4 xl:col-span-3 fl-card overflow-hidden flex flex-col sm:flex-row lg:flex-row min-h-[260px] lg:h-[650px]">
+        <!-- SERVER RAIL -->
+        <div class="sm:w-16 bg-[#0b0d12] border-b sm:border-b-0 sm:border-r border-[#252a3a] p-2 flex sm:flex-col items-center gap-2 overflow-x-auto sm:overflow-y-auto shrink-0" aria-label="Servers">
+          <div id="ch-server-rail" class="flex sm:flex-col items-center gap-2"></div>
+        </div>
+
+        <!-- CHANNEL LIST -->
+        <div class="flex-1 flex flex-col min-w-0 bg-[#12151e]">
+          <div class="p-3 border-b border-[#252a3a] flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <h2 id="ch-server-title" class="text-xs sm:text-sm font-bold text-slate-100 truncate">Select a Server</h2>
+              <p id="ch-server-sub" class="text-[10px] text-slate-400 truncate">Circles &amp; local spaces</p>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button id="btn-ch-server-settings" type="button" title="Server settings &amp; delete server" aria-label="Server settings &amp; delete server" class="tap-btn px-2 py-1 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-bold text-slate-300 flex items-center justify-center"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+              <button id="btn-ch-add-channel" type="button" title="Create #channel" class="tap-btn px-2 py-1 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-bold text-slate-200">+</button>
+            </div>
+          </div>
+
+          <div id="ch-channel-list" class="flex-1 overflow-y-auto p-2 space-y-1"></div>
+
+          <!-- SERVER QUICK ACTIONS -->
+          <div class="p-2.5 border-t border-[#252a3a] bg-[#0f1219] flex flex-wrap items-center gap-1.5">
+            <button id="btn-ch-copy-invite" type="button" class="hidden flex-1 px-2 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/35 text-emerald-200 text-[11px] font-semibold truncate">Copy #chan Link</button>
+            <button id="btn-ch-sync-now" type="button" class="px-2.5 py-1.5 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-300 text-[11px] font-semibold">Sync</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CENTER: ACTIVE CHANNEL STREAM -->
+      <section class="lg:col-span-8 xl:col-span-6 fl-card flex flex-col min-h-[520px] lg:h-[650px] overflow-hidden">
+        <!-- CHANNEL HEADER -->
+        <div class="p-3 border-b border-[#252a3a] bg-[#151822] flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0 flex items-center gap-2 flex-wrap">
+            <span id="ch-active-hash" class="text-slate-400 font-bold text-base">#</span>
+            <h2 id="ch-active-name" class="text-sm sm:text-base font-bold text-slate-100 truncate">general</h2>
+            <span id="ch-active-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 font-semibold">AES-256-GCM</span>
+            <span id="ch-perm-pill" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-200 font-semibold">Staff Only</span>
+            <span id="ch-webhook-pill" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/40 text-indigo-200 font-semibold">Discord Webhook</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-ch-channel-settings" type="button" class="tap-btn px-2.5 py-1 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-200 text-[11px] font-semibold" title="Channel permissions, topic &amp; delete">Room</button>
+            <button id="btn-ch-attach-webhook" type="button" class="tap-btn px-2.5 py-1 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-200 text-[11px] font-semibold" title="Link a Discord Webhook to this channel">Link Webhook</button>
+            <button id="btn-ch-toggle-pins" type="button" class="tap-btn px-2.5 py-1 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-200 text-[11px] font-semibold">Pins (<span id="ch-pins-count">0</span>)</button>
+            <button id="btn-ch-toggle-members" type="button" class="xl:hidden tap-btn px-2.5 py-1 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-200 text-[11px] font-semibold">Members</button>
+          </div>
+        </div>
+
+        <!-- PINS DRAWER (COLLAPSIBLE) -->
+        <div id="ch-pins-panel" class="hidden border-b border-[#252a3a] bg-[#0f121a] p-3 max-h-48 overflow-y-auto space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-indigo-300">Pinned Messages in #<span id="ch-pins-channel-name">general</span></span>
+            <button id="btn-ch-close-pins" type="button" class="text-xs text-slate-400 hover:text-slate-200">✕</button>
+          </div>
+          <div id="ch-pins-list" class="space-y-1.5 text-xs"></div>
+        </div>
+
+        <!-- MESSAGE STREAM -->
+        <div id="ch-message-stream" class="flex-1 overflow-y-auto p-3.5 space-y-2.5 bg-[#0d0f14]/45"></div>
+
+        <!-- TYPING & WEBHOOK MODE BAR -->
+        <div id="ch-typing-bar" class="px-3.5 py-1 border-t border-[#252a3a]/60 bg-[#12151e] flex items-center justify-between gap-2 text-[11px] text-slate-400 min-h-[24px]">
+          <span id="ch-typing-text" class="italic text-indigo-300 truncate"></span>
+          <span id="ch-webhook-status-hint" class="text-[10px] text-slate-500 truncate"></span>
+        </div>
+
+        <!-- REPLY PREVIEW -->
+        <div id="ch-reply-bar" class="hidden px-3.5 py-2 border-t border-[#252a3a] bg-[#1c202e]/80 flex items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <span class="text-indigo-300 font-semibold">Replying to <span id="ch-reply-author"></span>:</span>
+            <span id="ch-reply-snippet" class="text-slate-300 truncate ml-1"></span>
+          </div>
+          <button id="btn-ch-cancel-reply" type="button" class="text-slate-400 hover:text-slate-200 px-1.5">✕</button>
+        </div>
+
+        <!-- READ-ONLY / LOCKED NOTICE -->
+        <div id="ch-readonly-bar" class="hidden px-3.5 py-3 border-t border-[#252a3a] bg-[#12151e] text-center text-xs text-slate-400">
+          <span id="ch-readonly-text">This channel is read-only. Only staff can post here.</span>
+        </div>
+
+        <!-- COMPOSER -->
+        <form id="ch-composer" class="p-3 border-t border-[#252a3a] bg-[#151822] space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-[11px] text-slate-400 shrink-0">Posting as:</span>
+              <label for="ch-sender-select" class="sr-only">Active profile</label>
+              <select id="ch-sender-select" class="rounded-lg bg-[#0d0f14] border border-[#252a3a] px-2 py-1 text-xs font-semibold text-slate-100 focus:outline-none focus:border-[#5865f2] max-w-[190px]"></select>
+              <span id="ch-sender-static" class="hidden text-xs font-semibold text-slate-200 truncate max-w-[190px]"></span>
+              <span id="ch-fronter-badge" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-200">Fronting</span>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <label class="tap-btn inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#0d0f14] hover:bg-[#1c202e] border border-[#252a3a] text-[11px] font-semibold text-indigo-300 cursor-pointer" title="Attach image">
+                <span>Image</span>
+                <input id="ch-image-input" type="file" accept="image/*" class="hidden" />
+              </label>
+              <label class="inline-flex items-center gap-1 text-[11px] text-amber-300 cursor-pointer select-none" title="Mark message as Spoiler / Content Warning">
+                <input id="ch-spoiler-chk" type="checkbox" class="rounded bg-[#0d0f14] border-[#252a3a] text-amber-400 focus:ring-0" />
+                <span>Spoiler / CW</span>
+              </label>
+              <input id="ch-spoiler-label" type="text" maxlength="80" placeholder="CW label..." class="hidden w-28 sm:w-36 rounded-lg bg-[#0d0f14] border border-amber-500/40 px-2 py-0.5 text-[11px] text-slate-100 placeholder-slate-500 focus:outline-none" />
+            </div>
+            <div id="ch-webhook-send-wrap" class="hidden flex items-center gap-1.5">
+              <label for="ch-webhook-mode" class="sr-only">Discord Webhook delivery mode</label>
+              <select id="ch-webhook-mode" class="rounded-lg bg-indigo-950/60 border border-indigo-500/40 px-2 py-1 text-[11px] font-semibold text-indigo-200 focus:outline-none">
+                <option value="both">Frontline + Discord</option>
+                <option value="discord_only">Discord Only (Proxy)</option>
+                <option value="frontline_only">Frontline Only</option>
+              </select>
+            </div>
+          </div>
+          <div id="ch-image-preview-bar" class="hidden flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-[#0d0f14] border border-[#252a3a]">
+            <div class="flex items-center gap-2 min-w-0"><img id="ch-image-preview-img" src="" alt="Preview" class="w-10 h-10 rounded-lg object-cover border border-[#252a3a]" /><span id="ch-image-preview-name" class="text-[11px] text-slate-300 truncate"></span></div>
+            <button id="btn-ch-image-clear" type="button" class="text-xs text-rose-300 hover:text-rose-200 px-1.5">✕</button>
+          </div>
+          <div class="flex items-end gap-2">
+            <label for="ch-input" class="sr-only">Channel message</label>
+            <textarea id="ch-input" rows="2" placeholder="Message #general..." class="flex-1 rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2] resize-none"></textarea>
+            <button id="btn-ch-send" type="submit" class="tap-btn px-4 py-2.5 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-bold shrink-0">Send</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- RIGHT: MEMBERS & PROFILES SIDEBAR -->
+      <aside id="ch-members-sidebar" class="hidden xl:flex xl:col-span-3 fl-card flex-col lg:h-[650px] overflow-hidden">
+        <div class="p-3 border-b border-[#252a3a] flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Members &amp; Fronters</h2>
+          <button id="btn-ch-close-members" type="button" class="xl:hidden text-xs text-slate-400 hover:text-slate-200">✕</button>
+        </div>
+        <div id="ch-members-list" class="flex-1 overflow-y-auto p-3 space-y-3 text-xs"></div>
+      </aside>
+    </div>
+
+    <!-- MODAL: SERVER / CHANNEL / WEBHOOKS -->
+    <div id="ch-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="ch-modal-title">
+      <div class="fl-card w-full max-w-lg p-4 sm:p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between">
+          <h3 id="ch-modal-title" class="text-base font-bold text-slate-100">Channels</h3>
+          <button id="btn-ch-modal-close" type="button" class="text-slate-400 hover:text-slate-200 text-sm px-2 py-1">✕</button>
+        </div>
+
+        <!-- NEW SERVER -->
+        <div id="ch-modal-server" class="hidden space-y-3">
+          <div>
+            <label for="ch-new-server-name" class="block text-xs font-semibold text-slate-300 mb-1">Server Name</label>
+            <input id="ch-new-server-name" type="text" placeholder="e.g. System Lounge, Study Group..." class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+          </div>
+          <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+            <input id="ch-new-server-local" type="checkbox" class="rounded bg-[#0d0f14] border-[#252a3a] text-[#5865f2]" />
+            <span><strong>Local-Only Server</strong> (never connects to relay; private internal channels)</span>
+          </label>
+          <div class="flex justify-end pt-1">
+            <button id="btn-ch-create-server-confirm" type="button" class="tap-btn px-4 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-bold">Create Server</button>
+          </div>
+        </div>
+
+        <!-- SERVER SETTINGS & DELETE -->
+        <div id="ch-modal-server-settings" class="hidden space-y-3">
+          <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3 text-xs space-y-1">
+            <div class="text-slate-400">Type: <span id="ch-srv-set-type" class="text-slate-200 font-semibold"></span></div>
+            <div id="ch-srv-set-note" class="text-[11px] text-slate-400 hidden"></div>
+          </div>
+          <div>
+            <label for="ch-srv-set-name" class="block text-xs font-semibold text-slate-300 mb-1">Server Name</label>
+            <input id="ch-srv-set-name" type="text" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#252a3a]">
+            <div class="flex items-center gap-2">
+              <button id="btn-ch-delete-server" type="button" class="tap-btn px-3 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 border border-rose-500/40 text-rose-200 text-xs font-semibold">Delete Server</button>
+              <button id="btn-ch-delete-server-confirm" type="button" class="hidden tap-btn px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">Confirm Delete?</button>
+            </div>
+            <button id="btn-ch-save-server-settings" type="button" class="tap-btn px-4 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-bold">Save Server</button>
+          </div>
+        </div>
+
+        <!-- JOIN SERVER -->
+        <div id="ch-modal-join" class="hidden space-y-3">
+          <div>
+            <label for="ch-join-input" class="block text-xs font-semibold text-slate-300 mb-1">Paste <code>#chan=</code> Invite Link or Secret</label>
+            <input id="ch-join-input" type="text" placeholder="https://...#chan=..." class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+          </div>
+          <div>
+            <label for="ch-join-name" class="block text-xs font-semibold text-slate-300 mb-1">Server Name (optional)</label>
+            <input id="ch-join-name" type="text" placeholder="Auto-detected from link if included" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+          </div>
+          <div class="flex justify-end pt-1">
+            <button id="btn-ch-join-confirm" type="button" class="tap-btn px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Join Server</button>
+          </div>
+        </div>
+
+        <!-- NEW CHANNEL -->
+        <div id="ch-modal-channel" class="hidden space-y-3">
+          <div>
+            <label for="ch-new-channel-name" class="block text-xs font-semibold text-slate-300 mb-1">Channel Name</label>
+            <input id="ch-new-channel-name" type="text" placeholder="e.g. rules, announcements, art-drop" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+          </div>
+          <div>
+            <label for="ch-new-channel-topic" class="block text-xs font-semibold text-slate-300 mb-1">Channel Topic (optional)</label>
+            <input id="ch-new-channel-topic" type="text" placeholder="Short description for this channel" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+          </div>
+          <div>
+            <label for="ch-new-channel-perm" class="block text-xs font-semibold text-slate-300 mb-1">Who Can Message</label>
+            <select id="ch-new-channel-perm" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-[#5865f2]">
+              <option value="everyone">Everyone in server</option>
+              <option value="staff">Staff Only (Rules / Announcements)</option>
+              <option value="locked">Locked (Read-only archive)</option>
+            </select>
+          </div>
+          <div class="flex justify-end pt-1">
+            <button id="btn-ch-create-channel-confirm" type="button" class="tap-btn px-4 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-bold">Create #channel</button>
+          </div>
+        </div>
+
+        <!-- CHANNEL SETTINGS & MODERATION -->
+        <div id="ch-modal-channel-settings" class="hidden space-y-3">
+          <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3 text-xs text-slate-300">
+            Managing <strong id="ch-set-name" class="text-indigo-300">#general</strong> &middot; Your role: <strong id="ch-set-role" class="text-amber-300">Member</strong>
+          </div>
+          <div>
+            <label for="ch-set-room-name" class="block text-xs font-semibold text-slate-300 mb-1">Channel Name</label>
+            <input id="ch-set-room-name" type="text" placeholder="general" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+          </div>
+          <div>
+            <label for="ch-set-topic" class="block text-xs font-semibold text-slate-300 mb-1">Channel Topic</label>
+            <input id="ch-set-topic" type="text" placeholder="Short description for this channel" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+          </div>
+          <div>
+            <label for="ch-set-perm" class="block text-xs font-semibold text-slate-300 mb-1">Who Can Message This Room</label>
+            <select id="ch-set-perm" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-[#5865f2]">
+              <option value="everyone">Everyone in server</option>
+              <option value="staff">Staff Only (Originator, Admins &amp; Mods, great for #rules)</option>
+              <option value="locked">Locked (No one can send new messages)</option>
+            </select>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#252a3a]">
+            <div class="flex items-center gap-2">
+              <button id="btn-ch-delete-channel" type="button" class="tap-btn px-3 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 border border-rose-500/40 text-rose-200 text-xs font-semibold">Delete Room</button>
+              <button id="btn-ch-delete-channel-confirm" type="button" class="hidden tap-btn px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">Confirm Delete?</button>
+            </div>
+            <button id="btn-ch-save-channel-settings" type="button" class="tap-btn px-4 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-bold">Save Room Settings</button>
+          </div>
+        </div>
+
+        <!-- DISCORD WEBHOOKS MANAGER -->
+        <div id="ch-modal-webhooks" class="hidden space-y-3">
+          <div class="rounded-xl bg-indigo-950/35 border border-indigo-500/30 p-3 text-[11px] text-slate-300 leading-relaxed">
+            <strong class="text-indigo-200">Device-Only Privacy:</strong> Discord Webhook URLs are secret tokens. They are saved <strong>only in this browser</strong> and are <strong>never</strong> shared with your Frontline Circle peers.
+          </div>
+
+          <div id="ch-webhook-channel-bind-box" class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3 space-y-2">
+            <label for="ch-bind-webhook-select" class="block text-xs font-bold text-slate-200">Webhook linked to <span id="ch-bind-channel-label" class="text-indigo-300">#general</span>:</label>
+            <div class="flex gap-2">
+              <select id="ch-bind-webhook-select" class="flex-1 rounded-xl bg-[#151822] border border-[#252a3a] px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]">
+                <option value="">None (Frontline Encrypted Only)</option>
+              </select>
+              <button id="btn-ch-bind-save" type="button" class="tap-btn px-3 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-bold shrink-0">Apply</button>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Saved Discord Webhooks</h4>
+            <div id="ch-webhooks-list" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
+          </div>
+
+          <div class="pt-2 border-t border-[#252a3a] space-y-2">
+            <h4 class="text-xs font-bold text-slate-200">+ Add Discord Webhook</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input id="ch-wh-name" type="text" placeholder="Label (e.g. #system-updates)" class="rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+              <input id="ch-wh-thread" type="text" placeholder="Thread ID (optional)" class="rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+            </div>
+            <input id="ch-wh-url" type="url" placeholder="https://discord.com/api/webhooks/..." class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-center">
+              <input id="ch-wh-avatar" type="url" placeholder="Default HTTPS Avatar URL (optional)" class="rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+              <label class="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer select-none">
+                <input id="ch-wh-append-pronouns" type="checkbox" class="rounded bg-[#0d0f14] border-[#252a3a] text-[#5865f2]" />
+                <span>Include pronouns in Discord name</span>
+              </label>
+            </div>
+            <div class="flex justify-end gap-2">
+              <button id="btn-ch-wh-test" type="button" class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-emerald-300 text-xs font-semibold">Test Webhook</button>
+              <button id="btn-ch-wh-add" type="button" class="tap-btn px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Save Webhook</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="ch-toast" role="status" aria-live="polite" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-[#1c202e] border border-[#5865f2]/60 text-xs font-semibold text-slate-100 shadow-xl"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const CHANNELS_STATE_KEY = 'frontline_channels_state_v1';
+  const SOCIAL_STATE_KEY = 'frontline_social_state_v1';
+  const RELAY_BASE_KEY = 'frontline_social_relay_base_v1';
+  const LIVE_FRONTERS_KEY = 'frontline_live_fronters_v1';
+  const ACCOUNT_ID_KEY = 'frontline_social_account_id_v1';
+  const PK_TOKEN_KEY = 'frontline_social_pk_token';
+  const LEGACY_PK_TOKEN_KEY = 'frontline_social_pk_token_v1';
+  const DEFAULT_RELAY = 'wss://broker.emqx.io:8084/mqtt';
+  const REACTIONS = ['❤️', '👍', '🫂', '🌿', '✨'];
+
+  let relayBase = DEFAULT_RELAY;
+  try {
+    const r = (localStorage.getItem(RELAY_BASE_KEY) || '').trim().replace(/\/+$/, '');
+    if (/^wss:\/\/\S+$/.test(r)) relayBase = r;
+  } catch (_) {}
+
+  function isGatekeeperLocked() {
+    try {
+      const gk = JSON.parse(localStorage.getItem('frontline_gatekeeper_state_v1') || 'null');
+      return Boolean(gk && gk.locked);
+    } catch (_) { return false; }
+  }
+  function getTokenScope() {
+    if (isGatekeeperLocked()) return '';
+    try {
+      const keys = [
+        'frontline_pk_token', PK_TOKEN_KEY, LEGACY_PK_TOKEN_KEY, 'pk_token', 'frontline_token', 'pluralkit_token',
+        'fl_token', 'pkToken', 'frontlineToken', 'pluralkitToken',
+        'frontline_handoff_pk_token_v1', 'frontline_care_pk_token_v1',
+        'bunnys_corner_pk_token_v1', 'frontline_littles_pk_token_v1', 'token'
+      ];
+      let t = '';
+      for (let i = 0; i < keys.length; i++) {
+        const v = (localStorage.getItem(keys[i]) || '').trim();
+        if (v.length >= 32 && v.length <= 128 && /^[A-Za-z0-9+/=_-]+$/.test(v)) { t = v; break; }
+      }
+      if (!t) {
+        let vault = null;
+        try { vault = JSON.parse(localStorage.getItem('frontline_gk_vault_v1') || 'null'); } catch (_) { vault = null; }
+        const vt = vault && vault.tokens && typeof vault.tokens === 'object' ? vault.tokens : null;
+        if (vt) {
+          for (let i = 0; i < keys.length; i++) {
+            const v = String(vt[keys[i]] || '').trim();
+            if (v.length >= 32 && v.length <= 128 && /^[A-Za-z0-9+/=_-]+$/.test(v)) { t = v; break; }
+          }
+        }
+      }
+      if (!t) return '';
+      let h = 0;
+      for (let i = 0; i < t.length; i++) h = ((h << 5) - h + t.charCodeAt(i)) | 0;
+      return 'pk_' + Math.abs(h).toString(36);
+    } catch (_) { return ''; }
+  }
+  function scopeId(base) {
+    const sc = getTokenScope();
+    return sc ? (base + '_' + sc) : base;
+  }
+
+  function esc(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function showToast(msg) {
+    const el = document.getElementById('ch-toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.add('hidden'), 3200);
+  }
+  function formatTime(ts) {
+    try { return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
+    catch (_) { return ''; }
+  }
+  function sanitizeChannelName(name) {
+    const s = String(name || '').toLowerCase().replace(/^#+/, '').replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '');
+    return s.slice(0, 32) || 'general';
+  }
+  function isValidDiscordWebhook(url) {
+    return /^https:\/\/(discord\.com|discordapp\.com|ptb\.discord\.com|canary\.discord\.com)\/api\/webhooks\/\d+\/[A-Za-z0-9_-]+/.test(String(url || '').trim());
+  }
+
+  function readSocialState() {
+    try {
+      const primary = JSON.parse(localStorage.getItem(scopeId(SOCIAL_STATE_KEY)) || localStorage.getItem(SOCIAL_STATE_KEY) || 'null');
+      if (primary && typeof primary === 'object' && Array.isArray(primary.circles) && primary.circles.length) return primary;
+      let best = (primary && typeof primary === 'object') ? primary : {};
+      let bestScore = Array.isArray(best.circles) ? best.circles.length * 100 : -1;
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || !k.startsWith(SOCIAL_STATE_KEY)) continue;
+        try {
+          const cand = JSON.parse(localStorage.getItem(k) || 'null');
+          if (!cand || typeof cand !== 'object') continue;
+          const score = (Array.isArray(cand.circles) ? cand.circles.length * 100 : 0) + (Array.isArray(cand.posts) ? cand.posts.length * 5 : 0) + (Array.isArray(cand.profiles) ? cand.profiles.length : 0);
+          if (score > bestScore) { best = cand; bestScore = score; }
+        } catch (_) {}
+      }
+      return best;
+    } catch (_) { return {}; }
+  }
+  function getAllSocialCircles() {
+    const bySecret = new Map();
+    const collect = (raw) => {
+      if (!raw || typeof raw !== 'object' || !Array.isArray(raw.circles)) return;
+      raw.circles.forEach((c) => {
+        if (c && c.secret && !bySecret.has(c.secret)) bySecret.set(c.secret, c);
+      });
+    };
+    try {
+      collect(JSON.parse(localStorage.getItem(scopeId(SOCIAL_STATE_KEY)) || 'null'));
+      collect(JSON.parse(localStorage.getItem(SOCIAL_STATE_KEY) || 'null'));
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith(SOCIAL_STATE_KEY)) {
+          try { collect(JSON.parse(localStorage.getItem(k) || 'null')); } catch (_) {}
+        }
+      }
+    } catch (_) {}
+    return Array.from(bySecret.values());
+  }
+  function getProfiles() {
+    const s = readSocialState();
+    const list = Array.isArray(s.profiles) && s.profiles.length ? s.profiles : [{ id: 'me', displayName: 'Me', handle: '@me', accent: '#5865f2', pronouns: '' }];
+    return { list, activeId: s.activeProfileId || list[0].id };
+  }
+  function getFronterSet() {
+    if (isGatekeeperLocked()) return new Set();
+    const set = new Set();
+    try {
+      const raw = JSON.parse(localStorage.getItem(LIVE_FRONTERS_KEY) || 'null');
+      const arr = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.members) ? raw.members : []);
+      arr.forEach((m) => {
+        if (!m) return;
+        if (m.name) set.add(String(m.name).trim().toLowerCase());
+        if (m.display_name) set.add(String(m.display_name).trim().toLowerCase());
+      });
+      if (raw && Array.isArray(raw.names)) {
+        raw.names.forEach((n) => { if (n) set.add(String(n).trim().toLowerCase()); });
+      }
+    } catch (_) {}
+    return set;
+  }
+  function getAccountId() {
+    try {
+      const s = readSocialState();
+      return String(s.accountId || localStorage.getItem(scopeId(ACCOUNT_ID_KEY)) || localStorage.getItem(ACCOUNT_ID_KEY) || '');
+    } catch (_) { return ''; }
+  }
+
+  let state = {
+    clientId: 'ch-' + Math.random().toString(36).slice(2, 10),
+    status: 'available',
+    activeServerId: '',
+    activeChannelId: 'general',
+    servers: [],
+    channelsByServer: {},
+    messagesByChannel: {}, // key: serverId + '::' + channelId
+    deletedMsgIds: [],
+    deletedChannelsByServer: {},
+    hiddenSocialCircleIds: [],
+    webhooks: [], // [{ id, name, url, threadId, avatarUrl, appendPronouns }]
+    channelWebhookMap: {} // key -> webhookId
+  };
+  let editingMsgId = null;
+
+  function loadState() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(scopeId(CHANNELS_STATE_KEY)) || localStorage.getItem(CHANNELS_STATE_KEY) || 'null');
+      if (raw && typeof raw === 'object') {
+        state.clientId = raw.clientId || state.clientId;
+        state.status = raw.status || 'available';
+        state.activeServerId = raw.activeServerId || '';
+        state.activeChannelId = raw.activeChannelId || 'general';
+        state.servers = Array.isArray(raw.servers) ? raw.servers : [];
+        state.channelsByServer = (raw.channelsByServer && typeof raw.channelsByServer === 'object') ? raw.channelsByServer : {};
+        state.messagesByChannel = (raw.messagesByChannel && typeof raw.messagesByChannel === 'object') ? raw.messagesByChannel : {};
+        state.deletedMsgIds = Array.isArray(raw.deletedMsgIds) ? raw.deletedMsgIds : [];
+        state.deletedChannelsByServer = (raw.deletedChannelsByServer && typeof raw.deletedChannelsByServer === 'object') ? raw.deletedChannelsByServer : {};
+        state.hiddenSocialCircleIds = Array.isArray(raw.hiddenSocialCircleIds) ? raw.hiddenSocialCircleIds : [];
+        state.webhooks = Array.isArray(raw.webhooks) ? raw.webhooks : [];
+        state.channelWebhookMap = (raw.channelWebhookMap && typeof raw.channelWebhookMap === 'object') ? raw.channelWebhookMap : {};
+      }
+    } catch (_) {}
+  }
+  function saveState() {
+    try {
+      Object.keys(state.messagesByChannel).forEach((k) => {
+        if (Array.isArray(state.messagesByChannel[k]) && state.messagesByChannel[k].length > 250) {
+          state.messagesByChannel[k] = state.messagesByChannel[k].slice(-250);
+        }
+      });
+      localStorage.setItem(scopeId(CHANNELS_STATE_KEY), JSON.stringify(state));
+    } catch (_) {}
+  }
+
+  function ensureDefaultChannels(serverId) {
+    if (!Array.isArray(state.channelsByServer[serverId]) || !state.channelsByServer[serverId].length) {
+      state.channelsByServer[serverId] = [
+        { id: 'general', name: 'general', topic: 'Main circle hangout' },
+        { id: 'check-ins', name: 'check-ins', topic: 'Daily mood & fronting check-ins' },
+        { id: 'resources', name: 'resources', topic: 'Helpful links & coping notes' }
+      ];
+    }
+    return state.channelsByServer[serverId];
+  }
+
+  function syncServersFromSocial() {
+    const circles = getAllSocialCircles();
+    let changed = false;
+    const hiddenSet = new Set(Array.isArray(state.hiddenSocialCircleIds) ? state.hiddenSocialCircleIds : []);
+    circles.forEach((c) => {
+      if (!c || !c.secret) return;
+      const sid = 'circle-' + c.id;
+      if (hiddenSet.has(sid)) return;
+      const ex = state.servers.find((x) => x.secret === c.secret || x.id === sid);
+      if (!ex) {
+        state.servers.push({
+          id: sid,
+          name: c.name || 'Live Circle',
+          lastSocialName: c.name || 'Live Circle',
+          customName: false,
+          nameUpdatedAt: Number(c.updatedAt || 0),
+          secret: c.secret,
+          isLocalOnly: false,
+          fromSocial: true,
+          createdAt: Date.now()
+        });
+        ensureDefaultChannels(sid);
+        changed = true;
+      } else if (c.name && !ex.customName && c.name !== ex.lastSocialName) {
+        ex.name = c.name;
+        ex.lastSocialName = c.name;
+        changed = true;
+      } else if (c.name && !ex.lastSocialName) {
+        ex.lastSocialName = c.name;
+      }
+    });
+    if (!state.servers.length) {
+      const defId = 'srv-local-home';
+      state.servers.push({
+        id: defId,
+        name: 'My Space',
+        secret: '',
+        isLocalOnly: true,
+        fromSocial: false,
+        createdAt: Date.now()
+      });
+      ensureDefaultChannels(defId);
+      changed = true;
+    }
+    if (!state.activeServerId || !state.servers.some((x) => x.id === state.activeServerId)) {
+      state.activeServerId = state.servers[0].id;
+      changed = true;
+    }
+    const chans = ensureDefaultChannels(state.activeServerId);
+    if (!chans.some((c) => c.id === state.activeChannelId)) {
+      state.activeChannelId = chans[0].id;
+      changed = true;
+    }
+    if (changed) saveState();
+  }
+
+  function chanKey(serverId, channelId) {
+    return (serverId || state.activeServerId) + '::' + (channelId || state.activeChannelId);
+  }
+
+  function getServerGovernance(srv) {
+    if (!srv) return { ownerId: '', ownerHandle: '', authorityRole: '', roles: {} };
+    if (srv.fromSocial || String(srv.id || '').startsWith('circle-')) {
+      const circles = getAllSocialCircles();
+      const c = circles.find((x) => x && ((srv.secret && x.secret === srv.secret) || ('circle-' + x.id) === srv.id));
+      if (c && c.governance && typeof c.governance === 'object') {
+        return {
+          ownerId: c.governance.ownerId || '',
+          ownerHandle: c.governance.ownerHandle || '',
+          authorityRole: c.governance.authorityRole === 'owner' ? 'owner' : (c.governance.ownerId ? 'originator' : ''),
+          roles: c.governance.roles || {}
+        };
+      }
+    }
+    if (srv.governance && typeof srv.governance === 'object') {
+      return {
+        ownerId: srv.governance.ownerId || '',
+        ownerHandle: srv.governance.ownerHandle || '',
+        authorityRole: srv.governance.authorityRole === 'owner' ? 'owner' : (srv.governance.ownerId ? 'originator' : ''),
+        roles: srv.governance.roles || {}
+      };
+    }
+    return { ownerId: '', ownerHandle: '', authorityRole: '', roles: {} };
+  }
+
+  function getRoleInServer(srv, accountId, handle) {
+    const gov = getServerGovernance(srv);
+    const id = String(accountId || '').trim();
+    const h = String(handle || '').trim().toLowerCase();
+    const govH = String(gov.ownerHandle || '').trim().toLowerCase();
+    if (gov.ownerId) {
+      if (govH) {
+        if (h && h === govH && (!id || id === gov.ownerId)) return 'owner';
+        if (!h && id && id === gov.ownerId) return 'owner';
+      } else if (id && id === gov.ownerId) {
+        return 'owner';
+      }
+    }
+    if (id && gov.roles[id]) return gov.roles[id].role || 'member';
+    if (h && gov.roles[h]) return gov.roles[h].role || 'member';
+    return 'member';
+  }
+
+  function isServerStaff(srv, accountId, handle) {
+    const gov = getServerGovernance(srv);
+    if (!gov.ownerId) return true;
+    const role = getRoleInServer(srv, accountId, handle);
+    return role === 'owner' || role === 'admin' || role === 'mod';
+  }
+
+  function canPostInChannel(srv, ch, accountId, handle) {
+    const mode = (ch && ch.postMode) || 'everyone';
+    if (mode === 'locked') return false;
+    if (mode === 'staff') return isServerStaff(srv, accountId, handle);
+    return true;
+  }
+
+  function canModifyMessage(srv, msg, accountId, handle, isRemote) {
+    if (!msg) return false;
+    const id = String(accountId || '').trim();
+    if (id && msg.authorAccountId && msg.authorAccountId === id) return true;
+    if (!isRemote && msg.clientId && msg.clientId === state.clientId && (!id || id === getAccountId())) return true;
+    return isServerStaff(srv, accountId, handle);
+  }
+
+  // ==================== CRYPTO & MQTT ====================
+  function bytesToB64u(bytes) {
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function b64uToBytes(str) {
+    const pad = str.length % 4 === 0 ? '' : '='.repeat(4 - (str.length % 4));
+    const bin = atob(str.replace(/-/g, '+').replace(/_/g, '/') + pad);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function generateSecret() {
+    const b = new Uint8Array(24);
+    crypto.getRandomValues(b);
+    return bytesToB64u(b);
+  }
+  async function deriveChannelCrypto(secret) {
+    if (!window.crypto || !window.crypto.subtle) throw new Error('HTTPS required');
+    const enc = new TextEncoder();
+    const th = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode('fl-chan-topic-v1:' + secret)));
+    let hex = '';
+    for (let i = 0; i < 16; i++) hex += th[i].toString(16).padStart(2, '0');
+    const km = await crypto.subtle.digest('SHA-256', enc.encode('fl-chan-aes-v1:' + secret));
+    const key = await crypto.subtle.importKey('raw', km, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+    return { topic: 'flc-' + hex, key };
+  }
+  async function encryptEnvelope(obj, key) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(obj))));
+    const packed = new Uint8Array(12 + ct.length);
+    packed.set(iv, 0);
+    packed.set(ct, 12);
+    return 'FLE1.' + bytesToB64u(packed);
+  }
+  async function decryptEnvelope(text, key) {
+    const s = String(text || '').trim();
+    if (!s.startsWith('FLE1.')) return null;
+    const raw = b64uToBytes(s.slice(5));
+    if (raw.length < 28) return null;
+    const buf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: raw.slice(0, 12) }, key, raw.slice(12));
+    return JSON.parse(new TextDecoder().decode(buf));
+  }
+
+  let mqttClient = null;
+  let mqttConnecting = false;
+  const serverConnections = new Map(); // serverId -> { server, topic, key, peers: Map }
+  let replyTarget = null;
+  let lastTypingSent = 0;
+
+  function setConnBadge(mode, label) {
+    const dot = document.getElementById('ch-conn-dot');
+    const txt = document.getElementById('ch-conn-text');
+    if (txt) txt.textContent = label;
+    if (dot) {
+      dot.className = 'w-2 h-2 rounded-full ' + (
+        mode === 'on' ? 'bg-emerald-400' : mode === 'wait' ? 'bg-amber-400 animate-pulse' : 'bg-slate-500'
+      );
+    }
+  }
+
+  let mqttLibPromise = null;
+  function ensureMqttLibrary() {
+    if (typeof mqtt !== 'undefined') return Promise.resolve(true);
+    if (mqttLibPromise) return mqttLibPromise;
+    mqttLibPromise = new Promise((resolve) => {
+      const existing = document.querySelector('script[src*="mqtt.min.js"]');
+      if (existing) {
+        let tries = 0;
+        const t = setInterval(() => {
+          tries++;
+          if (typeof mqtt !== 'undefined') { clearInterval(t); resolve(true); }
+          else if (tries > 25) { clearInterval(t); resolve(false); }
+        }, 200);
+        return;
+      }
+      const s = document.createElement('script');
+      s.src = 'https://unpkg.com/mqtt/dist/mqtt.min.js';
+      s.async = true;
+      s.onload = () => resolve(typeof mqtt !== 'undefined');
+      s.onerror = () => resolve(false);
+      document.head.appendChild(s);
+    });
+    return mqttLibPromise;
+  }
+
+  async function ensureMqtt(force) {
+    const liveServers = state.servers.filter((s) => !s.isLocalOnly && s.secret);
+    if (!liveServers.length) {
+      setConnBadge('off', 'Local Mode');
+      return;
+    }
+    if (mqttClient && mqttClient.connected && !force) return;
+    if (mqttConnecting && !force) return;
+    mqttConnecting = true;
+    setConnBadge('wait', 'Connecting...');
+    const ok = await ensureMqttLibrary();
+    if (!ok) {
+      mqttConnecting = false;
+      setConnBadge('off', 'Relay Unavailable');
+      return;
+    }
+    if (mqttClient) { try { mqttClient.end(true); } catch (_) {} mqttClient = null; }
+    try {
+      const client = mqtt.connect(relayBase, {
+        clientId: 'flc-' + state.clientId + '-' + Math.random().toString(36).slice(2, 6),
+        clean: true,
+        keepalive: 30,
+        reconnectPeriod: 2000,
+        connectTimeout: 6000
+      });
+      mqttClient = client;
+      client.on('connect', () => {
+        if (mqttClient !== client) return;
+        mqttConnecting = false;
+        setConnBadge('on', 'Encrypted Live');
+        syncSubscriptions();
+      });
+      client.on('reconnect', () => { if (mqttClient === client) setConnBadge('wait', 'Reconnecting...'); });
+      client.on('offline', () => { if (mqttClient === client) setConnBadge('off', 'Offline'); });
+      client.on('error', () => { mqttConnecting = false; if (mqttClient === client) setConnBadge('off', 'Relay Error'); });
+      client.on('message', (topic, buf) => { handleIncomingMqtt(topic, buf); });
+    } catch (_) {
+      mqttConnecting = false;
+      setConnBadge('off', 'Relay Error');
+    }
+  }
+
+  async function syncSubscriptions() {
+    if (!mqttClient || !mqttClient.connected) return;
+    for (const srv of state.servers) {
+      if (srv.isLocalOnly || !srv.secret) continue;
+      if (!serverConnections.has(srv.id)) {
+        try {
+          const d = await deriveChannelCrypto(srv.secret);
+          serverConnections.set(srv.id, { server: srv, topic: d.topic, key: d.key, peers: new Map() });
+          mqttClient.subscribe(d.topic + '/ev', { qos: 0 }, () => {
+            sendPresence(srv.id);
+            sendSyncRequest(srv.id, state.activeChannelId);
+          });
+        } catch (_) {}
+      }
+    }
+  }
+
+  async function publishToServer(serverId, payload) {
+    const srv = state.servers.find((x) => x.id === serverId);
+    if (!srv || srv.isLocalOnly || !srv.secret) return false;
+    let conn = serverConnections.get(serverId);
+    if (!conn) {
+      try {
+        const d = await deriveChannelCrypto(srv.secret);
+        conn = { server: srv, topic: d.topic, key: d.key, peers: new Map() };
+        serverConnections.set(serverId, conn);
+      } catch (_) { return false; }
+    }
+    if (!mqttClient || !mqttClient.connected) return false;
+    try {
+      const cipher = await encryptEnvelope(payload, conn.key);
+      mqttClient.publish(conn.topic + '/ev', cipher, { qos: 0, retain: false });
+      return true;
+    } catch (_) { return false; }
+  }
+
+  function getSelectedSender() {
+    const { list } = getProfiles();
+    const sel = document.getElementById('ch-sender-select');
+    const id = sel ? sel.value : '';
+    return list.find((p) => p.id === id) || list[0];
+  }
+
+  function sendPresence(serverId) {
+    const me = getSelectedSender();
+    publishToServer(serverId, {
+      type: 'ch_presence',
+      from: state.clientId,
+      name: me.displayName || me.handle || 'Peer',
+      handle: me.handle || '',
+      accent: me.accent || '#5865f2',
+      status: state.status || 'available',
+      ts: Date.now()
+    });
+  }
+
+  function sendSyncRequest(serverId, channelId) {
+    const key = chanKey(serverId, channelId);
+    const have = (state.messagesByChannel[key] || []).slice(-100).map((m) => m.id);
+    publishToServer(serverId, { type: 'ch_sync_req', from: state.clientId, channelId, have, ts: Date.now() });
+  }
+
+  async function handleIncomingMqtt(topic, buf) {
+    const raw = buf ? buf.toString() : '';
+    let matchedServerId = null;
+    let conn = null;
+    for (const [sid, c] of serverConnections.entries()) {
+      if (topic === c.topic + '/ev') { matchedServerId = sid; conn = c; break; }
+    }
+    if (!conn) return;
+    let env = null;
+    try { env = await decryptEnvelope(raw, conn.key); } catch (_) { return; }
+    if (!env || env.from === state.clientId) return;
+
+    const srvObj = state.servers.find((x) => x.id === matchedServerId);
+    if (env.type === 'ch_msg' && env.msg && env.msg.id && env.channelId) {
+      if (state.deletedMsgIds.includes(env.msg.id)) return;
+      const chans = ensureDefaultChannels(matchedServerId);
+      const chObj = chans.find((c) => c.id === env.channelId);
+      if (srvObj && chObj && !canPostInChannel(srvObj, chObj, env.msg.authorAccountId || env.actorId || '', env.msg.authorHandle || '')) return;
+      const k = chanKey(matchedServerId, env.channelId);
+      const list = state.messagesByChannel[k] || (state.messagesByChannel[k] = []);
+      if (!list.some((m) => m.id === env.msg.id)) {
+        list.push(env.msg);
+        list.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+        if (!(matchedServerId === state.activeServerId && env.channelId === state.activeChannelId)) {
+          if (chObj) chObj.unread = (chObj.unread || 0) + 1;
+        }
+        saveState();
+        renderChannels();
+        if (matchedServerId === state.activeServerId && env.channelId === state.activeChannelId) renderMessages();
+      }
+    } else if (env.type === 'ch_msg_del' && env.channelId && env.msgId) {
+      const k = chanKey(matchedServerId, env.channelId);
+      const list = state.messagesByChannel[k] || [];
+      const target = list.find((m) => m.id === env.msgId);
+      if (target && srvObj && !canModifyMessage(srvObj, target, env.actorId || '', env.actorHandle || '', true)) return;
+      if (!state.deletedMsgIds.includes(env.msgId)) {
+        state.deletedMsgIds.push(env.msgId);
+        if (state.deletedMsgIds.length > 500) state.deletedMsgIds = state.deletedMsgIds.slice(-500);
+      }
+      state.messagesByChannel[k] = list.filter((m) => m.id !== env.msgId);
+      saveState();
+      if (matchedServerId === state.activeServerId && env.channelId === state.activeChannelId) renderMessages();
+    } else if (env.type === 'ch_msg_edit' && env.channelId && env.msgId && typeof env.text === 'string') {
+      const k = chanKey(matchedServerId, env.channelId);
+      const list = state.messagesByChannel[k] || [];
+      const target = list.find((m) => m.id === env.msgId);
+      if (!target) return;
+      if (srvObj && !canModifyMessage(srvObj, target, env.actorId || '', env.actorHandle || '', true)) return;
+      target.text = String(env.text).slice(0, 2000);
+      target.editedAt = Number(env.editedAt) || Date.now();
+      saveState();
+      if (matchedServerId === state.activeServerId && env.channelId === state.activeChannelId) renderMessages();
+    } else if (env.type === 'ch_channel_add' && env.channel && env.channel.id) {
+      const chans = ensureDefaultChannels(matchedServerId);
+      const delMap = (state.deletedChannelsByServer && state.deletedChannelsByServer[matchedServerId]) || {};
+      const delTs = Number(delMap[env.channel.id] || 0);
+      const addTs = Number(env.channel.updatedAt || env.ts || Date.now());
+      if (delTs && addTs <= delTs) return;
+      if (delTs && addTs > delTs) delete delMap[env.channel.id];
+      if (!chans.some((c) => c.id === env.channel.id)) {
+        chans.push({
+          id: env.channel.id,
+          name: sanitizeChannelName(env.channel.name),
+          topic: String(env.channel.topic || ''),
+          postMode: env.channel.postMode || 'everyone',
+          updatedAt: addTs
+        });
+        saveState();
+        if (matchedServerId === state.activeServerId) renderChannels();
+      }
+    } else if (env.type === 'ch_server_update' && typeof env.name === 'string') {
+      if (srvObj && !isServerStaff(srvObj, env.actorId || '', env.actorHandle || '')) return;
+      const ts = Number(env.updatedAt || env.ts || 0);
+      if (srvObj && env.name.trim() && ts >= Number(srvObj.nameUpdatedAt || 0)) {
+        srvObj.name = env.name.trim().slice(0, 80);
+        srvObj.customName = true;
+        srvObj.nameUpdatedAt = ts;
+        saveState();
+        renderServers();
+        if (matchedServerId === state.activeServerId) renderChannels();
+      }
+    } else if (env.type === 'ch_channel_update' && env.channelId) {
+      if (srvObj && !isServerStaff(srvObj, env.actorId || '', env.actorHandle || '')) return;
+      const chans = ensureDefaultChannels(matchedServerId);
+      const ch = chans.find((c) => c.id === env.channelId);
+      if (ch) {
+        const ts = Number(env.updatedAt || env.ts || 0);
+        if (ts >= Number(ch.updatedAt || 0)) {
+          if (typeof env.name === 'string' && env.name.trim()) ch.name = sanitizeChannelName(env.name);
+          if (typeof env.topic === 'string') ch.topic = env.topic.slice(0, 200);
+          if (env.postMode === 'everyone' || env.postMode === 'staff' || env.postMode === 'locked') ch.postMode = env.postMode;
+          ch.updatedAt = ts || Date.now();
+          saveState();
+          if (matchedServerId === state.activeServerId) { renderChannels(); renderMessages(); }
+        }
+      }
+    } else if (env.type === 'ch_channel_del' && env.channelId) {
+      if (srvObj && !isServerStaff(srvObj, env.actorId || '', env.actorHandle || '')) return;
+      const chans = ensureDefaultChannels(matchedServerId);
+      if (chans.length <= 1) return;
+      if (!state.deletedChannelsByServer || typeof state.deletedChannelsByServer !== 'object') state.deletedChannelsByServer = {};
+      if (!state.deletedChannelsByServer[matchedServerId]) state.deletedChannelsByServer[matchedServerId] = {};
+      state.deletedChannelsByServer[matchedServerId][env.channelId] = Number(env.deletedAt || env.ts || Date.now());
+      state.channelsByServer[matchedServerId] = chans.filter((c) => c.id !== env.channelId);
+      delete state.messagesByChannel[chanKey(matchedServerId, env.channelId)];
+      delete state.channelWebhookMap[chanKey(matchedServerId, env.channelId)];
+      if (matchedServerId === state.activeServerId && state.activeChannelId === env.channelId) {
+        state.activeChannelId = state.channelsByServer[matchedServerId][0].id;
+      }
+      saveState();
+      if (matchedServerId === state.activeServerId) { renderChannels(); renderMessages(); }
+    } else if (env.type === 'ch_pin' && env.channelId && env.msgId) {
+      if (srvObj && !isServerStaff(srvObj, env.actorId || '', env.actorHandle || '')) return;
+      const list = state.messagesByChannel[chanKey(matchedServerId, env.channelId)] || [];
+      const target = list.find((m) => m.id === env.msgId);
+      if (target) {
+        target.pinned = Boolean(env.pinned);
+        saveState();
+        if (matchedServerId === state.activeServerId && env.channelId === state.activeChannelId) renderMessages();
+      }
+    } else if (env.type === 'ch_react' && env.channelId && env.msgId && env.emoji) {
+      const list = state.messagesByChannel[chanKey(matchedServerId, env.channelId)] || [];
+      const target = list.find((m) => m.id === env.msgId);
+      if (target) {
+        target.reactions = target.reactions || {};
+        target.reactions[env.emoji] = target.reactions[env.emoji] || [];
+        const actor = env.actor || env.from;
+        const idx = target.reactions[env.emoji].indexOf(actor);
+        if (idx >= 0) target.reactions[env.emoji].splice(idx, 1);
+        else target.reactions[env.emoji].push(actor);
+        saveState();
+        if (matchedServerId === state.activeServerId && env.channelId === state.activeChannelId) renderMessages();
+      }
+    } else if (env.type === 'ch_presence') {
+      conn.peers.set(env.from, { name: env.name || 'Peer', handle: env.handle || '', accent: env.accent || '#5865f2', status: env.status || 'available', ts: Date.now() });
+      if (matchedServerId === state.activeServerId) renderMembers();
+    } else if (env.type === 'ch_typing' && env.channelId === state.activeChannelId && matchedServerId === state.activeServerId) {
+      const el = document.getElementById('ch-typing-text');
+      if (el) {
+        el.textContent = (env.name || 'Someone') + ' is typing...';
+        clearTimeout(handleIncomingMqtt._tt);
+        handleIncomingMqtt._tt = setTimeout(() => { el.textContent = ''; }, 2600);
+      }
+    } else if (env.type === 'ch_sync_req' && env.channelId) {
+      const haveSet = new Set(Array.isArray(env.have) ? env.have : []);
+      const missing = (state.messagesByChannel[chanKey(matchedServerId, env.channelId)] || []).filter((m) => !haveSet.has(m.id)).slice(-120);
+      const chansSnap = ensureDefaultChannels(matchedServerId).map((c) => ({
+        id: c.id, name: c.name, topic: c.topic || '', postMode: c.postMode || 'everyone', updatedAt: Number(c.updatedAt || 0)
+      }));
+      const srvMeta = srvObj ? { name: srvObj.name, customName: Boolean(srvObj.customName), nameUpdatedAt: Number(srvObj.nameUpdatedAt || 0) } : null;
+      const delChansSnap = (state.deletedChannelsByServer && state.deletedChannelsByServer[matchedServerId]) ? state.deletedChannelsByServer[matchedServerId] : {};
+      if (missing.length) {
+        for (let i = 0; i < missing.length; i += 40) {
+          publishToServer(matchedServerId, {
+            type: 'ch_history_batch',
+            from: state.clientId,
+            channelId: env.channelId,
+            msgs: missing.slice(i, i + 40),
+            channels: i === 0 ? chansSnap : undefined,
+            deletedChannels: i === 0 ? delChansSnap : undefined,
+            serverMeta: i === 0 ? srvMeta : undefined
+          });
+        }
+      } else {
+        publishToServer(matchedServerId, {
+          type: 'ch_history_batch',
+          from: state.clientId,
+          channelId: env.channelId,
+          msgs: [],
+          channels: chansSnap,
+          deletedChannels: delChansSnap,
+          serverMeta: srvMeta
+        });
+      }
+      sendPresence(matchedServerId);
+    } else if (env.type === 'ch_history_batch' && env.channelId && Array.isArray(env.msgs)) {
+      let metaChanged = false;
+      if (srvObj && env.serverMeta && env.serverMeta.name && Number(env.serverMeta.nameUpdatedAt || 0) > Number(srvObj.nameUpdatedAt || 0)) {
+        srvObj.name = String(env.serverMeta.name).trim().slice(0, 80);
+        srvObj.customName = Boolean(env.serverMeta.customName);
+        srvObj.nameUpdatedAt = Number(env.serverMeta.nameUpdatedAt || 0);
+        metaChanged = true;
+      }
+      if (env.deletedChannels && typeof env.deletedChannels === 'object') {
+        if (!state.deletedChannelsByServer || typeof state.deletedChannelsByServer !== 'object') state.deletedChannelsByServer = {};
+        const localDel = state.deletedChannelsByServer[matchedServerId] || (state.deletedChannelsByServer[matchedServerId] = {});
+        const localChans = ensureDefaultChannels(matchedServerId);
+        Object.keys(env.deletedChannels).forEach((cid) => {
+          const dTs = Number(env.deletedChannels[cid] || 0);
+          if (!dTs) return;
+          if (dTs > Number(localDel[cid] || 0)) localDel[cid] = dTs;
+          const lc = localChans.find((x) => x.id === cid);
+          if (lc && dTs >= Number(lc.updatedAt || 0) && localChans.length > 1) {
+            state.channelsByServer[matchedServerId] = state.channelsByServer[matchedServerId].filter((x) => x.id !== cid);
+            delete state.messagesByChannel[chanKey(matchedServerId, cid)];
+            delete state.channelWebhookMap[chanKey(matchedServerId, cid)];
+            if (matchedServerId === state.activeServerId && state.activeChannelId === cid) {
+              state.activeChannelId = state.channelsByServer[matchedServerId][0].id;
+            }
+            metaChanged = true;
+          }
+        });
+      }
+      if (Array.isArray(env.channels)) {
+        const localChans = ensureDefaultChannels(matchedServerId);
+        const localDel = (state.deletedChannelsByServer && state.deletedChannelsByServer[matchedServerId]) || {};
+        env.channels.forEach((rc) => {
+          if (!rc || !rc.id) return;
+          const dTs = Number(localDel[rc.id] || 0);
+          if (dTs && Number(rc.updatedAt || 0) <= dTs) return;
+          const lc = localChans.find((x) => x.id === rc.id);
+          if (!lc) {
+            localChans.push({
+              id: rc.id,
+              name: sanitizeChannelName(rc.name || rc.id),
+              topic: String(rc.topic || ''),
+              postMode: rc.postMode || 'everyone',
+              updatedAt: Number(rc.updatedAt || 0)
+            });
+            metaChanged = true;
+          } else if (Number(rc.updatedAt || 0) > Number(lc.updatedAt || 0)) {
+            if (rc.name) lc.name = sanitizeChannelName(rc.name);
+            if (typeof rc.topic === 'string') lc.topic = rc.topic.slice(0, 200);
+            if (rc.postMode) lc.postMode = rc.postMode;
+            lc.updatedAt = Number(rc.updatedAt || 0);
+            metaChanged = true;
+          }
+        });
+      }
+      if (metaChanged) {
+        saveState();
+        renderServers();
+        if (matchedServerId === state.activeServerId) { renderChannels(); renderMessages(); }
+      }
+      const k = chanKey(matchedServerId, env.channelId);
+      const list = state.messagesByChannel[k] || (state.messagesByChannel[k] = []);
+      let added = 0;
+      env.msgs.forEach((m) => {
+        if (m && m.id && !state.deletedMsgIds.includes(m.id) && !list.some((x) => x.id === m.id)) { list.push(m); added++; }
+      });
+      if (added) {
+        list.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+        saveState();
+        if (matchedServerId === state.activeServerId && env.channelId === state.activeChannelId) renderMessages();
+      }
+    }
+  }
+
+  // ==================== DISCORD WEBHOOK SENDER ====================
+  async function postToDiscordWebhook(wh, sender, content, replyObj) {
+    if (!wh || !isValidDiscordWebhook(wh.url)) throw new Error('Invalid Discord Webhook URL');
+    let endpoint = wh.url.trim();
+    const params = [];
+    if (wh.threadId) params.push('thread_id=' + encodeURIComponent(wh.threadId.trim()));
+    params.push('wait=true');
+    endpoint += (endpoint.includes('?') ? '&' : '?') + params.join('&');
+
+    let username = String(sender.displayName || sender.handle || 'Frontline').trim();
+    if (wh.appendPronouns && sender.pronouns) username += ' (' + sender.pronouns + ')';
+    username = username.slice(0, 80);
+
+    let textBody = String(content || '').trim();
+    if (replyObj && replyObj.authorName) {
+      textBody = '> **' + replyObj.authorName + ':** ' + String(replyObj.text || '').slice(0, 120) + '\n' + textBody;
+    }
+
+    const body = {
+      content: textBody.slice(0, 2000),
+      username,
+      allowed_mentions: { parse: [] }
+    };
+    const av = (sender.avatar && /^https:\/\//i.test(sender.avatar)) ? sender.avatar : (wh.avatarUrl && /^https:\/\//i.test(wh.avatarUrl) ? wh.avatarUrl : '');
+    if (av) body.avatar_url = av;
+
+    const resp = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    if (!resp.ok) throw new Error('Discord HTTP ' + resp.status);
+    return true;
+  }
+
+  // ==================== RENDERING ====================
+  function isPluralMode() {
+    try {
+      const gk = JSON.parse(localStorage.getItem('frontline_gatekeeper_state_v1') || 'null');
+      if (gk && gk.locked) return false;
+      const sm = localStorage.getItem('frontline_suite_mode_v1') || '';
+      if (sm === 'everyday' || sm === 'standard') return false;
+      if (sm === 'plural') return true;
+      return Boolean(getTokenScope());
+    } catch (_) { return false; }
+  }
+
+  function renderSenderSelect() {
+    const sel = document.getElementById('ch-sender-select');
+    const staticEl = document.getElementById('ch-sender-static');
+    const hint = document.getElementById('ch-fronter-badge');
+    if (!sel) return;
+    const { list, activeId } = getProfiles();
+    const plural = isPluralMode();
+    const fronters = plural ? getFronterSet() : new Set();
+    const prev = sel.value;
+    sel.innerHTML = list.map((p) => {
+      const name = p.displayName || p.handle || 'Profile';
+      const isF = plural && fronters.has(name.toLowerCase());
+      return '<option value="' + esc(p.id) + '">' + esc(name) + (isF ? ' ★' : '') + '</option>';
+    }).join('');
+    sel.value = list.some((p) => p.id === prev) ? prev : activeId;
+    const chosen = getSelectedSender();
+    const singleEveryday = !plural && list.length <= 1;
+    sel.classList.toggle('hidden', singleEveryday);
+    if (staticEl) {
+      staticEl.textContent = chosen ? (chosen.displayName || chosen.handle || 'Profile') : 'Profile';
+      staticEl.classList.toggle('hidden', !singleEveryday);
+    }
+    if (hint) hint.classList.toggle('hidden', !plural || !fronters.has(String(chosen.displayName || '').toLowerCase()));
+  }
+
+  function renderServers() {
+    const rail = document.getElementById('ch-server-rail');
+    if (!rail) return;
+    rail.innerHTML = state.servers.map((s) => {
+      const active = s.id === state.activeServerId;
+      const initials = (s.name || 'S').split(/\s+/).map((w) => w.charAt(0)).join('').slice(0, 2).toUpperCase();
+      return '<button type="button" data-srv-id="' + esc(s.id) + '" title="' + esc(s.name) + '" class="ch-srv-btn w-11 h-11 rounded-2xl flex items-center justify-center text-xs font-bold transition shrink-0 '
+        + (active ? 'bg-[#5865f2] text-white rounded-xl ring-2 ring-indigo-300/60' : 'bg-[#1c202e] hover:bg-[#5865f2]/60 text-slate-200 border border-[#252a3a]') + '">'
+        + esc(initials) + '</button>';
+    }).join('');
+    rail.querySelectorAll('.ch-srv-btn').forEach((b) => {
+      b.addEventListener('click', () => selectServer(b.getAttribute('data-srv-id')));
+    });
+  }
+
+  function renderChannels() {
+    const srv = state.servers.find((x) => x.id === state.activeServerId);
+    const titleEl = document.getElementById('ch-server-title');
+    const subEl = document.getElementById('ch-server-sub');
+    const invBtn = document.getElementById('btn-ch-copy-invite');
+    if (titleEl) titleEl.textContent = srv ? srv.name : 'Select a Server';
+    if (subEl) subEl.textContent = srv ? (srv.isLocalOnly ? 'Local-Only Space' : (srv.fromSocial ? 'Synced from Social Circle' : 'Encrypted Live Server')) : '';
+    if (invBtn) invBtn.classList.toggle('hidden', !srv || srv.isLocalOnly || !srv.secret);
+
+    const listEl = document.getElementById('ch-channel-list');
+    if (!listEl || !srv) return;
+    const chans = ensureDefaultChannels(srv.id);
+    listEl.innerHTML = chans.map((c) => {
+      const active = c.id === state.activeChannelId;
+      const whId = state.channelWebhookMap[chanKey(srv.id, c.id)];
+      const hasWh = Boolean(whId && state.webhooks.some((w) => w.id === whId));
+      const permIcon = c.postMode === 'locked' ? '<span title="Locked" class="text-[10px] text-amber-300">[Locked]</span>' : (c.postMode === 'staff' ? '<span title="Staff Only" class="text-[10px] text-indigo-300">[Staff]</span>' : '');
+      return '<button type="button" data-ch-id="' + esc(c.id) + '" class="ch-chan-btn w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-medium transition '
+        + (active ? 'bg-[#5865f2]/25 text-white font-semibold' : 'text-slate-400 hover:bg-[#1c202e] hover:text-slate-200') + '">'
+        + '<span class="truncate"><span class="text-slate-500 mr-1">#</span>' + esc(c.name) + '</span>'
+        + '<span class="flex items-center gap-1 shrink-0">'
+        + permIcon
+        + (hasWh ? '<span title="Discord Webhook Linked" class="text-[10px] text-indigo-300">[Webhook]</span>' : '')
+        + (c.unread ? '<span class="px-1.5 py-0.2 rounded-full bg-[#5865f2] text-white text-[10px] font-bold">' + c.unread + '</span>' : '')
+        + '</span></button>';
+    }).join('');
+    listEl.querySelectorAll('.ch-chan-btn').forEach((b) => {
+      b.addEventListener('click', () => selectChannel(b.getAttribute('data-ch-id')));
+    });
+  }
+
+  function renderMessages() {
+    const srv = state.servers.find((x) => x.id === state.activeServerId);
+    const chans = srv ? ensureDefaultChannels(srv.id) : [];
+    const ch = chans.find((x) => x.id === state.activeChannelId) || chans[0];
+    if (!srv || !ch) return;
+
+    document.getElementById('ch-active-name').textContent = ch.name;
+    document.getElementById('ch-pins-channel-name').textContent = ch.name;
+    document.getElementById('ch-input').placeholder = 'Message #' + ch.name + '...';
+
+    const badge = document.getElementById('ch-active-badge');
+    if (badge) badge.textContent = srv.isLocalOnly ? 'Local-Only' : 'AES-256-GCM';
+
+    const permPill = document.getElementById('ch-perm-pill');
+    if (permPill) {
+      if (ch.postMode === 'staff') { permPill.textContent = 'Staff Only'; permPill.classList.remove('hidden'); }
+      else if (ch.postMode === 'locked') { permPill.textContent = 'Locked'; permPill.classList.remove('hidden'); }
+      else { permPill.classList.add('hidden'); }
+    }
+
+    const senderNow = getSelectedSender();
+    const canPostHere = canPostInChannel(srv, ch, getAccountId(), senderNow ? senderNow.handle : '');
+    const composerEl = document.getElementById('ch-composer');
+    const roBar = document.getElementById('ch-readonly-bar');
+    const roText = document.getElementById('ch-readonly-text');
+    if (composerEl && roBar) {
+      composerEl.classList.toggle('hidden', !canPostHere);
+      roBar.classList.toggle('hidden', canPostHere);
+      if (!canPostHere && roText) {
+        roText.textContent = ch.postMode === 'locked'
+          ? '#' + ch.name + ' is locked. New messages are disabled.'
+          : '#' + ch.name + ' is read-only. Only the Originator, Admins, and Mods can post here.';
+      }
+    }
+
+    const whId = state.channelWebhookMap[chanKey(srv.id, ch.id)];
+    const wh = whId ? state.webhooks.find((w) => w.id === whId) : null;
+    document.getElementById('ch-webhook-pill')?.classList.toggle('hidden', !wh);
+    document.getElementById('ch-webhook-send-wrap')?.classList.toggle('hidden', !wh);
+    const whHint = document.getElementById('ch-webhook-status-hint');
+    if (whHint) whHint.textContent = wh ? ('Webhook: ' + wh.name) : '';
+
+    const k = chanKey(srv.id, ch.id);
+    const msgs = state.messagesByChannel[k] || [];
+    const pinnedMsgs = msgs.filter((m) => m.pinned);
+    document.getElementById('ch-pins-count').textContent = String(pinnedMsgs.length);
+
+    const pinsList = document.getElementById('ch-pins-list');
+    if (pinsList) {
+      pinsList.innerHTML = pinnedMsgs.length
+        ? pinnedMsgs.map((m) => '<div class="p-2 rounded-lg bg-[#151822] border border-[#252a3a] flex items-start justify-between gap-2"><div class="min-w-0"><span class="font-bold text-slate-200">' + esc(m.authorName) + '</span> <span class="text-slate-500 text-[10px]">' + esc(formatTime(m.ts)) + '</span><p class="text-slate-300 mt-0.5 break-words">' + esc(m.text) + '</p></div><button type="button" data-unpin-id="' + esc(m.id) + '" class="ch-pin-btn text-[10px] text-indigo-300 hover:underline shrink-0">Unpin</button></div>').join('')
+        : '<p class="text-slate-500">No pinned messages in #' + esc(ch.name) + ' yet.</p>';
+      pinsList.querySelectorAll('.ch-pin-btn').forEach((b) => {
+        b.addEventListener('click', () => togglePin(b.getAttribute('data-unpin-id')));
+      });
+    }
+
+    const stream = document.getElementById('ch-message-stream');
+    if (!stream) return;
+    if (!msgs.length) {
+      stream.innerHTML = '<div class="py-10 text-center space-y-2"><p class="text-sm font-bold text-slate-200">Welcome to #' + esc(ch.name) + '</p><p class="text-xs text-slate-400">' + esc(ch.topic || 'Start chatting or link a Discord Webhook above.') + '</p></div>';
+      return;
+    }
+
+    const myAccId = getAccountId();
+    const myHandle = senderNow ? senderNow.handle : '';
+    stream.innerHTML = msgs.map((m) => {
+      const reacts = m.reactions ? Object.entries(m.reactions).filter(([, arr]) => Array.isArray(arr) && arr.length) : [];
+      const canMod = canModifyMessage(srv, m, myAccId, myHandle);
+      const isEditing = editingMsgId === m.id;
+      const replyHtml = m.replyTo ? '<div class="text-[11px] text-slate-400 border-l-2 border-indigo-400/50 pl-2 mb-1 truncate">↩ <strong>' + esc(m.replyTo.authorName) + ':</strong> ' + esc(m.replyTo.text) + '</div>' : '';
+      const bodyHtml = isEditing
+        ? '<div class="mt-1 space-y-1.5">'
+          + '<textarea id="ch-edit-box-' + esc(m.id) + '" rows="2" class="w-full rounded-lg bg-[#0d0f14] border border-[#5865f2] px-2.5 py-1.5 text-xs sm:text-sm text-slate-100 focus:outline-none">' + esc(m.text) + '</textarea>'
+          + '<div class="flex items-center gap-1.5">'
+          + '<button type="button" data-save-edit="' + esc(m.id) + '" class="ch-act-save-edit px-2.5 py-1 rounded-lg bg-[#5865f2] text-white text-[11px] font-bold">Save</button>'
+          + '<button type="button" class="ch-act-cancel-edit px-2.5 py-1 rounded-lg bg-[#1c202e] text-slate-300 text-[11px]">Cancel</button>'
+          + '</div></div>'
+        : (() => {
+            const inner = (m.text ? '<div class="text-xs sm:text-sm text-slate-200 whitespace-pre-wrap break-words mt-0.5">' + esc(m.text) + (m.editedAt ? ' <span class="text-[10px] text-slate-500">(edited)</span>' : '') + '</div>' : '')
+              + (m.imageDataUrl ? '<img src="' + esc(m.imageDataUrl) + '" alt="Channel attachment" class="mt-1.5 max-h-72 rounded-xl border border-[#252a3a] cursor-zoom-in ch-img-zoom" />' : '');
+            if (!m.spoiler) return inner;
+            const rev = revealedChSpoilers.has(m.id);
+            if (!rev) return '<div class="mt-1 rounded-lg bg-[#0d0f14] border border-amber-500/35 px-2.5 py-1.5 flex items-center justify-between gap-2 text-[11px]"><span class="text-amber-300 font-semibold">CW / Spoiler' + (m.spoilerLabel ? ': ' + esc(m.spoilerLabel) : '') + '</span><button type="button" data-ch-spoiler="' + esc(m.id) + '" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 font-semibold">Show</button></div>';
+            return '<div class="mt-1 space-y-1"><div class="flex items-center justify-between text-[10px] text-amber-300"><span>CW / Spoiler' + (m.spoilerLabel ? ': ' + esc(m.spoilerLabel) : '') + '</span><button type="button" data-ch-spoiler="' + esc(m.id) + '" class="hover:underline">Hide</button></div>' + inner + '</div>';
+          })();
+      return '<div class="group rounded-xl px-2.5 py-2 hover:bg-[#151822]/80 transition">'
+        + replyHtml
+        + '<div class="flex items-start gap-2.5">'
+        + '<div class="w-8 h-8 rounded-xl flex items-center justify-center text-xs font-bold text-white shrink-0" style="background:' + esc(m.accent || '#5865f2') + '">' + esc((m.authorName || '?').charAt(0).toUpperCase()) + '</div>'
+        + '<div class="flex-1 min-w-0">'
+        + '<div class="flex items-center justify-between gap-2">'
+        + '<div class="flex items-center gap-1.5 flex-wrap">'
+        + '<span class="text-xs sm:text-sm font-bold text-slate-100">' + esc(m.authorName) + '</span>'
+        + (m.pinned ? '<span class="text-[10px] px-1.5 py-0.2 rounded bg-amber-500/15 text-amber-300 border border-amber-400/30">Pinned</span>' : '')
+        + (m.sentToDiscord ? '<span class="text-[10px] px-1.5 py-0.2 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-400/30">Discord</span>' : '')
+        + '<span class="text-[10px] text-slate-500">' + esc(formatTime(m.ts)) + '</span>'
+        + '</div>'
+        + '<div class="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 flex items-center gap-1 transition">'
+        + (canPostHere ? '<button type="button" data-reply-id="' + esc(m.id) + '" class="ch-act-reply px-1.5 py-0.5 rounded bg-[#1c202e] text-[10px] text-slate-300 hover:text-white" title="Reply">↩</button>' : '')
+        + (isServerStaff(srv, myAccId, myHandle) ? '<button type="button" data-pin-id="' + esc(m.id) + '" class="ch-act-pin px-1.5 py-0.5 rounded bg-[#1c202e] text-[10px] text-slate-300 hover:text-amber-300 inline-flex items-center" title="Pin/Unpin" aria-label="Pin or unpin message"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg></button>' : '')
+        + (canMod ? '<button type="button" data-edit-id="' + esc(m.id) + '" class="ch-act-edit px-1.5 py-0.5 rounded bg-[#1c202e] text-[10px] text-slate-300 hover:text-indigo-300" title="Edit">✏️</button>' : '')
+        + (canMod ? '<button type="button" data-del-id="' + esc(m.id) + '" class="ch-act-del px-1.5 py-0.5 rounded bg-[#1c202e] text-[10px] text-rose-300 hover:text-rose-200 inline-flex items-center" title="Delete" aria-label="Delete message"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>' : '')
+        + REACTIONS.slice(0, 3).map((em) => '<button type="button" data-react-id="' + esc(m.id) + '" data-emoji="' + esc(em) + '" class="ch-act-react px-1 py-0.5 rounded bg-[#1c202e] text-[10px]">' + em + '</button>').join('')
+        + '</div>'
+        + '</div>'
+        + bodyHtml
+        + (reacts.length ? '<div class="flex flex-wrap gap-1 mt-1.5">' + reacts.map(([em, arr]) => '<button type="button" data-react-id="' + esc(m.id) + '" data-emoji="' + esc(em) + '" class="ch-act-react px-1.5 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-[10px] text-slate-200">' + esc(em) + ' ' + arr.length + '</button>').join('') + '</div>' : '')
+        + '</div></div></div>';
+    }).join('');
+
+    stream.querySelectorAll('.ch-act-reply').forEach((b) => {
+      b.addEventListener('click', () => {
+        const m = msgs.find((x) => x.id === b.getAttribute('data-reply-id'));
+        if (!m) return;
+        replyTarget = { id: m.id, authorName: m.authorName, text: String(m.text || '').slice(0, 100) };
+        document.getElementById('ch-reply-author').textContent = m.authorName;
+        document.getElementById('ch-reply-snippet').textContent = replyTarget.text;
+        document.getElementById('ch-reply-bar')?.classList.remove('hidden');
+        document.getElementById('ch-input')?.focus();
+      });
+    });
+    stream.querySelectorAll('.ch-act-pin').forEach((b) => {
+      b.addEventListener('click', () => togglePin(b.getAttribute('data-pin-id')));
+    });
+    stream.querySelectorAll('[data-ch-spoiler]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const id = b.getAttribute('data-ch-spoiler');
+        if (revealedChSpoilers.has(id)) revealedChSpoilers.delete(id); else revealedChSpoilers.add(id);
+        renderMessages();
+      });
+    });
+    stream.querySelectorAll('.ch-img-zoom').forEach((img) => {
+      img.addEventListener('click', () => { const w = window.open('', '_blank'); if (w) w.document.write('<img src="' + img.src + '" style="max-width:100%;height:auto;background:#0d0f14;">'); });
+    });
+    stream.querySelectorAll('.ch-act-react').forEach((b) => {
+      b.addEventListener('click', () => toggleReaction(b.getAttribute('data-react-id'), b.getAttribute('data-emoji')));
+    });
+    stream.querySelectorAll('.ch-act-edit').forEach((b) => {
+      b.addEventListener('click', () => {
+        editingMsgId = b.getAttribute('data-edit-id');
+        renderMessages();
+        const box = document.getElementById('ch-edit-box-' + editingMsgId);
+        if (box) { box.focus(); box.setSelectionRange(box.value.length, box.value.length); }
+      });
+    });
+    stream.querySelectorAll('.ch-act-cancel-edit').forEach((b) => {
+      b.addEventListener('click', () => { editingMsgId = null; renderMessages(); });
+    });
+    stream.querySelectorAll('.ch-act-save-edit').forEach((b) => {
+      b.addEventListener('click', () => {
+        const id = b.getAttribute('data-save-edit');
+        const box = document.getElementById('ch-edit-box-' + id);
+        const nextText = (box ? box.value : '').trim();
+        if (!nextText) return showToast('Message cannot be empty (use to delete)');
+        const m = msgs.find((x) => x.id === id);
+        if (!m) return;
+        m.text = nextText.slice(0, 2000);
+        m.editedAt = Date.now();
+        editingMsgId = null;
+        saveState();
+        renderMessages();
+        const me = getSelectedSender();
+        publishToServer(srv.id, {
+          type: 'ch_msg_edit',
+          from: state.clientId,
+          actorId: getAccountId(),
+          actorHandle: me ? me.handle : '',
+          channelId: ch.id,
+          msgId: m.id,
+          text: m.text,
+          editedAt: m.editedAt
+        });
+        showToast('Message updated');
+      });
+    });
+    stream.querySelectorAll('.ch-act-del').forEach((b) => {
+      b.addEventListener('click', () => {
+        const id = b.getAttribute('data-del-id');
+        const target = msgs.find((x) => x.id === id);
+        if (!target) return;
+        if (!state.deletedMsgIds.includes(id)) {
+          state.deletedMsgIds.push(id);
+          if (state.deletedMsgIds.length > 500) state.deletedMsgIds = state.deletedMsgIds.slice(-500);
+        }
+        state.messagesByChannel[k] = msgs.filter((x) => x.id !== id);
+        if (editingMsgId === id) editingMsgId = null;
+        saveState();
+        renderMessages();
+        const me = getSelectedSender();
+        publishToServer(srv.id, {
+          type: 'ch_msg_del',
+          from: state.clientId,
+          actorId: getAccountId(),
+          actorHandle: me ? me.handle : '',
+          channelId: ch.id,
+          msgId: id
+        });
+        showToast('Message deleted');
+      });
+    });
+    if (!editingMsgId) stream.scrollTop = stream.scrollHeight;
+  }
+
+  function renderMembers() {
+    const el = document.getElementById('ch-members-list');
+    if (!el) return;
+    const { list } = getProfiles();
+    const plural = isPluralMode();
+    const fronters = plural ? getFronterSet() : new Set();
+    const conn = serverConnections.get(state.activeServerId);
+    const now = Date.now();
+    const onlinePeers = conn ? Array.from(conn.peers.values()).filter((p) => (now - p.ts) < 120000) : [];
+
+    let html = '<div><h3 class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Your Profiles (' + list.length + ')</h3><div class="space-y-1.5">';
+    list.forEach((p) => {
+      const name = p.displayName || p.handle || 'Profile';
+      const isF = fronters.has(name.toLowerCase());
+      html += '<div class="flex items-center gap-2 p-1.5 rounded-lg bg-[#0d0f14]/70 border border-[#252a3a]/60">'
+        + '<div class="w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-bold text-white shrink-0" style="background:' + esc(p.accent || '#5865f2') + '">' + esc(name.charAt(0).toUpperCase()) + '</div>'
+        + '<div class="min-w-0 flex-1"><div class="text-xs font-semibold text-slate-200 truncate">' + esc(name) + '</div>'
+        + (isF ? '<span class="text-[10px] text-indigo-300">★ Fronting</span>' : '<span class="text-[10px] text-slate-500">' + esc(p.handle || '') + '</span>')
+        + '</div></div>';
+    });
+    html += '</div></div>';
+
+    html += '<div><h3 class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Online Peers (' + onlinePeers.length + ')</h3><div class="space-y-1.5">';
+    if (!onlinePeers.length) {
+      html += '<p class="text-[11px] text-slate-500">No other peers online in this server right now.</p>';
+    } else {
+      onlinePeers.forEach((p) => {
+        const dot = p.status === 'quiet' ? 'bg-indigo-400' : p.status === 'low_energy' ? 'bg-amber-400' : 'bg-emerald-400';
+        html += '<div class="flex items-center gap-2 p-1.5 rounded-lg bg-[#0d0f14]/70 border border-[#252a3a]/60">'
+          + '<span class="w-2 h-2 rounded-full ' + dot + ' shrink-0"></span>'
+          + '<span class="text-xs text-slate-200 truncate">' + esc(p.name) + '</span></div>';
+      });
+    }
+    html += '</div></div>';
+    el.innerHTML = html;
+  }
+
+  function renderAll() {
+    renderSenderSelect();
+    renderServers();
+    renderChannels();
+    renderMessages();
+    renderMembers();
+  }
+
+  function selectServer(serverId) {
+    state.activeServerId = serverId;
+    const chans = ensureDefaultChannels(serverId);
+    state.activeChannelId = chans[0].id;
+    replyTarget = null;
+    document.getElementById('ch-reply-bar')?.classList.add('hidden');
+    saveState();
+    renderAll();
+    sendPresence(serverId);
+    sendSyncRequest(serverId, state.activeChannelId);
+  }
+
+  function selectChannel(channelId) {
+    state.activeChannelId = channelId;
+    const chans = ensureDefaultChannels(state.activeServerId);
+    const ch = chans.find((x) => x.id === channelId);
+    if (ch) ch.unread = 0;
+    replyTarget = null;
+    document.getElementById('ch-reply-bar')?.classList.add('hidden');
+    saveState();
+    renderChannels();
+    renderMessages();
+    sendSyncRequest(state.activeServerId, channelId);
+  }
+
+  function togglePin(msgId) {
+    const srv = state.servers.find((x) => x.id === state.activeServerId);
+    const sender = getSelectedSender();
+    if (srv && !isServerStaff(srv, getAccountId(), sender ? sender.handle : '')) {
+      return showToast('Only staff can pin or unpin messages');
+    }
+    const k = chanKey();
+    const m = (state.messagesByChannel[k] || []).find((x) => x.id === msgId);
+    if (!m) return;
+    m.pinned = !m.pinned;
+    saveState();
+    renderMessages();
+    publishToServer(state.activeServerId, {
+      type: 'ch_pin',
+      from: state.clientId,
+      actorId: getAccountId(),
+      actorHandle: sender ? sender.handle : '',
+      channelId: state.activeChannelId,
+      msgId: m.id,
+      pinned: m.pinned
+    });
+  }
+
+  function toggleReaction(msgId, emoji) {
+    const k = chanKey();
+    const m = (state.messagesByChannel[k] || []).find((x) => x.id === msgId);
+    if (!m) return;
+    m.reactions = m.reactions || {};
+    m.reactions[emoji] = m.reactions[emoji] || [];
+    const idx = m.reactions[emoji].indexOf(state.clientId);
+    if (idx >= 0) m.reactions[emoji].splice(idx, 1);
+    else m.reactions[emoji].push(state.clientId);
+    saveState();
+    renderMessages();
+    publishToServer(state.activeServerId, { type: 'ch_react', from: state.clientId, actor: state.clientId, channelId: state.activeChannelId, msgId, emoji });
+  }
+
+  // ==================== MODALS ====================
+  function openModal(mode) {
+    const modal = document.getElementById('ch-modal');
+    const title = document.getElementById('ch-modal-title');
+    ['ch-modal-server', 'ch-modal-server-settings', 'ch-modal-join', 'ch-modal-channel', 'ch-modal-channel-settings', 'ch-modal-webhooks'].forEach((id) => {
+      document.getElementById(id)?.classList.add('hidden');
+    });
+    if (mode === 'server') {
+      title.textContent = 'Create Server';
+      document.getElementById('ch-modal-server')?.classList.remove('hidden');
+    } else if (mode === 'server_settings') {
+      const srv = state.servers.find((x) => x.id === state.activeServerId);
+      title.textContent = 'Server Settings & Delete';
+      document.getElementById('ch-srv-set-name').value = srv ? (srv.name || '') : '';
+      document.getElementById('ch-srv-set-type').textContent = srv ? (srv.isLocalOnly ? 'Local-Only Space' : (srv.fromSocial ? 'Synced from Social Circle' : 'Encrypted Live Server')) : '';
+      const noteEl = document.getElementById('ch-srv-set-note');
+      if (noteEl) {
+        if (srv && srv.fromSocial) {
+          noteEl.textContent = 'Deleting here removes this server and its channel history from Frontline Channels without deleting your Social Circle.';
+          noteEl.classList.remove('hidden');
+        } else {
+          noteEl.classList.add('hidden');
+        }
+      }
+      document.getElementById('btn-ch-delete-server-confirm')?.classList.add('hidden');
+      document.getElementById('ch-modal-server-settings')?.classList.remove('hidden');
+    } else if (mode === 'join') {
+      title.textContent = 'Join Encrypted Server';
+      document.getElementById('ch-modal-join')?.classList.remove('hidden');
+    } else if (mode === 'channel') {
+      title.textContent = 'Create #channel';
+      document.getElementById('ch-modal-channel')?.classList.remove('hidden');
+    } else if (mode === 'channel_settings') {
+      const srv = state.servers.find((x) => x.id === state.activeServerId);
+      const chans = srv ? ensureDefaultChannels(srv.id) : [];
+      const ch = chans.find((x) => x.id === state.activeChannelId);
+      const sender = getSelectedSender();
+      const staff = isServerStaff(srv, getAccountId(), sender ? sender.handle : '');
+      const role = getRoleInServer(srv, getAccountId(), sender ? sender.handle : '');
+      const srvGov = getServerGovernance(srv);
+      const roleMap = { owner: (srvGov.authorityRole === 'owner' ? 'Owner' : 'Originator'), admin: 'Admin', mod: 'Moderator', member: 'Member' };
+      title.textContent = 'Room Settings & Moderation';
+      document.getElementById('ch-set-name').textContent = '#' + (ch ? ch.name : 'general');
+      document.getElementById('ch-set-role').textContent = (getServerGovernance(srv).ownerId ? roleMap[role] : 'Open (No Originator claimed)');
+      const rnEl = document.getElementById('ch-set-room-name');
+      if (rnEl) { rnEl.value = ch ? (ch.name || ch.id) : 'general'; rnEl.disabled = !staff; }
+      document.getElementById('ch-set-topic').value = ch ? (ch.topic || '') : '';
+      document.getElementById('ch-set-perm').value = (ch && ch.postMode) || 'everyone';
+      document.getElementById('ch-set-topic').disabled = !staff;
+      document.getElementById('ch-set-perm').disabled = !staff;
+      document.getElementById('btn-ch-save-channel-settings')?.classList.toggle('hidden', !staff);
+      document.getElementById('btn-ch-delete-channel')?.classList.toggle('hidden', !staff || chans.length <= 1);
+      document.getElementById('btn-ch-delete-channel-confirm')?.classList.add('hidden');
+      document.getElementById('ch-modal-channel-settings')?.classList.remove('hidden');
+    } else if (mode === 'webhooks') {
+      title.textContent = 'Discord Webhooks & Channel Bridge';
+      renderWebhooksModal();
+      document.getElementById('ch-modal-webhooks')?.classList.remove('hidden');
+    }
+    modal?.classList.remove('hidden');
+  }
+
+  function renderWebhooksModal() {
+    const chans = ensureDefaultChannels(state.activeServerId);
+    const ch = chans.find((x) => x.id === state.activeChannelId);
+    document.getElementById('ch-bind-channel-label').textContent = '#' + (ch ? ch.name : 'general');
+    const sel = document.getElementById('ch-bind-webhook-select');
+    const currentId = state.channelWebhookMap[chanKey()] || '';
+    sel.innerHTML = '<option value="">None (Frontline Encrypted Only)</option>' + state.webhooks.map((w) => {
+      return '<option value="' + esc(w.id) + '">' + esc(w.name) + '</option>';
+    }).join('');
+    sel.value = currentId;
+
+    const listEl = document.getElementById('ch-webhooks-list');
+    if (!state.webhooks.length) {
+      listEl.innerHTML = '<p class="text-[11px] text-slate-500">No Discord Webhooks saved yet.</p>';
+      return;
+    }
+    listEl.innerHTML = state.webhooks.map((w) => {
+      return '<div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-xs">'
+        + '<div class="min-w-0"><div class="font-bold text-slate-200 truncate">' + esc(w.name) + '</div>'
+        + '<div class="text-[10px] text-slate-500 truncate">' + esc(w.url.slice(0, 48)) + '...</div></div>'
+        + '<button type="button" data-del-wh="' + esc(w.id) + '" class="ch-del-wh px-2 py-1 rounded-lg bg-rose-950/50 text-rose-200 text-[10px] font-semibold shrink-0">Remove</button></div>';
+    }).join('');
+    listEl.querySelectorAll('.ch-del-wh').forEach((b) => {
+      b.addEventListener('click', () => {
+        const id = b.getAttribute('data-del-wh');
+        state.webhooks = state.webhooks.filter((w) => w.id !== id);
+        Object.keys(state.channelWebhookMap).forEach((k) => { if (state.channelWebhookMap[k] === id) delete state.channelWebhookMap[k]; });
+        saveState();
+        renderWebhooksModal();
+        renderAll();
+      });
+    });
+  }
+
+  // ==================== EVENT BINDINGS ====================
+  document.getElementById('ch-conn-badge')?.addEventListener('click', () => ensureMqtt(true));
+  document.getElementById('ch-status-select')?.addEventListener('change', (e) => {
+    state.status = e.target.value;
+    saveState();
+    sendPresence(state.activeServerId);
+  });
+  document.getElementById('ch-sender-select')?.addEventListener('change', renderSenderSelect);
+  window.addEventListener('fl-suite-mode-changed', () => { renderSenderSelect(); renderMembers(); });
+  document.getElementById('btn-ch-new-server')?.addEventListener('click', () => openModal('server'));
+  document.getElementById('btn-ch-server-settings')?.addEventListener('click', () => openModal('server_settings'));
+  document.getElementById('btn-ch-join-server')?.addEventListener('click', () => openModal('join'));
+  document.getElementById('btn-ch-add-channel')?.addEventListener('click', () => openModal('channel'));
+  document.getElementById('btn-ch-channel-settings')?.addEventListener('click', () => openModal('channel_settings'));
+  document.getElementById('btn-ch-webhooks')?.addEventListener('click', () => openModal('webhooks'));
+  document.getElementById('btn-ch-attach-webhook')?.addEventListener('click', () => openModal('webhooks'));
+  document.getElementById('btn-ch-modal-close')?.addEventListener('click', () => document.getElementById('ch-modal')?.classList.add('hidden'));
+
+  document.getElementById('btn-ch-toggle-pins')?.addEventListener('click', () => document.getElementById('ch-pins-panel')?.classList.toggle('hidden'));
+  document.getElementById('btn-ch-close-pins')?.addEventListener('click', () => document.getElementById('ch-pins-panel')?.classList.add('hidden'));
+  document.getElementById('btn-ch-toggle-members')?.addEventListener('click', () => {
+    const sb = document.getElementById('ch-members-sidebar');
+    sb?.classList.toggle('hidden');
+    sb?.classList.toggle('flex');
+  });
+  document.getElementById('btn-ch-close-members')?.addEventListener('click', () => {
+    const sb = document.getElementById('ch-members-sidebar');
+    sb?.classList.add('hidden');
+    sb?.classList.remove('flex');
+  });
+  document.getElementById('btn-ch-cancel-reply')?.addEventListener('click', () => {
+    replyTarget = null;
+    document.getElementById('ch-reply-bar')?.classList.add('hidden');
+  });
+
+  document.getElementById('btn-ch-save-server-settings')?.addEventListener('click', () => {
+    const srv = state.servers.find((x) => x.id === state.activeServerId);
+    if (!srv) return;
+    const nextName = (document.getElementById('ch-srv-set-name')?.value || '').trim();
+    if (nextName) {
+      srv.name = nextName.slice(0, 80);
+      srv.customName = true;
+      srv.nameUpdatedAt = Date.now();
+    }
+    saveState();
+    document.getElementById('ch-modal')?.classList.add('hidden');
+    renderAll();
+    if (nextName && !srv.isLocalOnly) {
+      const sender = getSelectedSender();
+      publishToServer(srv.id, {
+        type: 'ch_server_update',
+        from: state.clientId,
+        actorId: getAccountId(),
+        actorHandle: sender ? sender.handle : '',
+        name: srv.name,
+        updatedAt: srv.nameUpdatedAt
+      });
+    }
+    showToast('Server updated');
+  });
+
+  document.getElementById('btn-ch-delete-server')?.addEventListener('click', () => {
+    document.getElementById('btn-ch-delete-server-confirm')?.classList.remove('hidden');
+  });
+
+  document.getElementById('btn-ch-delete-server-confirm')?.addEventListener('click', () => {
+    const sid = state.activeServerId;
+    const srv = state.servers.find((x) => x.id === sid);
+    if (!srv) return;
+    if (srv.fromSocial) {
+      if (!Array.isArray(state.hiddenSocialCircleIds)) state.hiddenSocialCircleIds = [];
+      if (!state.hiddenSocialCircleIds.includes(sid)) state.hiddenSocialCircleIds.push(sid);
+    }
+    const conn = serverConnections.get(sid);
+    if (conn && mqttClient && mqttClient.connected) {
+      try { mqttClient.unsubscribe(conn.topic + '/ev'); } catch (_) {}
+    }
+    serverConnections.delete(sid);
+    state.servers = state.servers.filter((x) => x.id !== sid);
+    delete state.channelsByServer[sid];
+    Object.keys(state.messagesByChannel).forEach((k) => {
+      if (k.startsWith(sid + '::')) delete state.messagesByChannel[k];
+    });
+    Object.keys(state.channelWebhookMap).forEach((k) => {
+      if (k.startsWith(sid + '::')) delete state.channelWebhookMap[k];
+    });
+    if (!state.servers.length) {
+      const defId = 'srv-local-' + Date.now();
+      state.servers.push({ id: defId, name: 'My Space', secret: '', isLocalOnly: true, fromSocial: false, createdAt: Date.now() });
+      ensureDefaultChannels(defId);
+    }
+    state.activeServerId = state.servers[0].id;
+    const chans = ensureDefaultChannels(state.activeServerId);
+    state.activeChannelId = chans[0].id;
+    replyTarget = null;
+    editingMsgId = null;
+    document.getElementById('ch-reply-bar')?.classList.add('hidden');
+    document.getElementById('ch-modal')?.classList.add('hidden');
+    saveState();
+    renderAll();
+    showToast('Deleted server "' + (srv.name || 'Server') + '"');
+  });
+
+  document.getElementById('btn-ch-create-server-confirm')?.addEventListener('click', () => {
+    const name = (document.getElementById('ch-new-server-name')?.value || '').trim() || 'New Server';
+    const isLocalOnly = Boolean(document.getElementById('ch-new-server-local')?.checked);
+    const id = 'srv-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+    const chCreator = getSelectedSender();
+    state.servers.push({ id, name, secret: isLocalOnly ? '' : generateSecret(), isLocalOnly, fromSocial: false, governance: { ownerId: getAccountId(), ownerHandle: chCreator ? (chCreator.handle || '') : '', authorityRole: 'originator', roles: {} }, createdAt: Date.now() });
+    ensureDefaultChannels(id);
+    saveState();
+    document.getElementById('ch-modal')?.classList.add('hidden');
+    selectServer(id);
+    ensureMqtt();
+    showToast('Created server "' + name + '"');
+  });
+
+  document.getElementById('btn-ch-join-confirm')?.addEventListener('click', () => {
+    const raw = (document.getElementById('ch-join-input')?.value || '').trim();
+    let secret = raw;
+    let name = (document.getElementById('ch-join-name')?.value || '').trim();
+    const m = raw.match(/#chan=([^&]+)/);
+    if (m) secret = decodeURIComponent(m[1]);
+    const nm = raw.match(/[?&]name=([^&]+)/);
+    if (!name && nm) name = decodeURIComponent(nm[1]);
+    if (!secret || secret.length < 16) return showToast('Invalid #chan= invite link or secret');
+    const existing = state.servers.find((s) => s.secret === secret);
+    document.getElementById('ch-modal')?.classList.add('hidden');
+    if (existing) return selectServer(existing.id);
+    const id = 'srv-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+    state.servers.push({ id, name: name || 'Encrypted Server', secret, isLocalOnly: false, fromSocial: false, createdAt: Date.now() });
+    ensureDefaultChannels(id);
+    saveState();
+    selectServer(id);
+    ensureMqtt();
+    showToast('Joined server!');
+  });
+
+  document.getElementById('btn-ch-create-channel-confirm')?.addEventListener('click', () => {
+    const name = sanitizeChannelName(document.getElementById('ch-new-channel-name')?.value || '');
+    const topic = (document.getElementById('ch-new-channel-topic')?.value || '').trim();
+    const postMode = document.getElementById('ch-new-channel-perm')?.value || 'everyone';
+    const chans = ensureDefaultChannels(state.activeServerId);
+    if (chans.some((c) => c.id === name)) return showToast('#' + name + ' already exists');
+    const nowTs = Date.now();
+    const ch = { id: name, name, topic, postMode, updatedAt: nowTs };
+    if (state.deletedChannelsByServer && state.deletedChannelsByServer[state.activeServerId]) {
+      delete state.deletedChannelsByServer[state.activeServerId][name];
+    }
+    chans.push(ch);
+    saveState();
+    document.getElementById('ch-new-channel-name').value = '';
+    document.getElementById('ch-new-channel-topic').value = '';
+    document.getElementById('ch-modal')?.classList.add('hidden');
+    selectChannel(ch.id);
+    publishToServer(state.activeServerId, { type: 'ch_channel_add', from: state.clientId, channel: ch, ts: nowTs });
+  });
+
+  document.getElementById('btn-ch-save-channel-settings')?.addEventListener('click', () => {
+    const srv = state.servers.find((x) => x.id === state.activeServerId);
+    const chans = srv ? ensureDefaultChannels(srv.id) : [];
+    const ch = chans.find((x) => x.id === state.activeChannelId);
+    const sender = getSelectedSender();
+    if (!srv || !ch || !isServerStaff(srv, getAccountId(), sender ? sender.handle : '')) {
+      return showToast('Only staff can change room settings');
+    }
+    const rnRaw = (document.getElementById('ch-set-room-name')?.value || '').trim();
+    if (rnRaw) ch.name = sanitizeChannelName(rnRaw);
+    ch.topic = (document.getElementById('ch-set-topic')?.value || '').trim().slice(0, 200);
+    ch.postMode = document.getElementById('ch-set-perm')?.value || 'everyone';
+    ch.updatedAt = Date.now();
+    saveState();
+    document.getElementById('ch-modal')?.classList.add('hidden');
+    renderAll();
+    publishToServer(srv.id, {
+      type: 'ch_channel_update',
+      from: state.clientId,
+      actorId: getAccountId(),
+      actorHandle: sender ? sender.handle : '',
+      channelId: ch.id,
+      name: ch.name,
+      topic: ch.topic,
+      postMode: ch.postMode,
+      updatedAt: ch.updatedAt
+    });
+    showToast('Updated #' + ch.name + ' settings');
+  });
+
+  document.getElementById('btn-ch-delete-channel')?.addEventListener('click', () => {
+    document.getElementById('btn-ch-delete-channel-confirm')?.classList.remove('hidden');
+  });
+
+  document.getElementById('btn-ch-delete-channel-confirm')?.addEventListener('click', () => {
+    const srv = state.servers.find((x) => x.id === state.activeServerId);
+    const chans = srv ? ensureDefaultChannels(srv.id) : [];
+    if (!srv || chans.length <= 1) return showToast('Cannot delete the last channel in a server');
+    const sender = getSelectedSender();
+    if (!isServerStaff(srv, getAccountId(), sender ? sender.handle : '')) {
+      return showToast('Only staff can delete rooms');
+    }
+    const victimId = state.activeChannelId;
+    const delTs = Date.now();
+    if (!state.deletedChannelsByServer || typeof state.deletedChannelsByServer !== 'object') state.deletedChannelsByServer = {};
+    if (!state.deletedChannelsByServer[srv.id]) state.deletedChannelsByServer[srv.id] = {};
+    state.deletedChannelsByServer[srv.id][victimId] = delTs;
+    state.channelsByServer[srv.id] = chans.filter((c) => c.id !== victimId);
+    delete state.messagesByChannel[chanKey(srv.id, victimId)];
+    delete state.channelWebhookMap[chanKey(srv.id, victimId)];
+    state.activeChannelId = state.channelsByServer[srv.id][0].id;
+    saveState();
+    document.getElementById('ch-modal')?.classList.add('hidden');
+    renderAll();
+    publishToServer(srv.id, {
+      type: 'ch_channel_del',
+      from: state.clientId,
+      actorId: getAccountId(),
+      actorHandle: sender ? sender.handle : '',
+      channelId: victimId,
+      deletedAt: delTs
+    });
+    showToast('Deleted #' + victimId);
+  });
+
+  document.getElementById('btn-ch-bind-save')?.addEventListener('click', () => {
+    const whId = document.getElementById('ch-bind-webhook-select')?.value || '';
+    const k = chanKey();
+    if (whId) state.channelWebhookMap[k] = whId;
+    else delete state.channelWebhookMap[k];
+    saveState();
+    renderAll();
+    document.getElementById('ch-modal')?.classList.add('hidden');
+    showToast(whId ? 'Discord Webhook linked to #' + state.activeChannelId : 'Discord Webhook unlinked');
+  });
+
+  document.getElementById('btn-ch-wh-add')?.addEventListener('click', () => {
+    const name = (document.getElementById('ch-wh-name')?.value || '').trim() || 'Discord Channel';
+    const url = (document.getElementById('ch-wh-url')?.value || '').trim();
+    const threadId = (document.getElementById('ch-wh-thread')?.value || '').trim();
+    const avatarUrl = (document.getElementById('ch-wh-avatar')?.value || '').trim();
+    const appendPronouns = Boolean(document.getElementById('ch-wh-append-pronouns')?.checked);
+    if (!isValidDiscordWebhook(url)) return showToast('Enter a valid https://discord.com/api/webhooks/... URL');
+    const wh = { id: 'wh-' + Date.now(), name, url, threadId, avatarUrl, appendPronouns };
+    state.webhooks.push(wh);
+    state.channelWebhookMap[chanKey()] = wh.id;
+    saveState();
+    document.getElementById('ch-wh-name').value = '';
+    document.getElementById('ch-wh-url').value = '';
+    document.getElementById('ch-wh-thread').value = '';
+    renderWebhooksModal();
+    renderAll();
+    showToast('Webhook saved & linked to #' + state.activeChannelId);
+  });
+
+  document.getElementById('btn-ch-wh-test')?.addEventListener('click', async () => {
+    const url = (document.getElementById('ch-wh-url')?.value || '').trim();
+    const threadId = (document.getElementById('ch-wh-thread')?.value || '').trim();
+    const avatarUrl = (document.getElementById('ch-wh-avatar')?.value || '').trim();
+    if (!isValidDiscordWebhook(url)) return showToast('Enter a valid Discord Webhook URL first');
+    try {
+      await postToDiscordWebhook({ url, threadId, avatarUrl }, getSelectedSender(), 'Frontline Channels webhook test succeeded!', null);
+      showToast('Test message sent to Discord!');
+    } catch (err) {
+      showToast('Webhook test failed: ' + err.message);
+    }
+  });
+
+  document.getElementById('btn-ch-copy-invite')?.addEventListener('click', async () => {
+    const srv = state.servers.find((x) => x.id === state.activeServerId);
+    if (!srv || !srv.secret) return;
+    const url = window.location.origin + window.location.pathname + '#chan=' + encodeURIComponent(srv.secret) + '&name=' + encodeURIComponent(srv.name);
+    try { await navigator.clipboard.writeText(url); showToast('Copied #chan invite link!'); }
+    catch (_) { showToast('Copy the invite link from the invite box'); }
+  });
+
+  document.getElementById('btn-ch-sync-now')?.addEventListener('click', () => {
+    syncServersFromSocial();
+    renderAll();
+    ensureMqtt();
+    syncSubscriptions();
+    sendPresence(state.activeServerId);
+    sendSyncRequest(state.activeServerId, state.activeChannelId);
+    showToast('Synced circles & channel history');
+  });
+
+  const inputEl = document.getElementById('ch-input');
+  inputEl?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      document.getElementById('ch-composer')?.requestSubmit();
+    } else if (Date.now() - lastTypingSent > 2500) {
+      lastTypingSent = Date.now();
+      const me = getSelectedSender();
+      publishToServer(state.activeServerId, { type: 'ch_typing', from: state.clientId, channelId: state.activeChannelId, name: me.displayName || me.handle || 'Peer' });
+    }
+  });
+
+  const revealedChSpoilers = new Set();
+  let pendingChImage = '';
+  document.getElementById('ch-spoiler-chk')?.addEventListener('change', (e) => {
+    const lbl = document.getElementById('ch-spoiler-label');
+    if (lbl) lbl.classList.toggle('hidden', !e.target.checked);
+  });
+  document.getElementById('btn-ch-image-clear')?.addEventListener('click', () => {
+    pendingChImage = '';
+    document.getElementById('ch-image-preview-bar')?.classList.add('hidden');
+  });
+  document.getElementById('ch-image-input')?.addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const s = Math.min(1, 900 / Math.max(img.width, img.height));
+        const cv = document.createElement('canvas');
+        cv.width = Math.max(1, Math.round(img.width * s));
+        cv.height = Math.max(1, Math.round(img.height * s));
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        pendingChImage = cv.toDataURL('image/webp', 0.8);
+        document.getElementById('ch-image-preview-img').src = pendingChImage;
+        document.getElementById('ch-image-preview-name').textContent = file.name || 'image';
+        document.getElementById('ch-image-preview-bar')?.classList.remove('hidden');
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+  document.getElementById('ch-composer')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const text = (inputEl?.value || '').trim();
+    if (!text && !pendingChImage) return;
+    const sender = getSelectedSender();
+    const srv = state.servers.find((x) => x.id === state.activeServerId);
+    if (!srv) return;
+    const k = chanKey();
+    const whId = state.channelWebhookMap[k];
+    const wh = whId ? state.webhooks.find((w) => w.id === whId) : null;
+    const whMode = wh ? (document.getElementById('ch-webhook-mode')?.value || 'both') : 'frontline_only';
+
+    let sentToDiscord = false;
+    if (wh && (whMode === 'both' || whMode === 'discord_only')) {
+      try {
+        await postToDiscordWebhook(wh, sender, text, replyTarget);
+        sentToDiscord = true;
+      } catch (err) {
+        showToast('Discord Webhook error: ' + err.message);
+        if (whMode === 'discord_only') return;
+      }
+    }
+
+    const activeCh = ensureDefaultChannels(srv.id).find((x) => x.id === state.activeChannelId);
+    if (!canPostInChannel(srv, activeCh, getAccountId(), sender ? sender.handle : '')) {
+      return showToast('You do not have permission to message this room');
+    }
+    const msg = {
+      id: 'cmsg-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+      clientId: state.clientId,
+      authorAccountId: getAccountId(),
+      authorName: sender.displayName || sender.handle || 'Me',
+      authorHandle: sender.handle || '@me',
+      accent: sender.accent || '#5865f2',
+      text,
+      imageDataUrl: pendingChImage || '',
+      spoiler: Boolean(document.getElementById('ch-spoiler-chk')?.checked),
+      spoilerLabel: (document.getElementById('ch-spoiler-label')?.value || '').trim().slice(0, 80),
+      replyTo: replyTarget ? { ...replyTarget } : null,
+      reactions: {},
+      pinned: false,
+      sentToDiscord,
+      ts: Date.now()
+    };
+
+    const list = state.messagesByChannel[k] || (state.messagesByChannel[k] = []);
+    list.push(msg);
+    saveState();
+    inputEl.value = '';
+    pendingChImage = '';
+    document.getElementById('ch-image-preview-bar')?.classList.add('hidden');
+    const spC = document.getElementById('ch-spoiler-chk'); if (spC) spC.checked = false;
+    const spL = document.getElementById('ch-spoiler-label'); if (spL) { spL.value = ''; spL.classList.add('hidden'); }
+    const savedReply = replyTarget;
+    replyTarget = null;
+    document.getElementById('ch-reply-bar')?.classList.add('hidden');
+    renderMessages();
+
+    if (!srv.isLocalOnly && whMode !== 'discord_only') {
+      await publishToServer(srv.id, { type: 'ch_msg', from: state.clientId, channelId: state.activeChannelId, msg });
+    }
+    if (whMode === 'discord_only' && sentToDiscord) {
+      showToast('Proxied to Discord (' + wh.name + ')');
+    } else if (sentToDiscord && savedReply !== undefined) {
+      showToast('Sent to Frontline + Discord');
+    }
+  });
+
+  // Init
+  loadState();
+  syncServersFromSocial();
+  if (window.location.hash && window.location.hash.includes('#chan=')) {
+    const raw = window.location.hash;
+    const m = raw.match(/#chan=([^&]+)/);
+    const nm = raw.match(/[?&]name=([^&]+)/);
+    if (m) {
+      const secret = decodeURIComponent(m[1]);
+      if (secret.length >= 16 && !state.servers.some((s) => s.secret === secret)) {
+        const id = 'srv-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+        state.servers.push({ id, name: nm ? decodeURIComponent(nm[1]) : 'Encrypted Server', secret, isLocalOnly: false, fromSocial: false, createdAt: Date.now() });
+        ensureDefaultChannels(id);
+        state.activeServerId = id;
+        state.activeChannelId = state.channelsByServer[id][0].id;
+        saveState();
+      }
+      try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
+    }
+  }
+  const stSel = document.getElementById('ch-status-select');
+  if (stSel) stSel.value = state.status || 'available';
+  renderAll();
+  ensureMqtt();
+  window.addEventListener('storage', (e) => {
+    if (e && e.key && e.key.startsWith(SOCIAL_STATE_KEY)) {
+      syncServersFromSocial();
+      renderAll();
+      ensureMqtt();
+      syncSubscriptions();
+    }
+  });
+  window.addEventListener('focus', () => {
+    const prevCount = state.servers.length;
+    syncServersFromSocial();
+    if (state.servers.length !== prevCount) {
+      renderAll();
+      ensureMqtt();
+      syncSubscriptions();
+    }
+  });
+  setInterval(() => {
+    const srv = state.servers.find((x) => x.id === state.activeServerId);
+    if (srv && !srv.isLocalOnly && mqttClient && mqttClient.connected) sendPresence(srv.id);
+  }, 45000);
+})();
+</script>

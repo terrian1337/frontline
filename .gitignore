@@ -1,0 +1,12 @@
+﻿dist/
+node_modules/
+android/
+*.jks
+*.keystore
+*.p12
+.env
+__pycache__/
+*.py[cod]
+*.zip
+.DS_Store
+Thumbs.db

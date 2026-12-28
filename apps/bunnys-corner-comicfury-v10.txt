@@ -1,0 +1,3672 @@
+<style type="text/css">
+#bunnys-corner-app .fl-card { border-radius: 18px; }
+#ambient-glow { transition: background 1.2s ease, opacity 1.2s ease; }
+#dimmer-overlay { pointer-events: none; transition: opacity 0.5s ease; }
+@keyframes gentleBreathe {
+  0%   { transform: scale(0.72); opacity: 0.65; }
+  40%  { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(0.72); opacity: 0.65; }
+}
+.breathe-active { animation: gentleBreathe 10s ease-in-out infinite; }
+</style>
+<div id="bunnys-corner-app" class="min-h-screen bg-[#0d0f14] text-slate-100 antialiased">
+<!-- Soft Ambient Mood Beacon Glow -->
+
+<div class="fixed inset-x-0 top-0 h-72 pointer-events-none opacity-60 z-0" id="ambient-glow" style="background: radial-gradient(ellipse at top, rgba(94, 158, 138, 0.35), transparent 72%);">&nbsp;</div>
+
+<!-- Optional Extra-Dim Overlay for Headaches / Light Sensitivity -->
+
+<div class="fixed inset-0 bg-black/65 opacity-0 pointer-events-none z-40" id="dimmer-overlay">&nbsp;</div>
+
+<!-- Main Responsive Container -->
+
+<div class="relative z-10 max-w-2xl mx-auto px-4 pt-5 pb-36 sm:pb-28"><!-- Header -->
+
+<div role="banner" class="flex flex-wrap items-center justify-between gap-3 mb-5">
+
+<div class="flex items-center gap-3">
+
+<div aria-hidden="true" class="w-11 h-11 rounded-2xl bg-fl-elevated border border-fl-border flex items-center justify-center text-2xl shadow-sm" id="hub-icon-display"></div>
+
+<div>
+
+<h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-100 leading-tight" id="hub-title-display">Quiet Corner</h1>
+
+<p class="text-xs sm:text-sm font-medium text-fl-emerald" id="header-status-text">Beacon: Resting &amp; Cozy</p>
+
+<div class="mt-1 hidden items-center gap-1.5 flex-wrap" id="frontline-header-row"><span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-950/70 border border-indigo-400/30 text-[11px] sm:text-xs font-medium text-indigo-200" id="frontline-pill"><span id="frontline-pill-text">Fronting:  - </span> </span><button aria-label="Refresh who is fronting" class="tap-btn px-1.5 py-0.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] text-slate-300" id="btn-refresh-frontline" title="Refresh who is fronting" type="button"><span aria-hidden="true">↻</span></button></div>
+
+</div>
+
+</div>
+
+<!-- Utility Controls: Voice Toggle, Extra Dim & Full-Screen Beacon -->
+
+<div class="flex items-center gap-1.5 sm:gap-2"><button aria-pressed="true" class="tap-btn px-3 py-2.5 rounded-xl bg-teal-900/50 hover:bg-teal-900/70 border border-teal-400/35 text-xs sm:text-sm font-medium text-teal-100 flex items-center gap-1.5" id="btn-voice-toggle" type="button"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg><span id="voice-toggle-label">Voice</span></button><button aria-pressed="false" class="tap-btn px-3 py-2.5 rounded-xl bg-fl-elevated hover:bg-[#242b38] border border-fl-border text-xs sm:text-sm font-medium text-slate-300 flex items-center gap-1.5" id="btn-dimmer" type="button"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span id="dimmer-label">Dim</span></button><button class="tap-btn px-3 py-2.5 rounded-xl bg-fl-elevated hover:bg-[#242b38] border border-fl-border text-xs sm:text-sm font-medium text-slate-200 flex items-center gap-1.5" id="btn-open-beacon" type="button"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg><span>Beacon</span></button></div>
+
+</div>
+
+<!-- Gentle Reassurance Banner -->
+
+<div class="mb-5 fl-card bg-fl-surface/90 px-4 py-3 text-center sm:text-left">
+
+<p class="text-sm text-slate-300 leading-relaxed" id="reassurance-text">You don&rsquo;t have to talk or look up. Tap any card to <span class="text-teal-300 font-medium">speak softly</span>, or tap Voice to mute anytime.</p>
+
+</div>
+
+<!-- Active Message Tray (Shows tapped cards so a support person can read or hear them) -->
+
+<section aria-label="Selected messages" class="mb-6 fl-card p-4 shadow-lg">
+
+<div class="flex items-center justify-between gap-2 mb-2.5"><span class="text-xs font-semibold uppercase tracking-wider text-slate-400" id="msg-tray-heading">Message</span><button class="tap-btn text-xs font-medium text-slate-400 hover:text-slate-200 px-2.5 py-1 rounded-lg bg-white/5 hidden" id="btn-clear-msg" type="button">Clear</button></div>
+
+<!-- Selected Chips / Placeholder -->
+
+<div class="min-h-[52px] flex flex-wrap items-center gap-2 mb-3" id="message-display"><span class="text-sm text-slate-500 italic">Tap Yes, No, or any comfort card below...</span></div>
+
+<!-- Quick Actions for the Message -->
+
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-2"><button class="tap-btn py-3 px-2 rounded-xl bg-emerald-900/50 hover:bg-emerald-900/70 border border-emerald-400/35 text-emerald-100 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5" id="btn-speak-msg" type="button"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg><span>Speak</span></button><button class="tap-btn py-3 px-2 rounded-xl bg-teal-900/50 hover:bg-teal-900/70 border border-teal-500/30 text-teal-100 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5" id="btn-show-big" type="button"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg><span>Show Beacon</span></button><button class="tap-btn py-3 px-2 rounded-xl bg-fl-elevated hover:bg-[#2a3142] border border-fl-border text-slate-200 text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5" id="btn-copy-msg" type="button"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button><a class="tap-btn py-3 px-2 rounded-xl bg-indigo-950/60 hover:bg-indigo-900/60 border border-indigo-400/25 text-indigo-100 text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 text-center" href="sms:" id="btn-text-contact"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span id="btn-text-contact-label">Text / Share</span></a></div>
+
+</section>
+
+<!-- View Navigation Tabs (Big, Easy Touch Targets + Gear Settings Tab) -->
+
+<nav aria-label="Sections" class="grid grid-cols-[1fr_1fr_1fr_auto] gap-2 mb-6"><button class="tab-btn tap-btn py-3 px-2 rounded-2xl text-xs sm:text-sm font-semibold border transition-colors bg-teal-900/40 border-teal-400/40 text-teal-100 inline-flex items-center justify-center gap-1.5" data-tab="board" type="button"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span>Quick Talk</span></button><button class="tab-btn tap-btn py-3 px-2 rounded-2xl text-xs sm:text-sm font-medium border transition-colors bg-fl-surface border-fl-border text-slate-300 inline-flex items-center justify-center gap-1.5" data-tab="mood" type="button"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/></svg><span>Mood Light</span></button><button class="tab-btn tap-btn py-3 px-2 rounded-2xl text-xs sm:text-sm font-medium border transition-colors bg-fl-surface border-fl-border text-slate-300 inline-flex items-center justify-center gap-1.5" data-tab="breathe" type="button"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg><span>Breathe</span></button><button aria-label="Settings" class="tab-btn tap-btn py-3 px-3.5 sm:px-4 rounded-2xl text-xs sm:text-sm font-medium border transition-colors bg-fl-surface border-fl-border text-slate-300 flex items-center justify-center gap-1.5" data-tab="settings" title="Settings" type="button"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="hidden sm:inline">Settings</span></button></nav>
+
+<!-- TAB 1: QUICK TALK BOARD (YES/NO + NEEDS) -->
+
+<div class="space-y-6" id="tab-board"><!-- Giant Yes / No / Maybe Lights -->
+
+<section aria-label="Yes, No, and Maybe lights">
+
+<div class="grid grid-cols-3 gap-3"><button class="quick-response-btn tap-btn min-h-[100px] sm:min-h-[112px] rounded-2xl bg-emerald-950/55 hover:bg-emerald-900/60 border-2 border-emerald-500/40 flex flex-col items-center justify-center gap-1.5 p-3 shadow-md" data-emoji="" data-icon="yes" data-quick="Yes" data-repeat-speak="true" data-speak="Yes" type="button"><svg class="w-9 h-9 text-emerald-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke-opacity="0.35"/><path d="M8 12.5l2.8 2.8 5.4-6"/></svg><span class="text-lg sm:text-xl font-bold text-emerald-100 tracking-wide">YES</span></button><button class="quick-response-btn tap-btn min-h-[100px] sm:min-h-[112px] rounded-2xl bg-amber-950/45 hover:bg-amber-900/50 border-2 border-amber-500/35 flex flex-col items-center justify-center gap-1.5 p-3 shadow-md" data-emoji="" data-icon="maybe" data-quick="Maybe / Not sure" data-repeat-speak="true" data-speak="Maybe, not sure" type="button"><svg class="w-9 h-9 text-amber-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke-opacity="0.35"/><path d="M9.5 9.2a2.7 2.7 0 0 1 5.1 1c0 1.8-2.6 2.2-2.6 3.8"/><circle cx="12" cy="17.2" r="0.8" fill="currentColor"/></svg><span class="text-base sm:text-lg font-bold text-amber-100 tracking-wide">MAYBE</span></button><button class="quick-response-btn tap-btn min-h-[100px] sm:min-h-[112px] rounded-2xl bg-rose-950/55 hover:bg-rose-900/60 border-2 border-rose-500/40 flex flex-col items-center justify-center gap-1.5 p-3 shadow-md" data-emoji="" data-icon="no" data-quick="No" data-repeat-speak="true" data-speak="No" type="button"><svg class="w-9 h-9 text-rose-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke-opacity="0.35"/><path d="M15 9l-6 6"/><path d="M9 9l6 6"/></svg><span class="text-lg sm:text-xl font-bold text-rose-100 tracking-wide">NO</span></button></div>
+
+</section>
+
+<!-- Active Sensory Action Panels (shown when corresponding dock buttons are active) -->
+<div id="bc-quiet-banner" class="hidden fl-card px-4 py-3 border-violet-400/45 bg-violet-950/30 flex flex-wrap items-center justify-between gap-2.5">
+  <div class="min-w-0 flex-1">
+    <p id="bc-quiet-title" class="text-xs sm:text-sm font-bold text-violet-200">Quiet / No Talking Active</p>
+    <p id="bc-quiet-desc" class="text-xs text-slate-300 mt-0.5">Please keep voices soft, avoid sudden questions, and use text or tap cards.</p>
+  </div>
+  <button type="button" id="bc-btn-quiet-msg" class="tap-btn px-3 py-2 rounded-xl bg-violet-900/50 hover:bg-violet-800/60 border border-violet-400/40 text-xs font-semibold text-violet-100 shrink-0">+ Add to Message</button>
+</div>
+
+<div id="bc-safe-textures-panel" class="hidden fl-card p-4 border-teal-400/40 bg-teal-950/20 space-y-2.5">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div>
+      <p class="text-xs sm:text-sm font-bold text-teal-200">Safe Textures &amp; Comfort Items</p>
+      <p class="text-[11px] text-slate-400">Tap any item to add it to your Message Tray</p>
+    </div>
+  </div>
+  <div id="bc-safe-chips" class="flex flex-wrap gap-2">
+    <button type="button" data-bc-quick-item="Weighted blanket please" class="bc-item-chip tap-btn px-3 py-2 rounded-xl bg-[#0d0f14] hover:bg-[#1c202e] border border-[#252a3a] text-xs font-semibold text-slate-200">Weighted blanket</button>
+    <button type="button" data-bc-quick-item="Soft hoodie / safe texture please" class="bc-item-chip tap-btn px-3 py-2 rounded-xl bg-[#0d0f14] hover:bg-[#1c202e] border border-[#252a3a] text-xs font-semibold text-slate-200">Soft hoodie / fabric</button>
+    <button type="button" data-bc-quick-item="Headphones / earplugs please" class="bc-item-chip tap-btn px-3 py-2 rounded-xl bg-[#0d0f14] hover:bg-[#1c202e] border border-[#252a3a] text-xs font-semibold text-slate-200">Headphones / earplugs</button>
+    <button type="button" data-bc-quick-item="Cool water please" class="bc-item-chip tap-btn px-3 py-2 rounded-xl bg-[#0d0f14] hover:bg-[#1c202e] border border-[#252a3a] text-xs font-semibold text-slate-200">Cool water</button>
+    <button type="button" data-bc-quick-item="No surprise touch please" class="bc-item-chip tap-btn px-3 py-2 rounded-xl bg-[#0d0f14] hover:bg-[#1c202e] border border-[#252a3a] text-xs font-semibold text-slate-200">No surprise touch</button>
+  </div>
+  <div id="bc-safe-finder-list" class="hidden pt-2 border-t border-[#252a3a]/70 text-xs space-y-1"></div>
+</div>
+
+<div id="bc-mobility-panel" class="hidden fl-card p-4 border-sky-400/40 bg-sky-950/20 space-y-2.5">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div>
+      <p class="text-xs sm:text-sm font-bold text-sky-200">Rest &amp; Mobility Support Active</p>
+      <p id="bc-mobility-status" class="text-[11px] text-slate-300">Large tap targets enabled • Screen kept awake while resting</p>
+    </div>
+  </div>
+  <div id="bc-mobility-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+    <button type="button" data-bc-quick-item="Please bring water / meds to me" class="bc-item-chip tap-btn px-3 py-2.5 rounded-xl bg-[#0d0f14] hover:bg-[#1c202e] border border-[#252a3a] text-xs font-semibold text-slate-200 text-left">Please bring water / meds to me</button>
+    <button type="button" data-bc-quick-item="Need help sitting up or transferring" class="bc-item-chip tap-btn px-3 py-2.5 rounded-xl bg-[#0d0f14] hover:bg-[#1c202e] border border-[#252a3a] text-xs font-semibold text-slate-200 text-left">Need help sitting up / transferring</button>
+    <button type="button" data-bc-quick-item="Resting — please do not move me" class="bc-item-chip tap-btn px-3 py-2.5 rounded-xl bg-[#0d0f14] hover:bg-[#1c202e] border border-[#252a3a] text-xs font-semibold text-slate-200 text-left">Resting — please don&#39;t move me</button>
+    <button type="button" data-bc-quick-item="Hands hurt — tapping only" class="bc-item-chip tap-btn px-3 py-2.5 rounded-xl bg-[#0d0f14] hover:bg-[#1c202e] border border-[#252a3a] text-xs font-semibold text-slate-200 text-left">Hands hurt — tapping only</button>
+  </div>
+</div>
+
+<!-- Comfort & Needs Grid -->
+
+<section aria-label="Comfort and needs cards">
+
+<div class="flex items-center justify-between mb-3">
+
+<h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">What I Need Right Now</h2>
+
+</div>
+
+<!-- Dynamic Cards Grid -->
+
+<div class="grid grid-cols-2 sm:grid-cols-3 gap-3" id="needs-grid"><!-- Populated by JavaScript --></div>
+
+</section>
+
+<!-- Quick System & Safety Signals (Dynamically populated from Profile) -->
+
+<section aria-label="System signals" class="pt-1">
+
+<h2 id="signals-section-heading" class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">Quick Safety &amp; Support Signals</h2>
+
+<div class="grid grid-cols-2 gap-3" id="signals-grid"><!-- Populated by JavaScript --></div>
+
+</section>
+
+</div>
+
+<!-- TAB 2: MOOD BEACON SELECTOR -->
+
+<section aria-label="Color-shifting mood beacon" class="hidden space-y-4" id="tab-mood">
+
+<div class="fl-card p-4">
+
+<p class="text-sm text-slate-300 leading-relaxed" id="mood-intro-text">Tap a color to change the beacon glow. Open the <strong>Full-Screen Beacon</strong> anytime to display your mood color - plus any tapped message cards - big enough to read from across the room.</p>
+
+</div>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="mood-options"><!-- Populated by JavaScript --></div>
+
+<button class="tap-btn w-full py-4 px-5 rounded-2xl bg-teal-900/50 hover:bg-teal-900/70 border border-teal-400/40 text-teal-100 font-semibold text-sm sm:text-base flex items-center justify-center gap-2 shadow-md" id="btn-launch-beacon-tab" type="button"> <span>Open Full-Screen Beacon</span></button></section>
+
+<!-- TAB 3: SILENT VISUAL BREATHING PACER -->
+
+<section aria-label="Silent visual breathing pacer" class="hidden space-y-6" id="tab-breathe">
+
+<div class="fl-card p-5 sm:p-8 flex flex-col items-center text-center">
+
+<p class="text-xs uppercase tracking-widest text-teal-300/80 font-semibold mb-1">Silent Visual Pacer</p>
+
+<p class="text-sm text-slate-400 max-w-md mb-8">Breathe in gently for 4 seconds as the orb expands, then breathe out slowly for 6 seconds as it softens. Completely silent.</p>
+
+<!-- Visual Breathing Orb -->
+
+<div class="relative w-52 h-52 sm:w-60 sm:h-60 flex items-center justify-center mb-8">
+
+<div class="w-40 h-40 sm:w-48 sm:h-48 rounded-full border-2 border-teal-300/40 shadow-[0_0_50px_rgba(94,158,138,0.28)] flex items-center justify-center" id="breathe-orb" style="background: radial-gradient(circle, rgba(94, 158, 138, 0.45), rgba(30, 58, 56, 0.25));"><span class="text-base sm:text-lg font-semibold text-teal-100 tracking-wide" id="breathe-text">Ready</span></div>
+
+</div>
+
+<button class="tap-btn px-8 py-3.5 rounded-2xl bg-teal-900/55 hover:bg-teal-900/75 border border-teal-400/40 text-teal-100 font-semibold text-sm sm:text-base" id="btn-toggle-breathe" type="button">Start Gentle Breathing</button></div>
+
+</section>
+
+<!-- TAB 4: SETTINGS (Personalization, Frontline Sync, Voice, Display, Card Manager & Backup) -->
+
+<section aria-label="Settings" class="hidden space-y-5" id="tab-settings"><!-- Personalize Your Hub (For any plural or non-verbal user) -->
+
+<div class="fl-card p-4 sm:p-5 space-y-4">
+
+<div class="flex flex-wrap items-start justify-between gap-2">
+
+<div>
+
+<h2 class="text-sm sm:text-base font-bold text-slate-100">Personalize Your Hub</h2>
+
+<p class="text-xs text-slate-400 mt-0.5">Everything is saved only on this device. Leave any field blank to keep it generic.</p>
+
+</div>
+
+<button class="tap-btn px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-medium text-slate-300 shrink-0" id="btn-reset-profile" type="button"><span>Reset Defaults</span></button></div>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+<div class="flex gap-2">
+
+<div class="w-16 shrink-0"><label class="block text-xs font-medium text-slate-400 mb-1" for="profile-hub-icon">Icon</label> <input class="w-full text-center rounded-xl bg-fl-bg border border-fl-border px-2 py-2 text-lg text-slate-100 focus:outline-none focus:border-teal-400" id="profile-hub-icon" maxlength="4" placeholder="" type="text" /></div>
+
+<div class="flex-1 min-w-0"><label class="block text-xs font-medium text-slate-400 mb-1" for="profile-hub-name">Hub Name</label> <input class="w-full rounded-xl bg-fl-bg border border-fl-border px-3 py-2.5 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-teal-400" id="profile-hub-name" maxlength="32" placeholder="Quiet Corner" type="text" /></div>
+
+</div>
+
+<div><label class="block text-xs font-medium text-slate-400 mb-1" for="profile-contact-name">Trusted Contact Name (optional)</label> <input class="w-full rounded-xl bg-fl-bg border border-fl-border px-3 py-2.5 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-teal-400" id="profile-contact-name" maxlength="30" placeholder="e.g., Friend, caregiver, or partner" type="text" /></div>
+
+<div><label class="block text-xs font-medium text-slate-400 mb-1" for="profile-contact-phone">Trusted Contact Phone (optional, for quick SMS)</label> <input class="w-full rounded-xl bg-fl-bg border border-fl-border px-3 py-2.5 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-teal-400" id="profile-contact-phone" maxlength="25" placeholder="e.g., 555-123-4567" type="tel" /></div>
+
+<div><label class="block text-xs font-medium text-slate-400 mb-1" for="profile-meds-note">As-Needed Meds Card Note</label> <input class="w-full rounded-xl bg-fl-bg border border-fl-border px-3 py-2.5 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-teal-400" id="profile-meds-note" maxlength="60" placeholder="e.g., Anxiety PRN in bag" type="text" /></div>
+
+<div><label id="profile-member-name-label" class="block text-xs font-medium text-slate-400 mb-1" for="profile-member-name">Non-Verbal Name / Label (optional)</label> <input class="w-full rounded-xl bg-fl-bg border border-fl-border px-3 py-2.5 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-teal-400" id="profile-member-name" maxlength="30" placeholder="e.g., Alter or nickname (optional)" type="text" /></div>
+
+<div><label class="block text-xs font-medium text-slate-400 mb-1" for="profile-member-pronouns">Pronouns (optional)</label> <input class="w-full rounded-xl bg-fl-bg border border-fl-border px-3 py-2.5 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-teal-400" id="profile-member-pronouns" maxlength="24" placeholder="e.g., it/its, they/them" type="text" /></div>
+
+</div>
+
+<div class="flex justify-end"><button class="tap-btn px-4 py-2.5 rounded-xl bg-fl-blurple hover:bg-fl-blurpleHover text-xs font-semibold text-white" id="btn-save-profile" type="button"><span>Save Personalization</span></button></div>
+
+</div>
+
+<!-- Frontline / PluralKit Browser Sync -->
+
+<details id="pk-sync-details" class="fl-card p-4 sm:p-5">
+<summary class="cursor-pointer select-none text-xs font-semibold text-teal-300 hover:text-teal-200">Optional: PluralKit Sync (For Plural Systems)</summary>
+<div class="space-y-4 mt-3">
+
+<div class="flex flex-wrap items-start justify-between gap-2">
+
+<div>
+
+<h2 class="text-sm sm:text-base font-bold text-slate-100">Frontline &amp; PluralKit Sync</h2>
+
+<p class="text-xs text-slate-400 mt-0.5">Optional for plural systems. Reads your saved Frontline token from browser memory on the same website, or connect your <code class="text-teal-300">pk;token</code> directly below.</p>
+
+</div>
+
+<span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-slate-400 shrink-0" id="frontline-conn-badge">Not Connected</span></div>
+
+<!-- Live Currently Fronting Preview -->
+
+<div class="hidden rounded-xl bg-fl-bg border border-indigo-400/25 p-3.5 space-y-3" id="frontline-live-box">
+
+<div class="flex items-center justify-between gap-2"><span class="text-xs font-semibold uppercase tracking-wider text-indigo-300">Currently Fronting</span><button class="tap-btn px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-slate-300" id="btn-settings-refresh-pk" type="button"><span>↻ Refresh</span></button></div>
+
+<p class="text-sm font-semibold text-slate-100" id="frontline-live-names"> - </p>
+
+<p class="text-[11px] text-slate-400" id="frontline-live-source">&nbsp;</p>
+
+<!-- Pick which system member to quick-switch -->
+
+<div class="pt-1 space-y-2"><label class="block text-xs font-medium text-slate-400" for="pk-member-select">Quick-Switch Member (from your PluralKit system)</label> <select class="w-full rounded-xl bg-fl-surface border border-fl-border px-3 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-teal-400" id="pk-member-select"><option value="">Select a member to enable one-tap switch...</option> </select></div>
+
+<div class="hidden flex-wrap gap-2 pt-1" id="pk-quick-switch-row"><button class="tap-btn px-3 py-2 rounded-xl bg-teal-900/50 hover:bg-teal-900/70 border border-teal-400/35 text-xs font-semibold text-teal-100" id="btn-pk-member-solo" type="button"><span id="btn-pk-member-solo-label">Log Solo</span></button><button class="tap-btn px-3 py-2 rounded-xl bg-fl-elevated hover:bg-[#2a3142] border border-fl-border text-xs font-medium text-slate-200" id="btn-pk-member-cofront" type="button"><span id="btn-pk-member-cofront-label">+ Co-Front</span></button></div>
+
+</div>
+
+<!-- Auto-Log Switch Toggle -->
+
+<div class="flex items-center justify-between gap-3 pt-1">
+
+<div>
+
+<p class="text-xs sm:text-sm font-semibold text-slate-200">Auto-log switch on Non-Verbal / Fronting card</p>
+
+<p class="text-xs text-slate-400">When connected with a Quick-Switch Member chosen above, tapping the fronting signal also logs them in PluralKit.</p>
+
+</div>
+
+<button aria-pressed="false" class="tap-btn px-3.5 py-2 rounded-xl bg-fl-elevated hover:bg-[#2a3142] border border-fl-border text-xs font-semibold text-slate-200 shrink-0" id="btn-pk-autoswitch" type="button"><span>Off</span></button></div>
+
+<!-- Manual Token Fallback (for cross-domain hosting) -->
+
+<div class="rounded-xl bg-fl-bg border border-fl-border p-3.5 space-y-2.5"><label class="block text-xs font-semibold text-slate-300" for="pk-token-input">Manual PluralKit Token (optional if Frontline is on another site)</label>
+
+<div class="flex gap-2"><input autocomplete="off" class="flex-1 min-w-0 rounded-xl bg-fl-surface border border-fl-border px-3 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-teal-400" id="pk-token-input" placeholder="Paste pk;token here..." type="password" /><button class="tap-btn px-3.5 py-2 rounded-xl bg-fl-blurple hover:bg-fl-blurpleHover text-xs font-semibold text-white shrink-0" id="btn-save-pk-token" type="button"><span>Connect</span></button></div>
+
+<div class="flex flex-wrap items-center justify-between gap-2"><button class="tap-btn text-xs font-medium text-teal-300 hover:text-teal-200 py-1" id="btn-rescan-frontline" type="button"><span>Re-scan browser memory for Frontline</span></button><button class="tap-btn hidden text-xs font-medium text-rose-300 hover:text-rose-200 py-1" id="btn-clear-pk-token" type="button"><span>Disconnect saved token</span></button></div>
+
+</div>
+
+</div>
+</details>
+
+<!-- Voice & Tap-to-Talk Settings -->
+
+<div class="fl-card p-4 sm:p-5 space-y-4">
+
+<div class="flex items-center justify-between gap-3">
+
+<div>
+
+<h2 class="text-sm sm:text-base font-bold text-slate-100">Tap-to-Talk Voice</h2>
+
+<p class="text-xs text-slate-400 mt-0.5">Customize how this board speaks when cards are tapped.</p>
+
+</div>
+
+<button aria-pressed="true" class="tap-btn px-3.5 py-2 rounded-xl bg-teal-900/50 hover:bg-teal-900/70 border border-teal-400/35 text-xs font-semibold text-teal-100 shrink-0" id="btn-settings-voice-toggle" type="button">On</button></div>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+
+<div><label class="block text-xs font-medium text-slate-400 mb-1" for="voice-select">Voice</label> <select class="w-full rounded-xl bg-fl-bg border border-fl-border px-3 py-2.5 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-teal-400" id="voice-select"><option value="">System Default (Soft)</option> </select></div>
+
+<div class="grid grid-cols-2 gap-3">
+
+<div><label class="flex justify-between text-xs font-medium text-slate-400 mb-1" for="voice-volume"><span>Volume</span> <span id="voice-volume-val">75%</span> </label> <input class="w-full accent-teal-400 cursor-pointer" id="voice-volume" max="1" min="0.1" step="0.05" type="range" value="0.75" /></div>
+
+<div><label class="flex justify-between text-xs font-medium text-slate-400 mb-1" for="voice-rate"><span>Pace</span> <span id="voice-rate-val">0.9x</span> </label> <input class="w-full accent-teal-400 cursor-pointer" id="voice-rate" max="1.2" min="0.65" step="0.05" type="range" value="0.9" /></div>
+
+</div>
+
+</div>
+
+<div class="flex justify-end"><button class="tap-btn px-4 py-2.5 rounded-xl bg-teal-900/50 hover:bg-teal-900/70 border border-teal-400/35 text-xs font-semibold text-teal-100" id="btn-test-voice" type="button">Test Soft Voice</button></div>
+
+</div>
+
+<!-- Display & Sensory Settings -->
+
+<div class="fl-card p-4 sm:p-5 flex items-center justify-between gap-3">
+
+<div>
+
+<h2 class="text-sm sm:text-base font-bold text-slate-100">Extra-Dim Screen</h2>
+
+<p class="text-xs text-slate-400 mt-0.5">Softens screen brightness for switching headaches or bright rooms.</p>
+
+</div>
+
+<button aria-pressed="false" class="tap-btn px-3.5 py-2 rounded-xl bg-fl-elevated hover:bg-[#2a3142] border border-fl-border text-xs font-semibold text-slate-200 shrink-0" id="btn-settings-dimmer" type="button">Off</button></div>
+
+<!-- Manage Comfort Cards (Add & Remove) -->
+
+<div class="fl-card p-4 sm:p-5 space-y-4">
+
+<div class="flex flex-wrap items-center justify-between gap-2">
+
+<div>
+
+<h2 class="text-sm sm:text-base font-bold text-slate-100">Add &amp; Remove Comfort Cards</h2>
+
+<p class="text-xs text-slate-400 mt-0.5">Changes are saved on this device so the main board stays clean.</p>
+
+</div>
+
+<button class="tap-btn hidden px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-teal-300" id="btn-restore-defaults" type="button">Restore Default Cards</button></div>
+
+<!-- Add New Card Form -->
+
+<div class="rounded-xl bg-fl-bg border border-fl-border p-3.5 space-y-3">
+
+<p class="text-xs font-semibold text-slate-300">Add a New Card</p>
+
+<div class="flex gap-2"><input aria-label="Emoji" class="w-16 text-center rounded-xl bg-fl-surface border border-fl-border px-2 py-2.5 text-lg text-slate-100 focus:outline-none focus:border-teal-400" id="custom-emoji" maxlength="4" placeholder="" type="text" /> <input aria-label="Card text" class="flex-1 rounded-xl bg-fl-surface border border-fl-border px-3 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-teal-400" id="custom-label" maxlength="40" placeholder="e.g., Plushie please" type="text" /></div>
+
+<div class="flex justify-end"><button class="tap-btn px-4 py-2 rounded-xl text-xs font-semibold text-white bg-fl-blurple hover:bg-fl-blurpleHover" id="btn-save-add" type="button">+ Add Card</button></div>
+
+</div>
+
+<!-- Existing Cards List with Remove Buttons -->
+
+<div>
+
+<p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2.5">Current Cards on Board</p>
+
+<div class="space-y-2" id="manage-cards-list"><!-- Populated by JavaScript --></div>
+
+</div>
+
+</div>
+
+<!-- Customize Sensory Dock & Support Panels -->
+
+<div class="fl-card p-4 sm:p-5 space-y-4">
+
+<div class="flex flex-wrap items-center justify-between gap-2">
+  <div>
+    <h2 class="text-sm sm:text-base font-bold text-slate-100">Customize Sensory Dock &amp; Support Panels</h2>
+    <p class="text-xs text-slate-400 mt-0.5">Edit the 5 bottom dock button labels, Quiet banner text, Safe Textures chips, and Rest / Mobility Aid buttons.</p>
+  </div>
+  <button id="bc-btn-reset-sensory-cfg" type="button" class="tap-btn px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-teal-300">Reset Defaults</button>
+</div>
+
+<div class="rounded-xl bg-fl-bg border border-fl-border p-3.5 space-y-2.5">
+  <p class="text-xs font-semibold text-slate-300">Bottom Sensory Dock Labels</p>
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+    <label class="space-y-1"><span class="text-[11px] text-slate-400">Lights / Dimmer Button</span><input id="bc-cfg-lbl-lightsLow" type="text" maxlength="28" class="w-full rounded-xl bg-fl-surface border border-fl-border px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-teal-400" /></label>
+    <label class="space-y-1"><span class="text-[11px] text-slate-400">Quiet / No Talking Button</span><input id="bc-cfg-lbl-noTalking" type="text" maxlength="28" class="w-full rounded-xl bg-fl-surface border border-fl-border px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-teal-400" /></label>
+    <label class="space-y-1"><span class="text-[11px] text-slate-400">Text / Silent Mode Button</span><input id="bc-cfg-lbl-textOnly" type="text" maxlength="28" class="w-full rounded-xl bg-fl-surface border border-fl-border px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-teal-400" /></label>
+    <label class="space-y-1"><span class="text-[11px] text-slate-400">Safe Textures Button</span><input id="bc-cfg-lbl-safeTextures" type="text" maxlength="28" class="w-full rounded-xl bg-fl-surface border border-fl-border px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-teal-400" /></label>
+    <label class="space-y-1 sm:col-span-2"><span class="text-[11px] text-slate-400">Rest / Mobility Aid Button</span><input id="bc-cfg-lbl-mobilityRest" type="text" maxlength="32" class="w-full rounded-xl bg-fl-surface border border-fl-border px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-teal-400" /></label>
+  </div>
+</div>
+
+<div class="rounded-xl bg-fl-bg border border-fl-border p-3.5 space-y-2.5">
+  <p class="text-xs font-semibold text-slate-300">Quiet / No Talking Banner</p>
+  <input id="bc-cfg-quiet-title" type="text" maxlength="60" placeholder="Banner title" class="w-full rounded-xl bg-fl-surface border border-fl-border px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-teal-400" />
+  <input id="bc-cfg-quiet-desc" type="text" maxlength="160" placeholder="Banner message for others" class="w-full rounded-xl bg-fl-surface border border-fl-border px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-teal-400" />
+  <input id="bc-cfg-quiet-msg" type="text" maxlength="100" placeholder="Quick message added when tapping + Add to Message" class="w-full rounded-xl bg-fl-surface border border-fl-border px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-teal-400" />
+</div>
+
+<div class="rounded-xl bg-fl-bg border border-fl-border p-3.5 space-y-2.5">
+  <p class="text-xs font-semibold text-slate-300">Safe Textures &amp; Comfort Chips</p>
+  <div id="bc-cfg-safe-list" class="flex flex-wrap gap-1.5"></div>
+  <div class="flex gap-2">
+    <input id="bc-cfg-new-safe" type="text" maxlength="48" placeholder="Add comfort item (e.g., Cooling towel, Loop earplugs)..." class="flex-1 min-w-0 rounded-xl bg-fl-surface border border-fl-border px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-teal-400" />
+    <button id="bc-cfg-add-safe" type="button" class="tap-btn px-3.5 py-2 rounded-xl bg-fl-blurple hover:bg-fl-blurpleHover text-white text-xs font-semibold shrink-0">+ Add</button>
+  </div>
+</div>
+
+<div class="rounded-xl bg-fl-bg border border-fl-border p-3.5 space-y-2.5">
+  <p class="text-xs font-semibold text-slate-300">Rest &amp; Mobility Aid Buttons</p>
+  <div id="bc-cfg-mobility-list" class="space-y-1.5"></div>
+  <div class="flex gap-2">
+    <input id="bc-cfg-new-mobility" type="text" maxlength="70" placeholder="Add mobility or care button (e.g., Need wheelchair / cane, Help adjusting pillows)..." class="flex-1 min-w-0 rounded-xl bg-fl-surface border border-fl-border px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-teal-400" />
+    <button id="bc-cfg-add-mobility" type="button" class="tap-btn px-3.5 py-2 rounded-xl bg-fl-blurple hover:bg-fl-blurpleHover text-white text-xs font-semibold shrink-0">+ Add</button>
+  </div>
+</div>
+
+</div>
+
+<!-- Backup & Restore -->
+
+<div class="fl-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+
+<div>
+
+<h2 class="text-sm sm:text-base font-bold text-slate-100">Backup &amp; Restore</h2>
+
+<p class="text-xs text-slate-400 mt-0.5">Export or import your hub profile and custom comfort cards as JSON.</p>
+
+</div>
+
+<div class="flex flex-wrap items-center gap-2"><a href="/FrontlineExporter/?app=quiet_corner" class="tap-btn px-3.5 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-xs font-semibold text-indigo-100 inline-flex items-center gap-1.5">Backups in Exporter &rarr;</a></div>
+
+</div>
+
+</section>
+
+</div>
+
+<!-- PERSISTENT BOTTOM SENSORY NEEDS DOCK -->
+<div aria-label="Sensory needs quick toggles" class="fixed inset-x-0 bottom-0 z-30 bg-[#151822]/95 backdrop-blur-md border-t border-[#252a3a] shadow-[0_-6px_24px_rgba(0,0,0,0.45)]" id="bc-sensory-bar">
+  <div class="max-w-2xl mx-auto px-3 py-2.5">
+    <div class="grid grid-cols-6 sm:grid-cols-5 gap-1.5 sm:gap-2">
+      <button type="button" data-sensory-flag="lightsLow" class="bc-sf-btn col-span-2 sm:col-span-1 tap-btn min-h-[44px] px-2 py-2 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-xs font-semibold text-slate-300 flex items-center justify-center text-center leading-tight">Lights Low</button>
+      <button type="button" data-sensory-flag="noTalking" class="bc-sf-btn col-span-2 sm:col-span-1 tap-btn min-h-[44px] px-2 py-2 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-xs font-semibold text-slate-300 flex items-center justify-center text-center leading-tight">Quiet / No Talking</button>
+      <button type="button" data-sensory-flag="textOnly" class="bc-sf-btn col-span-2 sm:col-span-1 tap-btn min-h-[44px] px-2 py-2 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-xs font-semibold text-slate-300 flex items-center justify-center text-center leading-tight">Text / Tap Only</button>
+      <button type="button" data-sensory-flag="safeTextures" class="bc-sf-btn col-span-3 sm:col-span-1 tap-btn min-h-[44px] px-2 py-2 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-xs font-semibold text-slate-300 flex items-center justify-center text-center leading-tight">Safe Textures</button>
+      <button type="button" data-sensory-flag="mobilityRest" class="bc-sf-btn col-span-3 sm:col-span-1 tap-btn min-h-[44px] px-2 py-2 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-xs font-semibold text-slate-300 flex items-center justify-center text-center leading-tight">Rest / Mobility Aid</button>
+    </div>
+  </div>
+</div>
+
+<!-- UNIFIED FULL-SCREEN BEACON & MESSAGE DISPLAY OVERLAY -->
+
+<div class="fixed inset-0 z-50 hidden flex-col items-center justify-between p-6 sm:p-10 text-center transition-colors duration-1000 overflow-y-auto" id="beacon-modal">
+
+<div class="w-full flex justify-between items-center max-w-2xl"><span class="text-xs uppercase tracking-widest text-white/75 font-semibold" id="beacon-modal-brand">Quiet Corner &bull; Beacon</span><button class="tap-btn px-4 py-2.5 rounded-xl bg-black/35 hover:bg-black/50 border border-white/20 text-sm font-semibold text-white" id="btn-close-beacon" type="button">Close</button></div>
+
+<div class="max-w-2xl my-auto py-8 flex flex-col items-center gap-4 w-full" id="beacon-modal-content"><!-- Populated dynamically with active mood glow + any tapped messages --></div>
+
+<div class="w-full max-w-2xl flex flex-col items-center gap-3">
+
+<p class="text-xs text-white/65">Tap below to speak out loud or return to the board</p>
+
+<div class="flex flex-wrap justify-center gap-3 w-full sm:w-auto"><button class="tap-btn flex-1 sm:flex-none px-8 py-4 rounded-2xl bg-black/35 hover:bg-black/50 border border-white/25 text-white font-semibold text-base" id="btn-speak-beacon" type="button">Speak Out Loud</button><button class="tap-btn flex-1 sm:flex-none px-10 py-4 rounded-2xl bg-black/25 hover:bg-black/40 border border-white/15 text-white/90 font-semibold text-base" id="btn-close-beacon-bottom" type="button">Back to Board</button></div>
+
+</div>
+
+</div>
+
+<!-- GENTLE TOAST NOTIFICATION (Replaces alert) -->
+
+<div aria-live="polite" class="fixed bottom-28 sm:bottom-24 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-fl-elevated border border-teal-400/35 text-teal-100 text-sm font-medium shadow-xl opacity-0 pointer-events-none transition-opacity duration-300" id="toast" role="status">Copied message</div>
+
+<script>
+
+    (function () {
+
+      'use strict';
+
+      // ============================================================
+
+      // 1. DEFAULT DATA (Universal defaults - customizable in Settings)
+
+      // ============================================================
+
+      
+      const CARD_SVG_PATHS = {
+        yes: '<circle cx="12" cy="12" r="9.5" stroke-opacity="0.35"/><path d="M8 12.5l2.8 2.8 5.4-6"/>',
+        maybe: '<circle cx="12" cy="12" r="9.5" stroke-opacity="0.35"/><path d="M9.5 9.2a2.7 2.7 0 0 1 5.1 1c0 1.8-2.6 2.2-2.6 3.8"/><circle cx="12" cy="17.2" r="0.8" fill="currentColor"/>',
+        no: '<circle cx="12" cy="12" r="9.5" stroke-opacity="0.35"/><path d="M15 9l-6 6"/><path d="M9 9l6 6"/>',
+        blanket: '<path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 10h18"/><path d="M7 14c1.5-1 3 1 4.5 0s3 1 4.5 0"/>',
+        water: '<path d="M12 2.5C12 2.5 6 9.5 6 14a6 6 0 0 0 12 0c0-4.5-6-11.5-6-11.5z"/><path d="M9.5 15.5a2.5 2.5 0 0 0 2.5 2.5"/>',
+        closer: '<circle cx="8.5" cy="8" r="2.5"/><path d="M4 18a4.5 4.5 0 0 1 9 0"/><circle cx="16.5" cy="9" r="2"/><path d="M14 18a3.8 3.8 0 0 1 6 0"/>',
+        space: '<path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/>',
+        loud: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/>',
+        lights: '<path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.6.6 1 1.5 1 2.5h6c0-1 .4-1.9 1-2.5A6 6 0 0 0 12 3z"/><line x1="3" y1="3" x2="21" y2="21"/>',
+        hands: '<path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-5.8-2.6L3.4 15.6a2 2 0 0 1 2.8-2.8L8 14.5"/>',
+        soft: '<path d="M17.5 19H7a4.5 4.5 0 0 1-.5-8.97A5.5 5.5 0 0 1 17.2 8.5 4 4 0 0 1 17.5 19z"/>',
+        'no-eyes': '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="2" y1="2" x2="22" y2="22"/>',
+        'stay-near': '<path d="M12 21s-7-4.5-9-9a5.2 5.2 0 0 1 9-5 5.2 5.2 0 0 1 9 5c-2 4.5-9 9-9 9z"/>',
+        lonely: '<circle cx="12" cy="8" r="3.5"/><path d="M6 20a6 6 0 0 1 12 0"/><path d="M19 5l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/>',
+        'safe-person': '<path d="M12 2l7 3.5v6c0 5-3.2 9.2-7 10.5-3.8-1.3-7-5.5-7-10.5v-6L12 2z"/><path d="M12 15.5s-3.5-2.2-3.5-4.8a2 2 0 0 1 3.5-1.3 2 2 0 0 1 3.5 1.3c0 2.6-3.5 4.8-3.5 4.8z"/>',
+        'low-battery': '<rect x="2" y="7" width="17" height="10" rx="2"/><line x1="21" y1="10" x2="21" y2="14"/><line x1="6" y1="10" x2="6" y2="14"/>',
+        'low-spoons': '<circle cx="10" cy="7" r="4"/><path d="M10 11v10"/>',
+        'prn-meds': '<path d="M10.5 20.5L3.5 13.5a4.95 4.95 0 1 1 7-7l7 7a4.95 4.95 0 0 1-7 7z"/><line x1="8.5" y1="8.5" x2="15.5" y2="15.5"/>',
+        'fronting-signal': '<circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/>',
+        resting: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+        overwhelmed: '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>',
+        'hands-hurt': '<path d="M12 21s-7-4.5-9-9a5.2 5.2 0 0 1 9-5 5.2 5.2 0 0 1 9 5c-2 4.5-9 9-9 9z"/><path d="M10 11h4"/><path d="M12 9v4"/>',
+        okay: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2"/><line x1="9" y1="9.5" x2="9.01" y2="9.5"/><line x1="15" y1="9.5" x2="15.01" y2="9.5"/>',
+        custom: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>'
+      };
+      function renderSymbolHtml(iconKey, emojiFallback, sizeClass) {
+        const em = String(emojiFallback || '').trim();
+        if (em) return '<span aria-hidden="true">' + escapeHtml(em) + '</span>';
+        const paths = CARD_SVG_PATHS[iconKey] || CARD_SVG_PATHS.custom;
+        const cls = sizeClass || 'w-7 h-7';
+        return '<svg class="' + cls + ' shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
+      }
+
+      const DEFAULT_PROFILE = {
+
+        hubName: 'Quiet Corner',
+
+        hubIcon: '',
+
+        contactName: '',
+
+        contactPhone: '',
+
+        memberName: '',
+
+        memberPronouns: '',
+
+        medsNote: 'As-needed medication',
+
+        pkMemberId: '',
+
+        pkMemberName: '',
+
+      };
+
+      const BASE_NEEDS = [
+
+        { id: 'blanket',     emoji: '', label: 'Blanket please' },
+
+        { id: 'water',       emoji: '', label: 'Water please' },
+
+        { id: 'closer',      emoji: '', label: 'Sit closer' },
+
+        { id: 'space',       emoji: '', label: 'Need quiet space' },
+
+        { id: 'loud',        emoji: '', label: 'Too loud' },
+
+        { id: 'lights',      emoji: '', label: 'Dim the lights' },
+
+        { id: 'hands',       emoji: '', label: 'Hands hurt' },
+
+        { id: 'soft',        emoji: '', label: 'Something soft' },
+
+        { id: 'no-eyes',     emoji: '', label: 'No eye contact' },
+
+        { id: 'stay-near',   emoji: '', label: 'Just stay near me' },
+
+        { id: 'lonely',      emoji: '', label: 'Feeling lonely' },
+
+        { id: 'safe-person', emoji: '', label: 'Want my safe person' },
+
+      ];
+
+      const MOODS = [
+
+        {
+
+          id: 'resting',
+
+          emoji: '',
+
+          title: 'Resting & Cozy',
+
+          desc: 'Just resting quietly. No need to ask questions.',
+
+          glow: 'radial-gradient(ellipse at top, rgba(94, 158, 138, 0.38), transparent 72%)',
+
+          bgFull: 'linear-gradient(180deg, #16302b 0%, #0e1a18 100%)',
+
+          border: 'border-emerald-500/35',
+
+          textClass: 'text-fl-emerald',
+
+        },
+
+        {
+
+          id: 'lonely',
+
+          emoji: '',
+
+          title: 'Lonely / Want Company',
+
+          desc: 'Would like you nearby. No talking needed - just company.',
+
+          glow: 'radial-gradient(ellipse at top, rgba(217, 155, 78, 0.38), transparent 72%)',
+
+          bgFull: 'linear-gradient(180deg, #3b2a14 0%, #1c140c 100%)',
+
+          border: 'border-amber-400/40',
+
+          textClass: 'text-amber-300',
+
+        },
+
+        {
+
+          id: 'overwhelmed',
+
+          emoji: '',
+
+          title: 'Overwhelmed / Need Quiet',
+
+          desc: 'Too much going on. Please keep lights low and voices soft.',
+
+          glow: 'radial-gradient(ellipse at top, rgba(129, 114, 214, 0.42), transparent 72%)',
+
+          bgFull: 'linear-gradient(180deg, #221b3d 0%, #110e1f 100%)',
+
+          border: 'border-violet-400/40',
+
+          textClass: 'text-violet-300',
+
+        },
+
+        {
+
+          id: 'hands-hurt',
+
+          emoji: '',
+
+          title: 'Low Battery / Pain',
+
+          desc: 'Drained, hurting, or overwhelmed. Hard to communicate right now.',
+
+          glow: 'radial-gradient(ellipse at top, rgba(205, 118, 138, 0.38), transparent 72%)',
+
+          bgFull: 'linear-gradient(180deg, #381b24 0%, #1a0e12 100%)',
+
+          border: 'border-rose-400/40',
+
+          textClass: 'text-rose-300',
+
+        },
+
+        {
+
+          id: 'okay',
+
+          emoji: '',
+
+          title: 'Feeling Okay',
+
+          desc: 'Doing alright right now. Still quiet, but safe and settled.',
+
+          glow: 'radial-gradient(ellipse at top, rgba(72, 169, 189, 0.35), transparent 72%)',
+
+          bgFull: 'linear-gradient(180deg, #14323b 0%, #0d1a1f 100%)',
+
+          border: 'border-cyan-400/35',
+
+          textClass: 'text-cyan-300',
+
+        },
+
+      ];
+
+      // ============================================================
+
+      // 2. STATE & SCOPED STORAGE HELPERS
+
+      // ============================================================
+
+      const PROFILE_KEY = 'quiet_corner_profile_v1';
+
+      const STORAGE_KEY = 'bunnys_corner_custom_cards_v1';
+
+      const HIDDEN_DEFAULTS_KEY = 'bunnys_corner_hidden_defaults_v1';
+
+      const VOICE_PREFS_KEY = 'bunnys_corner_voice_prefs_v1';
+
+      const PK_TOKEN_KEY = 'frontline_pk_token';
+
+      const LEGACY_PK_TOKEN_KEY = 'bunnys_corner_pk_token_v1';
+
+      const PK_AUTOSWITCH_KEY = 'bunnys_corner_pk_autoswitch_v1';
+
+      const LIVE_FRONTERS_KEY = 'frontline_live_fronters_v1';
+
+      let currentSystemId = 'default';
+
+      let profile = { ...DEFAULT_PROFILE };
+
+      let selectedMessages = []; // Array of { emoji, label, speak }
+
+      let activeMood = MOODS[0];
+
+      let customCards = [];
+
+      let hiddenDefaultIds = [];
+
+      let isDimmed = false;
+
+      let isBreathing = false;
+
+      let breatheInterval = null;
+
+      let breatheTimeout = null;
+
+      // Frontline / PluralKit sync state
+
+      let pkToken = '';
+
+      let pkTokenSource = '';
+
+      let pkAutoSwitch = false;
+
+      let currentFronters = []; // Array of PluralKit member objects
+
+      let pkSystemMembers = []; // Full system roster from PluralKit
+
+      // Tap-to-talk voice state (gentle volume & calm pace by default)
+
+      let voiceEnabled = true;
+
+      let voiceVolume = 0.75;
+
+      let voiceRate = 0.9;
+
+      let selectedVoiceURI = '';
+
+      let availableVoices = [];
+
+      function scopeId() {
+
+        return (currentSystemId || 'default').toLowerCase();
+
+      }
+
+      function scopedKey(baseKey) {
+
+        return `${baseKey}_${scopeId()}`;
+
+      }
+
+      function safeGetScoped(baseKey, fallback) {
+
+        try {
+
+          const sk = scopedKey(baseKey);
+
+          const rawScoped = localStorage.getItem(sk);
+
+          if (rawScoped !== null) return JSON.parse(rawScoped);
+
+          const rawLegacy = localStorage.getItem(baseKey);
+
+          if (rawLegacy !== null) {
+
+            localStorage.setItem(sk, rawLegacy);
+
+            return JSON.parse(rawLegacy);
+
+          }
+
+          return fallback;
+
+        } catch (err) {
+
+          return fallback;
+
+        }
+
+      }
+
+      function safeSetScoped(baseKey, val) {
+
+        try {
+
+          localStorage.setItem(scopedKey(baseKey), JSON.stringify(val));
+
+        } catch (err) {
+
+          // Ignore storage errors gracefully
+
+        }
+
+      }
+
+      function loadProfile() {
+
+        const parsed = safeGetScoped(PROFILE_KEY, null);
+
+        if (parsed && typeof parsed === 'object') {
+
+          profile = { ...DEFAULT_PROFILE, ...parsed };
+
+        } else {
+
+          profile = { ...DEFAULT_PROFILE };
+
+        }
+
+      }
+
+      function saveProfile() {
+
+        safeSetScoped(PROFILE_KEY, profile);
+
+      }
+
+      function getDefaultNeeds() {
+
+        return BASE_NEEDS.map((card) => {
+
+          if (card.id === 'safe-person') {
+
+            return {
+
+              ...card,
+
+              label: profile.contactName ? `Want ${profile.contactName}` : 'Want my safe person',
+
+            };
+
+          }
+
+          return card;
+
+        });
+
+      }
+
+      function loadCustomCards() {
+
+        const parsed = safeGetScoped(STORAGE_KEY, []);
+
+        customCards = Array.isArray(parsed) ? parsed : [];
+
+        const parsedHidden = safeGetScoped(HIDDEN_DEFAULTS_KEY, []);
+
+        hiddenDefaultIds = Array.isArray(parsedHidden) ? parsedHidden : [];
+
+      }
+
+      function saveCustomCards() {
+
+        safeSetScoped(STORAGE_KEY, customCards);
+
+        safeSetScoped(HIDDEN_DEFAULTS_KEY, hiddenDefaultIds);
+
+      }
+
+      function getVisibleCards() {
+
+        const activeDefaults = getDefaultNeeds().filter((c) => !hiddenDefaultIds.includes(c.id));
+
+        return [...activeDefaults, ...customCards];
+
+      }
+
+      function loadVoicePrefs() {
+
+        const prefs = safeGetScoped(VOICE_PREFS_KEY, null);
+
+        if (prefs && typeof prefs === 'object') {
+
+          if (typeof prefs.voiceEnabled === 'boolean') voiceEnabled = prefs.voiceEnabled;
+
+          if (typeof prefs.voiceVolume === 'number') voiceVolume = prefs.voiceVolume;
+
+          if (typeof prefs.voiceRate === 'number') voiceRate = prefs.voiceRate;
+
+          if (typeof prefs.selectedVoiceURI === 'string') selectedVoiceURI = prefs.selectedVoiceURI;
+
+        }
+
+      }
+
+      function saveVoicePrefs() {
+
+        safeSetScoped(VOICE_PREFS_KEY, { voiceEnabled, voiceVolume, voiceRate, selectedVoiceURI });
+
+      }
+
+      function loadAutoSwitch() {
+
+        const val = safeGetScoped(PK_AUTOSWITCH_KEY, false);
+
+        pkAutoSwitch = val === true || val === 'true';
+
+      }
+
+      function saveAutoSwitch() {
+
+        safeSetScoped(PK_AUTOSWITCH_KEY, pkAutoSwitch);
+
+      }
+
+      // ============================================================
+
+      // 3. DOM REFERENCES
+
+      // ============================================================
+
+      const ambientGlow = document.getElementById('ambient-glow');
+
+      const dimmerOverlay = document.getElementById('dimmer-overlay');
+
+      const btnDimmer = document.getElementById('btn-dimmer');
+
+      const dimmerLabel = document.getElementById('dimmer-label');
+
+      const btnSettingsDimmer = document.getElementById('btn-settings-dimmer');
+
+      const hubIconDisplay = document.getElementById('hub-icon-display');
+
+      const hubTitleDisplay = document.getElementById('hub-title-display');
+
+      const headerStatusText = document.getElementById('header-status-text');
+
+      const tabBoardIcon = document.getElementById('tab-board-icon');
+
+      const msgTrayHeading = document.getElementById('msg-tray-heading');
+
+      const moodIntroText = document.getElementById('mood-intro-text');
+
+      const beaconModalBrand = document.getElementById('beacon-modal-brand');
+
+      const profileHubIconInput = document.getElementById('profile-hub-icon');
+
+      const profileHubNameInput = document.getElementById('profile-hub-name');
+
+      const profileContactNameInput = document.getElementById('profile-contact-name');
+
+      const profileContactPhoneInput = document.getElementById('profile-contact-phone');
+
+      const profileMedsNoteInput = document.getElementById('profile-meds-note');
+
+      const profileMemberNameInput = document.getElementById('profile-member-name');
+
+      const profileMemberPronounsInput = document.getElementById('profile-member-pronouns');
+
+      const btnSaveProfile = document.getElementById('btn-save-profile');
+
+      const btnResetProfile = document.getElementById('btn-reset-profile');
+
+      const frontlineHeaderRow = document.getElementById('frontline-header-row');
+
+      const frontlinePillText = document.getElementById('frontline-pill-text');
+
+      const btnRefreshFrontline = document.getElementById('btn-refresh-frontline');
+
+      const frontlineConnBadge = document.getElementById('frontline-conn-badge');
+
+      const frontlineLiveBox = document.getElementById('frontline-live-box');
+
+      const frontlineLiveNames = document.getElementById('frontline-live-names');
+
+      const frontlineLiveSource = document.getElementById('frontline-live-source');
+
+      const btnSettingsRefreshPk = document.getElementById('btn-settings-refresh-pk');
+
+      const pkMemberSelect = document.getElementById('pk-member-select');
+
+      const pkQuickSwitchRow = document.getElementById('pk-quick-switch-row');
+
+      const btnPkMemberSolo = document.getElementById('btn-pk-member-solo');
+
+      const btnPkMemberSoloLabel = document.getElementById('btn-pk-member-solo-label');
+
+      const btnPkMemberCofront = document.getElementById('btn-pk-member-cofront');
+
+      const btnPkMemberCofrontLabel = document.getElementById('btn-pk-member-cofront-label');
+
+      const btnPkAutoSwitch = document.getElementById('btn-pk-autoswitch');
+
+      const pkTokenInput = document.getElementById('pk-token-input');
+
+      const btnSavePkToken = document.getElementById('btn-save-pk-token');
+
+      const btnRescanFrontline = document.getElementById('btn-rescan-frontline');
+
+      const btnClearPkToken = document.getElementById('btn-clear-pk-token');
+
+      const btnVoiceToggle = document.getElementById('btn-voice-toggle');
+
+      const btnSettingsVoiceToggle = document.getElementById('btn-settings-voice-toggle');
+
+      const voiceToggleIcon = document.getElementById('voice-toggle-icon');
+
+      const voiceToggleLabel = document.getElementById('voice-toggle-label');
+
+      const reassuranceText = document.getElementById('reassurance-text');
+
+      const voiceSelect = document.getElementById('voice-select');
+
+      const voiceVolumeInput = document.getElementById('voice-volume');
+
+      const voiceVolumeVal = document.getElementById('voice-volume-val');
+
+      const voiceRateInput = document.getElementById('voice-rate');
+
+      const voiceRateVal = document.getElementById('voice-rate-val');
+
+      const btnTestVoice = document.getElementById('btn-test-voice');
+
+      const messageDisplay = document.getElementById('message-display');
+
+      const btnClearMsg = document.getElementById('btn-clear-msg');
+
+      const btnSpeakMsg = document.getElementById('btn-speak-msg');
+
+      const btnShowBig = document.getElementById('btn-show-big');
+
+      const btnCopyMsg = document.getElementById('btn-copy-msg');
+
+      const btnTextContact = document.getElementById('btn-text-contact');
+
+      const btnTextContactLabel = document.getElementById('btn-text-contact-label');
+
+      const needsGrid = document.getElementById('needs-grid');
+
+      const signalsGrid = document.getElementById('signals-grid');
+
+      const moodOptions = document.getElementById('mood-options');
+
+      const tabBtns = document.querySelectorAll('.tab-btn');
+
+      const tabPanels = {
+
+        board: document.getElementById('tab-board'),
+
+        mood: document.getElementById('tab-mood'),
+
+        breathe: document.getElementById('tab-breathe'),
+
+        settings: document.getElementById('tab-settings'),
+
+      };
+
+      const beaconModal = document.getElementById('beacon-modal');
+
+      const beaconModalContent = document.getElementById('beacon-modal-content');
+
+      const btnOpenBeacon = document.getElementById('btn-open-beacon');
+
+      const btnLaunchBeaconTab = document.getElementById('btn-launch-beacon-tab');
+
+      const btnCloseBeacon = document.getElementById('btn-close-beacon');
+
+      const btnCloseBeaconBottom = document.getElementById('btn-close-beacon-bottom');
+
+      const btnSpeakBeacon = document.getElementById('btn-speak-beacon');
+
+      const customEmojiInput = document.getElementById('custom-emoji');
+
+      const customLabelInput = document.getElementById('custom-label');
+
+      const btnSaveAdd = document.getElementById('btn-save-add');
+
+      const manageCardsList = document.getElementById('manage-cards-list');
+
+      const btnRestoreDefaults = document.getElementById('btn-restore-defaults');
+
+      const btnExportBackup = document.getElementById('btn-export-backup');
+
+      const inputImportBackup = document.getElementById('input-import-backup');
+
+      const breatheOrb = document.getElementById('breathe-orb');
+
+      const breatheText = document.getElementById('breathe-text');
+
+      const btnToggleBreathe = document.getElementById('btn-toggle-breathe');
+
+      const toastEl = document.getElementById('toast');
+
+      let toastTimer = null;
+
+      // ============================================================
+
+      // 4. UTILITY HELPERS (Toast & Safe HTML Escaping)
+
+      // ============================================================
+
+      function showToast(msg) {
+
+        toastEl.textContent = msg;
+
+        toastEl.style.opacity = '1';
+
+        clearTimeout(toastTimer);
+
+        toastTimer = setTimeout(() => {
+
+          toastEl.style.opacity = '0';
+
+        }, 2200);
+
+      }
+
+      function escapeHtml(str) {
+
+        return String(str)
+
+          .replace(/&/g, '&amp;')
+
+          .replace(/</g, '&lt;')
+
+          .replace(/>/g, '&gt;')
+
+          .replace(/"/g, '&quot;')
+
+          .replace(/'/g, '&#39;');
+
+      }
+
+      // ============================================================
+
+      // 5. GENTLE TAP-TO-TALK SPEECH SYNTHESIS
+
+      // ============================================================
+
+      function updateVoiceUI() {
+
+        btnVoiceToggle.setAttribute('aria-pressed', String(voiceEnabled));
+
+        btnSettingsVoiceToggle.setAttribute('aria-pressed', String(voiceEnabled));
+
+        if (voiceToggleIcon) voiceToggleIcon.textContent = voiceEnabled ? '' : '';
+
+        voiceToggleLabel.textContent = voiceEnabled ? 'Voice' : 'Silent';
+
+        if (voiceEnabled) {
+
+          btnVoiceToggle.className =
+
+            'tap-btn px-3 py-2.5 rounded-xl bg-teal-900/50 hover:bg-teal-900/70 border border-teal-400/35 text-xs sm:text-sm font-medium text-teal-100 flex items-center gap-1.5';
+
+          btnSettingsVoiceToggle.textContent = 'On';
+
+          btnSettingsVoiceToggle.className =
+
+            'tap-btn px-3.5 py-2 rounded-xl bg-teal-900/50 hover:bg-teal-900/70 border border-teal-400/35 text-xs font-semibold text-teal-100 shrink-0';
+
+          reassuranceText.innerHTML =
+
+            'You don’t have to talk or look up. Tap any card to <span class="text-teal-300 font-medium">speak softly</span>, or tap Voice to mute anytime.';
+
+        } else {
+
+          btnVoiceToggle.className =
+
+            'tap-btn px-3 py-2.5 rounded-xl bg-fl-elevated hover:bg-[#242b38] border border-fl-border text-xs sm:text-sm font-medium text-slate-300 flex items-center gap-1.5';
+
+          btnSettingsVoiceToggle.textContent = 'Silent';
+
+          btnSettingsVoiceToggle.className =
+
+            'tap-btn px-3.5 py-2 rounded-xl bg-fl-elevated hover:bg-[#2a3142] border border-fl-border text-xs font-semibold text-slate-300 shrink-0';
+
+          const contactLabel = profile.contactName ? escapeHtml(profile.contactName) : 'someone nearby';
+
+          reassuranceText.innerHTML =
+
+            `You don’t have to talk or look up. <span class="text-slate-200 font-medium">Silent mode is on</span> - tap cards to show ${contactLabel} or text quietly.`;
+
+        }
+
+        voiceVolumeInput.value = String(voiceVolume);
+
+        voiceVolumeVal.textContent = `${Math.round(voiceVolume * 100)}%`;
+
+        voiceRateInput.value = String(voiceRate);
+
+        voiceRateVal.textContent = `${voiceRate.toFixed(2).replace(/0$/, '')}x`;
+
+      }
+
+      function updateDimmerUI() {
+
+        btnDimmer.setAttribute('aria-pressed', String(isDimmed));
+
+        btnSettingsDimmer.setAttribute('aria-pressed', String(isDimmed));
+
+        dimmerOverlay.style.opacity = isDimmed ? '1' : '0';
+
+        dimmerLabel.textContent = isDimmed ? 'Brighter' : 'Dim';
+
+        btnSettingsDimmer.textContent = isDimmed ? 'On' : 'Off';
+
+        btnSettingsDimmer.className = isDimmed
+
+          ? 'tap-btn px-3.5 py-2 rounded-xl bg-teal-900/50 hover:bg-teal-900/70 border border-teal-400/35 text-xs font-semibold text-teal-100 shrink-0'
+
+          : 'tap-btn px-3.5 py-2 rounded-xl bg-fl-elevated hover:bg-[#2a3142] border border-fl-border text-xs font-semibold text-slate-200 shrink-0';
+
+      }
+
+      function populateVoices() {
+
+        if (!('speechSynthesis' in window)) return;
+
+        try {
+
+          const voices = window.speechSynthesis.getVoices();
+
+          if (!voices || !voices.length) return;
+
+          availableVoices = voices;
+
+          const prevValue = selectedVoiceURI;
+
+          voiceSelect.innerHTML = '<option value="">System Default (Soft)</option>';
+
+          voices.forEach((v) => {
+
+            const opt = document.createElement('option');
+
+            opt.value = v.voiceURI;
+
+            opt.textContent = v.name + ' (' + v.lang + ')';
+
+            if (v.voiceURI === prevValue) opt.selected = true;
+
+            voiceSelect.appendChild(opt);
+
+          });
+
+        } catch (err) {
+
+          // Ignore speechSynthesis access errors gracefully
+
+        }
+
+      }
+
+      function speakOutLoud(text, force = false) {
+
+        if (!text) return;
+
+        if (!voiceEnabled && !force) return;
+
+        if (!('speechSynthesis' in window)) {
+
+          if (force) showToast('Voice speech is not supported in this browser');
+
+          return;
+
+        }
+
+        try {
+
+          window.speechSynthesis.cancel();
+
+          const utterance = new SpeechSynthesisUtterance(text);
+
+          utterance.volume = Math.max(0.1, Math.min(1, voiceVolume));
+
+          utterance.rate = Math.max(0.65, Math.min(1.2, voiceRate));
+
+          utterance.pitch = 1.0;
+
+          if (selectedVoiceURI && availableVoices.length) {
+
+            const match = availableVoices.find((v) => v.voiceURI === selectedVoiceURI);
+
+            if (match) utterance.voice = match;
+
+          }
+
+          window.speechSynthesis.speak(utterance);
+
+        } catch (err) {
+
+          if (force) showToast('Could not play voice right now');
+
+        }
+
+      }
+
+      // ============================================================
+
+      // 6. PROFILE UI, MESSAGE TRAY & TAP-TO-TALK LOGIC
+
+      // ============================================================
+
+      function syncProfileInputs() {
+
+        profileHubIconInput.value = profile.hubIcon || '';
+
+        profileHubNameInput.value = profile.hubName || '';
+
+        profileContactNameInput.value = profile.contactName || '';
+
+        profileContactPhoneInput.value = profile.contactPhone || '';
+
+        profileMedsNoteInput.value = profile.medsNote || '';
+
+        profileMemberNameInput.value = profile.memberName || '';
+
+        profileMemberPronounsInput.value = profile.memberPronouns || '';
+
+      }
+
+      function applyProfileUI() {
+
+        const hubName = profile.hubName || DEFAULT_PROFILE.hubName;
+
+        const hubIcon = profile.hubIcon || DEFAULT_PROFILE.hubIcon;
+
+        const contactName = profile.contactName || '';
+
+        document.title = `${hubName} - Communication & Comfort Hub`;
+
+        if (hubIconDisplay) hubIconDisplay.textContent = hubIcon || 'QC';
+
+        if (hubTitleDisplay) hubTitleDisplay.textContent = hubName;
+
+        if (tabBoardIcon) tabBoardIcon.textContent = hubIcon;
+
+        beaconModalBrand.textContent = `${hubName} • Beacon`;
+
+        msgTrayHeading.textContent = contactName ? `Message for ${contactName}` : 'Current Message';
+
+        btnTextContactLabel.textContent = contactName
+
+          ? `Text ${contactName}`
+
+          : (profile.contactPhone ? 'Text Contact' : 'Text / Share');
+
+        moodIntroText.innerHTML = contactName
+
+          ? `Tap a color to change the beacon glow. Open the <strong>Full-Screen Beacon</strong> anytime to display your mood color - plus any tapped message cards - big enough for ${escapeHtml(contactName)} to read from across the room.`
+
+          : 'Tap a color to change the beacon glow. Open the <strong>Full-Screen Beacon</strong> anytime to display your mood color - plus any tapped message cards - big enough to read from across the room.';
+
+        updateVoiceUI();
+
+        renderNeedsGrid();
+
+        renderSignalsGrid();
+
+        renderManageCardsList();
+
+        renderMessageTray();
+
+        updatePkQuickSwitchUI();
+
+      }
+
+      function buildPlainMessage() {
+
+        const hubName = profile.hubName || DEFAULT_PROFILE.hubName;
+
+        if (selectedMessages.length === 0) {
+
+          return hubName + ' (' + activeMood.emoji + ' ' + activeMood.title + ')';
+
+        }
+
+        const parts = selectedMessages.map((m) => `${m.emoji} ${m.label}`).join(' • ');
+
+        return `${hubName}: ${parts} (Beacon: ${activeMood.title})`;
+
+      }
+
+      function buildSpokenMessage() {
+
+        if (selectedMessages.length === 0) {
+
+          return activeMood.title;
+
+        }
+
+        return selectedMessages.map((m) => m.speak || m.label).join('. ');
+
+      }
+
+      function renderMessageTray() {
+
+        if (selectedMessages.length === 0) {
+
+          messageDisplay.innerHTML =
+
+            '<span class="text-sm text-slate-500 italic">Tap Yes, No, or any comfort card below...</span>';
+
+          btnClearMsg.classList.add('hidden');
+
+        } else {
+
+          btnClearMsg.classList.remove('hidden');
+
+          messageDisplay.innerHTML = '';
+
+          selectedMessages.forEach((item, index) => {
+
+            const chip = document.createElement('button');
+
+            chip.type = 'button';
+
+            chip.className =
+
+              'tap-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-900/45 hover:bg-teal-900/65 border border-teal-400/35 text-sm font-medium text-teal-50';
+
+            chip.innerHTML = `
+
+              ${renderSymbolHtml(item.icon, item.emoji, 'w-4 h-4 text-teal-200')}
+
+              <span>${escapeHtml(item.label)}</span>
+
+              <span class="text-xs text-teal-300/80 ml-0.5" aria-hidden="true">✕</span>
+
+            `;
+
+            chip.addEventListener('click', () => {
+
+              selectedMessages.splice(index, 1);
+
+              renderMessageTray();
+
+              renderNeedsGrid();
+
+              renderSignalsGrid();
+
+            });
+
+            messageDisplay.appendChild(chip);
+
+          });
+
+        }
+
+        // Keep the SMS link pre-filled for the user's configured contact (or open blank recipient picker)
+
+        const cleanPhone = (profile.contactPhone || '').replace(/[^\d+]/g, '');
+
+        const encodedBody = encodeURIComponent(buildPlainMessage());
+
+        btnTextContact.href = cleanPhone
+
+          ? 'sms:' + cleanPhone + '?&body=' + encodedBody
+
+          : 'sms:?&body=' + encodedBody;
+
+      }
+
+      function toggleMessageItem(emoji, label, options = {}) {
+
+        const speakText = options.speak || label;
+
+        const repeatSpeak = Boolean(options.repeatSpeak);
+
+        const iconKey = options.icon || '';
+
+        const existingIdx = selectedMessages.findIndex((m) => m.label === label);
+
+        if (repeatSpeak) {
+
+          // YES / MAYBE / NO speak every tap so the user can answer back-to-back questions
+
+          speakOutLoud(speakText);
+
+          if (existingIdx === -1) {
+
+            selectedMessages.push({ emoji, icon: iconKey, label, speak: speakText });
+
+          }
+
+        } else if (existingIdx !== -1) {
+
+          selectedMessages.splice(existingIdx, 1);
+
+        } else {
+
+          selectedMessages.push({ emoji, icon: iconKey, label, speak: speakText });
+
+          speakOutLoud(speakText);
+
+        }
+
+        renderMessageTray();
+
+        renderNeedsGrid();
+
+        renderSignalsGrid();
+
+      }
+
+      // ============================================================
+
+      // 7. NEEDS GRID & SETTINGS CARD MANAGER RENDERING
+
+      // ============================================================
+
+      function renderNeedsGrid() {
+
+        needsGrid.innerHTML = '';
+
+        const allCards = getVisibleCards();
+
+        if (allCards.length === 0) {
+
+          needsGrid.innerHTML =
+
+            '<div class="col-span-2 sm:col-span-3 fl-card p-5 text-center text-sm text-slate-400">No comfort cards on the board yet. Tap the tab to add or restore cards.</div>';
+
+          return;
+
+        }
+
+        allCards.forEach((card) => {
+
+          const isSelected = selectedMessages.some((m) => m.label === card.label);
+
+          const btn = document.createElement('button');
+
+          btn.type = 'button';
+
+          btn.className = [
+
+            'tap-btn relative min-h-[92px] sm:min-h-[100px] rounded-2xl p-3.5 flex flex-col items-center justify-center gap-2 text-center border transition-colors',
+
+            isSelected
+
+              ? 'bg-teal-900/50 border-teal-400/55 text-teal-50 shadow-md'
+
+              : 'bg-fl-elevated hover:bg-[#232938] border-fl-border text-slate-200',
+
+          ].join(' ');
+
+          const cardIconKey = card.id || 'custom';
+          btn.innerHTML = `
+            <span class="flex items-center justify-center text-teal-300" aria-hidden="true">${renderSymbolHtml(cardIconKey, card.emoji, 'w-7 h-7 sm:w-8 sm:h-8')}</span>
+            <span class="text-xs sm:text-sm font-semibold leading-snug">${escapeHtml(card.label)}</span>
+          `;
+          btn.addEventListener('click', () => {
+            toggleMessageItem(card.emoji, card.label, { speak: card.label, icon: cardIconKey });
+          });
+
+          needsGrid.appendChild(btn);
+
+        });
+
+      }
+
+      function renderSignalsGrid() {
+
+        signalsGrid.innerHTML = '';
+
+        const medsNote = profile.medsNote || DEFAULT_PROFILE.medsNote;
+
+        const memberName = profile.memberName || '';
+
+        const memberPronouns = profile.memberPronouns || '';
+
+        const hubIcon = profile.hubIcon || DEFAULT_PROFILE.hubIcon;
+
+        const frontingTitle = memberName ? `${memberName} Fronting` : 'Non-Verbal Now';
+
+        const frontingSub = memberPronouns ? `Non-verbal (${memberPronouns})` : 'Hard to speak right now';
+
+        const frontingMsg = memberName
+
+          ? memberName + ' is fronting (non-verbal' + (memberPronouns ? ', ' + memberPronouns : '') + ')'
+
+          : 'Non-verbal right now (please use simple yes/no)';
+
+        const frontingSpeak = memberName
+
+          ? `${memberName} is fronting and is non-verbal right now.`
+
+          : 'I am non-verbal right now. Please use simple yes or no questions.';
+
+        const signals = [
+
+          {
+
+            id: 'low-battery',
+
+            emoji: '',
+
+            title: 'Low Battery',
+
+            sub: 'Need quiet now',
+
+            quick: 'Low battery (need quiet / break)',
+
+            speak: 'Low battery. I need quiet or a break.',
+
+            border: 'border-amber-400/25',
+
+            titleClass: 'text-amber-100',
+
+          },
+
+          {
+
+            id: 'low-spoons',
+
+            emoji: '',
+
+            title: 'Low Spoons',
+
+            sub: 'Slow down please',
+
+            quick: 'Low spoons (slow down, keep it simple)',
+
+            speak: 'Low spoons. Please slow down and keep things simple.',
+
+            border: 'border-sky-400/25',
+
+            titleClass: 'text-sky-100',
+
+          },
+
+          {
+
+            id: 'prn-meds',
+
+            emoji: '',
+
+            title: 'Need Meds',
+
+            sub: medsNote,
+
+            quick: `Need meds (${medsNote})`,
+
+            speak: `I need my ${medsNote}.`,
+
+            border: 'border-violet-400/25',
+
+            titleClass: 'text-violet-100',
+
+          },
+
+          {
+
+            id: 'fronting-signal',
+
+            emoji: hubIcon,
+
+            title: frontingTitle,
+
+            sub: frontingSub,
+
+            quick: frontingMsg,
+
+            speak: frontingSpeak,
+
+            border: 'border-teal-400/25',
+
+            titleClass: 'text-teal-100',
+
+            isFrontingSignal: true,
+
+          },
+
+        ];
+
+        signals.forEach((sig) => {
+
+          const isSelected = selectedMessages.some((m) => m.label === sig.quick);
+
+          const btn = document.createElement('button');
+
+          btn.type = 'button';
+
+          btn.className = [
+
+            'tap-btn min-h-[78px] rounded-2xl p-3.5 flex items-center gap-3 text-left border transition-colors',
+
+            isSelected
+
+              ? 'bg-teal-900/50 border-teal-400/55 shadow-md'
+
+              : `bg-fl-elevated hover:bg-[#232938] ${sig.border}`,
+
+          ].join(' ');
+
+          btn.innerHTML =
+            '<span class="shrink-0 ' + sig.titleClass + '" aria-hidden="true">' + renderSymbolHtml(sig.id, sig.emoji, 'w-6 h-6') + '</span>' +
+            '<span class="block min-w-0">' +
+              '<span class="block text-sm font-semibold ' + sig.titleClass + ' truncate">' + escapeHtml(sig.title) + '</span>' +
+              '<span class="block text-xs text-slate-400 truncate">' + escapeHtml(sig.sub) + '</span>' +
+            '</span>';
+          btn.addEventListener('click', () => {
+            toggleMessageItem(sig.emoji, sig.quick, { speak: sig.speak, icon: sig.id });
+
+            if (sig.isFrontingSignal && pkAutoSwitch && pkToken && profile.pkMemberId) {
+
+              logMemberSwitch('solo');
+
+            }
+
+          });
+
+          signalsGrid.appendChild(btn);
+
+        });
+
+      }
+
+      function renderManageCardsList() {
+
+        manageCardsList.innerHTML = '';
+
+        const allCards = getVisibleCards();
+
+        btnRestoreDefaults.classList.toggle('hidden', hiddenDefaultIds.length === 0);
+
+        if (allCards.length === 0) {
+
+          manageCardsList.innerHTML =
+
+            '<p class="text-xs text-slate-500 italic py-2">No cards on the board. Add one above or restore the default cards.</p>';
+
+          return;
+
+        }
+
+        allCards.forEach((card) => {
+
+          const isCustom = String(card.id || '').startsWith('custom_');
+
+          const row = document.createElement('div');
+
+          row.className =
+
+            'flex items-center justify-between gap-3 rounded-xl bg-fl-bg border border-fl-border px-3.5 py-2.5';
+
+          const left = document.createElement('div');
+
+          left.className = 'flex items-center gap-2.5 min-w-0';
+
+          left.innerHTML = `
+
+            <span class="inline-flex items-center justify-center text-teal-300 shrink-0" aria-hidden="true">${renderSymbolHtml(card.id || 'custom', card.emoji, 'w-5 h-5')}</span>
+
+            <span class="text-sm font-medium text-slate-200 truncate">${escapeHtml(card.label)}</span>
+
+            ${isCustom ? '<span class="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-teal-900/50 text-teal-300 border border-teal-500/25 shrink-0">Custom</span>' : ''}
+
+          `;
+
+          const removeBtn = document.createElement('button');
+
+          removeBtn.type = 'button';
+
+          removeBtn.className =
+
+            'tap-btn px-3 py-1.5 rounded-lg bg-rose-950/50 hover:bg-rose-900/70 border border-rose-500/30 text-xs font-medium text-rose-200 shrink-0';
+
+          removeBtn.textContent = 'Remove';
+
+          removeBtn.addEventListener('click', () => {
+
+            if (isCustom) {
+
+              customCards = customCards.filter((c) => c.id !== card.id);
+
+            } else if (!hiddenDefaultIds.includes(card.id)) {
+
+              hiddenDefaultIds.push(card.id);
+
+            }
+
+            selectedMessages = selectedMessages.filter((m) => m.label !== card.label);
+
+            saveCustomCards();
+
+            renderNeedsGrid();
+
+            renderManageCardsList();
+
+            renderMessageTray();
+
+            showToast(`Removed "${card.label}"`);
+
+          });
+
+          row.appendChild(left);
+
+          row.appendChild(removeBtn);
+
+          manageCardsList.appendChild(row);
+
+        });
+
+      }
+
+      // ============================================================
+
+      // 8. MOOD BEACON RENDERING & SELECTION
+
+      // ============================================================
+
+      function setMood(mood) {
+
+        activeMood = mood;
+
+        ambientGlow.style.background = mood.glow;
+
+        headerStatusText.textContent = `Beacon: ${mood.title}`;
+
+        headerStatusText.className = `text-xs sm:text-sm font-medium ${mood.textClass}`;
+
+        renderMoodOptions();
+
+        renderMessageTray();
+
+      }
+
+      function renderMoodOptions() {
+
+        moodOptions.innerHTML = '';
+
+        MOODS.forEach((mood) => {
+
+          const active = activeMood.id === mood.id;
+
+          const btn = document.createElement('button');
+
+          btn.type = 'button';
+
+          btn.className = [
+
+            'tap-btn rounded-2xl p-4 text-left border transition-colors flex items-start gap-3.5',
+
+            active
+
+              ? `bg-fl-elevated ${mood.border} shadow-md`
+
+              : 'bg-fl-surface hover:bg-[#202634] border-fl-border',
+
+          ].join(' ');
+
+          const titleClass = active ? mood.textClass : 'text-slate-100';
+
+          const activeBadge = active
+
+            ? '<span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/10 text-white/90">Active</span>'
+
+            : '';
+
+          btn.innerHTML =
+
+            '<span class="shrink-0 mt-0.5 ' + mood.textClass + '" aria-hidden="true">' + renderSymbolHtml(mood.id, mood.emoji, 'w-7 h-7') + '</span>' +
+
+            '<span class="block flex-1 min-w-0">' +
+
+              '<span class="flex items-center justify-between gap-2">' +
+
+                '<span class="text-sm sm:text-base font-bold ' + titleClass + '">' + escapeHtml(mood.title) + '</span>' +
+
+                activeBadge +
+
+              '</span>' +
+
+              '<span class="block text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">' + escapeHtml(mood.desc) + '</span>' +
+
+            '</span>';
+
+          btn.addEventListener('click', () => {
+
+            setMood(mood);
+
+            speakOutLoud(mood.title);
+
+            showToast(`Beacon set to ${mood.title}`);
+
+          });
+
+          moodOptions.appendChild(btn);
+
+        });
+
+      }
+
+      // ============================================================
+
+      // 9. UNIFIED FULL-SCREEN BEACON & MESSAGE DISPLAY
+
+      // ============================================================
+
+      function openBeaconModal() {
+
+        beaconModal.style.background = activeMood.bgFull;
+
+        beaconModalContent.innerHTML = '';
+
+        if (selectedMessages.length === 0) {
+
+          beaconModalContent.innerHTML = `
+
+            <div class="flex items-center justify-center text-white drop-shadow-md mb-1">${renderSymbolHtml(activeMood.id, activeMood.emoji, 'w-20 h-20 sm:w-24 sm:h-24')}</div>
+
+            <h2 class="text-3xl sm:text-5xl font-bold text-white tracking-tight leading-tight">${escapeHtml(activeMood.title)}</h2>
+
+            <p class="text-base sm:text-xl text-white/85 leading-relaxed max-w-lg mt-1">${escapeHtml(activeMood.desc)}</p>
+
+          `;
+
+        } else {
+
+          // Show the current mood as a subtle pill above the giant tapped message cards
+
+          const moodPill = document.createElement('div');
+
+          moodPill.className =
+
+            'inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/30 border border-white/20 text-sm font-medium text-white/90 mb-2';
+
+          moodPill.innerHTML = '<span class="inline-flex items-center">' + renderSymbolHtml(activeMood.id, activeMood.emoji, 'w-4 h-4') + '</span><span>' + escapeHtml(activeMood.title) + '</span>';
+
+          beaconModalContent.appendChild(moodPill);
+
+          selectedMessages.forEach((item) => {
+
+            const row = document.createElement('div');
+
+            row.className =
+
+              'rounded-3xl bg-black/30 border border-white/20 px-6 py-5 w-full flex items-center justify-center gap-4 shadow-lg';
+
+            row.innerHTML = `
+
+              <span class="inline-flex items-center justify-center text-white">${renderSymbolHtml(item.icon, item.emoji, 'w-10 h-10 sm:w-12 sm:h-12')}</span>
+
+              <span class="text-2xl sm:text-4xl font-bold text-white tracking-tight">${escapeHtml(item.label)}</span>
+
+            `;
+
+            beaconModalContent.appendChild(row);
+
+          });
+
+        }
+
+        if (typeof getActiveSensoryLabels === 'function') {
+          const activeSensory = getActiveSensoryLabels();
+          if (activeSensory.length) {
+            const sensoryWrap = document.createElement('div');
+            sensoryWrap.className = 'flex flex-wrap items-center justify-center gap-2 mt-2 max-w-xl';
+            activeSensory.forEach((lbl) => {
+              const badge = document.createElement('span');
+              badge.className = 'px-3.5 py-1.5 rounded-full bg-black/35 border border-white/25 text-xs sm:text-sm font-semibold text-white/95';
+              badge.textContent = lbl;
+              sensoryWrap.appendChild(badge);
+            });
+            beaconModalContent.appendChild(sensoryWrap);
+          }
+        }
+
+        beaconModal.classList.remove('hidden');
+
+        beaconModal.classList.add('flex');
+
+      }
+
+      function closeBeaconModal() {
+
+        beaconModal.classList.add('hidden');
+
+        beaconModal.classList.remove('flex');
+
+      }
+
+      // ============================================================
+
+      // 10. CLIPBOARD COPY (iFrame-safe execCommand)
+
+      // ============================================================
+
+      function copyCurrentMessage() {
+
+        const text = buildPlainMessage();
+
+        if (navigator.clipboard && window.isSecureContext) {
+
+          navigator.clipboard.writeText(text).then(() => {
+
+            showToast(profile.contactName ? `Copied message for ${profile.contactName}` : 'Copied message');
+
+          }).catch(() => {
+
+            fallbackCopy(text);
+
+          });
+
+          return;
+
+        }
+
+        fallbackCopy(text);
+
+      }
+
+      function fallbackCopy(text) {
+
+        try {
+
+          const tempInput = document.createElement('textarea');
+
+          tempInput.value = text;
+
+          tempInput.setAttribute('readonly', '');
+
+          tempInput.style.position = 'fixed';
+
+          tempInput.style.left = '-9999px';
+
+          document.body.appendChild(tempInput);
+
+          tempInput.select();
+
+          document.execCommand('copy');
+
+          document.body.removeChild(tempInput);
+
+          showToast(profile.contactName ? `Copied message for ${profile.contactName}` : 'Copied message');
+
+        } catch (err) {
+
+          showToast('Could not copy automatically');
+
+        }
+
+      }
+
+      // ============================================================
+
+      // 11. SILENT BREATHING PACER (4s In / 6s Out)
+
+      // ============================================================
+
+      function startBreathing() {
+
+        isBreathing = true;
+
+        btnToggleBreathe.textContent = 'Pause Breathing';
+
+        breatheOrb.classList.add('breathe-active');
+
+        const runCycle = () => {
+
+          clearTimeout(breatheTimeout);
+
+          breatheText.textContent = 'Breathe in...';
+
+          breatheTimeout = setTimeout(() => {
+
+            if (isBreathing) breatheText.textContent = 'Breathe out...';
+
+          }, 4000);
+
+        };
+
+        clearInterval(breatheInterval);
+
+        runCycle();
+
+        breatheInterval = setInterval(runCycle, 10000);
+
+      }
+
+      function stopBreathing() {
+
+        isBreathing = false;
+
+        btnToggleBreathe.textContent = 'Start Gentle Breathing';
+
+        breatheOrb.classList.remove('breathe-active');
+
+        breatheText.textContent = 'Ready';
+
+        clearTimeout(breatheTimeout);
+
+        clearInterval(breatheInterval);
+
+      }
+
+      // ============================================================
+
+      // 11B. FRONTLINE BROWSER MEMORY & PLURALKIT LIVE SYNC
+
+      // ============================================================
+
+      function broadcastLiveFronters(members) {
+
+        try {
+
+          const payload = {
+
+            members: (Array.isArray(members) ? members : []).map((m) => ({
+
+              id: m.id,
+
+              name: m.display_name || m.name || '',
+
+              display_name: m.display_name || '',
+
+              pronouns: m.pronouns || '',
+
+            })),
+
+            systemId: currentSystemId || 'default',
+
+            updatedAt: Date.now(),
+
+            source: 'bunnys-corner',
+
+          };
+
+          localStorage.setItem(LIVE_FRONTERS_KEY, JSON.stringify(payload));
+
+        } catch (err) {}
+
+      }
+
+      function loadLiveFrontersFromStorage() {
+
+        try {
+
+          const raw = localStorage.getItem(LIVE_FRONTERS_KEY);
+
+          if (!raw) return false;
+
+          const parsed = JSON.parse(raw);
+
+          if (!parsed || !Array.isArray(parsed.members)) return false;
+
+          if (parsed.systemId && currentSystemId !== 'default' && parsed.systemId !== currentSystemId) return false;
+
+          currentFronters = parsed.members;
+
+          renderFrontlineUI();
+
+          return true;
+
+        } catch (err) {
+
+          return false;
+
+        }
+
+      }
+
+      function looksLikePkToken(val) {
+
+        if (typeof val !== 'string') return false;
+
+        const trimmed = val.trim();
+
+        return trimmed.length >= 32 && trimmed.length <= 128 && /^[A-Za-z0-9+/=_-]+$/.test(trimmed);
+
+      }
+
+      function extractTokenFromValue(raw) {
+
+        if (!raw || typeof raw !== 'string') return '';
+
+        const trimmed = raw.trim();
+
+        if (looksLikePkToken(trimmed)) return trimmed;
+
+        if (trimmed.startsWith('{')) {
+
+          try {
+
+            const obj = JSON.parse(trimmed);
+
+            const fields = ['token', 'pkToken', 'pk_token', 'pluralkitToken', 'apiToken', 'authToken'];
+
+            for (const f of fields) {
+
+              if (looksLikePkToken(obj[f])) return obj[f].trim();
+
+            }
+
+          } catch (err) {
+
+            // Not valid JSON
+
+          }
+
+        }
+
+        return '';
+
+      }
+
+      function detectFrontlineToken() {
+
+        try {
+
+          // 1. Shared Frontline PK token (with one-time legacy adoption)
+
+          const savedShared = localStorage.getItem(PK_TOKEN_KEY);
+
+          if (looksLikePkToken(savedShared)) {
+
+            return { token: savedShared.trim(), source: 'Saved in Frontline memory' };
+
+          }
+
+          const savedLegacy = localStorage.getItem(LEGACY_PK_TOKEN_KEY);
+
+          if (looksLikePkToken(savedLegacy)) {
+
+            localStorage.setItem(PK_TOKEN_KEY, savedLegacy.trim());
+
+            return { token: savedLegacy.trim(), source: 'Adopted from saved settings' };
+
+          }
+
+          // 2. Scan localStorage for Frontline / PluralKit keys on the same domain
+
+          const priorityKeys = [
+
+            'frontline_pk_token', 'pk_token', 'frontline_token', 'pluralkit_token', 'fl_token',
+
+            'pkToken', 'frontlineToken', 'pluralkitToken', 'frontline_social_pk_token_v1', 'frontline_handoff_pk_token_v1', 'frontline_care_pk_token_v1', 'frontline_littles_pk_token_v1',
+
+            'pk-token', 'frontline-token', 'token'
+
+          ];
+
+          for (const key of priorityKeys) {
+
+            const candidate = extractTokenFromValue(localStorage.getItem(key));
+
+            if (candidate) {
+
+              return { token: candidate, source: `Auto-detected from Frontline (${key})` };
+
+            }
+
+          }
+
+          // 3. Broad scan across any localStorage key mentioning frontline, pluralkit, or pk
+
+          for (let i = 0; i < localStorage.length; i++) {
+
+            const key = localStorage.key(i);
+
+            if (!key || key.startsWith('bunnys_corner_') || key.startsWith('quiet_corner_') || key.startsWith('frontline_suite_pages_') || key === LIVE_FRONTERS_KEY) continue;
+
+            if (/(frontline|pluralkit|pk|token|switch)/i.test(key)) {
+
+              const candidate = extractTokenFromValue(localStorage.getItem(key));
+
+              if (candidate) {
+
+                return { token: candidate, source: `Auto-detected from browser memory (${key})` };
+
+              }
+
+            }
+
+          }
+
+        } catch (err) {
+
+          // Browser storage blocked (e.g. sandboxed iframe or incognito)
+
+        }
+
+        return { token: '', source: '' };
+
+      }
+
+      function updateAutoSwitchUI() {
+
+        btnPkAutoSwitch.setAttribute('aria-pressed', String(pkAutoSwitch));
+
+        btnPkAutoSwitch.innerHTML = pkAutoSwitch ? '<span>On</span>' : '<span>Off</span>';
+
+        btnPkAutoSwitch.className = pkAutoSwitch
+
+          ? 'tap-btn px-3.5 py-2 rounded-xl bg-teal-900/50 hover:bg-teal-900/70 border border-teal-400/35 text-xs font-semibold text-teal-100 shrink-0'
+
+          : 'tap-btn px-3.5 py-2 rounded-xl bg-fl-elevated hover:bg-[#2a3142] border border-fl-border text-xs font-semibold text-slate-200 shrink-0';
+
+      }
+
+      function updatePkQuickSwitchUI() {
+
+        const hasMember = Boolean(profile.pkMemberId);
+
+        pkQuickSwitchRow.classList.toggle('hidden', !hasMember);
+
+        pkQuickSwitchRow.classList.toggle('flex', hasMember);
+
+        if (hasMember) {
+
+          const name = profile.pkMemberName || profile.memberName || profile.pkMemberId;
+
+          btnPkMemberSoloLabel.textContent = `Log ${name} Solo`;
+
+          btnPkMemberCofrontLabel.textContent = `+ Co-Front ${name}`;
+
+        }
+
+      }
+
+      function populatePkMemberSelect() {
+
+        pkMemberSelect.innerHTML = '<option value="">Select a member to enable one-tap switch...</option>';
+
+        const sorted = [...pkSystemMembers].sort((a, b) =>
+
+          (a.display_name || a.name || '').localeCompare(b.display_name || b.name || '')
+
+        );
+
+        sorted.forEach((m) => {
+
+          const opt = document.createElement('option');
+
+          opt.value = m.id;
+
+          const label = m.display_name || m.name || m.id;
+
+          opt.textContent = m.pronouns ? label + ' (' + m.pronouns + ')' : label;
+
+          if (m.id === profile.pkMemberId) opt.selected = true;
+
+          pkMemberSelect.appendChild(opt);
+
+        });
+
+        updatePkQuickSwitchUI();
+
+      }
+
+      async function resolvePkSystemScope() {
+
+        if (!pkToken) return;
+
+        try {
+
+          const res = await fetch('https://api.pluralkit.me/v2/systems/@me', {
+
+            headers: { Authorization: pkToken },
+            cache: 'no-store',
+          });
+
+          if (!res.ok) return;
+
+          const sys = await res.json();
+
+          if (sys && sys.id && sys.id !== currentSystemId) {
+
+            currentSystemId = sys.id;
+
+            loadProfile();
+
+            loadCustomCards();
+
+            loadVoicePrefs();
+
+            loadAutoSwitch();
+
+            syncProfileInputs();
+
+            updateAutoSwitchUI();
+
+            applyProfileUI();
+
+          }
+
+        } catch (err) {
+
+          // Ignore system scope resolution errors gracefully
+
+        }
+
+      }
+
+      async function fetchPkSystemMembers() {
+
+        if (!pkToken) return;
+
+        try {
+
+          const res = await fetch('https://api.pluralkit.me/v2/systems/@me/members', {
+
+            headers: { Authorization: pkToken },
+            cache: 'no-store',
+          });
+
+          if (!res.ok) return;
+
+          const list = await res.json();
+
+          if (Array.isArray(list)) {
+
+            pkSystemMembers = list;
+
+            populatePkMemberSelect();
+
+          }
+
+        } catch (err) {
+
+          // Ignore member fetch errors gracefully
+
+        }
+
+      }
+
+      function isQuietPluralMode() {
+  if (pkToken || (currentFronters && currentFronters.length)) return true;
+  try { return localStorage.getItem('frontline_suite_mode_v1') === 'plural'; } catch (_) { return false; }
+}
+function renderFrontlineUI(statusText = '') {
+  const plural = isQuietPluralMode();
+  const sigHdr = document.getElementById('signals-section-heading');
+  if (sigHdr) sigHdr.textContent = plural ? 'System & Safety Signals' : 'Quick Safety & Support Signals';
+  const memLbl = document.getElementById('profile-member-name-label');
+  if (memLbl) memLbl.textContent = plural ? 'Non-Verbal Name / Alter (optional)' : 'Display Name / Label (optional)';
+  const pkDet = document.getElementById('pk-sync-details');
+  if (pkDet && plural) pkDet.open = true;
+
+        let hasSavedToken = false;
+
+        try {
+
+          hasSavedToken = looksLikePkToken(localStorage.getItem(PK_TOKEN_KEY));
+
+        } catch (err) {}
+
+        btnClearPkToken.classList.toggle('hidden', !hasSavedToken);
+
+        if (!pkToken) {
+
+          frontlineHeaderRow.classList.add('hidden');
+
+          frontlineHeaderRow.classList.remove('flex');
+
+          frontlineLiveBox.classList.add('hidden');
+
+          frontlineConnBadge.textContent = 'Not Connected';
+
+          frontlineConnBadge.className =
+
+            'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-slate-400 shrink-0';
+
+          return;
+
+        }
+
+        frontlineConnBadge.textContent = 'Connected';
+
+        frontlineConnBadge.className =
+
+          'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-950/70 border border-emerald-400/35 text-emerald-300 shrink-0';
+
+        frontlineLiveBox.classList.remove('hidden');
+
+        frontlineHeaderRow.classList.remove('hidden');
+
+        frontlineHeaderRow.classList.add('flex');
+
+        frontlineLiveSource.textContent = statusText || pkTokenSource;
+
+        if (!currentFronters.length) {
+
+          frontlinePillText.textContent = 'Fronting: Switched out';
+
+          frontlineLiveNames.textContent = 'No one currently logged as fronting';
+
+          return;
+
+        }
+
+        const names = currentFronters.map((m) => m.display_name || m.name);
+
+        const pronouns =
+
+          currentFronters.length === 1 && currentFronters[0].pronouns
+
+            ? ` (${currentFronters[0].pronouns})`
+
+            : '';
+
+        frontlinePillText.textContent = 'Fronting: ' + names.join(', ') + pronouns;
+
+        frontlineLiveNames.textContent = currentFronters
+
+          .map((m) => (m.display_name || m.name) + (m.pronouns ? ' • ' + m.pronouns : ''))
+
+          .join(' |  ');
+
+      }
+
+      async function fetchCurrentFronters(quiet = true) {
+
+        if (!pkToken) {
+
+          renderFrontlineUI();
+
+          return;
+
+        }
+
+        try {
+
+          const res = await fetch('https://api.pluralkit.me/v2/systems/@me/fronters', {
+
+            headers: { Authorization: pkToken },
+            cache: 'no-store',
+          });
+
+          if (res.status === 204) {
+
+            currentFronters = [];
+
+            broadcastLiveFronters(currentFronters);
+
+            renderFrontlineUI();
+
+            return;
+
+          }
+
+          if (!res.ok) {
+
+            throw new Error(`HTTP ${res.status}`);
+
+          }
+
+          const data = await res.json();
+
+          currentFronters = Array.isArray(data.members) ? data.members : [];
+
+          broadcastLiveFronters(currentFronters);
+
+          renderFrontlineUI();
+
+          if (!quiet) showToast('Updated fronting status');
+
+        } catch (err) {
+
+          renderFrontlineUI('Could not reach PluralKit right now');
+
+          if (!quiet) showToast('Could not connect to PluralKit');
+
+        }
+
+      }
+
+      async function logMemberSwitch(mode = 'solo') {
+
+        if (!pkToken) {
+
+          showToast('Connect Frontline / PluralKit in Settings first');
+
+          return;
+
+        }
+
+        if (!profile.pkMemberId) {
+
+          showToast('Pick a Quick-Switch Member in Settings first');
+
+          return;
+
+        }
+
+        const targetId = profile.pkMemberId;
+
+        const targetName = profile.pkMemberName || profile.memberName || 'member';
+
+        try {
+
+          let memberIds = [targetId];
+
+          if (mode === 'cofront') {
+
+            const existingIds = currentFronters.map((m) => m.id);
+
+            memberIds = existingIds.includes(targetId)
+
+              ? existingIds
+
+              : [...existingIds, targetId];
+
+          }
+
+          const res = await fetch('https://api.pluralkit.me/v2/systems/@me/switches', {
+
+            method: 'POST',
+
+            headers: {
+
+              Authorization: pkToken,
+
+              'Content-Type': 'application/json',
+
+            },
+
+            body: JSON.stringify({ members: memberIds }),
+
+          });
+
+          if (res.status === 400) {
+
+            showToast(`${targetName} is already logged in front`);
+
+            await fetchCurrentFronters(true);
+
+            return;
+
+          }
+
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+          showToast(mode === 'cofront' ? `Added ${targetName} as co-front` : `Logged ${targetName} as fronting`);
+
+          await fetchCurrentFronters(true);
+
+        } catch (err) {
+
+          showToast('Could not log switch to PluralKit');
+
+        }
+
+      }
+
+      async function initFrontlineSync(notifyIfMissing = false) {
+
+        loadAutoSwitch();
+
+        updateAutoSwitchUI();
+
+        const found = detectFrontlineToken();
+
+        pkToken = found.token;
+
+        pkTokenSource = found.source;
+
+        if (pkToken) {
+
+          loadLiveFrontersFromStorage();
+
+          renderFrontlineUI();
+
+          await resolvePkSystemScope();
+
+          loadLiveFrontersFromStorage();
+
+          fetchCurrentFronters(true);
+
+          fetchPkSystemMembers();
+
+        } else {
+
+          currentSystemId = 'default';
+
+          currentFronters = [];
+
+          renderFrontlineUI();
+
+          if (notifyIfMissing) {
+
+            showToast('No Frontline token found in this site\'s browser memory');
+
+          }
+
+        }
+
+      }
+
+      // ============================================================
+
+      // 12. EVENT LISTENERS
+
+      // ============================================================
+
+      // Tab Navigation
+
+      tabBtns.forEach((btn) => {
+
+        btn.addEventListener('click', () => {
+
+          const target = btn.dataset.tab;
+
+          Object.entries(tabPanels).forEach(([key, panel]) => {
+
+            if (panel) panel.classList.toggle('hidden', key !== target);
+
+          });
+
+          tabBtns.forEach((b) => {
+
+            const isActive = b.dataset.tab === target;
+
+            if (b.dataset.tab === 'settings') {
+
+              b.className = isActive
+
+                ? 'tab-btn tap-btn py-3 px-3.5 sm:px-4 rounded-2xl text-base font-semibold border transition-colors bg-teal-900/40 border-teal-400/40 text-teal-100 flex items-center justify-center'
+
+                : 'tab-btn tap-btn py-3 px-3.5 sm:px-4 rounded-2xl text-base font-medium border transition-colors bg-fl-surface border-fl-border text-slate-300 flex items-center justify-center';
+
+            } else {
+
+              b.className = isActive
+
+                ? 'tab-btn tap-btn py-3 px-2 rounded-2xl text-xs sm:text-sm font-semibold border transition-colors bg-teal-900/40 border-teal-400/40 text-teal-100'
+
+                : 'tab-btn tap-btn py-3 px-2 rounded-2xl text-xs sm:text-sm font-medium border transition-colors bg-fl-surface border-fl-border text-slate-300';
+
+            }
+
+          });
+
+        });
+
+      });
+
+      // Quick Response Buttons (Yes/No/Maybe)
+
+      document.querySelectorAll('.quick-response-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          toggleMessageItem(btn.dataset.emoji, btn.dataset.quick, {
+            speak: btn.dataset.speak || btn.dataset.quick,
+            repeatSpeak: btn.dataset.repeatSpeak === 'true',
+            icon: btn.dataset.icon || '',
+          });
+        });
+      });
+
+      // Personalization Profile Controls (Settings Tab)
+
+      btnSaveProfile.addEventListener('click', () => {
+
+        profile.hubIcon = profileHubIconInput.value.trim() || DEFAULT_PROFILE.hubIcon;
+
+        profile.hubName = profileHubNameInput.value.trim() || DEFAULT_PROFILE.hubName;
+
+        profile.contactName = profileContactNameInput.value.trim();
+
+        profile.contactPhone = profileContactPhoneInput.value.trim();
+
+        profile.medsNote = profileMedsNoteInput.value.trim() || DEFAULT_PROFILE.medsNote;
+
+        profile.memberName = profileMemberNameInput.value.trim();
+
+        profile.memberPronouns = profileMemberPronounsInput.value.trim();
+
+        saveProfile();
+
+        applyProfileUI();
+
+        showToast('Saved your personalization');
+
+      });
+
+      btnResetProfile.addEventListener('click', () => {
+
+        profile = { ...DEFAULT_PROFILE, pkMemberId: profile.pkMemberId, pkMemberName: profile.pkMemberName };
+
+        saveProfile();
+
+        syncProfileInputs();
+
+        applyProfileUI();
+
+        showToast('Reset to neutral defaults');
+
+      });
+
+      // Frontline / PluralKit Sync Controls
+
+      btnRefreshFrontline.addEventListener('click', () => fetchCurrentFronters(false));
+
+      btnSettingsRefreshPk.addEventListener('click', () => {
+
+        fetchCurrentFronters(false);
+
+        fetchPkSystemMembers();
+
+      });
+
+      btnPkMemberSolo.addEventListener('click', () => logMemberSwitch('solo'));
+
+      btnPkMemberCofront.addEventListener('click', () => logMemberSwitch('cofront'));
+
+      pkMemberSelect.addEventListener('change', () => {
+
+        const chosenId = pkMemberSelect.value;
+
+        const match = pkSystemMembers.find((m) => m.id === chosenId);
+
+        profile.pkMemberId = chosenId;
+
+        profile.pkMemberName = match ? (match.display_name || match.name || chosenId) : '';
+
+        if (match && !profile.memberName) {
+
+          profile.memberName = profile.pkMemberName;
+
+          if (match.pronouns && !profile.memberPronouns) {
+
+            profile.memberPronouns = match.pronouns;
+
+          }
+
+          syncProfileInputs();
+
+        }
+
+        saveProfile();
+
+        applyProfileUI();
+
+      });
+
+      btnPkAutoSwitch.addEventListener('click', () => {
+
+        pkAutoSwitch = !pkAutoSwitch;
+
+        saveAutoSwitch();
+
+        updateAutoSwitchUI();
+
+      });
+
+      btnSavePkToken.addEventListener('click', async () => {
+
+        const val = pkTokenInput.value.trim();
+
+        if (!looksLikePkToken(val)) {
+
+          showToast('Paste a valid PluralKit token first');
+
+          return;
+
+        }
+
+        try {
+
+          localStorage.setItem(PK_TOKEN_KEY, val);
+
+        } catch (err) {}
+
+        pkTokenInput.value = '';
+
+        pkToken = val;
+
+        pkTokenSource = 'Saved in Frontline memory';
+
+        renderFrontlineUI();
+
+        await resolvePkSystemScope();
+
+        fetchCurrentFronters(false);
+
+        fetchPkSystemMembers();
+
+      });
+
+      btnRescanFrontline.addEventListener('click', async () => {
+
+        await initFrontlineSync(true);
+
+        if (pkToken) showToast('Found Frontline token in browser memory!');
+
+      });
+
+      btnClearPkToken.addEventListener('click', () => {
+
+        try {
+
+          localStorage.removeItem(PK_TOKEN_KEY);
+
+          localStorage.removeItem(LEGACY_PK_TOKEN_KEY);
+
+        } catch (err) {}
+
+        pkToken = '';
+
+        pkTokenSource = '';
+
+        currentSystemId = 'default';
+
+        currentFronters = [];
+
+        pkSystemMembers = [];
+
+        initFrontlineSync(false);
+
+        showToast('Disconnected saved token');
+
+      });
+
+      // Listen for Frontline updating localStorage in another tab on the same domain
+
+      window.addEventListener('storage', (e) => {
+
+        if (e.key === LIVE_FRONTERS_KEY) {
+
+          if (pkToken) loadLiveFrontersFromStorage();
+
+          return;
+
+        }
+
+        if (!e.key || /(frontline|pluralkit|pk|token|switch)/i.test(e.key)) {
+
+          if (e.key !== 'frontline_suite_pages_v6' && e.key !== 'frontline_suite_pages_scan_ts_v6') {
+
+            initFrontlineSync(false);
+
+          }
+
+        }
+
+      });
+
+      // Visibility-aware polling (every 30s when tab is visible)
+
+      document.addEventListener('visibilitychange', () => {
+
+        if (!document.hidden && pkToken) fetchCurrentFronters(true);
+
+      });
+
+      // Voice toggle & settings controls
+
+      function handleVoiceToggle() {
+
+        voiceEnabled = !voiceEnabled;
+
+        if (!voiceEnabled && 'speechSynthesis' in window) {
+
+          try { window.speechSynthesis.cancel(); } catch (err) {}
+
+        }
+
+        saveVoicePrefs();
+
+        updateVoiceUI();
+        if (typeof sensoryProfile === 'object' && sensoryProfile) {
+          sensoryProfile.textOnly = !voiceEnabled;
+          if (typeof saveSensoryProfile === 'function') saveSensoryProfile();
+          if (typeof renderSensoryBar === 'function') renderSensoryBar();
+        }
+
+        showToast(voiceEnabled ? 'Tap-to-talk voice on' : 'Silent mode on');
+
+      }
+
+      btnVoiceToggle.addEventListener('click', handleVoiceToggle);
+
+      btnSettingsVoiceToggle.addEventListener('click', handleVoiceToggle);
+
+      voiceSelect.addEventListener('change', () => {
+
+        selectedVoiceURI = voiceSelect.value;
+
+        saveVoicePrefs();
+
+      });
+
+      voiceVolumeInput.addEventListener('input', () => {
+
+        voiceVolume = parseFloat(voiceVolumeInput.value);
+
+        voiceVolumeVal.textContent = `${Math.round(voiceVolume * 100)}%`;
+
+        saveVoicePrefs();
+
+      });
+
+      voiceRateInput.addEventListener('input', () => {
+
+        voiceRate = parseFloat(voiceRateInput.value);
+
+        voiceRateVal.textContent = `${voiceRate.toFixed(2).replace(/0$/, '')}x`;
+
+        saveVoicePrefs();
+
+      });
+
+      btnTestVoice.addEventListener('click', () => {
+
+        const greeting = profile.contactName ? `Hi ${profile.contactName}. ` : 'Hello. ';
+
+        const who = profile.memberName ? `${profile.memberName} is` : 'I am';
+
+        speakOutLoud(greeting + who + ' using tap to talk.', true);
+
+      });
+
+      // Message tray & unified Beacon modal controls
+
+      btnClearMsg.addEventListener('click', () => {
+
+        selectedMessages = [];
+
+        renderMessageTray();
+
+        renderNeedsGrid();
+
+        renderSignalsGrid();
+
+      });
+
+      btnSpeakMsg.addEventListener('click', () => {
+
+        speakOutLoud(buildSpokenMessage(), true);
+
+      });
+
+      btnShowBig.addEventListener('click', openBeaconModal);
+
+      btnCopyMsg.addEventListener('click', copyCurrentMessage);
+
+      btnTextContact.addEventListener('click', (e) => {
+
+        const cleanPhone = (profile.contactPhone || '').replace(/[^\d+]/g, '');
+
+        if (!cleanPhone && navigator.share) {
+
+          e.preventDefault();
+
+          navigator.share({ text: buildPlainMessage() }).catch(() => {});
+
+        }
+
+      });
+
+      btnOpenBeacon.addEventListener('click', openBeaconModal);
+
+      btnLaunchBeaconTab.addEventListener('click', openBeaconModal);
+
+      btnCloseBeacon.addEventListener('click', closeBeaconModal);
+
+      btnCloseBeaconBottom.addEventListener('click', closeBeaconModal);
+
+      btnSpeakBeacon.addEventListener('click', () => {
+
+        speakOutLoud(buildSpokenMessage(), true);
+
+      });
+
+      document.addEventListener('keydown', (e) => {
+
+        if (e.key === 'Escape' && !beaconModal.classList.contains('hidden')) {
+
+          closeBeaconModal();
+
+        }
+
+      });
+
+      // Extra-Dimmer toggle (header + settings tab synced)
+
+      function handleDimmerToggle() {
+        isDimmed = !isDimmed;
+        updateDimmerUI();
+        if (typeof sensoryProfile === 'object' && sensoryProfile) {
+          sensoryProfile.lightsLow = isDimmed;
+          saveSensoryProfile();
+          renderSensoryBar();
+        }
+      }
+
+      const SENSORY_PROFILE_KEY = 'bunnys_corner_sensory_profile_v1';
+      const SENSORY_CONFIG_KEY = 'bunnys_corner_sensory_config_v1';
+      function defaultSensoryConfig() {
+        return {
+          labels: {
+            lightsLow: 'Lights Low',
+            noTalking: 'Quiet / No Talking',
+            textOnly: 'Text / Tap Only',
+            safeTextures: 'Safe Textures',
+            mobilityRest: 'Rest / Mobility Aid'
+          },
+          quietTitle: 'Quiet / No Talking Active',
+          quietDesc: 'Please keep voices soft, avoid sudden questions, and use text or tap cards.',
+          quietMsg: 'Need quiet space — please no questions',
+          safeChips: [
+            { label: 'Weighted blanket', speak: 'Weighted blanket please' },
+            { label: 'Soft hoodie / fabric', speak: 'Soft hoodie / safe texture please' },
+            { label: 'Headphones / earplugs', speak: 'Headphones / earplugs please' },
+            { label: 'Cool water', speak: 'Cool water please' },
+            { label: 'No surprise touch', speak: 'No surprise touch please' }
+          ],
+          mobilityButtons: [
+            { label: 'Please bring water / meds to me', speak: 'Please bring water / meds to me' },
+            { label: 'Need help sitting up / transferring', speak: 'Need help sitting up or transferring' },
+            { label: 'Resting — please don\'t move me', speak: 'Resting — please do not move me' },
+            { label: 'Hands hurt — tapping only', speak: 'Hands hurt — tapping only' }
+          ]
+        };
+      }
+      function loadSensoryConfig() {
+        const def = defaultSensoryConfig();
+        const saved = safeGetScoped(SENSORY_CONFIG_KEY, null);
+        if (!saved || typeof saved !== 'object') return def;
+        return {
+          labels: Object.assign({}, def.labels, saved.labels || {}),
+          quietTitle: typeof saved.quietTitle === 'string' && saved.quietTitle.trim() ? saved.quietTitle : def.quietTitle,
+          quietDesc: typeof saved.quietDesc === 'string' && saved.quietDesc.trim() ? saved.quietDesc : def.quietDesc,
+          quietMsg: typeof saved.quietMsg === 'string' && saved.quietMsg.trim() ? saved.quietMsg : def.quietMsg,
+          safeChips: Array.isArray(saved.safeChips) ? saved.safeChips : def.safeChips,
+          mobilityButtons: Array.isArray(saved.mobilityButtons) ? saved.mobilityButtons : def.mobilityButtons
+        };
+      }
+      let sensoryConfig = loadSensoryConfig();
+      const SENSORY_LABELS = sensoryConfig.labels;
+      function saveSensoryConfig() {
+        safeSetScoped(SENSORY_CONFIG_KEY, sensoryConfig);
+      }
+      function loadSensoryProfile() {
+        const p = safeGetScoped(SENSORY_PROFILE_KEY, null);
+        return (p && typeof p === 'object') ? p : { lightsLow: false, noTalking: false, textOnly: false, safeTextures: false, mobilityRest: false };
+      }
+      let sensoryProfile = loadSensoryProfile();
+      function saveSensoryProfile() {
+        safeSetScoped(SENSORY_PROFILE_KEY, sensoryProfile);
+      }
+      function getActiveSensoryLabels() {
+        return Object.keys(sensoryConfig.labels).filter((k) => Boolean(sensoryProfile[k])).map((k) => sensoryConfig.labels[k]);
+      }
+      function renderSensoryCustomPanels() {
+        const qtEl = document.getElementById('bc-quiet-title');
+        const qdEl = document.getElementById('bc-quiet-desc');
+        if (qtEl) qtEl.textContent = sensoryConfig.quietTitle;
+        if (qdEl) qdEl.textContent = sensoryConfig.quietDesc;
+        const safeWrap = document.getElementById('bc-safe-chips');
+        if (safeWrap) {
+          safeWrap.innerHTML = (sensoryConfig.safeChips || []).map((c) =>
+            '<button type="button" data-bc-quick-item="' + escapeHtml(c.speak || c.label) + '" class="bc-item-chip tap-btn px-3 py-2 rounded-xl bg-[#0d0f14] hover:bg-[#1c202e] border border-[#252a3a] text-xs font-semibold text-slate-200">' + escapeHtml(c.label) + '</button>'
+          ).join('');
+        }
+        const mobWrap = document.getElementById('bc-mobility-grid');
+        if (mobWrap) {
+          mobWrap.innerHTML = (sensoryConfig.mobilityButtons || []).map((b) =>
+            '<button type="button" data-bc-quick-item="' + escapeHtml(b.speak || b.label) + '" class="bc-item-chip tap-btn px-3 py-2.5 rounded-xl bg-[#0d0f14] hover:bg-[#1c202e] border border-[#252a3a] text-xs font-semibold text-slate-200 text-left">' + escapeHtml(b.label) + '</button>'
+          ).join('');
+        }
+      }
+      function renderSensorySettingsEditor() {
+        Object.keys(sensoryConfig.labels).forEach((k) => {
+          const inp = document.getElementById('bc-cfg-lbl-' + k);
+          if (inp && document.activeElement !== inp) inp.value = sensoryConfig.labels[k] || '';
+        });
+        const qtInp = document.getElementById('bc-cfg-quiet-title');
+        const qdInp = document.getElementById('bc-cfg-quiet-desc');
+        const qmInp = document.getElementById('bc-cfg-quiet-msg');
+        if (qtInp && document.activeElement !== qtInp) qtInp.value = sensoryConfig.quietTitle;
+        if (qdInp && document.activeElement !== qdInp) qdInp.value = sensoryConfig.quietDesc;
+        if (qmInp && document.activeElement !== qmInp) qmInp.value = sensoryConfig.quietMsg;
+
+        const safeList = document.getElementById('bc-cfg-safe-list');
+        if (safeList) {
+          safeList.innerHTML = (sensoryConfig.safeChips || []).map((c, idx) =>
+            '<span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-fl-surface border border-fl-border text-xs text-slate-200">'
+            + '<span>' + escapeHtml(c.label) + '</span>'
+            + '<button type="button" data-del-safe-chip="' + idx + '" class="text-rose-300 hover:text-rose-200 font-bold bg-transparent border-0 p-0 cursor-pointer" title="Remove">✕</button>'
+            + '</span>'
+          ).join('');
+        }
+        const mobList = document.getElementById('bc-cfg-mobility-list');
+        if (mobList) {
+          mobList.innerHTML = (sensoryConfig.mobilityButtons || []).map((b, idx) =>
+            '<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-fl-surface border border-fl-border text-xs text-slate-200">'
+            + '<span class="truncate">' + escapeHtml(b.label) + '</span>'
+            + '<button type="button" data-del-mob-btn="' + idx + '" class="text-rose-300 hover:text-rose-200 font-bold bg-transparent border-0 p-0 cursor-pointer shrink-0" title="Remove">✕</button>'
+            + '</div>'
+          ).join('');
+        }
+      }
+      function renderSensoryBar() {
+        document.querySelectorAll('.bc-sf-btn').forEach((btn, idx) => {
+          const k = btn.getAttribute('data-sensory-flag');
+          const on = Boolean(sensoryProfile[k]);
+          const spanCls = idx < 3 ? 'col-span-2 sm:col-span-1' : 'col-span-3 sm:col-span-1';
+          if (sensoryConfig.labels[k]) btn.textContent = sensoryConfig.labels[k];
+          btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+          btn.className = 'bc-sf-btn ' + spanCls + ' tap-btn min-h-[44px] px-2 py-2 rounded-xl border text-xs font-semibold flex items-center justify-center text-center leading-tight ' + (on
+            ? 'bg-teal-900/65 border-teal-400/60 text-teal-100 shadow-sm'
+            : 'bg-[#0d0f14] hover:bg-[#1c202e] border-[#252a3a] text-slate-300');
+        });
+      }
+      let bcWakeLock = null;
+      async function syncMobilityWakeLock(active) {
+        const stEl = document.getElementById('bc-mobility-status');
+        if (active) {
+          document.documentElement.classList.add('fl-easy-tap');
+          if ('wakeLock' in navigator && !bcWakeLock) {
+            try {
+              bcWakeLock = await navigator.wakeLock.request('screen');
+              bcWakeLock.addEventListener('release', () => { bcWakeLock = null; });
+            } catch (_) {}
+          }
+          if (stEl) {
+            stEl.textContent = bcWakeLock
+              ? 'Large tap targets enabled • Screen kept awake while resting'
+              : 'Large tap targets enabled • Ready for low-effort tapping';
+          }
+        } else {
+          try {
+            if (localStorage.getItem('frontline_easy_tap_v1') !== '1') {
+              document.documentElement.classList.remove('fl-easy-tap');
+            }
+          } catch (_) {
+            document.documentElement.classList.remove('fl-easy-tap');
+          }
+          if (bcWakeLock) {
+            try { await bcWakeLock.release(); } catch (_) {}
+            bcWakeLock = null;
+          }
+        }
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && sensoryProfile.mobilityRest) {
+          syncMobilityWakeLock(true);
+        }
+      });
+
+      function renderSafeTexturesFinder() {
+        const wrap = document.getElementById('bc-safe-finder-list');
+        if (!wrap) return;
+        const hits = [];
+        try {
+          const pkId = (typeof activePkSystemId !== 'undefined' && activePkSystemId) ? activePkSystemId : '';
+          const raw = (pkId ? localStorage.getItem('frontline_routines_state_v1_' + pkId) : null) || localStorage.getItem('frontline_routines_state_v1');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            const kwRe = /(blanket|hoodie|sweater|plush|headphone|earplug|water|bottle|tea|fidget|stim|ice|heat|pad|med|pill|charger|glasses|cane|brace)/i;
+            (parsed.finder || []).forEach((it) => {
+              if (it && it.item && it.spot && kwRe.test(it.item + ' ' + it.spot)) {
+                hits.push({ item: it.item, spot: it.spot });
+              }
+            });
+            (parsed.routines || []).forEach((r) => {
+              if (r && r.where && kwRe.test((r.title || '') + ' ' + r.where)) {
+                hits.push({ item: r.title + ' supplies', spot: r.where });
+              }
+            });
+          }
+        } catch (_) {}
+        if (!hits.length) {
+          wrap.classList.add('hidden');
+          wrap.innerHTML = '';
+          return;
+        }
+        wrap.classList.remove('hidden');
+        wrap.innerHTML = '<p class="text-[11px] font-semibold uppercase tracking-wider text-teal-300/90 mb-1">From Where Things Live:</p>'
+          + hits.slice(0, 6).map((h) => '<div class="text-slate-300"><strong class="text-slate-100">' + escapeHtml(h.item) + ':</strong> ' + escapeHtml(h.spot) + '</div>').join('');
+      }
+
+      function applySensoryActionPanels() {
+        const quietEl = document.getElementById('bc-quiet-banner');
+        const safeEl = document.getElementById('bc-safe-textures-panel');
+        const mobEl = document.getElementById('bc-mobility-panel');
+        if (quietEl) quietEl.classList.toggle('hidden', !sensoryProfile.noTalking);
+        if (safeEl) {
+          safeEl.classList.toggle('hidden', !sensoryProfile.safeTextures);
+          if (sensoryProfile.safeTextures) renderSafeTexturesFinder();
+        }
+        if (mobEl) mobEl.classList.toggle('hidden', !sensoryProfile.mobilityRest);
+      }
+
+      document.getElementById('bc-btn-quiet-msg')?.addEventListener('click', () => {
+        if (typeof addMessageCard === 'function') {
+          addMessageCard({ id: 'quiet_banner_msg', icon: 'space', emoji: '', label: sensoryConfig.quietMsg || 'Need quiet space — please no questions' });
+        }
+      });
+      document.getElementById('tab-board')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('.bc-item-chip');
+        if (!btn) return;
+        const lbl = btn.getAttribute('data-bc-quick-item');
+        if (!lbl) return;
+        if (typeof addMessageCard === 'function') {
+          addMessageCard({ id: 'bc_chip_' + lbl.toLowerCase().replace(/[^a-z0-9]+/g, '_'), icon: 'soft', emoji: '', label: lbl });
+        }
+        if (typeof speakText === 'function' && voiceEnabled) speakText(lbl);
+      });
+
+      // Sensory Settings Editor Wiring
+      ['lightsLow', 'noTalking', 'textOnly', 'safeTextures', 'mobilityRest'].forEach((k) => {
+        document.getElementById('bc-cfg-lbl-' + k)?.addEventListener('input', (e) => {
+          const v = e.target.value.trim();
+          sensoryConfig.labels[k] = v || defaultSensoryConfig().labels[k];
+          saveSensoryConfig();
+          renderSensoryBar();
+        });
+      });
+      document.getElementById('bc-cfg-quiet-title')?.addEventListener('input', (e) => {
+        sensoryConfig.quietTitle = e.target.value.trim() || defaultSensoryConfig().quietTitle;
+        saveSensoryConfig();
+        renderSensoryCustomPanels();
+      });
+      document.getElementById('bc-cfg-quiet-desc')?.addEventListener('input', (e) => {
+        sensoryConfig.quietDesc = e.target.value.trim() || defaultSensoryConfig().quietDesc;
+        saveSensoryConfig();
+        renderSensoryCustomPanels();
+      });
+      document.getElementById('bc-cfg-quiet-msg')?.addEventListener('input', (e) => {
+        sensoryConfig.quietMsg = e.target.value.trim() || defaultSensoryConfig().quietMsg;
+        saveSensoryConfig();
+      });
+      document.getElementById('bc-cfg-add-safe')?.addEventListener('click', () => {
+        const inp = document.getElementById('bc-cfg-new-safe');
+        const val = (inp?.value || '').trim();
+        if (!val) return;
+        sensoryConfig.safeChips.push({ label: val.slice(0, 48), speak: val.slice(0, 70) });
+        inp.value = '';
+        saveSensoryConfig();
+        renderSensoryCustomPanels();
+        renderSensorySettingsEditor();
+        showToast('Added comfort chip');
+      });
+      document.getElementById('bc-cfg-safe-list')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-del-safe-chip]');
+        if (!btn) return;
+        const idx = Number(btn.getAttribute('data-del-safe-chip'));
+        sensoryConfig.safeChips.splice(idx, 1);
+        saveSensoryConfig();
+        renderSensoryCustomPanels();
+        renderSensorySettingsEditor();
+      });
+      document.getElementById('bc-cfg-add-mobility')?.addEventListener('click', () => {
+        const inp = document.getElementById('bc-cfg-new-mobility');
+        const val = (inp?.value || '').trim();
+        if (!val) return;
+        sensoryConfig.mobilityButtons.push({ label: val.slice(0, 70), speak: val.slice(0, 80) });
+        inp.value = '';
+        saveSensoryConfig();
+        renderSensoryCustomPanels();
+        renderSensorySettingsEditor();
+        showToast('Added mobility button');
+      });
+      document.getElementById('bc-cfg-mobility-list')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-del-mob-btn]');
+        if (!btn) return;
+        const idx = Number(btn.getAttribute('data-del-mob-btn'));
+        sensoryConfig.mobilityButtons.splice(idx, 1);
+        saveSensoryConfig();
+        renderSensoryCustomPanels();
+        renderSensorySettingsEditor();
+      });
+      document.getElementById('bc-btn-reset-sensory-cfg')?.addEventListener('click', () => {
+        sensoryConfig = defaultSensoryConfig();
+        saveSensoryConfig();
+        renderSensoryBar();
+        renderSensoryCustomPanels();
+        renderSensorySettingsEditor();
+        showToast('Sensory dock & panels reset to defaults');
+      });
+      renderSensoryCustomPanels();
+      renderSensorySettingsEditor();
+
+      // Sync initial dimmer, voice, mood, and sensory panels on load
+      if (sensoryProfile.lightsLow && !isDimmed) {
+        isDimmed = true;
+        updateDimmerUI();
+      }
+      if (sensoryProfile.textOnly && voiceEnabled) {
+        voiceEnabled = false;
+        saveVoicePrefs();
+        updateVoiceUI();
+      }
+      if (sensoryProfile.noTalking) {
+        const qMood = MOODS.find((m) => m.id === 'overwhelmed');
+        if (qMood && activeMood.id !== qMood.id) setMood(qMood);
+      }
+      if (sensoryProfile.mobilityRest) {
+        syncMobilityWakeLock(true);
+      }
+      applySensoryActionPanels();
+
+      document.getElementById('bc-sensory-bar')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('.bc-sf-btn');
+        if (!btn) return;
+        const k = btn.getAttribute('data-sensory-flag');
+        if (!k) return;
+        const nextVal = !sensoryProfile[k];
+        sensoryProfile[k] = nextVal;
+        if (k === 'lightsLow') {
+          if (nextVal !== isDimmed) {
+            isDimmed = nextVal;
+            updateDimmerUI();
+          }
+          showToast(nextVal ? 'Lights Low: Extra-Dim Screen on' : 'Lights Low off');
+        } else if (k === 'textOnly') {
+          if (nextVal === voiceEnabled) {
+            voiceEnabled = !nextVal;
+            if (!voiceEnabled && 'speechSynthesis' in window) {
+              try { window.speechSynthesis.cancel(); } catch (_) {}
+            }
+            saveVoicePrefs();
+            updateVoiceUI();
+          }
+          showToast(nextVal ? 'Text / Tap Only: Voice muted' : 'Text / Tap Only off: Voice on');
+        } else if (k === 'noTalking') {
+          const qMood = MOODS.find((m) => m.id === 'overwhelmed');
+          if (nextVal && qMood) {
+            setMood(qMood);
+          } else if (!nextVal && activeMood && activeMood.id === 'overwhelmed') {
+            if (!sensoryProfile.noTalking) setMood(MOODS[0]);
+          }
+          showToast(nextVal ? 'Quiet / No Talking: Quiet mood & banner active' : 'Quiet / No Talking off');
+        } else if (k === 'safeTextures') {
+          showToast(nextVal ? 'Safe Textures: Comfort items panel shown' : 'Safe Textures off');
+        } else if (k === 'mobilityRest') {
+          syncMobilityWakeLock(nextVal);
+          showToast(nextVal ? 'Rest / Mobility Aid: Large targets & wake lock on' : 'Rest / Mobility Aid off');
+        } else {
+          showToast((SENSORY_LABELS[k] || k) + (nextVal ? ' on' : ' off'));
+        }
+        saveSensoryProfile();
+        renderSensoryBar();
+        applySensoryActionPanels();
+      });
+      renderSensoryBar();
+
+      btnDimmer.addEventListener('click', handleDimmerToggle);
+
+      btnSettingsDimmer.addEventListener('click', handleDimmerToggle);
+
+      // Card Manager Controls (Settings Tab)
+
+      btnSaveAdd.addEventListener('click', () => {
+
+        const label = customLabelInput.value.trim();
+
+        const emoji = customEmojiInput.value.trim() || '';
+
+        if (!label) {
+
+          showToast('Type a short label first');
+
+          return;
+
+        }
+
+        customCards.push({ id: 'custom_' + Date.now(), emoji, label });
+
+        saveCustomCards();
+
+        renderNeedsGrid();
+
+        renderManageCardsList();
+
+        customEmojiInput.value = '';
+
+        customLabelInput.value = '';
+
+        showToast(`Added "${label}"`);
+
+      });
+
+      btnRestoreDefaults.addEventListener('click', () => {
+
+        hiddenDefaultIds = [];
+
+        saveCustomCards();
+
+        renderNeedsGrid();
+
+        renderManageCardsList();
+
+        showToast('Restored default cards');
+
+      });
+
+      // Backup & Restore Controls
+
+      if (btnExportBackup) btnExportBackup.addEventListener('click', () => {
+
+        try {
+
+          const payload = {
+
+            app: 'frontline_bunnys_corner',
+
+            version: 1,
+
+            exportedAt: new Date().toISOString(),
+
+            data: {
+
+              profile,
+
+              customCards,
+
+              hiddenDefaultIds,
+
+            },
+
+          };
+
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+
+          const url = URL.createObjectURL(blob);
+
+          const a = document.createElement('a');
+
+          a.href = url;
+
+          a.download = `frontline-bunnys-corner-backup-${new Date().toISOString().slice(0, 10)}.json`;
+
+          document.body.appendChild(a);
+
+          a.click();
+
+          document.body.removeChild(a);
+
+          URL.revokeObjectURL(url);
+
+          showToast('Exported setup backup');
+
+        } catch (err) {
+
+          showToast('Could not export backup');
+
+        }
+
+      });
+
+      if (inputImportBackup) inputImportBackup.addEventListener('change', (e) => {
+
+        const file = e.target.files && e.target.files[0];
+
+        if (!file) return;
+
+        const reader = new FileReader();
+
+        reader.onload = () => {
+
+          try {
+
+            const parsed = JSON.parse(String(reader.result || ''));
+
+            if (!parsed || typeof parsed !== 'object' || parsed.app !== 'frontline_bunnys_corner' || !parsed.data || typeof parsed.data !== 'object') {
+
+              throw new Error('Invalid');
+
+            }
+
+            const data = parsed.data;
+
+            if (data.profile && typeof data.profile === 'object') {
+
+              profile = { ...DEFAULT_PROFILE, ...data.profile };
+
+              saveProfile();
+
+            }
+
+            if (Array.isArray(data.customCards)) {
+
+              customCards = data.customCards.filter((c) => c && typeof c.label === 'string');
+
+            }
+
+            if (Array.isArray(data.hiddenDefaultIds)) {
+
+              hiddenDefaultIds = data.hiddenDefaultIds.filter((id) => typeof id === 'string');
+
+            }
+
+            saveCustomCards();
+
+            syncProfileInputs();
+
+            applyProfileUI();
+
+            showToast('Imported Bunny’s Corner backup');
+
+          } catch (err) {
+
+            showToast('Not a valid Bunny’s Corner backup file');
+
+          }
+
+          inputImportBackup.value = '';
+
+        };
+
+        reader.readAsText(file);
+
+      });
+
+      // Breathing toggle
+
+      btnToggleBreathe.addEventListener('click', () => {
+
+        if (isBreathing) stopBreathing();
+
+        else startBreathing();
+
+      });
+
+      // ============================================================
+
+      // 13. INITIALIZE APP
+
+      // ============================================================
+
+      loadProfile();
+
+      loadCustomCards();
+
+      loadVoicePrefs();
+
+      loadAutoSwitch();
+
+      syncProfileInputs();
+
+      updateDimmerUI();
+
+      updateAutoSwitchUI();
+
+      populateVoices();
+
+      if ('speechSynthesis' in window && 'onvoiceschanged' in window.speechSynthesis) {
+
+        window.speechSynthesis.onvoiceschanged = populateVoices;
+
+      }
+
+      setMood(MOODS[0]);
+
+      applyProfileUI();
+
+      initFrontlineSync(false);
+
+      setInterval(() => {
+
+        if (!document.hidden && pkToken) fetchCurrentFronters(true);
+
+      }, 30000);
+
+    })();
+
+  </script>
+</div>

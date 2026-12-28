@@ -1,0 +1,255 @@
+<div id="frontline-host-app" class="min-h-screen bg-[#0d0f14] text-slate-100 antialiased">
+  <div class="max-w-4xl mx-auto px-4 pt-6 pb-20 space-y-6">
+
+    <!-- HEADER -->
+    <header class="pb-4 border-b border-[#252a3a] flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div aria-hidden="true" class="w-11 h-11 rounded-xl bg-[#5865f2] flex items-center justify-center text-white shadow-md shrink-0">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-100">Self-Host &amp; Download Frontline</h1>
+          <p class="text-xs sm:text-sm text-slate-300">Download the Frontline apps folder, host your own instance for free, and link it to your existing circles</p>
+        </div>
+      </div>
+      <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-[#1c202e] border border-[#252a3a] text-[11px] font-medium text-slate-300">
+        Zero-Backend &middot; Static HTML
+      </span>
+    </header>
+
+    <!-- DOWNLOAD FRONTLINE APPS ZIP -->
+    <section class="fl-card border-[#5865f2]/45 bg-indigo-950/15 p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="space-y-1 max-w-xl">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="text-base sm:text-lg font-bold text-indigo-200">Download Frontline Apps (.zip)</h2>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 font-semibold">Full Suite Bundle</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Grab the complete Frontline apps folder (all HTML/JS pages and layout files) to run locally on your computer or upload to your own free static web host.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <a id="btn-download-apps-zip" href="#download-zip" class="tap-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs sm:text-sm font-semibold no-underline shadow-sm">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>Download Frontline Apps (.zip)</span>
+          </a>
+        </div>
+      </div>
+
+      <div id="zip-unconfigured-notice" class="hidden rounded-xl bg-amber-500/10 border border-amber-500/35 p-3.5 text-xs text-amber-200 space-y-1.5">
+        <p class="font-semibold">Download link not set on this instance yet</p>
+        <p class="text-amber-100/90 leading-relaxed">
+          If you are the site admin, edit <code class="text-amber-200 font-semibold">DOWNLOAD_ZIP_URL</code> near the top of this page&#39;s script and paste your hosted <code class="text-amber-200">frontline-suite.zip</code> URL (e.g. from Dropbox, GitHub Releases, Cloudflare R2, or Google Drive).
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+        <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3 space-y-1">
+          <p class="font-bold text-slate-100">What&#39;s Inside</p>
+          <p class="text-slate-400">All Frontline app pages (<code class="text-slate-300">apps/</code>), navigation layout (<code class="text-slate-300">layout/</code>), and setup <code class="text-slate-300">README.txt</code>.</p>
+        </div>
+        <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3 space-y-1">
+          <p class="font-bold text-slate-100">No Database Needed</p>
+          <p class="text-slate-400">Everything runs in the browser using <code class="text-slate-300">localStorage</code>, <code class="text-slate-300">IndexedDB</code>, and Web Crypto.</p>
+        </div>
+        <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3 space-y-1">
+          <p class="font-bold text-slate-100">Zero Lock-In</p>
+          <p class="text-slate-400">Self-hosted instances talk to the exact same encrypted circles as the main site.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- YOUR CURRENT CONNECTION SNAPSHOT -->
+    <section class="fl-card p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-slate-100">Your Current Instance &amp; Relay Info</h2>
+          <p class="text-xs text-slate-400">Copy these details so your self-hosted copy connects to the same circles.</p>
+        </div>
+        <span id="host-crypto-pill" class="px-2.5 py-1 rounded-full bg-[#1c202e] border border-[#252a3a] text-[11px] font-semibold text-slate-300">Checking browser...</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 space-y-2">
+          <div class="text-slate-400 font-semibold uppercase tracking-wider text-[10px]">Active MQTT Relay Server</div>
+          <div class="flex items-center justify-between gap-2">
+            <code id="host-relay-url" class="text-emerald-300 break-all">wss://broker.emqx.io:8084/mqtt</code>
+            <button id="btn-copy-relay-url" type="button" class="tap-btn px-2.5 py-1 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-[11px] font-semibold text-slate-200 shrink-0">Copy</button>
+          </div>
+          <p id="host-relay-note" class="text-[11px] text-slate-400">Using the default public relay. Any self-hosted instance on the same relay can join your circles.</p>
+        </div>
+
+        <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 space-y-2">
+          <div class="text-slate-400 font-semibold uppercase tracking-wider text-[10px]">Quick Migration Tools</div>
+          <p class="text-slate-300">Move your account keys, profiles, and circles to a new domain:</p>
+          <div class="flex flex-wrap gap-2">
+            <a href="/FrontlineExporter/" class="tap-btn px-3 py-1.5 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200 no-underline">Open Exporter</a>
+            <a href="/FrontlineServer/" class="tap-btn px-3 py-1.5 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200 no-underline">Server Peer</a>
+            <a href="/FrontlineHelp/" class="tap-btn px-3 py-1.5 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200 no-underline">Full Help</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 1: HOW TO HOST YOUR OWN INSTANCE -->
+    <section class="fl-card p-4 sm:p-5 space-y-3">
+      <h2 class="text-base sm:text-lg font-bold text-sky-300">Step 1: Host Your Own Frontline Instance (Free Options)</h2>
+      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+        Because Frontline is 100% static HTML and JavaScript, you can run it from your own computer or deploy it to any free static web host. For encrypted Live Circles, DMs, and WebRTC media to work, the page must be served over <strong><code>https://</code></strong> or <strong><code>http://localhost</code></strong> (browsers disable Web Crypto on <code>file://</code> URLs).
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-bold text-slate-100">Option A: Run Locally on Your Computer</h3>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-semibold">Fastest</span>
+          </div>
+          <ol class="list-decimal list-inside space-y-1.5 text-slate-300 leading-relaxed">
+            <li>Unzip the downloaded Frontline apps folder anywhere on your computer.</li>
+            <li>Open a terminal inside that unzipped folder and start a local web server:</li>
+          </ol>
+          <pre class="rounded-lg bg-[#151822] border border-[#252a3a] p-2.5 text-[11px] text-emerald-300 overflow-x-auto">python3 -m http.server 8080</pre>
+          <p class="text-[11px] text-slate-400">Or with Node.js: <code class="text-slate-200">npx serve .</code> &mdash; then open <code class="text-slate-200">http://localhost:8080</code> in your browser.</p>
+        </div>
+
+        <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-bold text-slate-100">Option B: Free Static Web Hosting (HTTPS)</h3>
+            <span class="px-2 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-200 text-[10px] font-semibold">Shareable URL</span>
+          </div>
+          <ol class="list-decimal list-inside space-y-1.5 text-slate-300 leading-relaxed">
+            <li>Unzip the Frontline folder and upload it to any free static host: <strong>GitHub Pages</strong>, <strong>Cloudflare Pages</strong>, <strong>Netlify Drop</strong>, <strong>Neocities</strong>, or any standard web host.</li>
+            <li>Point your site&#39;s pages to the files in <code class="text-slate-200">apps/</code> and <code class="text-slate-200">layout/</code> as your static site root.</li>
+            <li>Open your new <code class="text-slate-200">https://</code> URL &mdash; AES-256-GCM encryption activates automatically.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2: LINKING TO YOUR EXISTING CIRCLES -->
+    <section class="fl-card p-4 sm:p-5 space-y-3">
+      <h2 class="text-base sm:text-lg font-bold text-emerald-300">Step 2: Link Your Self-Hosted Instance to Your Circles</h2>
+      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+        Frontline circles are not tied to one website. Every circle&#39;s encryption key and MQTT topic are derived mathematically from its secret. To connect your self-hosted copy to the same circles you already use:
+      </p>
+
+      <div class="space-y-2.5 text-xs">
+        <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 space-y-1.5">
+          <p class="font-bold text-slate-100">1. Match the Relay Server</p>
+          <p class="text-slate-300 leading-relaxed">
+            Both your original Frontline site and your self-hosted instance must point to the <strong>same MQTT relay URL</strong>. By default, every copy uses <code class="text-emerald-300">wss://broker.emqx.io:8084/mqtt</code>. If your circle uses a custom relay, open <strong>Menu &rarr; Settings &amp; Sync &rarr; Live Sync Relay Server</strong> on your new instance and paste the exact same <code class="text-slate-200">wss://</code> address.
+          </p>
+        </div>
+
+        <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 space-y-2">
+          <p class="font-bold text-slate-100">2. Move Your Circles &amp; Account Keys to the New Domain</p>
+          <p class="text-slate-300 leading-relaxed">
+            Browsers keep <code class="text-slate-200">localStorage</code> separate for every website address, so a brand-new host starts empty. Pick any of these three ways to bring your circles over:
+          </p>
+          <ul class="list-disc list-inside space-y-1 text-slate-300 leading-relaxed">
+            <li><strong>Account Recovery (Fastest):</strong> On your current site, open <strong>Menu &rarr; Settings &amp; Sync</strong> and copy your <strong>12-word Recovery Phrase</strong> or download a <strong>Recovery Kit (.json)</strong>. Import it in Settings on your self-hosted site to restore your account ID and circles.</li>
+            <li><strong>Frontline Exporter:</strong> Use <a href="/FrontlineExporter/" class="text-indigo-300 underline">Frontline Exporter</a> to generate a <strong>Live Transfer</strong> code or full JSON backup and import it on your new host.</li>
+            <li><strong>Circle &amp; Channel Invite Links:</strong> Paste or open your existing <code class="text-slate-200">#live=</code>, <code class="text-slate-200">#invite=</code>, or <code class="text-slate-200">#chan=</code> links on the self-hosted URL (e.g. <code class="text-slate-200">https://your-host.example/FrontlineSocial/#live=...</code>).</li>
+          </ul>
+        </div>
+
+        <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 space-y-1.5">
+          <p class="font-bold text-slate-100">3. Optional: Keep History Online 24/7 with a Server Peer</p>
+          <p class="text-slate-300 leading-relaxed">
+            If you are a circle&#39;s <strong>Originator</strong> or a <strong>Trusted Admin</strong>, you can also run <a href="/FrontlineServer/" class="text-indigo-300 underline">Server Peer</a> (either as an always-open browser tab or using its downloadable Node.js <code class="text-slate-200">.bat</code> / <code class="text-slate-200">.js</code> script) so new and self-hosted peers immediately receive full circle history when they connect.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  // Site Admin: paste your hosted frontline-site-snapshot-*.zip or frontline-local-*.zip URL below
+  var DOWNLOAD_ZIP_URL = '';
+  var DEFAULT_RELAY = 'wss://broker.emqx.io:8084/mqtt';
+  var RELAY_BASE_KEY = 'frontline_social_relay_base_v1';
+
+  var dlBtn = document.getElementById('btn-download-apps-zip');
+  var unconfNotice = document.getElementById('zip-unconfigured-notice');
+  if (dlBtn) {
+    if (DOWNLOAD_ZIP_URL) {
+      dlBtn.href = DOWNLOAD_ZIP_URL;
+      dlBtn.setAttribute('download', 'frontline-apps.zip');
+      dlBtn.setAttribute('target', '_blank');
+      dlBtn.setAttribute('rel', 'noopener noreferrer');
+    } else {
+      dlBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        if (unconfNotice) {
+          unconfNotice.classList.remove('hidden');
+          unconfNotice.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
+    }
+  }
+
+  var cryptoPill = document.getElementById('host-crypto-pill');
+  if (cryptoPill) {
+    var hasCrypto = Boolean(window.crypto && window.crypto.subtle);
+    if (hasCrypto) {
+      cryptoPill.textContent = 'Web Crypto Active (' + window.location.protocol.replace(':', '') + ')';
+      cryptoPill.className = 'px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[11px] font-semibold text-emerald-300';
+    } else {
+      cryptoPill.textContent = 'Web Crypto Unavailable (needs HTTPS or localhost)';
+      cryptoPill.className = 'px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-[11px] font-semibold text-amber-200';
+    }
+  }
+
+  var activeRelay = DEFAULT_RELAY;
+  try {
+    var saved = (localStorage.getItem(RELAY_BASE_KEY) || '').trim().replace(/\/+$/, '');
+    if (/^wss:\/\/\S+$/.test(saved)) activeRelay = saved;
+  } catch (_) {}
+
+  var relayEl = document.getElementById('host-relay-url');
+  var relayNoteEl = document.getElementById('host-relay-note');
+  if (relayEl) relayEl.textContent = activeRelay;
+  if (relayNoteEl && activeRelay !== DEFAULT_RELAY) {
+    relayNoteEl.textContent = 'Using your custom relay. Be sure to set this exact URL in Settings & Sync on your self-hosted copy.';
+  }
+
+  var copyBtn = document.getElementById('btn-copy-relay-url');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      var done = function () {
+        var prev = copyBtn.textContent;
+        copyBtn.textContent = 'Copied!';
+        setTimeout(function () { copyBtn.textContent = prev; }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(activeRelay).then(done).catch(function () {});
+      } else {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = activeRelay;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          done();
+        } catch (_) {}
+      }
+    });
+  }
+})();
+</script>

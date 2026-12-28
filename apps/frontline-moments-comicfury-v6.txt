@@ -1,0 +1,1619 @@
+<div id="frontline-moments-app" class="min-h-screen bg-[#0d0f14] text-slate-100 antialiased">
+  <div class="max-w-6xl mx-auto px-3 sm:px-4 pt-4 pb-20 space-y-5">
+
+    <!-- TOP HEADER -->
+    <header class="fl-card p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div aria-hidden="true" class="w-10 h-10 rounded-xl bg-gradient-to-br from-pink-500 via-purple-500 to-indigo-500 flex items-center justify-center text-lg font-bold text-white shadow-md shrink-0"></div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-100 truncate">Frontline Moments</h1>
+            <button id="mom-conn-badge" type="button" title="Click to reconnect" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-[11px] font-medium text-slate-300 hover:border-[#5865f2] transition">
+              <span id="mom-conn-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+              <span id="mom-conn-text">Connecting...</span>
+            </button>
+          </div>
+          <p class="text-xs text-slate-400 truncate">Visual gallery &amp; 24-hour check-in stories synced with your <a href="/FrontlineSocial/" class="text-indigo-300 hover:underline">Frontline Social</a> circles &amp; Passport</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-mom-sync" type="button" class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-200 text-xs font-semibold">Sync</button>
+        <button id="btn-mom-new" type="button" class="tap-btn px-3.5 py-1.5 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-bold shadow-sm">+ Share Moment</button>
+      </div>
+    </header>
+
+    <!-- 24-HOUR CHECK-IN STORIES STRIP -->
+    <section class="fl-card p-3.5 space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">24-Hour Check-In Stories</h2>
+          <span id="mom-stories-count" class="text-[11px] text-slate-500">0 active</span>
+        </div>
+        <span class="text-[11px] text-slate-500">Stories expire after 24h unless pinned to Gallery</span>
+      </div>
+      <div id="mom-stories-strip" class="flex items-center gap-3 overflow-x-auto pb-1">
+        <!-- Add Story button + Story rings rendered by JS -->
+      </div>
+    </section>
+
+    <!-- FILTER & GALLERY CONTROLS -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Gallery filter">
+        <button type="button" data-mom-filter="all" class="mom-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#5865f2] text-white">All Moments</button>
+        <button type="button" data-mom-filter="story" class="mom-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#1c202e] border border-[#252a3a] text-slate-300 hover:bg-[#252a3a]">24h Stories</button>
+        <button type="button" data-mom-filter="gallery" class="mom-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#1c202e] border border-[#252a3a] text-slate-300 hover:bg-[#252a3a]">Saved Gallery</button>
+        <button type="button" data-mom-filter="mine" class="mom-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#1c202e] border border-[#252a3a] text-slate-300 hover:bg-[#252a3a]">My Moments</button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <label for="mom-circle-filter" class="sr-only">Filter by circle</label>
+        <select id="mom-circle-filter" class="rounded-xl bg-[#1c202e] border border-[#252a3a] px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-[#5865f2]">
+          <option value="all">All Circles &amp; Local</option>
+        </select>
+        <select id="mom-vis-filter" aria-label="Filter by visibility" class="rounded-xl bg-[#1c202e] border border-[#252a3a] px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-[#5865f2]"><option value="all">All Visibility</option><option value="circle">Everyone in Circle</option><option value="friends">Friends Only</option><option value="private">Private</option></select>
+        <label for="mom-search" class="sr-only">Search moments</label>
+        <input id="mom-search" type="search" placeholder="Search captions, moods, authors..." class="rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2] w-48 sm:w-56" />
+      </div>
+    </div>
+
+    <!-- VISUAL GALLERY GRID -->
+    <section id="mom-gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <!-- Cards rendered by JS -->
+    </section>
+
+    <div id="mom-empty-state" class="hidden fl-card p-10 text-center space-y-3">
+      <div class="w-12 h-12 rounded-2xl bg-[#1c202e] border border-[#252a3a] flex items-center justify-center text-2xl mx-auto"></div>
+      <h3 class="text-sm font-bold text-slate-200">No Moments Yet</h3>
+      <p class="text-xs text-slate-400 max-w-md mx-auto leading-relaxed">
+        Share a photo check-in, art piece, comfort object, or moodboard with your Frontline Social circles - or save a Local-Only moment just for yourself.
+      </p>
+      <button id="btn-mom-empty-new" type="button" class="tap-btn px-4 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-bold">+ Share First Moment</button>
+    </div>
+
+    <!-- MODAL: CREATE MOMENT / STORY -->
+    <div id="mom-create-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="mom-create-title">
+      <div class="fl-card w-full max-w-lg p-4 sm:p-5 space-y-4 max-h-[92vh] overflow-y-auto">
+        <div class="flex items-center justify-between">
+          <h3 id="mom-create-title" class="text-base font-bold text-slate-100">Share a Moment</h3>
+          <button id="btn-mom-create-close" type="button" class="text-slate-400 hover:text-slate-200 text-sm px-2 py-1">✕</button>
+        </div>
+
+        <form id="mom-create-form" class="space-y-3.5">
+          <div id="mom-meta-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div id="mom-sender-wrap">
+              <label for="mom-sender-select" class="block text-xs font-semibold text-slate-300 mb-1">Posting as</label>
+              <select id="mom-sender-select" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]"></select>
+            </div>
+            <div>
+              <label for="mom-target-circle" class="block text-xs font-semibold text-slate-300 mb-1">Share to</label>
+              <select id="mom-target-circle" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]"></select>
+            </div>
+          </div>
+
+          <!-- PHOTO OR VIDEO DROPZONE -->
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-semibold text-slate-300">Photo or Short Video Clip</label>
+              <button id="btn-mom-record-clip" type="button" class="text-[11px] font-semibold text-indigo-300 hover:text-indigo-200">Record Clip</button>
+            </div>
+            <label id="mom-dropzone" class="flex flex-col items-center justify-center gap-2 p-4 rounded-xl border-2 border-dashed border-[#252a3a] hover:border-[#5865f2] bg-[#0d0f14]/80 cursor-pointer transition text-center">
+              <input id="mom-file-input" type="file" accept="image/*,video/*" class="hidden" />
+              <img id="mom-file-preview" src="" alt="Preview" class="hidden max-h-48 rounded-lg object-contain border border-[#252a3a]" />
+              <video id="mom-video-preview" controls playsinline muted class="hidden max-h-48 rounded-lg bg-black border border-[#252a3a]"></video>
+              <span id="mom-file-hint" class="text-xs text-slate-400">Click or drop a photo or short video (up to 25 MB, P2P encrypted)</span>
+            </label>
+            <div id="mom-rec-bar" class="hidden mt-2 p-2.5 rounded-xl bg-rose-950/40 border border-rose-500/40 flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-rose-200 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span> Recording clip...</span>
+              <button id="btn-mom-rec-stop" type="button" class="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">Stop &amp; Attach</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="mom-kind-select" class="block text-xs font-semibold text-slate-300 mb-1">Format</label>
+              <select id="mom-kind-select" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]">
+                <option value="both">24h Story + Permanent Gallery</option>
+                <option value="story">24h Check-In Story Only</option>
+                <option value="gallery">Permanent Gallery Only</option>
+              </select>
+            </div>
+            <div>
+              <label for="mom-mood-select" class="block text-xs font-semibold text-slate-300 mb-1">Vibe / Check-In Tag</label>
+              <select id="mom-vis-select" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2] mb-2"><option value="circle">Everyone in Circle</option><option value="friends">Friends Only</option><option value="private">Private (Local-Only)</option></select><select id="mom-mood-select" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]">
+                <option value="">None</option>
+                <option value="Grounded">Grounded</option>
+                <option value="Cozy">Cozy</option>
+                <option value="Creative">Creative</option>
+                <option value="Low Battery">Low Battery</option>
+                <option value="Good Moment">Good Moment</option>
+                <option value="Need Support">Need Support</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="mom-caption-input" class="block text-xs font-semibold text-slate-300 mb-1">Caption</label>
+            <textarea id="mom-caption-input" rows="2" placeholder="What's this moment about?" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2] resize-none"></textarea>
+          </div>
+
+          <div class="flex items-center justify-end gap-2 pt-1">
+            <button id="btn-mom-cancel" type="button" class="px-3.5 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] text-xs font-semibold text-slate-300">Cancel</button>
+            <button id="btn-mom-submit" type="submit" class="tap-btn px-4 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-bold">Post Moment</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL: STORY / LIGHTBOX VIEWER -->
+    <div id="mom-viewer-modal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="mom-viewer-author">
+      <div class="w-full max-w-2xl fl-card overflow-hidden flex flex-col max-h-[92vh]">
+        <div class="p-3.5 border-b border-[#252a3a] flex items-center justify-between gap-3 bg-[#151822]">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="mom-viewer-avatar" class="w-8 h-8 rounded-xl flex items-center justify-center text-xs font-bold text-white shrink-0">?</div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span id="mom-viewer-author" class="text-xs sm:text-sm font-bold text-slate-100 truncate"></span>
+                <span id="mom-viewer-mood" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-slate-300"></span>
+              </div>
+              <p id="mom-viewer-meta" class="text-[11px] text-slate-400 truncate"></p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btn-mom-prev" type="button" class="px-2.5 py-1 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] text-xs text-slate-200">&larr;</button>
+            <button id="btn-mom-next" type="button" class="px-2.5 py-1 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] text-xs text-slate-200">&rarr;</button>
+            <button id="btn-mom-viewer-delete" type="button" class="hidden px-2.5 py-1 rounded-lg bg-rose-950/50 hover:bg-rose-900/60 border border-rose-500/35 text-xs text-rose-200">Delete</button>
+            <button id="btn-mom-viewer-close" type="button" class="px-2.5 py-1 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] text-xs text-slate-300">✕</button>
+          </div>
+        </div>
+
+        <div class="bg-[#080a0f] flex flex-col items-center justify-center p-2 sm:p-4 overflow-hidden flex-1 min-h-[260px] gap-2">
+          <img id="mom-viewer-img" src="" alt="Moment" class="max-h-[60vh] w-auto rounded-xl object-contain" />
+          <video id="mom-viewer-video" controls playsinline class="hidden max-h-[60vh] w-full rounded-xl bg-black"></video>
+          <div id="mom-viewer-p2p-bar" class="hidden w-full max-w-md px-3 py-2 rounded-xl bg-[#151822] border border-[#252a3a] flex items-center justify-between gap-2 text-xs text-slate-300">
+            <span id="mom-viewer-p2p-status">P2P Video Clip</span>
+            <button id="btn-mom-fetch-video" type="button" class="px-2.5 py-1 rounded-lg bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-bold">Fetch Video P2P</button>
+          </div>
+        </div>
+
+        <div class="p-3.5 border-t border-[#252a3a] bg-[#151822] space-y-2.5">
+          <p id="mom-viewer-caption" class="text-xs sm:text-sm text-slate-200 whitespace-pre-wrap"></p>
+          <div id="mom-viewer-reacts" class="flex flex-wrap items-center gap-1.5"></div>
+          <div id="mom-viewer-replies" class="max-h-32 overflow-y-auto space-y-1.5 pt-1 border-t border-[#252a3a]/70"></div>
+          <form id="mom-reply-form" class="flex items-center gap-2 pt-1">
+            <input id="mom-reply-input" type="text" maxlength="400" placeholder="Reply to this story..." class="flex-1 min-w-0 rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+            <button type="submit" class="tap-btn px-3 py-1.5 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-semibold shrink-0">Reply</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div id="mom-toast" role="status" aria-live="polite" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-[#1c202e] border border-[#5865f2]/60 text-xs font-semibold text-slate-100 shadow-xl"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const MOMENTS_STATE_KEY = 'frontline_moments_state_v1';
+  const SOCIAL_STATE_KEY = 'frontline_social_state_v1';
+  const ACCOUNT_ID_KEY = 'frontline_social_account_id_v1';
+  const PK_TOKEN_KEY = 'frontline_social_pk_token';
+  const LEGACY_PK_TOKEN_KEY = 'frontline_social_pk_token_v1';
+  const RELAY_BASE_KEY = 'frontline_social_relay_base_v1';
+  const LIVE_FRONTERS_KEY = 'frontline_live_fronters_v1';
+  const DEFAULT_RELAY = 'wss://broker.emqx.io:8084/mqtt';
+  const P2P_DB_NAME = 'fl_social_media_v1';
+  const P2P_STORE = 'blobs';
+  const STORY_TTL_MS = 24 * 60 * 60 * 1000;
+  const REACTIONS = ['❤️', '', '', '', ''];
+
+  function isGatekeeperLocked() {
+    try {
+      const gk = JSON.parse(localStorage.getItem('frontline_gatekeeper_state_v1') || 'null');
+      return Boolean(gk && gk.locked);
+    } catch (_) { return false; }
+  }
+  function getTokenScope() {
+    if (isGatekeeperLocked()) return '';
+    try {
+      const keys = [
+        'frontline_pk_token', PK_TOKEN_KEY, LEGACY_PK_TOKEN_KEY, 'pk_token', 'frontline_token', 'pluralkit_token',
+        'fl_token', 'pkToken', 'frontlineToken', 'pluralkitToken',
+        'frontline_handoff_pk_token_v1', 'frontline_care_pk_token_v1',
+        'bunnys_corner_pk_token_v1', 'frontline_littles_pk_token_v1', 'token'
+      ];
+      let t = '';
+      for (let i = 0; i < keys.length; i++) {
+        const v = (localStorage.getItem(keys[i]) || '').trim();
+        if (v.length >= 32 && v.length <= 128 && /^[A-Za-z0-9+/=_-]+$/.test(v)) { t = v; break; }
+      }
+      if (!t) {
+        try {
+          const vault = JSON.parse(localStorage.getItem('frontline_gk_vault_v1') || 'null');
+          const vt = vault && vault.tokens && typeof vault.tokens === 'object' ? vault.tokens : null;
+          if (vt) {
+            for (let i = 0; i < keys.length; i++) {
+              const v = String(vt[keys[i]] || '').trim();
+              if (v.length >= 32 && v.length <= 128 && /^[A-Za-z0-9+/=_-]+$/.test(v)) { t = v; break; }
+            }
+          }
+        } catch (_) {}
+      }
+      if (!t) return '';
+      let h = 0;
+      for (let i = 0; i < t.length; i++) h = ((h << 5) - h + t.charCodeAt(i)) | 0;
+      return 'pk_' + Math.abs(h).toString(36);
+    } catch (_) { return ''; }
+  }
+  function scopeId(base) {
+    const sc = getTokenScope();
+    return sc ? (base + '_' + sc) : base;
+  }
+
+  let relayBase = DEFAULT_RELAY;
+  try {
+    const savedRelay = (localStorage.getItem(RELAY_BASE_KEY) || '').trim().replace(/\/+$/, '');
+    if (/^wss:\/\/\S+$/.test(savedRelay)) relayBase = savedRelay;
+  } catch (_) {}
+
+  let state = {
+    clientId: 'mom-' + Math.random().toString(36).slice(2, 10),
+    moments: [],
+    deletedMoments: {},
+    seenStoryIds: []
+  };
+  try {
+    const raw = JSON.parse(localStorage.getItem(scopeId(MOMENTS_STATE_KEY)) || localStorage.getItem(MOMENTS_STATE_KEY) || 'null');
+    if (raw && typeof raw === 'object') {
+      state.clientId = raw.clientId || state.clientId;
+      state.moments = Array.isArray(raw.moments) ? raw.moments : [];
+      state.deletedMoments = (raw.deletedMoments && typeof raw.deletedMoments === 'object') ? raw.deletedMoments : {};
+      state.seenStoryIds = Array.isArray(raw.seenStoryIds) ? raw.seenStoryIds : [];
+    }
+  } catch (_) {}
+
+  function saveState() {
+    const key = scopeId(MOMENTS_STATE_KEY);
+    try { localStorage.setItem(key, JSON.stringify(state)); } catch (_) {}
+    if (typeof window.__flUpdateNavNotifBadges === 'function') window.__flUpdateNavNotifBadges();
+  }
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('mom-toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.add('hidden'), 3200);
+  }
+
+  function readSocialState() {
+    try {
+      const s = JSON.parse(localStorage.getItem(scopeId(SOCIAL_STATE_KEY)) || localStorage.getItem(SOCIAL_STATE_KEY) || 'null');
+      if (s && typeof s === 'object') return s;
+    } catch (_) {}
+    return null;
+  }
+
+  function getSocialAccountId() {
+    try {
+      const s = readSocialState();
+      return String((s && s.accountId) || localStorage.getItem(scopeId(ACCOUNT_ID_KEY)) || localStorage.getItem(ACCOUNT_ID_KEY) || '').trim();
+    } catch (_) { return ''; }
+  }
+
+  function getProfiles() {
+    const soc = readSocialState();
+    const list = (soc && Array.isArray(soc.profiles) && soc.profiles.length)
+      ? soc.profiles
+      : [{ id: 'default', displayName: 'Me', handle: '@me', accent: '#5865f2', pronouns: '' }];
+    const activeId = (soc && soc.activeProfileId) || list[0].id;
+    return { list, activeId, soc };
+  }
+
+  function getCircles() {
+    const soc = readSocialState();
+    return (soc && Array.isArray(soc.circles)) ? soc.circles.filter((c) => c && c.secret) : [];
+  }
+
+  // IndexedDB Media Store (shared with Frontline Social)
+  let dbPromise = null;
+  const objectUrlCache = new Map();
+  function openMediaDb() {
+    if (dbPromise) return dbPromise;
+    if (typeof indexedDB === 'undefined') return Promise.resolve(null);
+    dbPromise = new Promise((resolve) => {
+      try {
+        const req = indexedDB.open(P2P_DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(P2P_STORE)) db.createObjectStore(P2P_STORE, { keyPath: 'hash' });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      } catch (_) { resolve(null); }
+    });
+    return dbPromise;
+  }
+
+  async function idbGetMedia(hash) {
+    const key = String(hash || '').trim().toLowerCase();
+    if (!key.startsWith('p2p:sha256-')) return null;
+    const db = await openMediaDb();
+    if (!db) return null;
+    return new Promise((resolve) => {
+      try {
+        const tx = db.transaction(P2P_STORE, 'readonly');
+        const req = tx.objectStore(P2P_STORE).get(key);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      } catch (_) { resolve(null); }
+    });
+  }
+
+  async function idbPutMedia(hash, blob, pinned) {
+    const key = String(hash || '').trim().toLowerCase();
+    if (!key.startsWith('p2p:sha256-') || !(blob instanceof Blob)) return null;
+    if (!objectUrlCache.has(key)) {
+      try { objectUrlCache.set(key, URL.createObjectURL(blob)); } catch (_) {}
+    }
+    const db = await openMediaDb();
+    if (!db) return objectUrlCache.get(key) || null;
+    const rec = {
+      hash: key,
+      blob,
+      mime: blob.type || 'image/webp',
+      size: blob.size || 0,
+      pinned: Boolean(pinned),
+      createdAt: Date.now(),
+      lastUsedAt: Date.now()
+    };
+    await new Promise((resolve) => {
+      try {
+        const tx = db.transaction(P2P_STORE, 'readwrite');
+        tx.objectStore(P2P_STORE).put(rec);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      } catch (_) { resolve(false); }
+    });
+    return objectUrlCache.get(key) || null;
+  }
+
+  async function sha256Hex(buf) {
+    const dig = await crypto.subtle.digest('SHA-256', buf);
+    return Array.from(new Uint8Array(dig)).map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function compressImageFile(file) {
+    const imgUrl = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((resolve, reject) => {
+        const i = new Image();
+        i.onload = () => resolve(i);
+        i.onerror = reject;
+        i.src = imgUrl;
+      });
+      // Main compressed image (<= 960px, WebP/JPEG)
+      const maxDim = 960;
+      const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+      const w = Math.max(1, Math.round(img.width * scale));
+      const h = Math.max(1, Math.round(img.height * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', 0.78));
+      const finalBlob = blob || file;
+
+      // Tiny preview thumbnail (<= 220px, <= ~14KB) for instant display & Passport sync
+      const tScale = Math.min(1, 220 / Math.max(img.width || 1, img.height || 1));
+      const tw = Math.max(1, Math.round(img.width * tScale));
+      const th = Math.max(1, Math.round(img.height * tScale));
+      const tCan = document.createElement('canvas');
+      tCan.width = tw;
+      tCan.height = th;
+      tCan.getContext('2d').drawImage(img, 0, 0, tw, th);
+      const thumbDataUrl = tCan.toDataURL('image/jpeg', 0.65);
+
+      const buf = await finalBlob.arrayBuffer();
+      const hex = await sha256Hex(buf);
+      const hash = 'p2p:sha256-' + hex;
+      await idbPutMedia(hash, finalBlob, true);
+      return { hash, thumbDataUrl: thumbDataUrl.length <= 24000 ? thumbDataUrl : '' };
+    } finally {
+      URL.revokeObjectURL(imgUrl);
+    }
+  }
+
+  // Crypto helpers
+  function bytesToB64u(bytes) {
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function b64uToBytes(str) {
+    const pad = str.length % 4 === 0 ? '' : '='.repeat(4 - (str.length % 4));
+    const bin = atob(str.replace(/-/g, '+').replace(/_/g, '/') + pad);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function bytesToB64(bytes) {
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+  function b64ToBytes(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  async function deriveRoomCrypto(secret) {
+    if (!window.crypto || !window.crypto.subtle) throw new Error('HTTPS required');
+    const enc = new TextEncoder();
+    const th = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode('fl-social-topic-v1:' + secret)));
+    let hex = '';
+    for (let i = 0; i < 16; i++) hex += th[i].toString(16).padStart(2, '0');
+    const km = await crypto.subtle.digest('SHA-256', enc.encode('fl-social-aes-v1:' + secret));
+    const key = await crypto.subtle.importKey('raw', km, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+    return { topic: 'fls-' + hex, key };
+  }
+  async function encryptEnvelope(obj, key) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(obj))));
+    const packed = new Uint8Array(12 + ct.length);
+    packed.set(iv, 0);
+    packed.set(ct, 12);
+    return 'FLE1.' + bytesToB64u(packed);
+  }
+  async function decryptEnvelope(text, key) {
+    const s = String(text || '').trim();
+    if (!s.startsWith('FLE1.')) return null;
+    const raw = b64uToBytes(s.slice(5));
+    if (raw.length < 28) return null;
+    const buf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: raw.slice(0, 12) }, key, raw.slice(12));
+    return JSON.parse(new TextDecoder().decode(buf));
+  }
+
+  // MQTT Relay & Passport Sync
+  let mqttClient = null;
+  let mqttConnecting = false;
+  let mqttLibLoading = false;
+  let acctSyncTopic = '';
+  let acctSyncKey = null;
+  let acctSyncAccountId = '';
+  const circleConnections = new Map(); // circleId -> { circle, topic, key }
+  const mediaAssemblies = new Map(); // hash -> { total, mime, parts: [] }
+  const requestedMedia = new Set();
+
+  function ensureMqttLibrary() {
+    if (typeof mqtt !== 'undefined') return Promise.resolve(true);
+    if (mqttLibLoading) return new Promise((r) => setTimeout(() => r(typeof mqtt !== 'undefined'), 1200));
+    mqttLibLoading = true;
+    return new Promise((resolve) => {
+      const s = document.createElement('script');
+      s.src = 'https://unpkg.com/mqtt/dist/mqtt.min.js';
+      s.async = true;
+      s.onload = () => { mqttLibLoading = false; resolve(typeof mqtt !== 'undefined'); };
+      s.onerror = () => { mqttLibLoading = false; resolve(false); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function setConnBadge(mode, label) {
+    const dot = document.getElementById('mom-conn-dot');
+    const txt = document.getElementById('mom-conn-text');
+    if (txt) txt.textContent = label;
+    if (dot) {
+      dot.className = 'w-2 h-2 rounded-full ' + (
+        mode === 'on' ? 'bg-emerald-400' : mode === 'wait' ? 'bg-amber-400 animate-pulse' : 'bg-slate-500'
+      );
+    }
+  }
+
+  async function ensureMqtt(forceReset) {
+    if (!window.crypto || !window.crypto.subtle) {
+      setConnBadge('off', 'HTTPS Required');
+      return;
+    }
+    if (typeof mqtt === 'undefined') {
+      setConnBadge('wait', 'Relay library loading...');
+      await ensureMqttLibrary();
+      if (typeof mqtt === 'undefined') {
+        setConnBadge('off', 'Relay library unavailable');
+        return;
+      }
+    }
+    if (!forceReset && mqttClient) {
+      if (mqttClient.connected) {
+        setConnBadge('on', 'Encrypted Live');
+        syncAllSubscriptions();
+      }
+      return;
+    }
+    if (forceReset && mqttClient) {
+      try { mqttClient.end(true); } catch (_) {}
+      mqttClient = null;
+      mqttConnecting = false;
+    }
+    if (mqttConnecting) return;
+    mqttConnecting = true;
+    setConnBadge('wait', 'Connecting...');
+    try {
+      const cid = 'flm-' + String(state.clientId || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 12) + '-' + Math.random().toString(36).slice(2, 6);
+      const client = mqtt.connect(relayBase, {
+        clientId: cid,
+        clean: true,
+        keepalive: 30,
+        reconnectPeriod: 2500,
+        connectTimeout: 10000
+      });
+      mqttClient = client;
+      client.on('connect', () => {
+        if (mqttClient !== client) return;
+        mqttConnecting = false;
+        setConnBadge('on', 'Encrypted Live');
+        syncAllSubscriptions();
+      });
+      client.on('reconnect', () => { if (mqttClient === client) setConnBadge('wait', 'Reconnecting...'); });
+      client.on('offline', () => { if (mqttClient === client) setConnBadge('wait', 'Reconnecting...'); });
+      client.on('close', () => { if (mqttClient === client) mqttConnecting = false; });
+      client.on('error', () => { if (mqttClient === client) { mqttConnecting = false; setConnBadge('off', 'Connection Error'); } });
+      client.on('message', handleIncomingMqtt);
+    } catch (_) {
+      mqttConnecting = false;
+      setConnBadge('off', 'Connection Error');
+    }
+  }
+
+  async function publishToCircle(circleSecret, payload) {
+    if (!mqttClient || !mqttClient.connected || !circleSecret) return false;
+    let conn = null;
+    for (const c of circleConnections.values()) {
+      if (c.circle.secret === circleSecret) { conn = c; break; }
+    }
+    if (!conn) return false;
+    try {
+      const cipher = await encryptEnvelope(payload, conn.key);
+      mqttClient.publish(conn.topic + '/ev', cipher, { qos: 0, retain: false });
+      return true;
+    } catch (_) { return false; }
+  }
+
+  function mergeMoment(inc) {
+    if (!inc || !inc.id) return false;
+    const delTs = Number(state.deletedMoments[inc.id]) || 0;
+    if (delTs > (Number(inc.updatedAt || inc.createdAt) || 0)) return false;
+    const ex = state.moments.find((m) => m.id === inc.id);
+    if (!ex) {
+      state.moments.push({
+        id: String(inc.id),
+        clientId: String(inc.clientId || ''),
+        authorName: String(inc.authorName || 'Member'),
+        authorHandle: String(inc.authorHandle || '@member'),
+        accent: String(inc.accent || '#5865f2'),
+        circleSecret: String(inc.circleSecret || ''),
+        circleName: String(inc.circleName || ''),
+        kind: inc.kind || 'both',
+        mood: String(inc.mood || ''),
+        caption: String(inc.caption || ''),
+        mediaHash: String(inc.mediaHash || ''),
+        thumbDataUrl: String(inc.thumbDataUrl || ''),
+        reactions: (inc.reactions && typeof inc.reactions === 'object') ? inc.reactions : {},
+        createdAt: Number(inc.createdAt) || Date.now(),
+        updatedAt: Number(inc.updatedAt || inc.createdAt) || Date.now()
+      });
+      return true;
+    }
+    if ((Number(inc.updatedAt) || 0) > (Number(ex.updatedAt || ex.createdAt) || 0)) {
+      ex.reactions = inc.reactions || ex.reactions;
+      ex.caption = inc.caption != null ? inc.caption : ex.caption;
+      ex.updatedAt = Number(inc.updatedAt) || ex.updatedAt;
+      if (inc.thumbDataUrl && !ex.thumbDataUrl) ex.thumbDataUrl = inc.thumbDataUrl;
+      return true;
+    }
+    return false;
+  }
+
+  function mergePassportMoments(incMoments, incDeleted) {
+    let changed = false;
+    if (incDeleted && typeof incDeleted === 'object') {
+      Object.keys(incDeleted).forEach((k) => {
+        const ts = Number(incDeleted[k]) || 0;
+        if (ts > (Number(state.deletedMoments[k]) || 0)) {
+          state.deletedMoments[k] = ts;
+          changed = true;
+        }
+      });
+    }
+    const beforeLen = state.moments.length;
+    state.moments = state.moments.filter((m) => {
+      const delTs = Number(state.deletedMoments[m.id]) || 0;
+      return !(delTs > (Number(m.updatedAt || m.createdAt) || 0));
+    });
+    if (state.moments.length !== beforeLen) changed = true;
+    if (Array.isArray(incMoments)) {
+      incMoments.forEach((m) => {
+        if (mergeMoment(m)) changed = true;
+      });
+    }
+    if (changed) {
+      state.moments.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      saveState();
+      renderAll();
+    }
+    return changed;
+  }
+
+  function mergePassportSocialCirclesAndProfiles(snap) {
+    if (!snap || snap.type !== 'acct_snap') return false;
+    let soc = readSocialState();
+    if (!soc || typeof soc !== 'object') soc = {};
+    let changed = false;
+    if (Array.isArray(snap.profiles) && snap.profiles.length) {
+      if (!Array.isArray(soc.profiles)) soc.profiles = [];
+      snap.profiles.forEach((inc) => {
+        if (!inc || !inc.id) return;
+        const ex = soc.profiles.find((p) => p.id === inc.id || (inc.handle && p.handle && p.handle.toLowerCase() === inc.handle.toLowerCase()));
+        if (!ex) { soc.profiles.push({ ...inc }); changed = true; }
+        else if ((Number(inc.updatedAt) || 0) > (Number(ex.updatedAt) || 0)) { Object.assign(ex, inc, { id: ex.id }); changed = true; }
+      });
+    }
+    if (Array.isArray(snap.circles)) {
+      if (!Array.isArray(soc.circles)) soc.circles = [];
+      snap.circles.forEach((cInfo) => {
+        if (!cInfo || !cInfo.secret) return;
+        if (!soc.circles.some((c) => c && c.secret === cInfo.secret)) {
+          soc.circles.push({
+            id: 'c-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            secret: String(cInfo.secret),
+            name: String(cInfo.name || 'Live Circle')
+          });
+          changed = true;
+        }
+      });
+    }
+    if (changed) {
+      try { localStorage.setItem(scopeId(SOCIAL_STATE_KEY), JSON.stringify(soc)); } catch (_) {}
+      renderSelectors();
+    }
+    return changed;
+  }
+
+  async function publishMomentsPassportSync() {
+    if (!mqttClient || !mqttClient.connected || !acctSyncTopic || !acctSyncKey || !acctSyncAccountId) return false;
+    try {
+      const payload = {
+        type: 'acct_moments_sync',
+        accountId: acctSyncAccountId,
+        clientId: state.clientId,
+        sentAt: Date.now(),
+        moments: state.moments.slice(0, 60).map((m) => ({
+          ...m,
+          thumbDataUrl: (m.thumbDataUrl && m.thumbDataUrl.length <= 24000) ? m.thumbDataUrl : ''
+        })),
+        deletedMoments: state.deletedMoments || {}
+      };
+      const cipher = await encryptEnvelope(payload, acctSyncKey);
+      mqttClient.publish(acctSyncTopic + '/req', cipher, { qos: 0, retain: false });
+      return true;
+    } catch (_) { return false; }
+  }
+
+  async function syncAllSubscriptions() {
+    // 1. Passport subscription
+    const aid = getSocialAccountId();
+    if (aid && mqttClient && mqttClient.connected) {
+      if (acctSyncAccountId !== aid || !acctSyncTopic || !acctSyncKey) {
+        try {
+          const d = await deriveRoomCrypto('fl-acct-sync-' + aid);
+          acctSyncAccountId = aid;
+          acctSyncTopic = d.topic;
+          acctSyncKey = d.key;
+        } catch (_) {}
+      }
+      if (acctSyncTopic && acctSyncKey) {
+        mqttClient.subscribe(acctSyncTopic + '/snap', { qos: 0 });
+        mqttClient.subscribe(acctSyncTopic + '/req', { qos: 0 }, async (err) => {
+          if (err) return;
+          try {
+            const reqBody = await encryptEnvelope({ type: 'acct_req', accountId: acctSyncAccountId, clientId: state.clientId, sentAt: Date.now() }, acctSyncKey);
+            mqttClient.publish(acctSyncTopic + '/req', reqBody, { qos: 0, retain: false });
+          } catch (_) {}
+        });
+      }
+    }
+
+    // 2. Circle subscriptions
+    const circles = getCircles();
+    for (const c of circles) {
+      if (!circleConnections.has(c.id)) {
+        try {
+          const d = await deriveRoomCrypto(c.secret);
+          circleConnections.set(c.id, { circle: c, topic: d.topic, key: d.key });
+        } catch (_) { continue; }
+      }
+      const conn = circleConnections.get(c.id);
+      if (conn && mqttClient && mqttClient.connected) {
+        mqttClient.subscribe(conn.topic + '/ev', { qos: 0 }, (err) => {
+          if (err) return;
+          const have = state.moments.filter((m) => m.circleSecret === c.secret).map((m) => m.id);
+          publishToCircle(c.secret, { type: 'mom_sync_req', from: state.clientId, have, ts: Date.now() });
+        });
+      }
+    }
+  }
+
+  async function requestMissingMedia(hash, circleSecret) {
+    if (!hash || !circleSecret || requestedMedia.has(hash)) return;
+    requestedMedia.add(hash);
+    publishToCircle(circleSecret, { type: 'mom_media_want', from: state.clientId, hash });
+  }
+
+  async function handleIncomingMqtt(topic, payloadBuf) {
+    const raw = payloadBuf ? payloadBuf.toString() : '';
+    if (acctSyncTopic && acctSyncKey && (topic === acctSyncTopic + '/snap' || topic === acctSyncTopic + '/req')) {
+      let msg = null;
+      try { msg = await decryptEnvelope(raw, acctSyncKey); } catch (_) { return; }
+      if (!msg || msg.accountId !== acctSyncAccountId || msg.clientId === state.clientId) return;
+      let synced = false;
+      if (msg.type === 'acct_snap' && mergePassportSocialCirclesAndProfiles(msg)) {
+        synced = true;
+        syncAllSubscriptions();
+      }
+      if ((msg.type === 'acct_snap' || msg.type === 'acct_moments_sync') && (Array.isArray(msg.moments) || msg.deletedMoments)) {
+        if (mergePassportMoments(msg.moments, msg.deletedMoments)) synced = true;
+      }
+      if (synced) showToast('Synced Moments via Passport');
+      return;
+    }
+
+    let conn = null;
+    for (const c of circleConnections.values()) {
+      if (topic === c.topic + '/ev') { conn = c; break; }
+    }
+    if (!conn) return;
+    let env = null;
+    try { env = await decryptEnvelope(raw, conn.key); } catch (_) { return; }
+    if (!env || env.from === state.clientId) return;
+
+    if (env.type === 'mom_post' && env.moment) {
+      if (mergeMoment(env.moment)) {
+        state.moments.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        saveState();
+        renderAll();
+        publishMomentsPassportSync();
+      }
+    } else if (env.type === 'mom_reply' && env.momentId && env.reply && env.reply.id) {
+      const m = state.moments.find((x) => x.id === env.momentId);
+      if (m) {
+        m.replies = Array.isArray(m.replies) ? m.replies : [];
+        if (!m.replies.some((r) => r.id === env.reply.id)) {
+          m.replies.push(env.reply);
+          saveState();
+          if (activeViewerId === m.id) renderViewerContent(m);
+        }
+      }
+    } else if (env.type === 'mom_react' && env.momentId && env.emoji) {
+      const m = state.moments.find((x) => x.id === env.momentId);
+      if (m) {
+        m.reactions = m.reactions || {};
+        m.reactions[env.emoji] = m.reactions[env.emoji] || [];
+        const actor = env.actor || env.from;
+        const idx = m.reactions[env.emoji].indexOf(actor);
+        if (idx >= 0) m.reactions[env.emoji].splice(idx, 1);
+        else m.reactions[env.emoji].push(actor);
+        m.updatedAt = Date.now();
+        saveState();
+        renderAll();
+        if (activeViewerId === m.id) renderViewer(m.id);
+      }
+    } else if (env.type === 'mom_delete' && env.momentId) {
+      state.deletedMoments[env.momentId] = Date.now();
+      state.moments = state.moments.filter((x) => x.id !== env.momentId);
+      saveState();
+      renderAll();
+    } else if (env.type === 'mom_sync_req') {
+      const haveSet = new Set(Array.isArray(env.have) ? env.have : []);
+      const missing = state.moments.filter((m) => m.circleSecret === conn.circle.secret && !haveSet.has(m.id)).slice(0, 30);
+      if (missing.length) {
+        for (let i = 0; i < missing.length; i += 6) {
+          publishToCircle(conn.circle.secret, { type: 'mom_history_batch', from: state.clientId, moments: missing.slice(i, i + 6) });
+        }
+      }
+    } else if (env.type === 'mom_history_batch' && Array.isArray(env.moments)) {
+      let added = 0;
+      env.moments.forEach((m) => { if (mergeMoment(m)) added++; });
+      if (added) {
+        state.moments.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        saveState();
+        renderAll();
+      }
+    } else if (String(env.type || '').startsWith('mom_rtc_')) {
+      await handleMomentRtcSignal(circleSecret, env);
+    } else if (env.type === 'mom_media_want' && env.hash) {
+      const rec = await idbGetMedia(env.hash);
+      if (rec && rec.blob && rec.size <= 190 * 1024) {
+        const buf = await rec.blob.arrayBuffer();
+        const b64 = bytesToB64(new Uint8Array(buf));
+        const chunkLen = 14000;
+        const total = Math.ceil(b64.length / chunkLen);
+        for (let idx = 0; idx < total; idx++) {
+          setTimeout(() => {
+            publishToCircle(conn.circle.secret, {
+              type: 'mom_media_chunk',
+              from: state.clientId,
+              toPeer: env.from,
+              hash: env.hash,
+              mime: rec.mime,
+              idx,
+              total,
+              data: b64.slice(idx * chunkLen, (idx + 1) * chunkLen)
+            });
+          }, idx * 55);
+        }
+      }
+    } else if (env.type === 'mom_media_chunk' && env.hash && (!env.toPeer || env.toPeer === state.clientId)) {
+      let asm = mediaAssemblies.get(env.hash);
+      if (!asm) {
+        asm = { total: env.total, mime: env.mime || 'image/webp', parts: new Array(env.total) };
+        mediaAssemblies.set(env.hash, asm);
+      }
+      asm.parts[env.idx] = env.data;
+      if (asm.parts.filter(Boolean).length === asm.total) {
+        mediaAssemblies.delete(env.hash);
+        const bytes = b64ToBytes(asm.parts.join(''));
+        const blob = new Blob([bytes], { type: asm.mime });
+        const url = await idbPutMedia(env.hash, blob, false);
+        if (url) {
+          document.querySelectorAll('[data-mom-hash="' + env.hash + '"]').forEach((img) => { img.src = url; });
+        }
+      }
+    }
+  }
+
+  // UI Rendering
+  let currentFilter = 'all';
+  let activeViewerId = null;
+  let viewerListIds = [];
+  let pendingMedia = null; // { hash, thumbDataUrl }
+
+  function isActiveStory(m) {
+    if (!m) return false;
+    if (m.kind === 'gallery') return false;
+    return (Date.now() - (Number(m.createdAt) || 0)) < STORY_TTL_MS;
+  }
+
+  function isPluralMode() {
+    try {
+      const gk = JSON.parse(localStorage.getItem('frontline_gatekeeper_state_v1') || 'null');
+      if (gk && gk.locked) return false;
+      const sm = localStorage.getItem('frontline_suite_mode_v1') || '';
+      if (sm === 'everyday' || sm === 'standard') return false;
+      if (sm === 'plural') return true;
+      return Boolean(getTokenScope());
+    } catch (_) { return false; }
+  }
+
+  function renderSelectors() {
+    const senderSel = document.getElementById('mom-sender-select');
+    const senderWrap = document.getElementById('mom-sender-wrap');
+    const metaGrid = document.getElementById('mom-meta-grid');
+    const targetSel = document.getElementById('mom-target-circle');
+    const filterSel = document.getElementById('mom-circle-filter');
+    const { list, activeId } = getProfiles();
+    const circles = getCircles();
+
+    const singleEveryday = !isPluralMode() && list.length <= 1;
+    if (senderWrap) senderWrap.classList.toggle('hidden', singleEveryday);
+    if (metaGrid) metaGrid.classList.toggle('sm:grid-cols-2', !singleEveryday);
+    if (senderSel) {
+      const prev = senderSel.value;
+      senderSel.innerHTML = list.map((p) =>
+        '<option value="' + esc(p.id) + '">' + esc(p.displayName || p.handle || 'Me') + '</option>'
+      ).join('');
+      senderSel.value = (prev && list.some((p) => p.id === prev)) ? prev : activeId;
+    }
+
+    if (targetSel) {
+      targetSel.innerHTML = circles.map((c) =>
+        '<option value="' + esc(c.secret) + '">' + esc(c.name || 'Live Circle') + '</option>'
+      ).join('') + '<option value="__local__">Local-Only (Private)</option>';
+    }
+
+    if (filterSel) {
+      const prevF = filterSel.value || 'all';
+      filterSel.innerHTML = '<option value="all">All Circles &amp; Local</option>'
+        + circles.map((c) => '<option value="' + esc(c.secret) + '">' + esc(c.name || 'Live Circle') + '</option>').join('')
+        + '<option value="__local__">Local-Only</option>';
+      filterSel.value = prevF;
+    }
+  }
+
+  function renderStoriesStrip() {
+    const strip = document.getElementById('mom-stories-strip');
+    const cnt = document.getElementById('mom-stories-count');
+    if (!strip) return;
+    const stories = state.moments.filter(isActiveStory);
+    if (cnt) cnt.textContent = stories.length + (stories.length === 1 ? ' active' : ' active');
+
+    let html = '<button id="btn-mom-add-story" type="button" class="shrink-0 flex flex-col items-center gap-1.5 group">'
+      + '<div class="w-14 h-14 rounded-full bg-[#1c202e] border-2 border-dashed border-[#5865f2] flex items-center justify-center text-xl text-indigo-300 group-hover:bg-[#5865f2]/20 transition">+</div>'
+      + '<span class="text-[11px] font-semibold text-slate-300 max-w-[68px] truncate">Add Story</span>'
+      + '</button>';
+
+    stories.forEach((s) => {
+      const seen = state.seenStoryIds.includes(s.id);
+      const ring = seen ? 'ring-2 ring-[#252a3a]' : 'ring-2 ring-pink-500';
+      const initial = esc((s.authorName || '?').charAt(0).toUpperCase());
+      const thumb = s.thumbDataUrl
+        ? '<img data-mom-hash="' + esc(s.mediaHash) + '" src="' + esc(s.thumbDataUrl) + '" alt="" class="w-full h-full object-cover" />'
+        : '<span class="text-sm font-bold text-white">' + initial + '</span>';
+      html += '<button type="button" data-story-id="' + esc(s.id) + '" class="mom-story-btn shrink-0 flex flex-col items-center gap-1.5 group">'
+        + '<div class="w-14 h-14 rounded-full p-0.5 ' + ring + ' bg-[#0d0f14] overflow-hidden">'
+        + '<div class="w-full h-full rounded-full overflow-hidden flex items-center justify-center" style="background:' + esc(s.accent || '#5865f2') + '">' + thumb + '</div>'
+        + '</div>'
+        + '<span class="text-[11px] text-slate-300 max-w-[68px] truncate">' + esc(s.authorName) + '</span>'
+        + '</button>';
+    });
+
+    strip.innerHTML = html;
+    document.getElementById('btn-mom-add-story')?.addEventListener('click', () => openCreateModal('story'));
+    strip.querySelectorAll('.mom-story-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        viewerListIds = stories.map((x) => x.id);
+        openViewer(btn.getAttribute('data-story-id'));
+      });
+    });
+  }
+
+  function formatAgo(ts) {
+    const diff = Math.max(0, Date.now() - (Number(ts) || 0));
+    const mins = Math.floor(diff / 60000);
+    if (mins < 1) return 'Just now';
+    if (mins < 60) return mins + 'm ago';
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return hrs + 'h ago';
+    return Math.floor(hrs / 24) + 'd ago';
+  }
+
+  async function hydrateMediaImages() {
+    const imgs = document.querySelectorAll('img[data-mom-hash]');
+    for (const img of imgs) {
+      const hash = img.getAttribute('data-mom-hash');
+      if (!hash) continue;
+      if (objectUrlCache.has(hash)) {
+        img.src = objectUrlCache.get(hash);
+        continue;
+      }
+      const rec = await idbGetMedia(hash);
+      if (rec && rec.blob) {
+        const u = URL.createObjectURL(rec.blob);
+        objectUrlCache.set(hash, u);
+        img.src = u;
+      } else {
+        const m = state.moments.find((x) => x.mediaHash === hash);
+        if (m && m.circleSecret) requestMissingMedia(hash, m.circleSecret);
+      }
+    }
+  }
+
+
+  // ==================== P2P VIDEO PROCESSING & WEBRTC TRANSFER ====================
+  const P2P_MAX_VIDEO_BYTES = 25 * 1024 * 1024;
+  const P2P_RTC_CHUNK = 16384;
+  const momPendingRtc = new Map();
+  const momIncomingRtc = new Map();
+
+  function getIceConfig() {
+    const iceServers = [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun.cloudflare.com:3478' }
+    ];
+    try {
+      const cfg = JSON.parse(localStorage.getItem('frontline_messenger_turn_v1') || 'null');
+      if (cfg && cfg.url) {
+        const entry = { urls: String(cfg.url).trim() };
+        if (cfg.user) entry.username = String(cfg.user);
+        if (cfg.pass) entry.credential = String(cfg.pass);
+        iceServers.push(entry);
+      }
+    } catch (_) {}
+    return { iceServers };
+  }
+
+  async function processVideoFile(file) {
+    if (file.size > P2P_MAX_VIDEO_BYTES) throw new Error('Video must be 25 MB or smaller');
+    const buf = await file.arrayBuffer();
+    const hex = await sha256Hex(buf);
+    const hash = 'p2p:sha256-' + hex;
+    await idbPutMedia(hash, file, true);
+    const meta = await new Promise((resolve) => {
+      const url = URL.createObjectURL(file);
+      const v = document.createElement('video');
+      v.muted = true;
+      v.playsInline = true;
+      v.preload = 'metadata';
+      const done = (thumb, dur) => {
+        try { URL.revokeObjectURL(url); } catch (_) {}
+        resolve({ thumbDataUrl: thumb || '', duration: Math.round(dur || 0) });
+      };
+      v.onloadedmetadata = () => {
+        const d = isFinite(v.duration) ? v.duration : 0;
+        v.currentTime = Math.min(0.25, d > 0 ? d / 3 : 0);
+      };
+      v.onseeked = () => {
+        try {
+          const maxW = 360;
+          const sc = Math.min(1, maxW / (v.videoWidth || maxW));
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round((v.videoWidth || 360) * sc));
+          c.height = Math.max(1, Math.round((v.videoHeight || 200) * sc));
+          c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+          done(c.toDataURL('image/webp', 0.7), v.duration);
+        } catch (_) { done('', v.duration); }
+      };
+      v.onerror = () => done('', 0);
+      setTimeout(() => done('', 0), 4500);
+      v.src = url;
+    });
+    return {
+      mediaKind: 'video',
+      hash,
+      mime: file.type || 'video/webm',
+      size: file.size,
+      duration: meta.duration,
+      thumbDataUrl: meta.thumbDataUrl
+    };
+  }
+
+  function updateViewerVideoStatus(hash, msg, showBtn) {
+    const cur = state.moments.find((x) => x.id === activeViewerId);
+    if (!cur || cur.mediaHash !== hash) return;
+    const st = document.getElementById('mom-viewer-p2p-status');
+    const btn = document.getElementById('btn-mom-fetch-video');
+    if (st) st.textContent = msg;
+    if (btn) btn.classList.toggle('hidden', !showBtn);
+  }
+
+  async function requestMomentVideoRtc(hash, circleSecret, force) {
+    const key = String(hash || '').trim().toLowerCase();
+    if (!isP2pHash(key)) return;
+    const rec = await idbGetMedia(key);
+    if (rec && rec.blob) {
+      const u = objectUrlCache.get(key) || URL.createObjectURL(rec.blob);
+      objectUrlCache.set(key, u);
+      if (activeViewerId) renderViewer(activeViewerId);
+      return;
+    }
+    if (!circleSecret) return updateViewerVideoStatus(key, 'Local video not found on this device.', false);
+    if (momPendingRtc.has(key) && !force) return;
+    if (!mqttClient || !mqttClient.connected) return updateViewerVideoStatus(key, 'Offline - connect to fetch video P2P.', true);
+    updateViewerVideoStatus(key, 'Asking circle peers for video...', false);
+    const entry = { hash: key, circleSecret, started: false, pc: null, timer: null };
+    entry.timer = setTimeout(() => {
+      const cur = momPendingRtc.get(key);
+      if (!cur) return;
+      try { cur.pc?.close(); } catch (_) {}
+      momPendingRtc.delete(key);
+      updateViewerVideoStatus(key, 'No peer with this video online right now.', true);
+    }, 18000);
+    momPendingRtc.set(key, entry);
+    publishToCircle(circleSecret, { type: 'mom_rtc_want', from: state.clientId, hash: key });
+  }
+
+  async function handleMomentRtcSignal(circleSecret, env) {
+    const key = String(env.hash || '').trim().toLowerCase();
+    if (env.type === 'mom_rtc_want' && isP2pHash(key)) {
+      const rec = await idbGetMedia(key);
+      if (rec && rec.blob) {
+        publishToCircle(circleSecret, { type: 'mom_rtc_have', from: state.clientId, toPeer: env.from, hash: key, size: rec.size || rec.blob.size, mime: rec.mime });
+      }
+      return;
+    }
+    if (env.toPeer && env.toPeer !== state.clientId) return;
+    if (env.type === 'mom_rtc_have' && isP2pHash(key)) {
+      const entry = momPendingRtc.get(key);
+      if (!entry || entry.started || typeof RTCPeerConnection === 'undefined') return;
+      entry.started = true;
+      try {
+        const pc = new RTCPeerConnection(getIceConfig());
+        entry.pc = pc;
+        const dc = pc.createDataChannel('fl-mom-vid', { ordered: true });
+        dc.binaryType = 'arraybuffer';
+        let meta = null;
+        const chunks = [];
+        let gotBytes = 0;
+        dc.onmessage = async (ev) => {
+          if (typeof ev.data === 'string') {
+            try { const p = JSON.parse(ev.data); if (p && p.kind === 'meta') meta = p; } catch (_) {}
+            return;
+          }
+          if (ev.data instanceof ArrayBuffer) {
+            chunks.push(ev.data);
+            gotBytes += ev.data.byteLength;
+            if (meta && meta.totalBytes) {
+              const pct = Math.min(99, Math.round((gotBytes / meta.totalBytes) * 100));
+              updateViewerVideoStatus(key, 'Downloading P2P video (' + pct + '%)...', false);
+            }
+            if (meta && gotBytes >= meta.totalBytes) {
+              const blob = new Blob(chunks, { type: meta.mime || 'video/webm' });
+              const hex = await sha256Hex(await blob.arrayBuffer());
+              clearTimeout(entry.timer);
+              try { pc.close(); } catch (_) {}
+              momPendingRtc.delete(key);
+              if ('p2p:sha256-' + hex === key) {
+                await idbPutMedia(key, blob, false);
+                if (activeViewerId) renderViewer(activeViewerId);
+              } else {
+                updateViewerVideoStatus(key, 'Checksum mismatch - click Retry.', true);
+              }
+            }
+          }
+        };
+        pc.onicecandidate = (e) => {
+          if (e.candidate) publishToCircle(circleSecret, { type: 'mom_rtc_ice', from: state.clientId, toPeer: env.from, hash: key, candidate: e.candidate });
+        };
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        publishToCircle(circleSecret, { type: 'mom_rtc_offer', from: state.clientId, toPeer: env.from, hash: key, sdp: offer });
+      } catch (_) {
+        updateViewerVideoStatus(key, 'WebRTC failed - click Retry.', true);
+      }
+    } else if (env.type === 'mom_rtc_offer' && isP2pHash(key) && env.sdp) {
+      const rec = await idbGetMedia(key);
+      if (!rec || !rec.blob || typeof RTCPeerConnection === 'undefined') return;
+      const pc = new RTCPeerConnection(getIceConfig());
+      const pcKey = env.from + ':' + key;
+      momIncomingRtc.set(pcKey, pc);
+      pc.onicecandidate = (e) => {
+        if (e.candidate) publishToCircle(circleSecret, { type: 'mom_rtc_ice', from: state.clientId, toPeer: env.from, hash: key, candidate: e.candidate });
+      };
+      pc.ondatachannel = (ev) => {
+        const dc = ev.channel;
+        dc.onopen = async () => {
+          try {
+            const buf = await rec.blob.arrayBuffer();
+            dc.send(JSON.stringify({ kind: 'meta', mime: rec.mime || rec.blob.type || 'video/webm', totalBytes: buf.byteLength }));
+            for (let off = 0; off < buf.byteLength; off += P2P_RTC_CHUNK) {
+              while (dc.bufferedAmount > 512 * 1024) {
+                await new Promise((r) => setTimeout(r, 30));
+              }
+              dc.send(buf.slice(off, off + P2P_RTC_CHUNK));
+            }
+          } catch (_) {}
+        };
+      };
+      await pc.setRemoteDescription(new RTCSessionDescription(env.sdp));
+      const ans = await pc.createAnswer();
+      await pc.setLocalDescription(ans);
+      publishToCircle(circleSecret, { type: 'mom_rtc_answer', from: state.clientId, toPeer: env.from, hash: key, sdp: ans });
+      setTimeout(() => { try { pc.close(); } catch (_) {} momIncomingRtc.delete(pcKey); }, 60000);
+    } else if (env.type === 'mom_rtc_answer' && isP2pHash(key) && env.sdp) {
+      const entry = momPendingRtc.get(key);
+      if (entry && entry.pc) { try { await entry.pc.setRemoteDescription(new RTCSessionDescription(env.sdp)); } catch (_) {} }
+    } else if (env.type === 'mom_rtc_ice' && isP2pHash(key) && env.candidate) {
+      const entry = momPendingRtc.get(key);
+      if (entry && entry.pc) { try { await entry.pc.addIceCandidate(new RTCIceCandidate(env.candidate)); } catch (_) {} }
+      const incPc = momIncomingRtc.get(env.from + ':' + key);
+      if (incPc) { try { await incPc.addIceCandidate(new RTCIceCandidate(env.candidate)); } catch (_) {} }
+    }
+  }
+
+  function renderGallery() {
+    const grid = document.getElementById('mom-gallery-grid');
+    const empty = document.getElementById('mom-empty-state');
+    const circleFilter = document.getElementById('mom-circle-filter')?.value || 'all';
+    const q = (document.getElementById('mom-search')?.value || '').trim().toLowerCase();
+    const { list: myProfiles } = getProfiles();
+    const myHandles = new Set(myProfiles.map((p) => String(p.handle || '').toLowerCase()));
+
+    const filtered = state.moments.filter((m) => {
+      if (currentFilter === 'story' && !isActiveStory(m)) return false;
+      if (currentFilter === 'gallery' && m.kind === 'story') return false;
+      if (currentFilter === 'mine' && m.clientId !== state.clientId && !myHandles.has(String(m.authorHandle || '').toLowerCase())) return false;
+      if (circleFilter === '__local__' && m.circleSecret) return false;
+      if (circleFilter !== 'all' && circleFilter !== '__local__' && m.circleSecret !== circleFilter) return false;
+      const visF = document.getElementById('mom-vis-filter')?.value || 'all';
+      if (visF !== 'all' && (m.visibility || (m.circleSecret ? 'circle' : 'private')) !== visF) return false;
+      if (q) {
+        const hay = [m.caption, m.authorName, m.authorHandle, m.mood, m.circleName].join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (!filtered.length) {
+      if (grid) grid.innerHTML = '';
+      if (empty) empty.classList.remove('hidden');
+      return;
+    }
+    if (empty) empty.classList.add('hidden');
+
+    grid.innerHTML = filtered.map((m) => {
+      const reacts = m.reactions ? Object.entries(m.reactions).filter(([, arr]) => Array.isArray(arr) && arr.length) : [];
+      const storyPill = isActiveStory(m) ? '<span class="px-2 py-0.5 rounded-full bg-pink-500/20 border border-pink-400/40 text-pink-200 text-[10px] font-semibold">24h Story</span>' : '';
+      const scopeLabel = m.circleName ? ('' + m.circleName) : 'Local-Only';
+      return '<article class="fl-card overflow-hidden flex flex-col">'
+        + '<button type="button" data-open-id="' + esc(m.id) + '" class="mom-open-btn relative block w-full aspect-[4/3] bg-[#080a0f] overflow-hidden group">'
+        + (m.thumbDataUrl
+          ? '<img data-mom-hash="' + esc(m.mediaHash) + '" src="' + esc(m.thumbDataUrl) + '" alt="Moment" class="w-full h-full object-cover group-hover:scale-[1.02] transition duration-300" />'
+          : '<div class="w-full h-full flex items-center justify-center text-3xl text-slate-600"></div>')
+        + (m.mood ? '<span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/70 backdrop-blur-sm text-[11px] text-slate-100">' + esc(m.mood) + '</span>' : '')
+        + (m.mediaKind === 'video' ? '<span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-black/75 backdrop-blur-sm text-[11px] font-semibold text-indigo-200">Video' + (m.mediaDuration ? (' · ' + m.mediaDuration + 's') : '') + '</span>' : '')
+        + '</button>'
+        + '<div class="p-3.5 space-y-2 flex-1 flex flex-col justify-between">'
+        + '<div class="space-y-1.5">'
+        + '<div class="flex items-center justify-between gap-2">'
+        + '<div class="flex items-center gap-2 min-w-0">'
+        + '<div class="w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-bold text-white shrink-0" style="background:' + esc(m.accent || '#5865f2') + '">' + esc((m.authorName || '?').charAt(0).toUpperCase()) + '</div>'
+        + '<span class="text-xs font-bold text-slate-100 truncate">' + esc(m.authorName) + '</span>'
+        + '</div>'
+        + '<span class="text-[10px] text-slate-500 shrink-0">' + esc(formatAgo(m.createdAt)) + '</span>'
+        + '</div>'
+        + (m.caption ? '<p class="text-xs text-slate-300 line-clamp-2">' + esc(m.caption) + '</p>' : '')
+        + '</div>'
+        + '<div class="pt-2 border-t border-[#252a3a]/70 flex items-center justify-between gap-2 flex-wrap">'
+        + '<div class="flex items-center gap-1 flex-wrap">'
+        + reacts.map(([em, arr]) => '<button type="button" data-react-id="' + esc(m.id) + '" data-emoji="' + esc(em) + '" class="mom-react-btn px-1.5 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-[11px] text-slate-200 hover:border-[#5865f2]">' + esc(em) + ' ' + arr.length + '</button>').join('')
+        + '<button type="button" data-react-id="' + esc(m.id) + '" data-emoji="❤️" class="mom-react-btn px-1.5 py-0.5 rounded-full bg-[#0d0f14] border border-[#252a3a] text-[11px] text-slate-400 hover:text-rose-300">+ ❤️</button>'
+        + '</div>'
+        + '<div class="flex items-center gap-1">' + storyPill + '<span class="text-[10px] text-slate-500">' + esc(scopeLabel) + '</span></div>'
+        + '</div>'
+        + '</div></article>';
+    }).join('');
+
+    grid.querySelectorAll('.mom-open-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        viewerListIds = filtered.map((x) => x.id);
+        openViewer(b.getAttribute('data-open-id'));
+      });
+    });
+    grid.querySelectorAll('.mom-react-btn').forEach((b) => {
+      b.addEventListener('click', () => toggleReaction(b.getAttribute('data-react-id'), b.getAttribute('data-emoji')));
+    });
+
+    hydrateMediaImages();
+  }
+
+  function renderAll() {
+    renderSelectors();
+    renderStoriesStrip();
+    renderGallery();
+  }
+
+  function toggleReaction(momentId, emoji) {
+    const m = state.moments.find((x) => x.id === momentId);
+    if (!m) return;
+    m.reactions = m.reactions || {};
+    m.reactions[emoji] = m.reactions[emoji] || [];
+    const idx = m.reactions[emoji].indexOf(state.clientId);
+    if (idx >= 0) m.reactions[emoji].splice(idx, 1);
+    else m.reactions[emoji].push(state.clientId);
+    m.updatedAt = Date.now();
+    saveState();
+    renderAll();
+    if (activeViewerId === m.id) renderViewer(m.id);
+    if (m.circleSecret) {
+      publishToCircle(m.circleSecret, { type: 'mom_react', from: state.clientId, actor: state.clientId, momentId: m.id, emoji });
+    }
+    publishMomentsPassportSync();
+  }
+
+  function openCreateModal(defaultKind) {
+    pendingMedia = null;
+    document.getElementById('mom-file-input').value = '';
+    document.getElementById('mom-file-preview').classList.add('hidden');
+    const vp = document.getElementById('mom-video-preview');
+    if (vp) { vp.pause(); vp.removeAttribute('src'); vp.classList.add('hidden'); }
+    document.getElementById('mom-file-hint').classList.remove('hidden');
+    document.getElementById('mom-caption-input').value = '';
+    if (defaultKind) document.getElementById('mom-kind-select').value = defaultKind;
+    renderSelectors();
+    document.getElementById('mom-create-modal')?.classList.remove('hidden');
+  }
+
+  function openViewer(momentId) {
+    activeViewerId = momentId;
+    if (!state.seenStoryIds.includes(momentId)) {
+      state.seenStoryIds.push(momentId);
+      if (state.seenStoryIds.length > 200) state.seenStoryIds = state.seenStoryIds.slice(-200);
+      saveState();
+      renderStoriesStrip();
+    }
+    renderViewer(momentId);
+    document.getElementById('mom-viewer-modal')?.classList.remove('hidden');
+  }
+
+  function renderViewer(momentId) {
+    const m = state.moments.find((x) => x.id === momentId);
+    if (!m) return;
+    const av = document.getElementById('mom-viewer-avatar');
+    av.style.background = m.accent || '#5865f2';
+    av.textContent = (m.authorName || '?').charAt(0).toUpperCase();
+    document.getElementById('mom-viewer-author').textContent = m.authorName;
+    const moodEl = document.getElementById('mom-viewer-mood');
+    if (m.mood) { moodEl.textContent = m.mood; moodEl.classList.remove('hidden'); }
+    else moodEl.classList.add('hidden');
+    document.getElementById('mom-viewer-meta').textContent = formatAgo(m.createdAt) + ' · ' + (m.circleName ? m.circleName : 'Local-Only');
+    document.getElementById('mom-viewer-caption').textContent = m.caption || '';
+
+    const img = document.getElementById('mom-viewer-img');
+    const vid = document.getElementById('mom-viewer-video');
+    const p2pBar = document.getElementById('mom-viewer-p2p-bar');
+    const p2pBtn = document.getElementById('btn-mom-fetch-video');
+    if (m.mediaKind === 'video') {
+      img.classList.add('hidden');
+      vid.classList.add('hidden');
+      vid.pause();
+      vid.removeAttribute('src');
+      p2pBar.classList.remove('hidden');
+      const cachedUrl = objectUrlCache.get(m.mediaHash);
+      if (cachedUrl) {
+        vid.src = cachedUrl;
+        vid.classList.remove('hidden');
+        p2pBar.classList.add('hidden');
+      } else {
+        if (m.thumbDataUrl) { img.src = m.thumbDataUrl; img.classList.remove('hidden'); }
+        updateViewerVideoStatus(m.mediaHash, 'Video clip (' + Math.max(1, Math.round((m.mediaSize || 0) / 1024)) + ' KB)', true);
+        idbGetMedia(m.mediaHash).then((rec) => {
+          if (rec && rec.blob) {
+            const u = objectUrlCache.get(m.mediaHash) || URL.createObjectURL(rec.blob);
+            objectUrlCache.set(m.mediaHash, u);
+            if (activeViewerId === m.id) {
+              img.classList.add('hidden');
+              vid.src = u;
+              vid.classList.remove('hidden');
+              p2pBar.classList.add('hidden');
+            }
+          } else if (activeViewerId === m.id && m.circleSecret) {
+            requestMomentVideoRtc(m.mediaHash, m.circleSecret, false);
+          }
+        });
+      }
+      if (p2pBtn) {
+        p2pBtn.onclick = () => requestMomentVideoRtc(m.mediaHash, m.circleSecret, true);
+      }
+    } else {
+      vid.pause();
+      vid.classList.add('hidden');
+      p2pBar.classList.add('hidden');
+      img.classList.remove('hidden');
+      img.src = objectUrlCache.get(m.mediaHash) || m.thumbDataUrl || '';
+      if (m.mediaHash && !objectUrlCache.has(m.mediaHash)) {
+        idbGetMedia(m.mediaHash).then((rec) => {
+          if (rec && rec.blob) {
+            const u = URL.createObjectURL(rec.blob);
+            objectUrlCache.set(m.mediaHash, u);
+            if (activeViewerId === m.id) img.src = u;
+          }
+        });
+      }
+    }
+
+    const { list: myProfiles } = getProfiles();
+    const myHandles = new Set(myProfiles.map((p) => String(p.handle || '').toLowerCase()));
+    const isMine = m.clientId === state.clientId || myHandles.has(String(m.authorHandle || '').toLowerCase());
+    document.getElementById('btn-mom-viewer-delete').classList.toggle('hidden', !isMine);
+
+    const reactsEl = document.getElementById('mom-viewer-reacts');
+    reactsEl.innerHTML = REACTIONS.map((em) => {
+      const cnt = (m.reactions && Array.isArray(m.reactions[em])) ? m.reactions[em].length : 0;
+      const mine = cnt && m.reactions[em].includes(state.clientId);
+      return '<button type="button" data-v-react="' + esc(em) + '" class="px-2.5 py-1 rounded-full text-xs border transition '
+        + (mine ? 'bg-[#5865f2]/25 border-[#5865f2] text-white' : 'bg-[#0d0f14] border-[#252a3a] text-slate-300 hover:border-[#5865f2]')
+        + '">' + em + (cnt ? ' ' + cnt : '') + '</button>';
+    }).join('');
+    reactsEl.querySelectorAll('[data-v-react]').forEach((b) => {
+      b.addEventListener('click', () => toggleReaction(m.id, b.getAttribute('data-v-react')));
+    });
+    const repEl = document.getElementById('mom-viewer-replies');
+    if (repEl) {
+      const reps = Array.isArray(m.replies) ? m.replies : [];
+      repEl.innerHTML = reps.length
+        ? reps.map((r) => '<div class="text-xs bg-[#0d0f14]/80 border border-[#252a3a]/70 rounded-lg px-2.5 py-1.5"><span class="font-bold text-indigo-300">' + esc(r.authorName) + '</span> <span class="text-slate-300">' + esc(r.text) + '</span></div>').join('')
+        : '<p class="text-[11px] text-slate-500">No replies yet.</p>';
+    }
+  }
+
+  // Event bindings
+  document.getElementById('mom-conn-badge')?.addEventListener('click', () => ensureMqtt(true));
+  document.getElementById('btn-mom-sync')?.addEventListener('click', () => {
+    syncAllSubscriptions();
+    showToast('Syncing Moments with circles & Passport...');
+  });
+  document.getElementById('btn-mom-new')?.addEventListener('click', () => openCreateModal('both'));
+  document.getElementById('btn-mom-empty-new')?.addEventListener('click', () => openCreateModal('both'));
+  document.getElementById('btn-mom-create-close')?.addEventListener('click', () => document.getElementById('mom-create-modal')?.classList.add('hidden'));
+  document.getElementById('btn-mom-cancel')?.addEventListener('click', () => document.getElementById('mom-create-modal')?.classList.add('hidden'));
+
+  async function attachMomentFile(file) {
+    if (!file) return;
+    const prevImg = document.getElementById('mom-file-preview');
+    const prevVid = document.getElementById('mom-video-preview');
+    try {
+      if ((file.type || '').startsWith('video/')) {
+        showToast('Processing video clip...');
+        pendingMedia = await processVideoFile(file);
+        prevImg.classList.add('hidden');
+        prevVid.src = objectUrlCache.get(pendingMedia.hash) || URL.createObjectURL(file);
+        prevVid.classList.remove('hidden');
+      } else {
+        pendingMedia = await compressImageFile(file);
+        prevVid.classList.add('hidden');
+        prevImg.src = objectUrlCache.get(pendingMedia.hash) || pendingMedia.thumbDataUrl;
+        prevImg.classList.remove('hidden');
+      }
+      document.getElementById('mom-file-hint').classList.add('hidden');
+    } catch (err) {
+      showToast(err && err.message ? err.message : 'Could not process that media file');
+    }
+  }
+
+  document.getElementById('mom-file-input')?.addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (file) attachMomentFile(file);
+  });
+
+  let activeRecorder = null;
+  let recStream = null;
+  document.getElementById('btn-mom-record-clip')?.addEventListener('click', async () => {
+    if (activeRecorder) return;
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+      return showToast('In-browser recording requires HTTPS & camera support');
+    }
+    try {
+      recStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      const chunks = [];
+      activeRecorder = new MediaRecorder(recStream);
+      activeRecorder.ondataavailable = (ev) => { if (ev.data && ev.data.size) chunks.push(ev.data); };
+      activeRecorder.onstop = async () => {
+        try { recStream?.getTracks().forEach((tr) => tr.stop()); } catch (_) {}
+        recStream = null;
+        activeRecorder = null;
+        document.getElementById('mom-rec-bar')?.classList.add('hidden');
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        const file = new File([blob], 'moment-clip.webm', { type: 'video/webm' });
+        await attachMomentFile(file);
+      };
+      activeRecorder.start();
+      document.getElementById('mom-rec-bar')?.classList.remove('hidden');
+    } catch (_) {
+      showToast('Camera/Mic permission denied');
+    }
+  });
+  document.getElementById('btn-mom-rec-stop')?.addEventListener('click', () => {
+    if (activeRecorder && activeRecorder.state !== 'inactive') activeRecorder.stop();
+  });
+
+  document.getElementById('mom-create-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const caption = (document.getElementById('mom-caption-input')?.value || '').trim();
+    if (!pendingMedia && !caption) return showToast('Please add an image or caption');
+    const { list } = getProfiles();
+    const senderId = document.getElementById('mom-sender-select')?.value;
+    const sender = list.find((p) => p.id === senderId) || list[0];
+    const targetVal = document.getElementById('mom-target-circle')?.value || '__local__';
+    const circles = getCircles();
+    const circleObj = targetVal !== '__local__' ? circles.find((c) => c.secret === targetVal) : null;
+
+    const moment = {
+      id: 'mom-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+      clientId: state.clientId,
+      authorName: sender.displayName || sender.handle || 'Me',
+      authorHandle: sender.handle || '@me',
+      accent: sender.accent || '#5865f2',
+      circleSecret: circleObj ? circleObj.secret : '',
+      circleName: circleObj ? (circleObj.name || 'Live Circle') : '',
+      visibility: circleObj ? (document.getElementById('mom-vis-select')?.value || 'circle') : 'private',
+      kind: document.getElementById('mom-kind-select')?.value || 'both',
+      mood: document.getElementById('mom-mood-select')?.value || '',
+      caption,
+      mediaKind: pendingMedia && pendingMedia.mediaKind ? pendingMedia.mediaKind : 'image',
+      mediaSize: pendingMedia && pendingMedia.size ? pendingMedia.size : 0,
+      mediaDuration: pendingMedia && pendingMedia.duration ? pendingMedia.duration : 0,
+      mediaHash: pendingMedia ? pendingMedia.hash : '',
+      thumbDataUrl: pendingMedia ? pendingMedia.thumbDataUrl : '',
+      reactions: {},
+      createdAt: Date.now(),
+      updatedAt: Date.now()
+    };
+
+    state.moments.unshift(moment);
+    saveState();
+    document.getElementById('mom-create-modal')?.classList.add('hidden');
+    renderAll();
+
+    if (circleObj) {
+      await publishToCircle(circleObj.secret, { type: 'mom_post', from: state.clientId, moment });
+    }
+    await publishMomentsPassportSync();
+    showToast(circleObj ? ('Shared Moment to ' + circleObj.name) : 'Saved Local-Only Moment');
+  });
+
+  document.querySelectorAll('.mom-filter-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      currentFilter = btn.getAttribute('data-mom-filter') || 'all';
+      document.querySelectorAll('.mom-filter-btn').forEach((b) => {
+        const active = b === btn;
+        b.className = 'mom-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold '
+          + (active ? 'bg-[#5865f2] text-white' : 'bg-[#1c202e] border border-[#252a3a] text-slate-300 hover:bg-[#252a3a]');
+      });
+      renderGallery();
+    });
+  });
+
+  document.getElementById('mom-circle-filter')?.addEventListener('change', renderGallery);
+  window.addEventListener('fl-suite-mode-changed', renderSelectors);
+  document.getElementById('mom-vis-filter')?.addEventListener('change', renderGallery);
+  document.getElementById('mom-reply-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const inp = document.getElementById('mom-reply-input');
+    const txt = (inp?.value || '').trim();
+    if (!txt || !activeViewerId) return;
+    const m = state.moments.find((x) => x.id === activeViewerId);
+    if (!m) return;
+    const { list } = getProfiles();
+    const sender = list[0] || { displayName: 'Me' };
+    const reply = { id: 'mr-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), authorName: sender.displayName || sender.handle || 'Me', text: txt.slice(0, 400), ts: Date.now() };
+    m.replies = Array.isArray(m.replies) ? m.replies : [];
+    m.replies.push(reply);
+    inp.value = '';
+    saveState();
+    const rEl = document.getElementById('mom-viewer-replies');
+    if (rEl) rEl.innerHTML = m.replies.map((r) => '<div class="text-xs bg-[#0d0f14]/80 border border-[#252a3a]/70 rounded-lg px-2.5 py-1.5"><span class="font-bold text-indigo-300">' + esc(r.authorName) + '</span> <span class="text-slate-300">' + esc(r.text) + '</span></div>').join('');
+    if (m.circleSecret) await publishToCircle(m.circleSecret, { type: 'mom_reply', from: state.clientId, momentId: m.id, reply });
+    showToast('Reply sent');
+  });
+  document.getElementById('mom-search')?.addEventListener('input', renderGallery);
+
+  document.getElementById('btn-mom-viewer-close')?.addEventListener('click', () => {
+    activeViewerId = null;
+    document.getElementById('mom-viewer-video')?.pause();
+    document.getElementById('mom-viewer-modal')?.classList.add('hidden');
+  });
+  document.getElementById('btn-mom-prev')?.addEventListener('click', () => {
+    const idx = viewerListIds.indexOf(activeViewerId);
+    if (idx > 0) openViewer(viewerListIds[idx - 1]);
+  });
+  document.getElementById('btn-mom-next')?.addEventListener('click', () => {
+    const idx = viewerListIds.indexOf(activeViewerId);
+    if (idx >= 0 && idx < viewerListIds.length - 1) openViewer(viewerListIds[idx + 1]);
+  });
+  document.getElementById('btn-mom-viewer-delete')?.addEventListener('click', async () => {
+    if (!activeViewerId || !confirm('Delete this Moment?')) return;
+    const m = state.moments.find((x) => x.id === activeViewerId);
+    state.deletedMoments[activeViewerId] = Date.now();
+    state.moments = state.moments.filter((x) => x.id !== activeViewerId);
+    saveState();
+    document.getElementById('mom-viewer-modal')?.classList.add('hidden');
+    activeViewerId = null;
+    renderAll();
+    if (m && m.circleSecret) {
+      await publishToCircle(m.circleSecret, { type: 'mom_delete', from: state.clientId, momentId: m.id });
+    }
+    await publishMomentsPassportSync();
+    showToast('Moment deleted');
+  });
+
+  window.addEventListener('online', () => ensureMqtt(false));
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') ensureMqtt(false);
+  });
+
+  renderAll();
+  ensureMqtt(false);
+})();
+</script>

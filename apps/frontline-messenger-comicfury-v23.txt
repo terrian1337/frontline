@@ -1,0 +1,2997 @@
+<div id="frontline-messenger-app" class="min-h-screen bg-[#0d0f14] text-slate-100 antialiased">
+  <div class="max-w-5xl mx-auto px-3 sm:px-4 pt-4 pb-16 space-y-4">
+
+    <!-- TOP HEADER -->
+    <header class="fl-card p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div aria-hidden="true" class="w-10 h-10 rounded-xl bg-[#5865f2] flex items-center justify-center text-lg font-bold text-white shadow-md shrink-0"></div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-100 truncate">Frontline Messenger</h1>
+            <span id="msg-conn-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-[11px] font-medium text-slate-300">
+              <span id="msg-conn-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+              <span id="msg-conn-text">Offline / Local</span>
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 truncate">Encrypted 1-on-1 &amp; group DMs integrated with your <a href="/FrontlineSocial/" class="text-indigo-300 hover:underline">Frontline Social</a> profiles &amp; friends</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <label for="msg-status-select" class="sr-only">Your availability status</label>
+        <select id="msg-status-select" class="rounded-xl bg-[#1c202e] border border-[#252a3a] px-2.5 py-1.5 text-xs font-medium text-slate-200 focus:outline-none focus:border-[#5865f2]">
+          <option value="available">Available</option>
+          <option value="low_energy">Low Energy / Slow Replies</option>
+          <option value="quiet">Quiet / No Rush</option>
+        </select>
+        <button id="btn-msg-new-thread" type="button" class="tap-btn px-3 py-1.5 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-semibold shadow-sm">+ New DM</button>
+        <button id="btn-msg-join-link" type="button" class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-200 text-xs font-semibold">Join #dm Link</button>
+        <button id="btn-msg-turn-settings" type="button" class="tap-btn px-2.5 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-300 text-xs font-semibold" title="Configure optional TURN relay for strict firewalls">TURN</button>
+        <button id="btn-msg-demo-toggle" type="button" class="tap-btn px-2.5 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-300 text-xs font-semibold">Demo Mode</button>
+      </div>
+    </header>
+
+    <!-- DEMO MODE BANNER -->
+    <div id="msg-demo-banner" class="hidden fl-card p-3 sm:p-4 border-amber-400/45 bg-amber-500/10 flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="min-w-0 space-y-0.5">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[10px] font-bold uppercase tracking-wider">Interactive Demo Mode</span>
+          <span class="text-xs sm:text-sm font-bold text-slate-100">Exploring Frontline Messenger with sample friends</span>
+        </div>
+        <p class="text-[11px] text-slate-300">Nothing here is saved or sent online. Toggling Demo Mode applies across all Frontline Social apps.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <a href="/FrontlineSocial/?onboarding=1" id="btn-msg-demo-onboarding" class="tap-btn px-3.5 py-1.5 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-semibold shadow-sm no-underline">Start Setup / Onboarding &rarr;</a>
+        <button id="btn-msg-demo-exit" type="button" class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200">Exit Demo</button>
+      </div>
+    </div>
+
+    <!-- MAIN WORKSPACE: SIDEBAR THREADS + CHAT PANE -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- THREADS SIDEBAR -->
+      <aside class="lg:col-span-4 fl-card p-3 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Conversations</h2>
+          <span id="msg-thread-count" class="text-[11px] text-slate-400">0 threads</span>
+        </div>
+
+        <div>
+          <label for="msg-thread-search" class="sr-only">Filter conversations</label>
+          <input id="msg-thread-search" type="search" placeholder="Search threads..." class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+        </div>
+
+        <div id="msg-thread-list" class="space-y-1.5 max-h-[420px] overflow-y-auto pr-0.5"></div>
+
+        <!-- PEOPLE (COLLAPSIBLE FRIENDS & CIRCLE PEERS) -->
+        <div class="pt-2 border-t border-[#252a3a] space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <button id="btn-msg-people-toggle" type="button" aria-expanded="false" aria-controls="msg-people-body" class="flex items-center gap-1.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-300 hover:text-white cursor-pointer bg-transparent border-0 p-0">
+              <span id="msg-people-chevron" aria-hidden="true" class="inline-block transition-transform duration-150">&#9656;</span>
+              <span>People</span>
+              <span id="msg-people-count" class="px-1.5 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-[10px] font-semibold text-slate-300">0</span>
+            </button>
+            <a href="/FrontlineSocial/" class="text-[11px] text-indigo-300 hover:underline shrink-0">Manage &rarr;</a>
+          </div>
+          <div id="msg-people-body" class="hidden space-y-2">
+            <div class="grid grid-cols-2 gap-1 p-0.5 rounded-xl bg-[#0d0f14] border border-[#252a3a]" role="tablist" aria-label="People filter">
+              <button id="btn-msg-people-tab-friends" type="button" role="tab" aria-selected="true" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-[#5865f2] text-white cursor-pointer truncate">Friends (0)</button>
+              <button id="btn-msg-people-tab-circles" type="button" role="tab" aria-selected="false" class="px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-slate-200 cursor-pointer truncate">Circle Peers (0)</button>
+            </div>
+            <div>
+              <label for="msg-people-search" class="sr-only">Filter people</label>
+              <input id="msg-people-search" type="search" placeholder="Filter friends..." class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+            </div>
+            <div id="msg-friends-quick" class="space-y-1 max-h-48 overflow-y-auto pr-0.5"></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ACTIVE CHAT PANE -->
+      <section class="lg:col-span-8 fl-card flex flex-col min-h-[540px] max-h-[720px] overflow-hidden">
+        <!-- CHAT HEADER -->
+        <div id="msg-chat-header" class="p-3.5 border-b border-[#252a3a] flex flex-wrap items-center justify-between gap-2 bg-[#151822]">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 id="msg-active-title" class="text-sm sm:text-base font-bold text-slate-100 truncate">Select or start a conversation</h2>
+              <span id="msg-active-badge" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 font-semibold">AES-256-GCM</span>
+            </div>
+            <p id="msg-active-sub" class="text-[11px] text-slate-400 truncate">Your Social profiles, friends, and circles sync automatically.</p>
+          </div>
+          <div id="msg-chat-actions" class="hidden flex flex-wrap items-center gap-1.5">
+            <button id="btn-msg-call-voice" type="button" class="tap-btn px-2.5 py-1.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/35 border border-indigo-500/40 text-indigo-200 text-xs font-semibold" title="Start encrypted P2P voice call">Voice</button>
+            <button id="btn-msg-call-video" type="button" class="tap-btn px-2.5 py-1.5 rounded-xl bg-purple-600/20 hover:bg-purple-600/35 border border-purple-500/40 text-purple-200 text-xs font-semibold" title="Start encrypted P2P video call">Video</button>
+            <button id="btn-msg-singlet-lock" type="button" class="hidden tap-btn px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 text-xs font-semibold" title="Lock this DM thread to a single profile for Singlet-Mode friends">Singlet Lock</button>
+            <button id="btn-msg-copy-invite" type="button" class="tap-btn px-2.5 py-1.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-200 text-xs font-semibold">Copy #dm Link</button>
+            <button id="btn-msg-qr-invite" type="button" class="tap-btn px-2.5 py-1.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-200 text-xs font-semibold" title="Show QR code for this #dm invite">QR</button>
+            <input id="msg-inthread-search" type="search" placeholder="Search thread..." aria-label="Search messages in thread" class="rounded-xl bg-[#0d0f14] border border-[#252a3a] px-2.5 py-1 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2] w-32 sm:w-40" />
+            <button id="btn-msg-sync-now" type="button" class="tap-btn px-2.5 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-200 text-xs font-semibold" title="Request missed messages from online peers">Sync</button>
+            <button id="btn-msg-export-txt" type="button" class="tap-btn px-2.5 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-200 text-xs font-semibold">Export</button>
+            <button id="btn-msg-leave-thread" type="button" class="tap-btn px-2.5 py-1.5 rounded-xl bg-rose-950/40 hover:bg-rose-900/50 border border-rose-500/35 text-rose-200 text-xs font-semibold">Leave</button>
+          </div>
+        </div>
+
+        <!-- ONLINE PEERS BAR -->
+        <div id="msg-peers-bar" class="hidden px-3.5 py-1.5 border-b border-[#252a3a]/70 bg-[#0d0f14]/60 flex items-center justify-between gap-2 text-[11px] text-slate-400">
+          <div id="msg-peers-list" class="flex flex-wrap items-center gap-2"></div>
+          <span id="msg-typing-indicator" class="italic text-indigo-300 shrink-0"></span>
+        </div>
+
+        <!-- INCOMING CALL BANNER -->
+        <div id="msg-call-incoming" class="hidden px-3.5 py-2.5 border-b border-indigo-500/40 bg-indigo-950/60 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping shrink-0"></span>
+            <span id="msg-call-incoming-text" class="text-xs font-bold text-slate-100 truncate">Incoming encrypted call...</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btn-msg-answer-voice" type="button" class="tap-btn px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Voice Only</button>
+            <button id="btn-msg-answer-video" type="button" class="tap-btn px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold">With Video</button>
+            <button id="btn-msg-decline-call" type="button" class="tap-btn px-2.5 py-1 rounded-lg bg-rose-700 hover:bg-rose-600 text-white text-xs font-bold">Decline</button>
+          </div>
+        </div>
+
+        <!-- ACTIVE CALL DOCK -->
+        <div id="msg-call-dock" class="hidden border-b border-[#252a3a] bg-[#0b0d12] p-3 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="msg-call-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+              <span id="msg-call-status-text" class="text-xs font-bold text-slate-100 truncate">Connecting P2P call...</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="btn-msg-call-mute" type="button" class="tap-btn px-2.5 py-1 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs text-slate-200 font-semibold">Mute</button>
+              <button id="btn-msg-call-cam" type="button" class="tap-btn px-2.5 py-1 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs text-slate-200 font-semibold">Cam</button>
+              <button id="btn-msg-call-screen" type="button" class="tap-btn px-2.5 py-1 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs text-slate-200 font-semibold">Screen</button>
+              <button id="btn-msg-call-hangup" type="button" class="tap-btn px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">Hang Up</button>
+            </div>
+          </div>
+          <div id="msg-call-videos" class="hidden relative grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="relative rounded-xl overflow-hidden bg-black border border-[#252a3a] aspect-video flex items-center justify-center">
+              <video id="msg-remote-video" autoplay playsinline class="w-full h-full object-cover"></video>
+              <span class="absolute bottom-1.5 left-2 px-1.5 py-0.5 rounded bg-black/70 text-[10px] text-slate-200">Peer</span>
+            </div>
+            <div class="relative rounded-xl overflow-hidden bg-black border border-[#252a3a] aspect-video flex items-center justify-center">
+              <video id="msg-local-video" autoplay muted playsinline class="w-full h-full object-cover"></video>
+              <span class="absolute bottom-1.5 left-2 px-1.5 py-0.5 rounded bg-black/70 text-[10px] text-slate-200">You</span>
+            </div>
+          </div>
+          <audio id="msg-remote-audio" autoplay playsinline class="hidden"></audio>
+        </div>
+
+        <!-- MESSAGES STREAM -->
+        <div id="msg-stream" class="flex-1 overflow-y-auto p-3.5 space-y-2.5 bg-[#0d0f14]/40">
+          <div id="msg-empty-state" class="h-full flex flex-col items-center justify-center text-center py-12 px-4 space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-[#1c202e] border border-[#252a3a] flex items-center justify-center text-sm font-bold text-indigo-300">DM</div>
+            <div class="space-y-1 max-w-md">
+              <p class="text-sm font-bold text-slate-200">End-to-End Encrypted Direct Messages</p>
+              <p class="text-xs text-slate-400 leading-relaxed">
+                Click <strong>+ New DM</strong> or tap a friend from your Social list to create an encrypted thread, then share the <code>#dm=</code> link. You can also create a <strong>Local-Only</strong> thread for private notes between your own profiles.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- REPLY PREVIEW BAR -->
+        <div id="msg-reply-bar" class="hidden px-3.5 py-2 border-t border-[#252a3a] bg-[#1c202e]/80 flex items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <span class="text-indigo-300 font-semibold">Replying to <span id="msg-reply-author"></span>:</span>
+            <span id="msg-reply-snippet" class="text-slate-300 truncate ml-1"></span>
+          </div>
+          <button id="btn-msg-cancel-reply" type="button" class="text-slate-400 hover:text-slate-200 px-1.5">✕</button>
+        </div>
+
+        <!-- COMPOSER -->
+        <form id="msg-composer" class="p-3 border-t border-[#252a3a] bg-[#151822] space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div id="msg-sender-wrap" class="flex items-center gap-2 min-w-0">
+              <span class="text-[11px] text-slate-400 shrink-0">Sending as:</span>
+              <label for="msg-sender-select" class="sr-only">Active profile</label>
+              <select id="msg-sender-select" class="rounded-lg bg-[#0d0f14] border border-[#252a3a] px-2 py-1 text-xs font-semibold text-slate-100 focus:outline-none focus:border-[#5865f2] max-w-[200px]"></select>
+              <span id="msg-sender-static" class="hidden text-xs font-semibold text-slate-200 truncate max-w-[200px]"></span>
+              <span id="msg-fronter-hint" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-200">Fronting</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="tap-btn inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#0d0f14] hover:bg-[#1c202e] border border-[#252a3a] text-[11px] font-semibold text-indigo-300 cursor-pointer" title="Attach a compressed image">
+                <span>Image</span>
+                <input id="msg-image-input" type="file" accept="image/*" class="hidden" />
+              </label>
+              <label class="tap-btn inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#0d0f14] hover:bg-[#1c202e] border border-[#252a3a] text-[11px] font-semibold text-slate-200 cursor-pointer" title="Attach a short video clip (max 25 MB, P2P)">
+                <span>Video Clip</span>
+                <input id="msg-video-input" type="file" accept="video/*" class="hidden" />
+              </label>
+              <span class="text-[10px] text-slate-500 hidden sm:inline">Enter to send &middot; Shift+Enter for new line</span>
+            </div>
+          </div>
+          <div class="flex items-end gap-2">
+            <label for="msg-input" class="sr-only">Message text</label>
+            <textarea id="msg-input" rows="2" placeholder="Write an encrypted message..." disabled="disabled" class="flex-1 rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2] resize-none disabled:opacity-50"></textarea>
+            <button id="btn-msg-send" type="submit" disabled="disabled" class="tap-btn px-4 py-2.5 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] disabled:opacity-40 text-white text-xs font-bold shrink-0">Send</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <!-- MODAL: NEW DM / JOIN LINK -->
+    <div id="msg-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="msg-modal-title">
+      <div class="fl-card w-full max-w-md p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 id="msg-modal-title" class="text-base font-bold text-slate-100">Start New Conversation</h3>
+          <button id="btn-msg-modal-close" type="button" class="text-slate-400 hover:text-slate-200 text-sm px-2 py-1">✕</button>
+        </div>
+
+        <div id="msg-modal-new-body" class="space-y-3">
+          <div>
+            <label for="msg-new-title" class="block text-xs font-semibold text-slate-300 mb-1">Conversation Name</label>
+            <input id="msg-new-title" type="text" placeholder="e.g. Check-in with Alex, Study Group..." class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+          </div>
+          <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+            <input id="msg-new-local-only" type="checkbox" class="rounded bg-[#0d0f14] border-[#252a3a] text-[#5865f2]" />
+            <span><strong>Local-Only Thread</strong> (never connects to relay; private notes between your own profiles)</span>
+          </label>
+          <div class="flex justify-end gap-2 pt-1">
+            <button id="btn-msg-create-confirm" type="button" class="tap-btn px-4 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-bold">Create Thread</button>
+          </div>
+        </div>
+
+        <div id="msg-modal-join-body" class="hidden space-y-3">
+          <div>
+            <label for="msg-join-input" class="block text-xs font-semibold text-slate-300 mb-1">Paste <code>#dm=</code> Invite Link or Secret</label>
+            <input id="msg-join-input" type="text" placeholder="https://...#dm=..." class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+          </div>
+          <div>
+            <label for="msg-join-title" class="block text-xs font-semibold text-slate-300 mb-1">Nickname (optional)</label>
+            <input id="msg-join-title" type="text" placeholder="Auto-detected from link if included" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+          </div>
+          <div class="flex justify-end gap-2 pt-1">
+            <button id="btn-msg-join-confirm" type="button" class="tap-btn px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Join Encrypted DM</button>
+          </div>
+        </div>
+
+        <div id="msg-modal-turn-body" class="hidden space-y-3">
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            By default, P2P calls &amp; video transfers use free STUN servers. If you or a friend are behind a strict corporate/carrier firewall, add an optional TURN relay below.
+          </p>
+          <div>
+            <label for="msg-turn-url" class="block text-xs font-semibold text-slate-300 mb-1">TURN Server URL</label>
+            <input id="msg-turn-url" type="text" placeholder="turn:openrelay.metered.ca:80" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="msg-turn-user" class="block text-xs font-semibold text-slate-300 mb-1">Username</label>
+              <input id="msg-turn-user" type="text" placeholder="Optional" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+            </div>
+            <div>
+              <label for="msg-turn-pass" class="block text-xs font-semibold text-slate-300 mb-1">Credential</label>
+              <input id="msg-turn-pass" type="password" placeholder="Optional" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+            </div>
+          </div>
+          <div id="msg-turn-test-result" class="hidden rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-[11px] text-slate-300 leading-relaxed"></div>
+          <div class="flex flex-wrap justify-between items-center gap-2 pt-1">
+            <div class="flex items-center gap-3">
+              <button id="btn-msg-turn-clear" type="button" class="text-xs text-slate-400 hover:text-rose-300">Reset to Default STUN</button>
+              <button id="btn-msg-turn-test" type="button" class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-emerald-300">Test ICE</button>
+            </div>
+            <button id="btn-msg-turn-save" type="button" class="tap-btn px-4 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-bold">Save ICE Config</button>
+          </div>
+          <p class="text-[10px] text-slate-500">Saved TURN settings sync automatically across your Passport-linked devices.</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="msg-toast" role="status" aria-live="polite" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-[#1c202e] border border-[#5865f2]/60 text-xs font-semibold text-slate-100 shadow-xl"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const DM_STATE_KEY = 'frontline_messenger_state_v1';
+  const SOCIAL_STATE_KEY = 'frontline_social_state_v1';
+  const RELAY_BASE_KEY = 'frontline_social_relay_base_v1';
+  const LIVE_FRONTERS_KEY = 'frontline_live_fronters_v1';
+  const ACCOUNT_ID_KEY = 'frontline_social_account_id_v1';
+  const DEFAULT_RELAY = 'wss://broker.emqx.io:8084/mqtt';
+  const REACTIONS = ['❤️', '👍', '🫂', '🌿', '✨'];
+
+  let relayBase = DEFAULT_RELAY;
+  try {
+    const savedRelay = (localStorage.getItem(RELAY_BASE_KEY) || '').trim().replace(/\/+$/, '');
+    if (/^wss:\/\/\S+$/.test(savedRelay)) relayBase = savedRelay;
+  } catch (_) {}
+
+  let state = {
+    clientId: 'dm-' + Math.random().toString(36).slice(2, 10),
+    status: 'available',
+    activeThreadId: null,
+    threads: [],
+    deletedThreads: {},
+    messagesByThread: {}
+  };
+  try {
+    const raw = JSON.parse(localStorage.getItem(DM_STATE_KEY) || 'null');
+    if (raw && typeof raw === 'object') {
+      state.clientId = raw.clientId || state.clientId;
+      state.status = raw.status || 'available';
+      state.activeThreadId = raw.activeThreadId || null;
+      state.threads = Array.isArray(raw.threads) ? raw.threads : [];
+      state.deletedThreads = (raw.deletedThreads && typeof raw.deletedThreads === 'object') ? raw.deletedThreads : {};
+      state.messagesByThread = (raw.messagesByThread && typeof raw.messagesByThread === 'object') ? raw.messagesByThread : {};
+    }
+  } catch (_) {}
+
+  let preDemoSavedState = null;
+  let syncingDemoEvent = false;
+  function buildDemoState() {
+    const now = Date.now();
+    return {
+      demo: true,
+      clientId: 'demo-msg-client',
+      status: 'available',
+      activeThreadId: 'demo-dm-alex',
+      threads: [
+        { id: 'demo-dm-alex', title: 'DM with Alex Rivera', isLocalOnly: false, secret: 'demo-secret-alex', peerHandle: '@alex-demo', peerName: 'Alex Rivera', peerAccountId: 'demo-acct-alex', unread: 0, createdAt: now - 7200000, updatedAt: now - 180000 },
+        { id: 'demo-dm-group', title: 'Campus Study & Check-In (Group)', isLocalOnly: false, secret: 'demo-secret-group', unread: 1, createdAt: now - 14400000, updatedAt: now - 900000 },
+        { id: 'demo-dm-local', title: 'Personal Notes (Local-Only)', isLocalOnly: true, secret: '', unread: 0, createdAt: now - 21600000, updatedAt: now - 3600000 }
+      ],
+      deletedThreads: {},
+      messagesByThread: {
+        'demo-dm-alex': [
+          { id: 'dm-a1', clientId: 'demo-acct-alex', authorName: 'Alex Rivera', authorHandle: '@alex-demo', accent: '#34d399', text: 'Welcome to Frontline Messenger! Every 1-on-1 and group DM here is end-to-end encrypted (AES-256-GCM) right in your browser.', ts: now - 3600000 },
+          { id: 'dm-a2', clientId: 'demo-msg-client', authorName: 'Jordan', authorHandle: '@jordan-demo', accent: '#5865f2', text: 'How do I invite a friend who is not in a Live Circle yet?', ts: now - 2400000 },
+          { id: 'dm-a3', clientId: 'demo-acct-alex', authorName: 'Alex Rivera', authorHandle: '@alex-demo', accent: '#34d399', text: 'Tap "Copy #dm Link" or "QR" in the chat header — they just scan or paste it to join with zero account sign-up. You can also start encrypted P2P Voice/Video calls or send up to 25 MB video clips!', ts: now - 180000 }
+        ],
+        'demo-dm-group': [
+          { id: 'dm-g1', clientId: 'demo-acct-maya', authorName: 'Maya Patel', authorHandle: '@maya-demo', accent: '#f472b6', text: 'I set my status to "Low Energy / Slow Replies" in the header so everyone knows I am studying quietly tonight.', ts: now - 5400000 },
+          { id: 'dm-g2', clientId: 'demo-acct-sam', authorName: 'Sam Chen', authorHandle: '@sam-demo', accent: '#38bdf8', text: 'And if you have friends who only know one profile, "Singlet Lock" pins a thread to a single profile automatically.', ts: now - 900000 }
+        ],
+        'demo-dm-local': [
+          { id: 'dm-l1', clientId: 'demo-msg-client', authorName: 'Jordan', authorHandle: '@jordan-demo', accent: '#5865f2', text: 'Local-Only threads never touch any relay — great for private reminders, drafts, or notes between your own profiles.', ts: now - 3600000 }
+        ]
+      }
+    };
+  }
+  function saveState() {
+    if (state && state.demo) return;
+    try { localStorage.setItem(DM_STATE_KEY, JSON.stringify(state)); } catch (_) {}
+  }
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function safeUrl(raw) {
+    const s = String(raw || '').trim();
+    if (/^https?:\/\//i.test(s)) return s;
+    return '';
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('msg-toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.add('hidden'), 3200);
+  }
+
+  function isGatekeeperLocked() {
+    try {
+      const gk = JSON.parse(localStorage.getItem('frontline_gatekeeper_state_v1') || 'null');
+      return Boolean(gk && gk.locked);
+    } catch (_) { return false; }
+  }
+  function getTokenScope() {
+    if (isGatekeeperLocked()) return '';
+    try {
+      const keys = [
+        'frontline_pk_token', 'frontline_social_pk_token_v1', 'pk_token', 'frontline_token', 'pluralkit_token',
+        'fl_token', 'pkToken', 'frontlineToken', 'pluralkitToken',
+        'frontline_handoff_pk_token_v1', 'frontline_care_pk_token_v1',
+        'bunnys_corner_pk_token_v1', 'frontline_littles_pk_token_v1', 'token'
+      ];
+      let t = '';
+      for (let i = 0; i < keys.length; i++) {
+        const v = (localStorage.getItem(keys[i]) || '').trim();
+        if (v.length >= 32 && v.length <= 128 && /^[A-Za-z0-9+/=_-]+$/.test(v)) { t = v; break; }
+      }
+      if (!t) {
+        try {
+          const vault = JSON.parse(localStorage.getItem('frontline_gk_vault_v1') || 'null');
+          const vt = vault && vault.tokens && typeof vault.tokens === 'object' ? vault.tokens : null;
+          if (vt) {
+            for (let i = 0; i < keys.length; i++) {
+              const v = String(vt[keys[i]] || '').trim();
+              if (v.length >= 32 && v.length <= 128 && /^[A-Za-z0-9+/=_-]+$/.test(v)) { t = v; break; }
+            }
+          }
+        } catch (_) {}
+      }
+      if (!t) return '';
+      let h = 0;
+      for (let i = 0; i < t.length; i++) h = ((h << 5) - h + t.charCodeAt(i)) | 0;
+      return 'pk_' + Math.abs(h).toString(36);
+    } catch (_) { return ''; }
+  }
+  function scopeId(base) {
+    const sc = getTokenScope();
+    return sc ? (base + '_' + sc) : base;
+  }
+  function readSocialState() {
+    try {
+      const s = JSON.parse(localStorage.getItem(scopeId(SOCIAL_STATE_KEY)) || localStorage.getItem(SOCIAL_STATE_KEY) || 'null');
+      if (s && typeof s === 'object') return s;
+    } catch (_) {}
+    return null;
+  }
+  function writeSocialState(soc) {
+    try { localStorage.setItem(scopeId(SOCIAL_STATE_KEY), JSON.stringify(soc)); } catch (_) {}
+  }
+
+  function getProfiles() {
+    if (state && state.demo) {
+      const demoProfs = [{ id: 'jordan', displayName: 'Jordan', handle: '@jordan-demo', pronouns: 'she/they', accent: '#5865f2' }];
+      const demoSoc = {
+        accountId: 'demo-acct-jordan',
+        profiles: demoProfs,
+        activeProfileId: 'jordan',
+        friends: [
+          { id: 'f-alex', displayName: 'Alex Rivera', handle: '@alex-demo', pluralSafe: true },
+          { id: 'f-sam', displayName: 'Sam Chen', handle: '@sam-demo', pluralSafe: false, singletProfileHandle: '@jordan-demo' },
+          { id: 'f-maya', displayName: 'Maya Patel', handle: '@maya-demo', pluralSafe: true },
+          { id: 'f-devon', displayName: 'Devon Brooks', handle: '@devon-demo', pluralSafe: true }
+        ],
+        circles: [{
+          id: 'demo-circle',
+          name: 'Campus & Friends (Demo)',
+          secret: 'demo-circle-secret',
+          directory: {
+            '@alex-demo': { accountId: 'demo-acct-alex', name: 'Alex Rivera', handle: '@alex-demo' },
+            '@sam-demo': { accountId: 'demo-acct-sam', name: 'Sam Chen', handle: '@sam-demo' },
+            '@maya-demo': { accountId: 'demo-acct-maya', name: 'Maya Patel', handle: '@maya-demo' },
+            '@devon-demo': { accountId: 'demo-acct-devon', name: 'Devon Brooks', handle: '@devon-demo' }
+          }
+        }],
+        activeCircleId: 'demo-circle'
+      };
+      return { soc: demoSoc, list: demoProfs, activeId: 'jordan' };
+    }
+    const soc = readSocialState();
+    const list = (soc && Array.isArray(soc.profiles) && soc.profiles.length)
+      ? soc.profiles
+      : [{ id: 'default', displayName: 'Me', handle: '@me', accent: '#5865f2', pronouns: '' }];
+    const activeId = (soc && soc.activeProfileId) || list[0].id;
+    return { list, activeId, soc };
+  }
+
+  function getSelectedSender() {
+    const sel = document.getElementById('msg-sender-select');
+    const { list, activeId } = getProfiles();
+    const chosenId = (sel && sel.value) || activeId;
+    return list.find((p) => p.id === chosenId) || list[0];
+  }
+
+  function isPluralMode() {
+    if (isGatekeeperLocked()) return false;
+    try {
+      const sm = localStorage.getItem('frontline_suite_mode_v1') || '';
+      if (sm === 'everyday' || sm === 'standard') return false;
+      if (sm === 'plural') return true;
+      return Boolean(getTokenScope());
+    } catch (_) { return false; }
+  }
+
+  function renderSenderSelector() {
+    const sel = document.getElementById('msg-sender-select');
+    const staticEl = document.getElementById('msg-sender-static');
+    const hint = document.getElementById('msg-fronter-hint');
+    if (!sel) return;
+    const { list, activeId } = getProfiles();
+    const plural = isPluralMode();
+    const prev = sel.value;
+    sel.innerHTML = list.map((p) => {
+      const label = (p.displayName || p.handle || 'Me') + (p.pronouns ? ' (' + p.pronouns + ')' : '');
+      return '<option value="' + esc(p.id) + '">' + esc(label) + '</option>';
+    }).join('');
+    if (prev && list.some((p) => p.id === prev)) sel.value = prev;
+    else sel.value = activeId;
+
+    const activeThr = (typeof state !== 'undefined' && Array.isArray(state.threads)) ? state.threads.find((x) => x.id === state.activeThreadId) : null;
+    const lockedHandle = (activeThr && activeThr.singletProfileHandle) ? String(activeThr.singletProfileHandle).trim().toLowerCase() : '';
+    const lockedProf = lockedHandle ? list.find((p) => String(p.handle || '').trim().toLowerCase() === lockedHandle) : null;
+    if (lockedProf) sel.value = lockedProf.id;
+    const singleEveryday = (!plural && list.length <= 1) || Boolean(lockedProf);
+    sel.classList.toggle('hidden', singleEveryday);
+    if (staticEl) {
+      const cur = lockedProf || getSelectedSender();
+      staticEl.textContent = lockedProf ? ('🔒 ' + (cur.displayName || cur.handle || 'Me') + ' (Singlet)') : (cur ? (cur.displayName || cur.handle || 'Me') : 'Me');
+      staticEl.classList.toggle('hidden', !singleEveryday);
+    }
+
+    if (hint) {
+      let isFronting = false;
+      const activeThrH = (typeof state !== 'undefined' && Array.isArray(state.threads)) ? state.threads.find((x) => x.id === state.activeThreadId) : null;
+      if (plural && !isGatekeeperLocked() && !(activeThrH && activeThrH.singletProfileHandle)) {
+        try {
+          const lf = JSON.parse(localStorage.getItem(LIVE_FRONTERS_KEY) || 'null');
+          const cur = getSelectedSender();
+          const curNameLow = cur ? String(cur.displayName || '').trim().toLowerCase() : '';
+          if (lf && curNameLow) {
+            const arr = Array.isArray(lf) ? lf : (Array.isArray(lf.members) ? lf.members : []);
+            isFronting = arr.some((m) => m && (
+              String(m.display_name || '').trim().toLowerCase() === curNameLow ||
+              String(m.name || '').trim().toLowerCase() === curNameLow
+            ));
+            if (!isFronting && Array.isArray(lf.names)) {
+              isFronting = lf.names.some((n) => String(n || '').trim().toLowerCase() === curNameLow);
+            }
+          }
+        } catch (_) {}
+      }
+      hint.classList.toggle('hidden', !isFronting);
+    }
+  }
+
+  function getCirclePeersForQuickDm() {
+    const { soc, list: myProfs, activeId: myActId } = getProfiles();
+    const myAccountId = getSocialAccountId();
+    const myHandles = new Set(myProfs.map((mp) => String((mp && mp.handle) || '').trim().toLowerCase()).filter(Boolean));
+    const defProf = myProfs.find((mp) => mp && mp.id === myActId) || myProfs[0];
+    const defHandle = String((defProf && defProf.handle) || '').trim().toLowerCase();
+    const friends = (soc && Array.isArray(soc.friends)) ? soc.friends : [];
+    const circles = (soc && Array.isArray(soc.circles)) ? soc.circles.filter((c) => c && c.secret) : [];
+    const fallbackCircle = circles.find((c) => c.id === (soc && soc.activeCircleId)) || circles[0] || null;
+    const seen = new Set();
+    const peers = [];
+
+    function findSharedCircleForPeer(handleLow, acctId) {
+      for (const c of circles) {
+        const cDir = (c.directory && typeof c.directory === 'object') ? Object.values(c.directory) : [];
+        if (cDir.some((m) => m && ((handleLow && String(m.handle || '').trim().toLowerCase() === handleLow) || (acctId && m.accountId === acctId)))) {
+          return c;
+        }
+      }
+      return fallbackCircle;
+    }
+
+    const candidates = [];
+    friends.forEach((f) => { if (f) candidates.push({ item: f, circle: null }); });
+    circles.forEach((c) => {
+      const cDir = (c.directory && typeof c.directory === 'object') ? Object.values(c.directory) : [];
+      cDir.forEach((m) => { if (m) candidates.push({ item: m, circle: c }); });
+    });
+    if (soc && soc.circleDirectory && typeof soc.circleDirectory === 'object') {
+      Object.values(soc.circleDirectory).forEach((m) => { if (m) candidates.push({ item: m, circle: fallbackCircle }); });
+    }
+
+    candidates.forEach(({ item: p, circle }) => {
+      const name = String(p.displayName || p.name || p.handle || '').trim();
+      const handle = String(p.handle || '').trim();
+      const handleLow = handle.toLowerCase();
+      const acctId = String(p.accountId || '').trim();
+      if (myAccountId && acctId && acctId === myAccountId) return;
+      if (handleLow && myHandles.has(handleLow)) return;
+      const key = handleLow || acctId || name.toLowerCase();
+      if (!key || seen.has(key)) return;
+      seen.add(key);
+      const socFriend = friends.find((fr) => fr && String(fr.handle || '').trim().toLowerCase() === handleLow);
+      const isFriend = Boolean(socFriend);
+      const isSingletFriend = Boolean(socFriend && socFriend.pluralSafe !== true);
+      const singletH = isSingletFriend ? (String(socFriend.singletProfileHandle || '').trim().toLowerCase() || defHandle) : '';
+      const sharedCircle = (circle && circle.secret) ? circle : findSharedCircleForPeer(handleLow, acctId);
+      peers.push({
+        name: name || handle,
+        handle,
+        handleLow,
+        accountId: acctId,
+        isFriend,
+        singletProfileHandle: singletH,
+        circleSecret: sharedCircle ? sharedCircle.secret : '',
+        circleName: sharedCircle ? (sharedCircle.name || 'Live Circle') : ''
+      });
+    });
+    return peers;
+  }
+
+  async function deriveCircleDmSecret(circleSecret, handleA, handleB) {
+    if (!window.crypto || !window.crypto.subtle || !circleSecret) return '';
+    const pair = [String(handleA || '').trim().toLowerCase(), String(handleB || '').trim().toLowerCase()].sort();
+    if (!pair[0] || !pair[1]) return '';
+    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('fl-circle-dm-v1:' + circleSecret + ':' + pair.join('|'))));
+    return bytesToB64u(digest.slice(0, 24));
+  }
+
+  async function deriveCircleCrypto(secret) {
+    if (!window.crypto || !window.crypto.subtle) throw new Error('HTTPS required');
+    const enc = new TextEncoder();
+    const th = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode('fl-social-topic-v1:' + secret)));
+    let hex = ''; for (let i = 0; i < 16; i++) hex += th[i].toString(16).padStart(2, '0');
+    const km = await crypto.subtle.digest('SHA-256', enc.encode('fl-social-aes-v1:' + secret));
+    const key = await crypto.subtle.importKey('raw', km, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+    return { topic: 'fls-' + hex, key };
+  }
+
+  const circleConnections = new Map(); // circleId -> { circle, topic, key }
+  const dmInviteAnnounceTimes = new Map();
+
+  async function publishCircleDmInvite(thread, forceNow) {
+    if (!thread || thread.isLocalOnly || !thread.secret || !thread.circleSecret || !thread.peerHandle) return false;
+    const now = Date.now();
+    const last = dmInviteAnnounceTimes.get(thread.id) || 0;
+    if (!forceNow && now - last < 45000) return false;
+    if (!mqttClient || !mqttClient.connected) return false;
+    try {
+      const d = await deriveCircleCrypto(thread.circleSecret);
+      const me = getSelectedSender();
+      const myAccountId = getSocialAccountId();
+      const payload = {
+        type: 'dm_invite',
+        from: state.clientId,
+        fromAccountId: myAccountId,
+        fromHandle: me.handle || '',
+        fromName: me.displayName || me.handle || 'Friend',
+        targetHandle: thread.peerHandle,
+        targetAccountId: thread.peerAccountId || '',
+        dmSecret: thread.secret,
+        title: (me.displayName || me.handle || 'Friend'),
+        ts: now
+      };
+      const cipher = await encryptEnvelope(payload, d.key);
+      mqttClient.publish(d.topic + '/ev', cipher, { qos: 0, retain: false });
+      dmInviteAnnounceTimes.set(thread.id, now);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  async function startDirectMessageWithPeer(peer) {
+    if (!peer) return null;
+    const peerHandleLow = String(peer.handleLow || peer.handle || '').trim().toLowerCase();
+    const existingByPeer = peerHandleLow
+      ? state.threads.find((t) => t && !t.isLocalOnly && String(t.peerHandle || '').toLowerCase() === peerHandleLow)
+      : null;
+    if (existingByPeer) {
+      selectThread(existingByPeer.id);
+      if (existingByPeer.circleSecret) publishCircleDmInvite(existingByPeer, false);
+      return existingByPeer;
+    }
+
+    const { list: myProfs, activeId: myActId } = getProfiles();
+    const myProf = myProfs.find((mp) => mp && mp.id === myActId) || myProfs[0];
+    const myHandle = String((myProf && myProf.handle) || '').trim().toLowerCase();
+
+    let dmSecret = '';
+    if (peer.circleSecret && myHandle && peerHandleLow) {
+      try { dmSecret = await deriveCircleDmSecret(peer.circleSecret, myHandle, peerHandleLow); } catch (_) { dmSecret = ''; }
+    }
+    const thread = createThread('DM with ' + (peer.name || peer.handle || 'Friend'), false, dmSecret, {
+      singletProfileHandle: peer.singletProfileHandle || '',
+      peerHandle: peerHandleLow,
+      peerAccountId: peer.accountId || '',
+      peerName: peer.name || peer.handle || 'Friend',
+      circleSecret: peer.circleSecret || ''
+    });
+    if (thread && thread.circleSecret) {
+      await ensureMqtt();
+      publishCircleDmInvite(thread, true);
+    }
+    return thread;
+  }
+
+  const PEOPLE_OPEN_KEY = 'frontline_msg_people_open_v1';
+  let peopleTab = 'friends'; // 'friends' | 'circles'
+  let peopleOpen = null;
+  try {
+    const savedOpen = localStorage.getItem(PEOPLE_OPEN_KEY);
+    if (savedOpen === '1') peopleOpen = true;
+    else if (savedOpen === '0') peopleOpen = false;
+  } catch (_) {}
+
+  function syncPeopleDrawerUI() {
+    const body = document.getElementById('msg-people-body');
+    const toggleBtn = document.getElementById('btn-msg-people-toggle');
+    const chev = document.getElementById('msg-people-chevron');
+    const isOpen = peopleOpen === null ? (state.threads.length === 0) : Boolean(peopleOpen);
+    if (body) body.classList.toggle('hidden', !isOpen);
+    if (toggleBtn) toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    if (chev) chev.style.transform = isOpen ? 'rotate(90deg)' : 'rotate(0deg)';
+  }
+
+  function renderQuickFriends() {
+    const wrap = document.getElementById('msg-friends-quick');
+    if (!wrap) return;
+    syncPeopleDrawerUI();
+
+    const allPeers = getCirclePeersForQuickDm();
+    const friendsList = allPeers.filter((p) => p.isFriend);
+    const circleList = allPeers.filter((p) => !p.isFriend);
+
+    const countEl = document.getElementById('msg-people-count');
+    if (countEl) countEl.textContent = String(allPeers.length);
+
+    if (peopleTab === 'friends' && !friendsList.length && circleList.length && !document.getElementById('btn-msg-people-tab-friends')?.dataset.userPicked) {
+      peopleTab = 'circles';
+    }
+
+    const tabFriends = document.getElementById('btn-msg-people-tab-friends');
+    const tabCircles = document.getElementById('btn-msg-people-tab-circles');
+    if (tabFriends) {
+      tabFriends.textContent = 'Friends (' + friendsList.length + ')';
+      tabFriends.setAttribute('aria-selected', peopleTab === 'friends' ? 'true' : 'false');
+      tabFriends.className = peopleTab === 'friends'
+        ? 'px-2 py-1 rounded-lg text-[11px] font-semibold bg-[#5865f2] text-white cursor-pointer truncate'
+        : 'px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-slate-200 cursor-pointer truncate';
+    }
+    if (tabCircles) {
+      tabCircles.textContent = 'Circle Peers (' + circleList.length + ')';
+      tabCircles.setAttribute('aria-selected', peopleTab === 'circles' ? 'true' : 'false');
+      tabCircles.className = peopleTab === 'circles'
+        ? 'px-2 py-1 rounded-lg text-[11px] font-semibold bg-[#5865f2] text-white cursor-pointer truncate'
+        : 'px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-slate-200 cursor-pointer truncate';
+    }
+
+    const searchInp = document.getElementById('msg-people-search');
+    if (searchInp) {
+      searchInp.placeholder = peopleTab === 'friends' ? 'Filter friends...' : 'Filter circle peers...';
+    }
+    const q = String((searchInp && searchInp.value) || '').trim().toLowerCase();
+
+    const activeSource = peopleTab === 'friends' ? friendsList : circleList;
+    const filtered = q
+      ? activeSource.filter((p) => {
+          const hay = (p.name + ' ' + (p.handle || '') + ' ' + (p.circleName || '')).toLowerCase();
+          return hay.includes(q);
+        })
+      : activeSource;
+
+    if (!allPeers.length) {
+      wrap.innerHTML = '<p class="text-[11px] text-slate-500 py-1">No Social friends or Circle peers yet. Join a Live Circle in Frontline Social or use <strong>+ New DM</strong>.</p>';
+      return;
+    }
+
+    if (!activeSource.length) {
+      wrap.innerHTML = peopleTab === 'friends'
+        ? '<p class="text-[11px] text-slate-500 py-1">No Social friends yet. Check <strong>Circle Peers</strong> or add friends in Frontline Social.</p>'
+        : '<p class="text-[11px] text-slate-500 py-1">No additional Circle peers found.</p>';
+      return;
+    }
+
+    if (!filtered.length) {
+      wrap.innerHTML = '<p class="text-[11px] text-slate-500 py-1">No matching people found.</p>';
+      return;
+    }
+
+    const openThreadByHandle = new Set(
+      state.threads
+        .filter((t) => t && !t.isLocalOnly && t.peerHandle)
+        .map((t) => String(t.peerHandle).toLowerCase())
+    );
+
+    wrap.innerHTML = filtered.map((p, idx) => {
+      const hasOpen = Boolean(p.handleLow && openThreadByHandle.has(p.handleLow));
+      const subParts = [];
+      if (p.handle) subParts.push('@' + p.handle.replace(/^@+/, ''));
+      if (!p.isFriend && p.circleName) subParts.push(p.circleName);
+      const subText = subParts.join(' · ');
+      const actionLabel = hasOpen ? 'Open' : 'DM';
+      const actionCls = hasOpen
+        ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300'
+        : 'bg-[#5865f2]/20 border-[#5865f2]/45 text-indigo-200';
+      return '<button type="button" data-peer-idx="' + idx + '" class="msg-peer-row w-full text-left flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-[#0d0f14] hover:bg-[#1c202e] border border-[#252a3a] transition cursor-pointer">'
+        + '<div class="min-w-0 flex-1">'
+        + '<div class="text-xs font-semibold text-slate-100 truncate">' + (p.singletProfileHandle ? '🔒 ' : '') + esc(p.name) + '</div>'
+        + (subText ? '<div class="text-[10px] text-slate-400 truncate">' + esc(subText) + '</div>' : '')
+        + '</div>'
+        + '<span class="px-2 py-0.5 rounded-lg border text-[10px] font-semibold shrink-0 ' + actionCls + '">' + actionLabel + '</span>'
+        + '</button>';
+    }).join('');
+
+    wrap.querySelectorAll('.msg-peer-row').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.getAttribute('data-peer-idx'));
+        if (!isNaN(idx) && filtered[idx]) startDirectMessageWithPeer(filtered[idx]);
+      });
+    });
+  }
+
+  // Crypto helpers (matching Frontline Social AES-256-GCM)
+  function bytesToB64u(bytes) {
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function b64uToBytes(str) {
+    const pad = str.length % 4 === 0 ? '' : '='.repeat(4 - (str.length % 4));
+    const bin = atob(str.replace(/-/g, '+').replace(/_/g, '/') + pad);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function generateSecret() {
+    const b = new Uint8Array(24);
+    crypto.getRandomValues(b);
+    return bytesToB64u(b);
+  }
+  async function deriveDmCrypto(secret) {
+    if (!window.crypto || !window.crypto.subtle) throw new Error('HTTPS required');
+    const enc = new TextEncoder();
+    const th = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode('fl-dm-topic-v1:' + secret)));
+    let hex = '';
+    for (let i = 0; i < 16; i++) hex += th[i].toString(16).padStart(2, '0');
+    const km = await crypto.subtle.digest('SHA-256', enc.encode('fl-dm-aes-v1:' + secret));
+    const key = await crypto.subtle.importKey('raw', km, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+    return { topic: 'fldm-' + hex, key };
+  }
+  async function encryptEnvelope(obj, key) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(obj))));
+    const packed = new Uint8Array(12 + ct.length);
+    packed.set(iv, 0);
+    packed.set(ct, 12);
+    return 'FLE1.' + bytesToB64u(packed);
+  }
+  async function decryptEnvelope(text, key) {
+    const s = String(text || '').trim();
+    if (!s.startsWith('FLE1.')) return null;
+    const raw = b64uToBytes(s.slice(5));
+    if (raw.length < 28) return null;
+    const buf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: raw.slice(0, 12) }, key, raw.slice(12));
+    return JSON.parse(new TextDecoder().decode(buf));
+  }
+
+  let mqttClient = null;
+  let mqttConnecting = false;
+  const threadConnections = new Map(); // threadId -> { thread, topic, key, outbox: [], peers: Map }
+  const floodWindow = new Map(); // senderKey -> { ts, count }
+  let replyTarget = null;
+  let lastTypingSent = 0;
+
+  function setConnBadge(mode, label) {
+    const dot = document.getElementById('msg-conn-dot');
+    const txt = document.getElementById('msg-conn-text');
+    if (txt) txt.textContent = label;
+    if (dot) {
+      dot.className = 'w-2 h-2 rounded-full ' + (
+        mode === 'on' ? 'bg-emerald-400' : mode === 'wait' ? 'bg-amber-400 animate-pulse' : 'bg-slate-500'
+      );
+    }
+  }
+
+  function isFlooded(senderId) {
+    const now = Date.now();
+    const rec = floodWindow.get(senderId);
+    if (!rec || (now - rec.ts) > 10000) {
+      floodWindow.set(senderId, { ts: now, count: 1 });
+      return false;
+    }
+    rec.count += 1;
+    return rec.count > 25;
+  }
+
+  let mqttLibPromise = null;
+  function ensureMqttLibrary() {
+    if (typeof mqtt !== 'undefined') return Promise.resolve(true);
+    if (mqttLibPromise) return mqttLibPromise;
+    mqttLibPromise = new Promise((resolve) => {
+      const existing = document.querySelector('script[src*="mqtt.min.js"]');
+      if (existing) {
+        let tries = 0;
+        const t = setInterval(() => {
+          tries += 1;
+          if (typeof mqtt !== 'undefined') { clearInterval(t); resolve(true); }
+          else if (tries > 25) { clearInterval(t); resolve(false); }
+        }, 200);
+        return;
+      }
+      const s = document.createElement('script');
+      s.src = 'https://unpkg.com/mqtt/dist/mqtt.min.js';
+      s.async = true;
+      s.onload = () => resolve(typeof mqtt !== 'undefined');
+      s.onerror = () => resolve(false);
+      document.head.appendChild(s);
+    });
+    return mqttLibPromise;
+  }
+
+  async function ensureMqtt(forceReset) {
+    if (state && state.demo) { setConnBadge('online', 'Demo Mode (Local)'); return; }
+    if (!window.crypto || !window.crypto.subtle) {
+      setConnBadge('off', 'HTTPS Required');
+      return;
+    }
+    if (typeof mqtt === 'undefined') {
+      setConnBadge('wait', 'Relay library loading...');
+      const loaded = await ensureMqttLibrary();
+      if (!loaded || typeof mqtt === 'undefined') {
+        setConnBadge('off', 'Sync Library Blocked');
+        return;
+      }
+    }
+    if (forceReset && mqttClient) {
+      try { mqttClient.end(true); } catch (_) {}
+      mqttClient = null;
+      mqttConnecting = false;
+    }
+    if (mqttClient) {
+      if (mqttClient.connected) {
+        setConnBadge('on', 'Encrypted Live');
+        syncSubscriptions();
+      } else if (!mqttConnecting && mqttClient.disconnected) {
+        try { mqttClient.reconnect(); } catch (_) {}
+      }
+      return;
+    }
+    if (mqttConnecting) return;
+    mqttConnecting = true;
+    setConnBadge('wait', 'Connecting...');
+    try {
+      const safeCid = ('flm-' + String(state.clientId || 'u').replace(/[^a-zA-Z0-9_-]/g, '') + '-' + Math.random().toString(36).slice(2, 6)).slice(0, 22);
+      const client = mqtt.connect(relayBase, {
+        clientId: safeCid,
+        clean: true,
+        keepalive: 30,
+        reconnectPeriod: 2500,
+        connectTimeout: 10000
+      });
+      mqttClient = client;
+      client.on('connect', () => {
+        if (mqttClient !== client) return;
+        mqttConnecting = false;
+        setConnBadge('on', 'Encrypted Live');
+        syncSubscriptions();
+      });
+      client.on('reconnect', () => {
+        if (mqttClient !== client) return;
+        setConnBadge('wait', 'Reconnecting...');
+      });
+      client.on('offline', () => {
+        if (mqttClient !== client) return;
+        setConnBadge('wait', 'Reconnecting...');
+      });
+      client.on('close', () => {
+        if (mqttClient !== client) return;
+        mqttConnecting = false;
+      });
+      client.on('error', (err) => {
+        if (mqttClient !== client) return;
+        mqttConnecting = false;
+        const badge = document.getElementById('msg-conn-badge');
+        if (badge && err && err.message) badge.title = 'Relay error: ' + err.message + ' (click to retry)';
+        setConnBadge('off', 'Connection Error');
+      });
+      client.on('message', handleIncomingMqtt);
+    } catch (_) {
+      mqttConnecting = false;
+      setConnBadge('off', 'Connection Error');
+    }
+  }
+
+  function subscribeAndSyncThread(threadId, conn) {
+    if (!mqttClient || !mqttClient.connected || !conn) return;
+    conn.lastSyncBatchAt = conn.lastSyncBatchAt || 0;
+    mqttClient.subscribe(conn.topic + '/ev', { qos: 0 }, (err) => {
+      if (err) return;
+      sendPresence(threadId);
+      sendSyncRequest(threadId);
+      flushOutbox(threadId);
+      const reqTs = Date.now();
+      setTimeout(() => {
+        if (mqttClient && mqttClient.connected && (conn.lastSyncBatchAt || 0) < reqTs) {
+          sendSyncRequest(threadId);
+        }
+      }, 1800);
+    });
+  }
+
+  let acctSyncTopic = '';
+  let acctSyncKey = null;
+  let acctSyncAccountId = '';
+
+  function getSocialAccountId() {
+    try { return (localStorage.getItem(ACCOUNT_ID_KEY) || '').trim(); } catch (_) { return ''; }
+  }
+
+
+  function mergePassportSocialData(snap) {
+    if (!snap || snap.type !== 'acct_snap') return false;
+    let soc = readSocialState();
+    if (!soc || typeof soc !== 'object') soc = {};
+    let changed = false;
+
+    if (!Array.isArray(soc.profiles)) soc.profiles = [];
+    if (!soc.deletedAccountProfiles || typeof soc.deletedAccountProfiles !== 'object') soc.deletedAccountProfiles = {};
+    if (snap.deletedAccountProfiles && typeof snap.deletedAccountProfiles === 'object') {
+      Object.keys(snap.deletedAccountProfiles).forEach((k) => {
+        const ts = Number(snap.deletedAccountProfiles[k]) || 0;
+        if (ts > (Number(soc.deletedAccountProfiles[k]) || 0)) {
+          soc.deletedAccountProfiles[k] = ts;
+          changed = true;
+        }
+      });
+    }
+    const isProfileDeleted = (p) => {
+      if (!p) return false;
+      const pTs = Number(p.updatedAt) || 0;
+      const idDel = Number(soc.deletedAccountProfiles[String(p.id || '')]) || 0;
+      const hLow = String(p.handle || '').trim().toLowerCase();
+      const hDel = hLow ? (Number(soc.deletedAccountProfiles[hLow]) || 0) : 0;
+      return Math.max(idDel, hDel) > pTs;
+    };
+    const isRandomHandle = (h) => /^@(?:nova|echo|moss|pixel|skye|river|wren|sage|sol|iris|fern|clover|lumen|vale)_[0-9]{3,5}$/i.test(String(h || '').trim());
+    const isUntouchedBootstrap = (p) => {
+      if (!p || typeof p !== 'object') return false;
+      if (p.isBootstrapDefault === true && !p.updatedAt) return true;
+      if (isRandomHandle(p.handle) && !p.pkId && !p.bio && !p.pronouns && !p.avatar && !p.updatedAt) return true;
+      return false;
+    };
+
+    if (soc.profiles.length) {
+      const kept = soc.profiles.filter((p) => !isProfileDeleted(p));
+      if (kept.length !== soc.profiles.length && kept.length > 0) {
+        soc.profiles = kept;
+        changed = true;
+      }
+    }
+    const rawIncoming = Array.isArray(snap.profiles) ? snap.profiles : [];
+    const validIncoming = rawIncoming.filter((inc) => inc && inc.id && !isProfileDeleted(inc));
+    const hasRealIncoming = validIncoming.some((inc) => !isUntouchedBootstrap(inc));
+    if (hasRealIncoming) {
+      const nonBoot = soc.profiles.filter((p) => !isUntouchedBootstrap(p));
+      if (nonBoot.length !== soc.profiles.length) {
+        soc.profiles = nonBoot;
+        changed = true;
+      }
+    }
+    const hasRealLocal = soc.profiles.some((p) => !isUntouchedBootstrap(p));
+    validIncoming.forEach((inc) => {
+      if (hasRealLocal && isUntouchedBootstrap(inc)) return;
+      const incPkId = String(inc.pkId || '').trim().toLowerCase();
+      const incHLow = String(inc.handle || '').trim().toLowerCase();
+      let loc = soc.profiles.find((p) => p && p.id === inc.id);
+      if (!loc && incPkId) loc = soc.profiles.find((p) => p && p.pkId && String(p.pkId).trim().toLowerCase() === incPkId);
+      if (!loc && incHLow) loc = soc.profiles.find((p) => p && String(p.handle || '').trim().toLowerCase() === incHLow);
+      if (!loc) {
+        soc.profiles.push({ ...inc });
+        changed = true;
+      } else if ((Number(inc.updatedAt) || 0) > (Number(loc.updatedAt) || 0)) {
+        Object.assign(loc, inc, { id: loc.id });
+        changed = true;
+      }
+    });
+    if (snap.activeProfileId && soc.profiles.some((p) => p.id === snap.activeProfileId)) {
+      const incActTs = Number(snap.activeProfileUpdatedAt) || 0;
+      const locActTs = Number(soc.activeProfileUpdatedAt) || 0;
+      if (incActTs > locActTs || !soc.profiles.some((p) => p.id === soc.activeProfileId)) {
+        soc.activeProfileId = snap.activeProfileId;
+        soc.activeProfileUpdatedAt = Math.max(incActTs, locActTs);
+        changed = true;
+      }
+    }
+
+    if (!soc.deletedFriends || typeof soc.deletedFriends !== 'object') soc.deletedFriends = {};
+    if (snap.deletedFriends && typeof snap.deletedFriends === 'object') {
+      Object.keys(snap.deletedFriends).forEach((h) => {
+        const ts = Number(snap.deletedFriends[h]) || 0;
+        if (ts > (Number(soc.deletedFriends[h]) || 0)) {
+          soc.deletedFriends[h] = ts;
+          changed = true;
+        }
+      });
+    }
+    if (Array.isArray(snap.friends)) {
+      if (!Array.isArray(soc.friends)) soc.friends = [];
+      snap.friends.forEach((f) => {
+        if (!f || !f.handle) return;
+        const hLow = String(f.handle).trim().toLowerCase();
+        const delTs = Number(soc.deletedFriends[hLow]) || 0;
+        const fTs = Number(f.updatedAt || f.addedAt) || 0;
+        if (delTs > fTs) return;
+        const ex = soc.friends.find((x) => String(x.handle || '').trim().toLowerCase() === hLow);
+        if (!ex) {
+          soc.friends.push({ ...f });
+          changed = true;
+        } else if ((Number(f.updatedAt) || 0) > (Number(ex.updatedAt) || 0)) {
+          ex.muted = Boolean(f.muted);
+          ex.displayName = f.displayName || ex.displayName;
+          ex.updatedAt = f.updatedAt;
+          changed = true;
+        }
+      });
+      const fBefore = soc.friends.length;
+      soc.friends = soc.friends.filter((f) => {
+        const hLow = String((f && f.handle) || '').trim().toLowerCase();
+        return !((Number(soc.deletedFriends[hLow]) || 0) > (Number(f.updatedAt || f.addedAt) || 0));
+      });
+      if (soc.friends.length !== fBefore) changed = true;
+    }
+
+    if (!soc.resolvedFriendRequests || typeof soc.resolvedFriendRequests !== 'object') soc.resolvedFriendRequests = {};
+    if (snap.resolvedFriendRequests && typeof snap.resolvedFriendRequests === 'object') {
+      Object.keys(snap.resolvedFriendRequests).forEach((id) => {
+        const ts = Number(snap.resolvedFriendRequests[id]) || 0;
+        if (ts > (Number(soc.resolvedFriendRequests[id]) || 0)) {
+          soc.resolvedFriendRequests[id] = ts;
+          changed = true;
+        }
+      });
+    }
+    if (Array.isArray(snap.friendRequests)) {
+      if (!Array.isArray(soc.friendRequests)) soc.friendRequests = [];
+      snap.friendRequests.forEach((r) => {
+        if (!r || !r.id || soc.resolvedFriendRequests[r.id]) return;
+        if (!soc.friendRequests.some((x) => x.id === r.id)) {
+          soc.friendRequests.push({ ...r });
+          changed = true;
+        }
+      });
+      const rBefore = soc.friendRequests.length;
+      soc.friendRequests = soc.friendRequests.filter((r) => !soc.resolvedFriendRequests[r.id]);
+      if (soc.friendRequests.length !== rBefore) changed = true;
+    }
+
+    if (Array.isArray(snap.circles)) {
+      if (!Array.isArray(soc.circles)) soc.circles = [];
+      snap.circles.forEach((cInfo) => {
+        if (!cInfo || !cInfo.secret) return;
+        const ex = soc.circles.find((c) => c && c.secret === cInfo.secret);
+        if (!ex) {
+          soc.circles.push({
+            id: 'c-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            secret: String(cInfo.secret),
+            name: String(cInfo.name || 'Live Circle'),
+            importedHandles: Array.isArray(cInfo.importedHandles) ? cInfo.importedHandles.slice() : undefined,
+            importedHandlesUpdatedAt: Number(cInfo.importedHandlesUpdatedAt) || 0
+          });
+          changed = true;
+        } else if ((Number(cInfo.importedHandlesUpdatedAt) || 0) > (Number(ex.importedHandlesUpdatedAt) || 0)) {
+          ex.importedHandles = Array.isArray(cInfo.importedHandles) ? cInfo.importedHandles.slice() : ex.importedHandles;
+          ex.importedHandlesUpdatedAt = Number(cInfo.importedHandlesUpdatedAt) || 0;
+          changed = true;
+        }
+      });
+    }
+
+    if (snap.circleDirectory && typeof snap.circleDirectory === 'object' && !Array.isArray(snap.circleDirectory)) {
+      if (!soc.circleDirectory || typeof soc.circleDirectory !== 'object' || Array.isArray(soc.circleDirectory)) soc.circleDirectory = {};
+      Object.entries(snap.circleDirectory).forEach(([k, v]) => {
+        if (!v || !v.handle) return;
+        const ex = soc.circleDirectory[k];
+        const incSeen = Number(v.lastSeen) || 0;
+        if (!ex || incSeen > (Number(ex.lastSeen) || 0)) {
+          soc.circleDirectory[k] = { ...(ex || {}), ...v };
+          changed = true;
+        }
+      });
+    }
+
+    if (changed) {
+      writeSocialState(soc);
+      renderSenderSelector();
+      renderQuickFriends();
+    }
+    return changed;
+  }
+
+  function mergePassportThreads(incThreads, incDeleted) {
+    if (!state.deletedThreads || typeof state.deletedThreads !== 'object') state.deletedThreads = {};
+    let changed = false;
+    if (incDeleted && typeof incDeleted === 'object') {
+      Object.keys(incDeleted).forEach((k) => {
+        const ts = Number(incDeleted[k]) || 0;
+        if (ts > (Number(state.deletedThreads[k]) || 0)) {
+          state.deletedThreads[k] = ts;
+          changed = true;
+        }
+      });
+    }
+    const isThreadDeleted = (t) => {
+      if (!t) return false;
+      const key = t.secret || t.id;
+      const delTs = Math.max(Number(state.deletedThreads[key]) || 0, Number(state.deletedThreads[t.id]) || 0);
+      return delTs > (Number(t.updatedAt || t.createdAt) || 0);
+    };
+    const beforeLen = state.threads.length;
+    state.threads = state.threads.filter((t) => {
+      if (isThreadDeleted(t)) {
+        delete state.messagesByThread[t.id];
+        threadConnections.delete(t.id);
+        return false;
+      }
+      return true;
+    });
+    if (state.threads.length !== beforeLen) changed = true;
+    if (Array.isArray(incThreads)) {
+      incThreads.forEach((inc) => {
+        if (!inc || !inc.id || isThreadDeleted(inc)) return;
+        const ex = state.threads.find((t) => (inc.secret && t.secret === inc.secret) || t.id === inc.id);
+        if (!ex) {
+          state.threads.push({
+            id: String(inc.id),
+            title: String(inc.title || 'Encrypted DM'),
+            isLocalOnly: Boolean(inc.isLocalOnly),
+            secret: String(inc.secret || ''),
+            unread: 0,
+            createdAt: Number(inc.createdAt) || Date.now(),
+            updatedAt: Number(inc.updatedAt || inc.createdAt) || Date.now()
+          });
+          if (!Array.isArray(state.messagesByThread[inc.id])) state.messagesByThread[inc.id] = [];
+          if (!state.activeThreadId) state.activeThreadId = String(inc.id);
+          changed = true;
+        } else if ((Number(inc.updatedAt) || 0) > (Number(ex.updatedAt || ex.createdAt) || 0)) {
+          ex.title = String(inc.title || ex.title);
+          ex.updatedAt = Number(inc.updatedAt);
+          changed = true;
+        }
+      });
+    }
+    if (changed) {
+      if (!state.threads.some((t) => t.id === state.activeThreadId)) {
+        state.activeThreadId = state.threads[0] ? state.threads[0].id : null;
+      }
+      saveState();
+      renderAll();
+      syncSubscriptions();
+    }
+    return changed;
+  }
+
+  async function publishMessengerPassportSync() {
+    if (state && state.demo) return false;
+    if (!mqttClient || !mqttClient.connected || !acctSyncTopic || !acctSyncKey || !acctSyncAccountId) return false;
+    try {
+      const payload = {
+        type: 'acct_msg_sync',
+        accountId: acctSyncAccountId,
+        clientId: state.clientId,
+        sentAt: Date.now(),
+        messengerThreads: state.threads.slice(0, 80).map((t) => ({
+          id: t.id,
+          title: t.title,
+          isLocalOnly: Boolean(t.isLocalOnly),
+          secret: t.secret || '',
+          createdAt: Number(t.createdAt) || 0,
+          updatedAt: Number(t.updatedAt || t.createdAt) || 0
+        })),
+        deletedMessengerThreads: state.deletedThreads || {},
+        turnConfig: readTurnConfig()
+      };
+      const cipher = await encryptEnvelope(payload, acctSyncKey);
+      mqttClient.publish(acctSyncTopic + '/req', cipher, { qos: 0, retain: false });
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  async function ensurePassportSubscription() {
+    const aid = getSocialAccountId();
+    if (!aid || !mqttClient || !mqttClient.connected) return;
+    if (acctSyncAccountId !== aid || !acctSyncTopic || !acctSyncKey) {
+      try {
+        const d = await deriveDmCrypto('fl-acct-sync-' + aid);
+        acctSyncAccountId = aid;
+        acctSyncTopic = d.topic;
+        acctSyncKey = d.key;
+      } catch (_) { return; }
+    }
+    mqttClient.subscribe(acctSyncTopic + '/snap', { qos: 0 });
+    mqttClient.subscribe(acctSyncTopic + '/req', { qos: 0 }, async (err) => {
+      if (err) return;
+      try {
+        const reqBody = await encryptEnvelope({ type: 'acct_req', accountId: acctSyncAccountId, clientId: state.clientId, sentAt: Date.now() }, acctSyncKey);
+        mqttClient.publish(acctSyncTopic + '/req', reqBody, { qos: 0, retain: false });
+      } catch (_) {}
+    });
+  }
+
+  async function syncCircleDmSubscriptions() {
+    if (!mqttClient || !mqttClient.connected) return;
+    const { soc } = getProfiles();
+    const circles = (soc && Array.isArray(soc.circles)) ? soc.circles.filter((c) => c && c.secret) : [];
+    for (const c of circles) {
+      if (!circleConnections.has(c.id)) {
+        try {
+          const d = await deriveCircleCrypto(c.secret);
+          const conn = { circle: c, topic: d.topic, key: d.key };
+          circleConnections.set(c.id, conn);
+          mqttClient.subscribe(d.topic + '/ev', { qos: 0 });
+        } catch (_) {}
+      }
+    }
+  }
+
+  async function syncSubscriptions() {
+    ensurePassportSubscription();
+    syncCircleDmSubscriptions();
+    for (const t of state.threads) {
+      if (t.isLocalOnly || !t.secret) continue;
+      if (!threadConnections.has(t.id)) {
+        try {
+          const d = await deriveDmCrypto(t.secret);
+          const conn = { thread: t, topic: d.topic, key: d.key, outbox: [], peers: new Map(), lastSyncBatchAt: 0 };
+          threadConnections.set(t.id, conn);
+          subscribeAndSyncThread(t.id, conn);
+        } catch (_) {
+          setConnBadge('off', 'HTTPS Required');
+        }
+      } else if (mqttClient && mqttClient.connected) {
+        subscribeAndSyncThread(t.id, threadConnections.get(t.id));
+      }
+    }
+  }
+
+  async function publishToThread(threadId, payload, queueOnFail) {
+    const conn = threadConnections.get(threadId);
+    if (!conn) return false;
+    if (!mqttClient || !mqttClient.connected) {
+      if (queueOnFail) conn.outbox.push(payload);
+      return false;
+    }
+    try {
+      const cipher = await encryptEnvelope(payload, conn.key);
+      mqttClient.publish(conn.topic + '/ev', cipher, { qos: 0, retain: false });
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  async function flushOutbox(threadId) {
+    const conn = threadConnections.get(threadId);
+    if (!conn || !conn.outbox.length) return;
+    const pending = conn.outbox.splice(0, conn.outbox.length);
+    for (const item of pending) {
+      await publishToThread(threadId, item, false);
+    }
+  }
+
+  function sendPresence(threadId) {
+    const me = getSelectedSender();
+    publishToThread(threadId, {
+      type: 'dm_presence',
+      from: state.clientId,
+      name: me.displayName || me.handle || 'User',
+      handle: me.handle || '@me',
+      status: state.status,
+      ts: Date.now()
+    }, false);
+  }
+
+  function sendSyncRequest(threadId) {
+    const msgs = state.messagesByThread[threadId] || [];
+    const have = msgs.slice(-150).map((m) => m.id);
+    publishToThread(threadId, {
+      type: 'dm_sync_req',
+      from: state.clientId,
+      have,
+      ts: Date.now()
+    }, false);
+  }
+
+  async function handleIncomingMqtt(topic, payloadBuf) {
+    const raw = payloadBuf ? payloadBuf.toString() : '';
+    if (acctSyncTopic && acctSyncKey && (topic === acctSyncTopic + '/snap' || topic === acctSyncTopic + '/req')) {
+      let msg = null;
+      try { msg = await decryptEnvelope(raw, acctSyncKey); } catch (_) { return; }
+      if (!msg || msg.accountId !== acctSyncAccountId || msg.clientId === state.clientId) return;
+      if (msg.type === 'acct_req') {
+        if (state.threads.length || Object.keys(state.deletedThreads || {}).length) {
+          publishMessengerPassportSync();
+        }
+        return;
+      }
+      let syncedAnything = false;
+      if (msg.type === 'acct_snap' && mergePassportSocialData(msg)) {
+        syncedAnything = true;
+      }
+      if ((msg.type === 'acct_snap' || msg.type === 'acct_msg_sync') && (Array.isArray(msg.messengerThreads) || msg.deletedMessengerThreads)) {
+        if (mergePassportThreads(msg.messengerThreads, msg.deletedMessengerThreads)) {
+          syncedAnything = true;
+        }
+      }
+      if ((msg.type === 'acct_snap' || msg.type === 'acct_msg_sync') && msg.turnConfig && typeof msg.turnConfig === 'object') {
+        if (mergeTurnConfig(msg.turnConfig)) {
+          syncedAnything = true;
+        }
+      }
+      if (syncedAnything) showToast('Passport synced profiles, friends, DMs & ICE config');
+      return;
+    }
+    let matchedCircleConn = null;
+    for (const cConn of circleConnections.values()) {
+      if (topic === cConn.topic + '/ev') { matchedCircleConn = cConn; break; }
+    }
+    if (matchedCircleConn) {
+      let cEnv = null;
+      try { cEnv = await decryptEnvelope(raw, matchedCircleConn.key); } catch (_) { return; }
+      if (!cEnv || cEnv.from === state.clientId || cEnv.type !== 'dm_invite' || !cEnv.dmSecret) return;
+      const myAcctId = getSocialAccountId();
+      if (myAcctId && cEnv.fromAccountId && cEnv.fromAccountId === myAcctId) return;
+      const { list: myProfs } = getProfiles();
+      const myHandles = new Set(myProfs.map((p) => String((p && p.handle) || '').trim().toLowerCase()).filter(Boolean));
+      const targetH = String(cEnv.targetHandle || '').trim().toLowerCase();
+      const targetId = String(cEnv.targetAccountId || '').trim();
+      const forMe = (targetId && myAcctId && targetId === myAcctId) || (targetH && myHandles.has(targetH));
+      if (!forMe) return;
+      const existing = state.threads.find((t) => t && t.secret === cEnv.dmSecret);
+      if (!existing) {
+        const nowTs = Date.now();
+        const newThread = {
+          id: 'thr-' + nowTs + '-' + Math.random().toString(36).slice(2, 6),
+          title: 'DM with ' + String(cEnv.fromName || cEnv.fromHandle || 'Friend').slice(0, 60),
+          isLocalOnly: false,
+          secret: String(cEnv.dmSecret),
+          peerHandle: String(cEnv.fromHandle || '').trim().toLowerCase(),
+          peerAccountId: String(cEnv.fromAccountId || ''),
+          peerName: String(cEnv.fromName || cEnv.fromHandle || 'Friend'),
+          circleSecret: matchedCircleConn.circle.secret,
+          unread: 0,
+          createdAt: nowTs,
+          updatedAt: nowTs
+        };
+        state.threads.unshift(newThread);
+        state.messagesByThread[newThread.id] = state.messagesByThread[newThread.id] || [];
+        if (!state.activeThreadId) state.activeThreadId = newThread.id;
+        saveState();
+        renderAll();
+        syncSubscriptions();
+        showToast('New encrypted DM from ' + (cEnv.fromName || cEnv.fromHandle || 'Friend'));
+      } else {
+        if (!existing.peerHandle && cEnv.fromHandle) existing.peerHandle = String(cEnv.fromHandle).trim().toLowerCase();
+        if (!existing.circleSecret) existing.circleSecret = matchedCircleConn.circle.secret;
+      }
+      return;
+    }
+
+    let matchedThreadId = null;
+    let conn = null;
+    for (const [tid, c] of threadConnections.entries()) {
+      if (topic === c.topic + '/ev') {
+        matchedThreadId = tid;
+        conn = c;
+        break;
+      }
+    }
+    if (!conn) return;
+    let env = null;
+    try { env = await decryptEnvelope(raw, conn.key); } catch (_) { return; }
+    if (!env || env.from === state.clientId) return;
+    if (!String(env.type || '').startsWith('dm_call_') && isFlooded(env.from || topic)) return;
+
+    if (env.type === 'dm_msg' && env.msg && env.msg.id) {
+      const list = state.messagesByThread[matchedThreadId] || (state.messagesByThread[matchedThreadId] = []);
+      if (!list.some((m) => m.id === env.msg.id)) {
+        list.push(env.msg);
+        list.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+        if (matchedThreadId !== state.activeThreadId) {
+          conn.thread.unread = (conn.thread.unread || 0) + 1;
+        }
+        saveState();
+        renderThreadList();
+        if (matchedThreadId === state.activeThreadId) renderMessages();
+      }
+    } else if (env.type === 'dm_edit' && env.msgId && typeof env.text === 'string') {
+      const list = state.messagesByThread[matchedThreadId] || [];
+      const target = list.find((m) => m.id === env.msgId);
+      if (target) {
+        target.text = String(env.text).slice(0, 2000);
+        target.editedAt = env.editedAt || Date.now();
+        saveState();
+        if (matchedThreadId === state.activeThreadId) renderMessages();
+      }
+    } else if (env.type === 'dm_react' && env.msgId && env.emoji) {
+      const list = state.messagesByThread[matchedThreadId] || [];
+      const target = list.find((m) => m.id === env.msgId);
+      if (target) {
+        target.reactions = target.reactions || {};
+        target.reactions[env.emoji] = target.reactions[env.emoji] || [];
+        const actor = env.actor || env.from;
+        const idx = target.reactions[env.emoji].indexOf(actor);
+        if (idx >= 0) target.reactions[env.emoji].splice(idx, 1);
+        else target.reactions[env.emoji].push(actor);
+        saveState();
+        if (matchedThreadId === state.activeThreadId) renderMessages();
+      }
+    } else if (env.type === 'dm_presence') {
+      conn.peers.set(env.from, { name: env.name || 'Peer', status: env.status || 'available', ts: Date.now() });
+      if (matchedThreadId === state.activeThreadId) renderPeersBar();
+    } else if (env.type === 'dm_typing') {
+      const ind = document.getElementById('msg-typing-indicator');
+      if (ind && matchedThreadId === state.activeThreadId) {
+        ind.textContent = (env.name || 'Someone') + ' is typing...';
+        clearTimeout(handleIncomingMqtt._tt);
+        handleIncomingMqtt._tt = setTimeout(() => { ind.textContent = ''; }, 2800);
+      }
+    } else if (String(env.type || '').startsWith('dm_media_')) {
+      await handleDmMediaSignal(matchedThreadId, env);
+    } else if (String(env.type || '').startsWith('dm_call_')) {
+      await handleDmCallSignal(matchedThreadId, env);
+    } else if (env.type === 'dm_sync_req') {
+      const haveSet = new Set(Array.isArray(env.have) ? env.have : []);
+      const missing = (state.messagesByThread[matchedThreadId] || []).filter((m) => !haveSet.has(m.id)).slice(-150);
+      if (missing.length) {
+        for (let i = 0; i < missing.length; i += 50) {
+          publishToThread(matchedThreadId, { type: 'dm_history_batch', from: state.clientId, msgs: missing.slice(i, i + 50) }, false);
+        }
+      }
+      sendPresence(matchedThreadId);
+    } else if (env.type === 'dm_history_batch' && Array.isArray(env.msgs)) {
+      conn.lastSyncBatchAt = Date.now();
+      const list = state.messagesByThread[matchedThreadId] || (state.messagesByThread[matchedThreadId] = []);
+      let added = 0;
+      env.msgs.forEach((m) => {
+        if (m && m.id && !list.some((x) => x.id === m.id)) {
+          list.push(m);
+          added++;
+        }
+      });
+      if (added) {
+        list.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+        saveState();
+        renderThreadList();
+        if (matchedThreadId === state.activeThreadId) renderMessages();
+      }
+    }
+  }
+
+
+  // ==================== P2P VIDEO CLIPS & VOICE/VIDEO CALLS (WebRTC + IndexedDB) ====================
+  const TURN_CFG_KEY = 'frontline_messenger_turn_v1';
+  function readTurnConfig() {
+    try {
+      const cfg = JSON.parse(localStorage.getItem(TURN_CFG_KEY) || 'null');
+      if (!cfg || typeof cfg !== 'object') return { url: '', user: '', pass: '', updatedAt: 0 };
+      const url = String(cfg.url || '').trim();
+      const updatedAt = Number(cfg.updatedAt) || (url ? 1 : 0);
+      return { url, user: String(cfg.user || ''), pass: String(cfg.pass || ''), updatedAt };
+    } catch (_) {
+      return { url: '', user: '', pass: '', updatedAt: 0 };
+    }
+  }
+  function mergeTurnConfig(inc) {
+    if (!inc || typeof inc !== 'object') return false;
+    const incTs = Number(inc.updatedAt) || (inc.url ? 1 : 0);
+    if (!incTs) return false;
+    const cur = readTurnConfig();
+    if (incTs <= (Number(cur.updatedAt) || 0)) return false;
+    const next = {
+      url: String(inc.url || '').trim(),
+      user: String(inc.user || ''),
+      pass: String(inc.pass || ''),
+      updatedAt: incTs
+    };
+    try { localStorage.setItem(TURN_CFG_KEY, JSON.stringify(next)); } catch (_) {}
+    return true;
+  }
+  const P2P_DB_NAME = 'fl_social_media_v1';
+  const P2P_STORE = 'blobs';
+  const P2P_MAX_VIDEO_BYTES = 25 * 1024 * 1024;
+  const P2P_CHUNK_BYTES = 16384;
+  const dmObjectUrls = new Map();
+  const dmPendingMedia = new Map();
+  const dmIncomingMediaPc = new Map();
+  let dmDbPromise = null;
+
+  function openMediaDb() {
+    if (dmDbPromise) return dmDbPromise;
+    if (typeof indexedDB === 'undefined') return Promise.resolve(null);
+    dmDbPromise = new Promise((resolve) => {
+      try {
+        const req = indexedDB.open(P2P_DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(P2P_STORE)) db.createObjectStore(P2P_STORE, { keyPath: 'hash' });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      } catch (_) { resolve(null); }
+    });
+    return dmDbPromise;
+  }
+
+  function isP2pHash(h) { return /^p2p:sha256-[a-f0-9]{64}$/i.test(String(h || '').trim()); }
+
+  async function sha256Hex(buf) {
+    const dig = await crypto.subtle.digest('SHA-256', buf);
+    return Array.from(new Uint8Array(dig)).map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function idbGetMedia(hash) {
+    const key = String(hash || '').trim().toLowerCase();
+    if (!isP2pHash(key)) return null;
+    const db = await openMediaDb();
+    if (!db) return null;
+    return new Promise((resolve) => {
+      try {
+        const tx = db.transaction(P2P_STORE, 'readonly');
+        const req = tx.objectStore(P2P_STORE).get(key);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      } catch (_) { resolve(null); }
+    });
+  }
+
+  async function idbPutMedia(hash, blob, pinned) {
+    const key = String(hash || '').trim().toLowerCase();
+    if (!isP2pHash(key) || !(blob instanceof Blob)) return null;
+    if (!dmObjectUrls.has(key)) {
+      try { dmObjectUrls.set(key, URL.createObjectURL(blob)); } catch (_) {}
+    }
+    const db = await openMediaDb();
+    if (!db) return dmObjectUrls.get(key) || null;
+    const existing = await idbGetMedia(key);
+    const rec = {
+      hash: key,
+      blob,
+      mime: blob.type || (existing && existing.mime) || 'video/webm',
+      size: blob.size || 0,
+      pinned: Boolean(pinned || (existing && existing.pinned)),
+      createdAt: (existing && existing.createdAt) || Date.now(),
+      lastUsedAt: Date.now()
+    };
+    await new Promise((resolve) => {
+      try {
+        const tx = db.transaction(P2P_STORE, 'readwrite');
+        tx.objectStore(P2P_STORE).put(rec);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      } catch (_) { resolve(false); }
+    });
+    return dmObjectUrls.get(key) || null;
+  }
+
+  function getIceConfig() {
+    const iceServers = [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' },
+      { urls: 'stun:stun2.l.google.com:19302' },
+      { urls: 'stun:stun.cloudflare.com:3478' }
+    ];
+    let hasTurn = false;
+    try {
+      const cfg = JSON.parse(localStorage.getItem(TURN_CFG_KEY) || 'null');
+      if (cfg && cfg.url) {
+        const entry = { urls: String(cfg.url).trim() };
+        if (cfg.user) entry.username = String(cfg.user);
+        if (cfg.pass) entry.credential = String(cfg.pass);
+        iceServers.push(entry);
+        hasTurn = true;
+      }
+    } catch (_) {}
+    return { iceServers, iceCandidatePoolSize: 4, _hasTurn: hasTurn };
+  }
+
+  function createVideoPosterAndDuration(file) {
+    return new Promise((resolve) => {
+      const url = URL.createObjectURL(file);
+      const vid = document.createElement('video');
+      vid.muted = true;
+      vid.playsInline = true;
+      vid.preload = 'metadata';
+      const done = (poster, duration) => {
+        try { URL.revokeObjectURL(url); } catch (_) {}
+        resolve({ poster: poster || '', duration: Math.round(duration || 0) });
+      };
+      vid.onloadedmetadata = () => {
+        const dur = isFinite(vid.duration) ? vid.duration : 0;
+        vid.currentTime = Math.min(0.25, dur > 0 ? dur / 3 : 0);
+      };
+      vid.onseeked = () => {
+        try {
+          const maxW = 320;
+          const scale = Math.min(1, maxW / (vid.videoWidth || maxW));
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round((vid.videoWidth || 320) * scale));
+          c.height = Math.max(1, Math.round((vid.videoHeight || 180) * scale));
+          c.getContext('2d').drawImage(vid, 0, 0, c.width, c.height);
+          done(c.toDataURL('image/webp', 0.68), vid.duration);
+        } catch (_) { done('', vid.duration); }
+      };
+      vid.onerror = () => done('', 0);
+      setTimeout(() => done('', 0), 4500);
+      vid.src = url;
+    });
+  }
+
+  function updateDmVideoSlotStatus(hash, text, showRetry) {
+    document.querySelectorAll('[data-dm-video-status="' + hash + '"]').forEach((el) => {
+      el.textContent = text;
+    });
+    document.querySelectorAll('[data-dm-video-retry="' + hash + '"]').forEach((btn) => {
+      btn.classList.toggle('hidden', !showRetry);
+    });
+  }
+
+  function mountDmVideoIntoSlots(hash, objUrl) {
+    document.querySelectorAll('[data-dm-video-slot="' + hash + '"]').forEach((slot) => {
+      slot.innerHTML = '<video controls playsinline preload="metadata" src="' + esc(objUrl) + '" class="w-full max-h-64 rounded-xl bg-black border border-[#252a3a]"></video>';
+    });
+  }
+
+  async function requestDmVideoP2p(threadId, hash, force) {
+    const key = String(hash || '').trim().toLowerCase();
+    if (!isP2pHash(key)) return;
+    if (dmObjectUrls.has(key)) {
+      mountDmVideoIntoSlots(key, dmObjectUrls.get(key));
+      return;
+    }
+    const localRec = await idbGetMedia(key);
+    if (localRec && localRec.blob) {
+      const u = dmObjectUrls.get(key) || URL.createObjectURL(localRec.blob);
+      dmObjectUrls.set(key, u);
+      mountDmVideoIntoSlots(key, u);
+      return;
+    }
+    if (dmPendingMedia.has(key) && !force) return;
+    if (!mqttClient || !mqttClient.connected) {
+      updateDmVideoSlotStatus(key, 'Offline, connect to fetch video P2P.', true);
+      return;
+    }
+    updateDmVideoSlotStatus(key, 'Asking online peers for video...', false);
+    const entry = { hash: key, threadId, startedRtc: false, pc: null, timer: null };
+    entry.timer = setTimeout(() => {
+      const cur = dmPendingMedia.get(key);
+      if (!cur) return;
+      if (cur.pc) { try { cur.pc.close(); } catch (_) {} }
+      dmPendingMedia.delete(key);
+      updateDmVideoSlotStatus(key, 'No peer with this video online right now.', true);
+    }, 18000);
+    dmPendingMedia.set(key, entry);
+    publishToThread(threadId, { type: 'dm_media_want', from: state.clientId, hash: key }, false);
+  }
+
+  async function handleDmMediaSignal(threadId, env) {
+    const key = String(env.hash || '').trim().toLowerCase();
+    if (env.type === 'dm_media_want' && isP2pHash(key)) {
+      const rec = await idbGetMedia(key);
+      if (rec && rec.blob) {
+        publishToThread(threadId, { type: 'dm_media_have', from: state.clientId, toPeer: env.from, hash: key, size: rec.size || rec.blob.size, mime: rec.mime }, false);
+      }
+      return;
+    }
+    if (env.toPeer && env.toPeer !== state.clientId) return;
+    if (env.type === 'dm_media_have' && isP2pHash(key)) {
+      const entry = dmPendingMedia.get(key);
+      if (!entry || entry.startedRtc || typeof RTCPeerConnection === 'undefined') return;
+      entry.startedRtc = true;
+      try {
+        const pc = new RTCPeerConnection(getIceConfig());
+        entry.pc = pc;
+        const dc = pc.createDataChannel('fl-dm-vid', { ordered: true });
+        dc.binaryType = 'arraybuffer';
+        let meta = null;
+        const chunks = [];
+        let gotBytes = 0;
+        dc.onmessage = async (ev) => {
+          if (typeof ev.data === 'string') {
+            try { const p = JSON.parse(ev.data); if (p && p.kind === 'meta') meta = p; } catch (_) {}
+            return;
+          }
+          if (ev.data instanceof ArrayBuffer) {
+            chunks.push(ev.data);
+            gotBytes += ev.data.byteLength;
+            if (meta && meta.totalBytes) {
+              const pct = Math.min(99, Math.round((gotBytes / meta.totalBytes) * 100));
+              updateDmVideoSlotStatus(key, 'Downloading P2P video (' + pct + '%)...', false);
+            }
+            if (meta && gotBytes >= meta.totalBytes) {
+              const blob = new Blob(chunks, { type: meta.mime || 'video/webm' });
+              const hex = await sha256Hex(await blob.arrayBuffer());
+              clearTimeout(entry.timer);
+              try { pc.close(); } catch (_) {}
+              dmPendingMedia.delete(key);
+              if ('p2p:sha256-' + hex === key) {
+                const u = await idbPutMedia(key, blob, false);
+                if (u) mountDmVideoIntoSlots(key, u);
+              } else {
+                updateDmVideoSlotStatus(key, 'Checksum mismatch, click Retry.', true);
+              }
+            }
+          }
+        };
+        pc.onicecandidate = (e) => {
+          if (e.candidate) publishToThread(threadId, { type: 'dm_media_ice', from: state.clientId, toPeer: env.from, hash: key, candidate: e.candidate }, false);
+        };
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        publishToThread(threadId, { type: 'dm_media_offer', from: state.clientId, toPeer: env.from, hash: key, sdp: offer }, false);
+      } catch (_) {
+        updateDmVideoSlotStatus(key, 'WebRTC failed, click Retry.', true);
+      }
+    } else if (env.type === 'dm_media_offer' && isP2pHash(key) && env.sdp) {
+      const rec = await idbGetMedia(key);
+      if (!rec || !rec.blob || typeof RTCPeerConnection === 'undefined') return;
+      const pc = new RTCPeerConnection(getIceConfig());
+      const pcKey = env.from + ':' + key;
+      dmIncomingMediaPc.set(pcKey, pc);
+      pc.onicecandidate = (e) => {
+        if (e.candidate) publishToThread(threadId, { type: 'dm_media_ice', from: state.clientId, toPeer: env.from, hash: key, candidate: e.candidate }, false);
+      };
+      pc.ondatachannel = (ev) => {
+        const dc = ev.channel;
+        dc.onopen = async () => {
+          try {
+            const buf = await rec.blob.arrayBuffer();
+            dc.send(JSON.stringify({ kind: 'meta', mime: rec.mime || rec.blob.type || 'video/webm', totalBytes: buf.byteLength }));
+            for (let off = 0; off < buf.byteLength; off += P2P_CHUNK_BYTES) {
+              while (dc.bufferedAmount > 512 * 1024) {
+                await new Promise((r) => setTimeout(r, 30));
+              }
+              dc.send(buf.slice(off, off + P2P_CHUNK_BYTES));
+            }
+          } catch (_) {}
+        };
+      };
+      await pc.setRemoteDescription(new RTCSessionDescription(env.sdp));
+      const ans = await pc.createAnswer();
+      await pc.setLocalDescription(ans);
+      publishToThread(threadId, { type: 'dm_media_answer', from: state.clientId, toPeer: env.from, hash: key, sdp: ans }, false);
+      setTimeout(() => { try { pc.close(); } catch (_) {} dmIncomingMediaPc.delete(pcKey); }, 60000);
+    } else if (env.type === 'dm_media_answer' && isP2pHash(key) && env.sdp) {
+      const entry = dmPendingMedia.get(key);
+      if (entry && entry.pc) {
+        try { await entry.pc.setRemoteDescription(new RTCSessionDescription(env.sdp)); } catch (_) {}
+      }
+    } else if (env.type === 'dm_media_ice' && isP2pHash(key) && env.candidate) {
+      const entry = dmPendingMedia.get(key);
+      if (entry && entry.pc) {
+        try { await entry.pc.addIceCandidate(new RTCIceCandidate(env.candidate)); } catch (_) {}
+      }
+      const incPc = dmIncomingMediaPc.get(env.from + ':' + key);
+      if (incPc) {
+        try { await incPc.addIceCandidate(new RTCIceCandidate(env.candidate)); } catch (_) {}
+      }
+    }
+  }
+
+  // ---- 1-ON-1 ENCRYPTED P2P VOICE & VIDEO CALLS ----
+  let activeCall = null; // { callId, threadId, peerId, withVideo, pc, localStream, remoteStream, muted, camOff }
+  let pendingIncomingCall = null;
+
+  function setCallStatus(dotCls, text) {
+    const dot = document.getElementById('msg-call-status-dot');
+    const txt = document.getElementById('msg-call-status-text');
+    if (dot) dot.className = 'w-2 h-2 rounded-full shrink-0 ' + dotCls;
+    if (txt) txt.textContent = text;
+  }
+
+  function endActiveCall(notifyPeer, reason) {
+    if (activeCall) {
+      if (notifyPeer && activeCall.threadId) {
+        publishToThread(activeCall.threadId, {
+          type: 'dm_call_hangup',
+          from: state.clientId,
+          toPeer: activeCall.peerId || '',
+          callId: activeCall.callId,
+          reason: reason || 'ended'
+        }, false);
+      }
+      try { activeCall.localStream?.getTracks().forEach((tr) => tr.stop()); } catch (_) {}
+      try { activeCall.pc?.close(); } catch (_) {}
+      activeCall = null;
+    }
+    const lv = document.getElementById('msg-local-video');
+    const rv = document.getElementById('msg-remote-video');
+    const ra = document.getElementById('msg-remote-audio');
+    if (lv) lv.srcObject = null;
+    if (rv) rv.srcObject = null;
+    if (ra) ra.srcObject = null;
+    document.getElementById('msg-call-dock')?.classList.add('hidden');
+    document.getElementById('msg-call-videos')?.classList.add('hidden');
+  }
+
+  const callIceBuffer = new Map(); // callId -> candidate[]
+  async function flushCallIceQueue(callObj) {
+    if (!callObj || !callObj.pc || !callObj.pc.remoteDescription) return;
+    const queued = callIceBuffer.get(callObj.callId);
+    if (!queued || !queued.length) return;
+    callIceBuffer.delete(callObj.callId);
+    for (const c of queued) {
+      try { await callObj.pc.addIceCandidate(new RTCIceCandidate(c)); } catch (_) {}
+    }
+  }
+
+  function createCallPeerConnection(threadId, callId, peerId, withVideo) {
+    const cfg = getIceConfig();
+    const hasTurn = cfg._hasTurn;
+    const pc = new RTCPeerConnection({ iceServers: cfg.iceServers, iceCandidatePoolSize: cfg.iceCandidatePoolSize, bundlePolicy: 'max-bundle' });
+    const remoteStream = new MediaStream();
+    let disconnectTimer = null;
+    pc.ontrack = (ev) => {
+      ev.streams[0]?.getTracks().forEach((tr) => remoteStream.addTrack(tr));
+      if (!ev.streams.length && ev.track) remoteStream.addTrack(ev.track);
+      const rv = document.getElementById('msg-remote-video');
+      const ra = document.getElementById('msg-remote-audio');
+      if (rv) rv.srcObject = remoteStream;
+      if (ra) ra.srcObject = remoteStream;
+      if (remoteStream.getVideoTracks().length) {
+        document.getElementById('msg-call-videos')?.classList.remove('hidden');
+      }
+    };
+    pc.onicecandidate = (ev) => {
+      if (ev.candidate) {
+        publishToThread(threadId, {
+          type: 'dm_call_ice',
+          from: state.clientId,
+          toPeer: peerId || '',
+          callId,
+          candidate: ev.candidate
+        }, false);
+      }
+    };
+    const updateIceUi = () => {
+      if (!activeCall || activeCall.callId !== callId) return;
+      const st = pc.connectionState || pc.iceConnectionState;
+      const ist = pc.iceConnectionState;
+      if (st === 'connected' || ist === 'connected' || ist === 'completed') {
+        clearTimeout(disconnectTimer);
+        setCallStatus('bg-emerald-400', (withVideo ? '' : '') + 'Encrypted P2P Call Connected');
+      } else if (st === 'connecting' || ist === 'checking') {
+        clearTimeout(disconnectTimer);
+        setCallStatus('bg-amber-400 animate-pulse', 'Connecting ICE...');
+      } else if (st === 'failed' || ist === 'failed') {
+        clearTimeout(disconnectTimer);
+        setCallStatus('bg-rose-500', hasTurn
+          ? 'ICE Failed, check your TURN credentials in TURN'
+          : 'ICE Failed, direct P2P blocked by firewall/NAT. Add a TURN server in TURN');
+      } else if (st === 'closed') {
+        clearTimeout(disconnectTimer);
+        showToast('Call ended');
+        endActiveCall(false);
+      } else if (st === 'disconnected' || ist === 'disconnected') {
+        setCallStatus('bg-amber-400 animate-pulse', 'Connection interrupted, reconnecting...');
+        clearTimeout(disconnectTimer);
+        disconnectTimer = setTimeout(() => {
+          if (activeCall && activeCall.callId === callId && (pc.connectionState === 'disconnected' || pc.iceConnectionState === 'disconnected')) {
+            showToast('Call disconnected');
+            endActiveCall(false);
+          }
+        }, 4500);
+      }
+    };
+    pc.onconnectionstatechange = updateIceUi;
+    pc.oniceconnectionstatechange = updateIceUi;
+    return { pc, remoteStream };
+  }
+
+  async function startOutgoingCall(withVideo) {
+    const t = state.threads.find((x) => x.id === state.activeThreadId);
+    if (!t || t.isLocalOnly) return showToast('Calls require an encrypted #dm thread');
+    if (!mqttClient || !mqttClient.connected) return showToast('Connect to Encrypted Live first');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return showToast('Camera/Mic API requires HTTPS');
+    if (activeCall) return showToast('A call is already active');
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: Boolean(withVideo) });
+    } catch (err) {
+      return showToast('Mic/Camera permission denied or unavailable');
+    }
+    const callId = 'call-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+    const { pc, remoteStream } = createCallPeerConnection(t.id, callId, '', withVideo);
+    stream.getTracks().forEach((tr) => pc.addTrack(tr, stream));
+    activeCall = { callId, threadId: t.id, peerId: '', withVideo: Boolean(withVideo), pc, localStream: stream, remoteStream, muted: false, camOff: !withVideo };
+    const lv = document.getElementById('msg-local-video');
+    if (lv) lv.srcObject = stream;
+    document.getElementById('msg-call-dock')?.classList.remove('hidden');
+    document.getElementById('msg-call-videos')?.classList.toggle('hidden', !withVideo);
+    document.getElementById('btn-msg-call-cam').classList.toggle('hidden', !withVideo);
+    setCallStatus('bg-amber-400 animate-pulse', 'Calling peer...');
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    const me = getSelectedSender();
+    publishToThread(t.id, {
+      type: 'dm_call_offer',
+      from: state.clientId,
+      callId,
+      callerName: me.displayName || me.handle || 'Peer',
+      withVideo: Boolean(withVideo),
+      sdp: offer
+    }, false);
+  }
+
+  async function acceptIncomingCall(withVideo) {
+    if (!pendingIncomingCall) return;
+    const inc = pendingIncomingCall;
+    pendingIncomingCall = null;
+    document.getElementById('msg-call-incoming')?.classList.add('hidden');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return showToast('Mic API requires HTTPS');
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: Boolean(withVideo) });
+    } catch (_) {
+      callIceBuffer.delete(inc.callId);
+      return showToast('Mic/Camera permission denied');
+    }
+    if (state.activeThreadId !== inc.threadId) selectThread(inc.threadId);
+    const { pc, remoteStream } = createCallPeerConnection(inc.threadId, inc.callId, inc.from, withVideo);
+    stream.getTracks().forEach((tr) => pc.addTrack(tr, stream));
+    activeCall = { callId: inc.callId, threadId: inc.threadId, peerId: inc.from, withVideo: Boolean(withVideo || inc.withVideo), pc, localStream: stream, remoteStream, muted: false, camOff: !withVideo };
+    const lv = document.getElementById('msg-local-video');
+    if (lv) lv.srcObject = stream;
+    document.getElementById('msg-call-dock')?.classList.remove('hidden');
+    document.getElementById('msg-call-videos')?.classList.toggle('hidden', !(withVideo || inc.withVideo));
+    document.getElementById('btn-msg-call-cam').classList.toggle('hidden', !withVideo);
+    setCallStatus('bg-amber-400 animate-pulse', 'Connecting call...');
+    await pc.setRemoteDescription(new RTCSessionDescription(inc.sdp));
+    await flushCallIceQueue(activeCall);
+    const ans = await pc.createAnswer();
+    await pc.setLocalDescription(ans);
+    publishToThread(inc.threadId, { type: 'dm_call_answer', from: state.clientId, toPeer: inc.from, callId: inc.callId, sdp: ans }, false);
+  }
+
+  async function handleDmCallSignal(threadId, env) {
+    if (env.type === 'dm_call_offer' && env.sdp && env.callId) {
+      if (activeCall) {
+        publishToThread(threadId, { type: 'dm_call_hangup', from: state.clientId, toPeer: env.from, callId: env.callId, reason: 'busy' }, false);
+        return;
+      }
+      pendingIncomingCall = { threadId, from: env.from, callId: env.callId, callerName: env.callerName || 'Peer', withVideo: Boolean(env.withVideo), sdp: env.sdp };
+      const txt = document.getElementById('msg-call-incoming-text');
+      if (txt) txt.textContent = (env.callerName || 'Peer') + ' is calling (' + (env.withVideo ? 'Video' : 'Voice') + ')...';
+      document.getElementById('btn-msg-answer-video')?.classList.toggle('hidden', !env.withVideo);
+      document.getElementById('msg-call-incoming')?.classList.remove('hidden');
+      showToast('Incoming ' + (env.withVideo ? 'video' : 'voice') + ' call from ' + (env.callerName || 'Peer'));
+    } else if (env.type === 'dm_call_answer' && env.sdp && activeCall && activeCall.callId === env.callId) {
+      activeCall.peerId = env.from;
+      try {
+        await activeCall.pc.setRemoteDescription(new RTCSessionDescription(env.sdp));
+        await flushCallIceQueue(activeCall);
+      } catch (_) {}
+    } else if (env.type === 'dm_call_ice' && env.candidate && env.callId) {
+      if (activeCall && activeCall.callId === env.callId && activeCall.pc.remoteDescription) {
+        try { await activeCall.pc.addIceCandidate(new RTCIceCandidate(env.candidate)); } catch (_) {}
+      } else {
+        const list = callIceBuffer.get(env.callId) || [];
+        list.push(env.candidate);
+        callIceBuffer.set(env.callId, list);
+      }
+    } else if (env.type === 'dm_call_hangup' && env.callId) {
+      callIceBuffer.delete(env.callId);
+      if (pendingIncomingCall && pendingIncomingCall.callId === env.callId) {
+        pendingIncomingCall = null;
+        document.getElementById('msg-call-incoming')?.classList.add('hidden');
+        showToast('Caller hung up');
+      } else if (activeCall && activeCall.callId === env.callId) {
+        showToast(env.reason === 'busy' ? 'Peer is in another call' : 'Peer ended the call');
+        endActiveCall(false);
+      }
+    }
+  }
+
+  function createThread(title, isLocalOnly, providedSecret, extraOpts) {
+    const cleanTitle = String(title || '').trim() || (isLocalOnly ? 'Private Notes' : 'Encrypted DM');
+    if (providedSecret) {
+      const existing = state.threads.find((t) => t.secret === providedSecret);
+      if (existing) {
+        selectThread(existing.id);
+        return existing;
+      }
+    }
+    const nowTs = Date.now();
+    const thread = {
+      id: 'thr-' + nowTs + '-' + Math.random().toString(36).slice(2, 6),
+      title: cleanTitle,
+      isLocalOnly: Boolean(isLocalOnly),
+      secret: isLocalOnly ? '' : (providedSecret || generateSecret()),
+      singletProfileHandle: (extraOpts && extraOpts.singletProfileHandle) ? String(extraOpts.singletProfileHandle).trim().toLowerCase() : '',
+      peerHandle: (extraOpts && extraOpts.peerHandle) ? String(extraOpts.peerHandle).trim().toLowerCase() : '',
+      peerAccountId: (extraOpts && extraOpts.peerAccountId) ? String(extraOpts.peerAccountId).trim() : '',
+      peerName: (extraOpts && extraOpts.peerName) ? String(extraOpts.peerName).trim() : '',
+      circleSecret: (extraOpts && extraOpts.circleSecret) ? String(extraOpts.circleSecret) : '',
+      unread: 0,
+      createdAt: nowTs,
+      updatedAt: nowTs
+    };
+    state.threads.unshift(thread);
+    state.messagesByThread[thread.id] = state.messagesByThread[thread.id] || [];
+    state.activeThreadId = thread.id;
+    saveState();
+    renderAll();
+    ensureMqtt();
+    publishMessengerPassportSync();
+    showToast(isLocalOnly ? 'Local-only thread created' : 'Encrypted DM created! Share #dm link to invite.');
+    return thread;
+  }
+
+  function selectThread(threadId) {
+    state.activeThreadId = threadId;
+    const t = state.threads.find((x) => x.id === threadId);
+    if (t) t.unread = 0;
+    replyTarget = null;
+    updateReplyBar();
+    saveState();
+    renderAll();
+    if (t && !t.isLocalOnly) {
+      sendPresence(t.id);
+      sendSyncRequest(t.id);
+    }
+  }
+
+  function renderThreadList() {
+    const wrap = document.getElementById('msg-thread-list');
+    const cnt = document.getElementById('msg-thread-count');
+    const q = (document.getElementById('msg-thread-search')?.value || '').trim().toLowerCase();
+    if (!wrap) return;
+    const filtered = state.threads.filter((t) => !q || (t.title || '').toLowerCase().includes(q));
+    if (cnt) cnt.textContent = state.threads.length + (state.threads.length === 1 ? ' thread' : ' threads');
+    if (!filtered.length) {
+      wrap.innerHTML = '<p class="text-xs text-slate-500 py-3 text-center">No conversations yet.</p>';
+      return;
+    }
+    wrap.innerHTML = filtered.map((t) => {
+      const active = t.id === state.activeThreadId;
+      const allMsgs = state.messagesByThread[t.id] || [];
+    const threadQ = (document.getElementById('msg-inthread-search')?.value || '').trim().toLowerCase();
+    const msgs = threadQ ? allMsgs.filter((m) => String((m.text || '') + ' ' + (m.authorName || '')).toLowerCase().includes(threadQ)) : allMsgs;
+      const last = msgs[msgs.length - 1];
+      const preview = last ? ((last.authorName || last.senderName || last.authorHandle || 'Member') + ': ' + last.text) : (t.isLocalOnly ? 'Local-only private thread' : 'Encrypted DM ready');
+      return '<button type="button" data-thread-id="' + esc(t.id) + '" class="msg-thread-btn w-full text-left p-2.5 rounded-xl border transition '
+        + (active ? 'bg-[#5865f2]/20 border-[#5865f2]/60' : 'bg-[#0d0f14] hover:bg-[#1c202e] border-[#252a3a]') + '">'
+        + '<div class="flex items-center justify-between gap-2">'
+        + '<span class="text-xs font-bold text-slate-100 truncate">' + (t.isLocalOnly ? '' : '') + esc(t.title) + '</span>'
+        + (t.unread ? '<span class="px-1.5 py-0.5 rounded-full bg-[#5865f2] text-white text-[10px] font-bold">' + t.unread + '</span>' : '')
+        + '</div>'
+        + '<p class="text-[11px] text-slate-400 truncate mt-0.5">' + esc(preview) + '</p>'
+        + '</button>';
+    }).join('');
+    wrap.querySelectorAll('.msg-thread-btn').forEach((b) => {
+      b.addEventListener('click', () => selectThread(b.getAttribute('data-thread-id')));
+    });
+  }
+
+  function renderPeersBar() {
+    const bar = document.getElementById('msg-peers-bar');
+    const listEl = document.getElementById('msg-peers-list');
+    if (!bar || !listEl) return;
+    const t = state.threads.find((x) => x.id === state.activeThreadId);
+    if (!t || t.isLocalOnly) {
+      bar.classList.add('hidden');
+      return;
+    }
+    bar.classList.remove('hidden');
+    const conn = threadConnections.get(t.id);
+    const now = Date.now();
+    const activePeers = [];
+    if (conn) {
+      for (const [pid, info] of conn.peers.entries()) {
+        if ((now - info.ts) < 180000) activePeers.push(info);
+      }
+    }
+    if (!activePeers.length) {
+      listEl.innerHTML = '<span>No other peers online right now (messages will sync when peers open this thread).</span>';
+      return;
+    }
+    const statusMap = { available: 'Online', low_energy: 'Low Energy', quiet: 'Quiet' };
+    listEl.innerHTML = '<span class="text-slate-500">Online:</span> ' + activePeers.map((p) =>
+      '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-slate-200">'
+      + esc(p.name) + ' <span class="text-[10px] text-slate-400">' + esc(statusMap[p.status] || 'Online') + '</span></span>'
+    ).join('');
+  }
+
+  function formatTime(ts) {
+    try { return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); } catch (_) { return ''; }
+  }
+
+  let editingMsgId = null;
+  function renderMessageText(text) {
+    return esc(text).replace(/(https?:\/\/[^\s<]+)/g, (m) => {
+      const u = safeUrl(m);
+      return u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer" class="text-indigo-300 underline break-all">' + esc(m) + '</a>' : esc(m);
+    });
+  }
+  function buildDmLinkPreview(text) {
+    const m = String(text || '').match(/(https?:\/\/[^\s<]+)/i);
+    if (!m) return '';
+    const u = safeUrl(m[1]);
+    if (!u) return '';
+    try {
+      const host = new URL(u).hostname.replace(/^www\./, '');
+      return '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer" class="mt-1.5 flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-[#0d0f14]/80 border border-[#252a3a] hover:border-[#5865f2] text-[11px] text-slate-300 no-underline"><span class="px-1.5 py-0.5 rounded bg-[#1c202e] text-indigo-300 font-bold shrink-0">LINK</span><span class="truncate font-semibold text-indigo-200">' + esc(host) + '</span></a>';
+    } catch (_) { return ''; }
+  }
+  function compressDmImage(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Read failed'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Invalid image'));
+        img.onload = () => {
+          const maxDim = 960;
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const cv = document.createElement('canvas');
+          cv.width = w; cv.height = h;
+          cv.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(cv.toDataURL('image/webp', 0.8));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function renderMessages() {
+    const stream = document.getElementById('msg-stream');
+    const empty = document.getElementById('msg-empty-state');
+    const titleEl = document.getElementById('msg-active-title');
+    const subEl = document.getElementById('msg-active-sub');
+    const badgeEl = document.getElementById('msg-active-badge');
+    const actionsEl = document.getElementById('msg-chat-actions');
+    const inputEl = document.getElementById('msg-input');
+    const sendBtn = document.getElementById('btn-msg-send');
+    const copyBtn = document.getElementById('btn-msg-copy-invite');
+    const syncBtn = document.getElementById('btn-msg-sync-now');
+
+    const t = state.threads.find((x) => x.id === state.activeThreadId);
+    if (!t) {
+      if (empty) empty.classList.remove('hidden');
+      if (actionsEl) actionsEl.classList.add('hidden');
+      if (badgeEl) badgeEl.classList.add('hidden');
+      if (inputEl) inputEl.disabled = true;
+      if (sendBtn) sendBtn.disabled = true;
+      renderPeersBar();
+      return;
+    }
+
+    if (empty) empty.classList.add('hidden');
+    if (actionsEl) actionsEl.classList.remove('hidden');
+    if (badgeEl) {
+      badgeEl.classList.remove('hidden');
+      badgeEl.textContent = t.isLocalOnly ? 'LOCAL ONLY' : 'AES-256-GCM';
+    }
+    if (copyBtn) copyBtn.classList.toggle('hidden', t.isLocalOnly);
+    const sLockBtn = document.getElementById('btn-msg-singlet-lock');
+    if (sLockBtn) {
+      const { list: pList } = getProfiles();
+      const canShowLock = isPluralMode() || pList.length > 1;
+      sLockBtn.classList.toggle('hidden', !canShowLock);
+      sLockBtn.textContent = t.singletProfileHandle ? 'Unlock Singlet' : 'Singlet Lock';
+    }
+    if (syncBtn) syncBtn.classList.toggle('hidden', t.isLocalOnly);
+    document.getElementById('btn-msg-call-voice')?.classList.toggle('hidden', t.isLocalOnly);
+    document.getElementById('btn-msg-call-video')?.classList.toggle('hidden', t.isLocalOnly);
+    if (titleEl) titleEl.textContent = t.title;
+    if (subEl) subEl.textContent = t.isLocalOnly
+      ? 'Stored only on this device. Great for private self-notes.'
+      : 'End-to-end encrypted thread. Share #dm link to invite friends.';
+    if (inputEl) inputEl.disabled = false;
+    if (sendBtn) sendBtn.disabled = false;
+
+    const msgs = state.messagesByThread[t.id] || [];
+    if (!msgs.length) {
+      stream.innerHTML = '<p class="text-xs text-slate-500 text-center py-10">No messages yet. Say hello below!</p>';
+      renderPeersBar();
+      return;
+    }
+
+    stream.innerHTML = msgs.map((m) => {
+      const mine = m.clientId === state.clientId;
+      const senderLabel = m.authorName || m.senderName || m.authorHandle || 'Member';
+      const senderAccent = m.accent || m.senderAccent || '#5865f2';
+      const initial = esc(senderLabel.charAt(0).toUpperCase());
+      const reacts = m.reactions ? Object.entries(m.reactions).filter(([, arr]) => Array.isArray(arr) && arr.length) : [];
+      const replyHtml = m.replyTo
+        ? '<div class="mb-1.5 pl-2 border-l-2 border-indigo-400/60 text-[11px] text-slate-400 truncate"><strong>' + esc(m.replyTo.author) + ':</strong> ' + esc(m.replyTo.text) + '</div>'
+        : '';
+      return '<div class="flex items-start gap-2.5 ' + (mine ? 'flex-row-reverse' : '') + '">'
+        + '<div class="w-8 h-8 rounded-xl flex items-center justify-center text-xs font-bold text-white shrink-0 mt-0.5" style="background:' + esc(senderAccent) + '">' + initial + '</div>'
+        + '<div class="max-w-[82%] sm:max-w-[72%] space-y-1">'
+        + '<div class="flex items-center gap-2 text-[11px] ' + (mine ? 'justify-end' : '') + '">'
+        + '<span class="font-bold text-slate-200">' + esc(senderLabel) + '</span>'
+        + '<span class="text-slate-500">' + esc(formatTime(m.ts)) + '</span>'
+        + '</div>'
+        + '<div class="rounded-2xl px-3.5 py-2 text-xs sm:text-sm leading-relaxed break-words '
+        + (mine ? 'bg-[#5865f2]/25 border border-[#5865f2]/45 text-slate-100' : 'bg-[#1c202e] border border-[#252a3a] text-slate-100') + '">'
+        + replyHtml
+        + (m.media && m.media.kind === 'image' && m.media.dataUrl ? '<img src="' + esc(m.media.dataUrl) + '" alt="' + esc(m.media.name || 'Image attachment') + '" class="mb-1.5 max-h-64 rounded-xl border border-[#252a3a] cursor-zoom-in msg-img-zoom" />' : '')
+        + (m.media && m.media.kind === 'video' ? ('<div data-dm-video-slot="' + esc(m.media.hash) + '" class="mb-1.5 rounded-xl overflow-hidden bg-[#0d0f14] border border-[#252a3a]">' + (m.media.poster ? '<img src="' + esc(m.media.poster) + '" alt="Video preview" class="w-full max-h-52 object-cover opacity-85" />' : '') + '<div class="px-2.5 py-1.5 flex items-center justify-between gap-2 text-[11px] text-slate-300"><span data-dm-video-status="' + esc(m.media.hash) + '">Video clip (' + Math.max(1, Math.round((m.media.size || 0) / 1024)) + ' KB)</span><button type="button" data-dm-video-retry="' + esc(m.media.hash) + '" class="px-2 py-0.5 rounded-lg bg-[#5865f2] text-white font-semibold">Load Video</button></div></div>') : '')
+        + (editingMsgId === m.id
+          ? '<div class="space-y-1.5"><textarea id="msg-edit-box-' + esc(m.id) + '" rows="2" class="w-full rounded-lg bg-[#0d0f14] border border-[#5865f2] px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none">' + esc(m.text || '') + '</textarea><div class="flex items-center gap-1.5"><button type="button" data-msg-edit-save="' + esc(m.id) + '" class="px-2.5 py-0.5 rounded bg-[#5865f2] text-white text-[11px] font-bold">Save</button><button type="button" data-msg-edit-cancel="' + esc(m.id) + '" class="px-2.5 py-0.5 rounded bg-[#1c202e] text-slate-300 text-[11px]">Cancel</button></div></div>'
+          : (m.text ? '<div class="whitespace-pre-wrap">' + renderMessageText(m.text) + (m.editedAt ? ' <span class="text-[10px] text-slate-400 italic">· Edited</span>' : '') + '</div>' + buildDmLinkPreview(m.text) : ''))
+        + '</div>'
+        + '<div class="flex flex-wrap items-center gap-1 ' + (mine ? 'justify-end' : '') + '">'
+        + reacts.map(([em, arr]) => '<button type="button" data-react-id="' + esc(m.id) + '" data-emoji="' + esc(em) + '" class="msg-react-btn px-1.5 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-[11px] text-slate-200 hover:border-[#5865f2]">' + esc(em) + ' ' + arr.length + '</button>').join('')
+        + '<button type="button" data-reply-id="' + esc(m.id) + '" class="msg-reply-btn px-1.5 py-0.5 rounded-lg text-[10px] text-slate-400 hover:text-slate-200">Reply</button>'
+        + (mine && m.text ? '<button type="button" data-msg-edit="' + esc(m.id) + '" class="px-1.5 py-0.5 rounded-lg text-[10px] text-slate-400 hover:text-indigo-300">Edit</button>' : '')
+        + REACTIONS.slice(0, 3).map((em) => '<button type="button" data-react-id="' + esc(m.id) + '" data-emoji="' + esc(em) + '" class="msg-react-btn px-1 text-[11px] opacity-60 hover:opacity-100">' + em + '</button>').join('')
+        + '</div></div></div>';
+    }).join('');
+
+    stream.querySelectorAll('.msg-reply-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        const mid = b.getAttribute('data-reply-id');
+        const msg = msgs.find((x) => x.id === mid);
+        if (msg) {
+          replyTarget = { id: msg.id, author: msg.authorName || msg.senderName || msg.authorHandle || 'Member', text: msg.text.slice(0, 90) };
+          updateReplyBar();
+          document.getElementById('msg-input')?.focus();
+        }
+      });
+    });
+
+    stream.querySelectorAll('.msg-react-btn').forEach((b) => {
+      b.addEventListener('click', () => toggleReaction(b.getAttribute('data-react-id'), b.getAttribute('data-emoji')));
+    });
+    stream.querySelectorAll('.msg-img-zoom').forEach((img) => {
+      img.addEventListener('click', () => { const w = window.open('', '_blank'); if (w) w.document.write('<img src="' + img.src + '" style="max-width:100%;height:auto;background:#0d0f14;">'); });
+    });
+    stream.querySelectorAll('[data-msg-edit]').forEach((b) => {
+      b.addEventListener('click', () => {
+        editingMsgId = b.getAttribute('data-msg-edit');
+        renderMessages();
+        const box = document.getElementById('msg-edit-box-' + editingMsgId);
+        if (box) { box.focus(); box.setSelectionRange(box.value.length, box.value.length); }
+      });
+    });
+    stream.querySelectorAll('[data-msg-edit-cancel]').forEach((b) => {
+      b.addEventListener('click', () => { editingMsgId = null; renderMessages(); });
+    });
+    stream.querySelectorAll('[data-msg-edit-save]').forEach((b) => {
+      b.addEventListener('click', async () => {
+        const id = b.getAttribute('data-msg-edit-save');
+        const box = document.getElementById('msg-edit-box-' + id);
+        const nextText = (box ? box.value : '').trim();
+        if (!nextText) return showToast('Message cannot be empty');
+        const target = allMsgs.find((x) => x.id === id);
+        if (!target) return;
+        target.text = nextText.slice(0, 2000);
+        target.editedAt = Date.now();
+        editingMsgId = null;
+        saveState(); renderMessages();
+        if (!t.isLocalOnly) await publishToThread(t.id, { type: 'dm_edit', from: state.clientId, msgId: target.id, text: target.text, editedAt: target.editedAt }, true);
+        showToast('Message updated');
+      });
+    });
+
+    stream.querySelectorAll('[data-dm-video-retry]').forEach((btn) => {
+      btn.addEventListener('click', () => requestDmVideoP2p(t.id, btn.getAttribute('data-dm-video-retry'), true));
+    });
+    stream.querySelectorAll('[data-dm-video-slot]').forEach((slot) => {
+      requestDmVideoP2p(t.id, slot.getAttribute('data-dm-video-slot'), false);
+    });
+    stream.scrollTop = stream.scrollHeight;
+    renderPeersBar();
+  }
+
+  function updateReplyBar() {
+    const bar = document.getElementById('msg-reply-bar');
+    if (!bar) return;
+    if (!replyTarget) {
+      bar.classList.add('hidden');
+      return;
+    }
+    bar.classList.remove('hidden');
+    document.getElementById('msg-reply-author').textContent = replyTarget.author;
+    document.getElementById('msg-reply-snippet').textContent = replyTarget.text;
+  }
+
+  function toggleReaction(msgId, emoji) {
+    const t = state.threads.find((x) => x.id === state.activeThreadId);
+    if (!t) return;
+    const list = state.messagesByThread[t.id] || [];
+    const target = list.find((m) => m.id === msgId);
+    if (!target) return;
+    target.reactions = target.reactions || {};
+    target.reactions[emoji] = target.reactions[emoji] || [];
+    const idx = target.reactions[emoji].indexOf(state.clientId);
+    if (idx >= 0) target.reactions[emoji].splice(idx, 1);
+    else target.reactions[emoji].push(state.clientId);
+    saveState();
+    renderMessages();
+    if (!t.isLocalOnly) {
+      publishToThread(t.id, { type: 'dm_react', from: state.clientId, actor: state.clientId, msgId, emoji }, false);
+    }
+  }
+
+  async function sendCurrentMessage() {
+    const t = state.threads.find((x) => x.id === state.activeThreadId);
+    const inputEl = document.getElementById('msg-input');
+    if (!t || !inputEl) return;
+    const text = inputEl.value.trim();
+    if (!text) return;
+    const me = getSelectedSender();
+    const msg = {
+      id: 'm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+      clientId: state.clientId,
+      authorName: me.displayName || me.handle || 'Me',
+      authorHandle: me.handle || '@me',
+      accent: me.accent || '#5865f2',
+      text,
+      replyTo: replyTarget,
+      reactions: {},
+      ts: Date.now()
+    };
+    state.messagesByThread[t.id] = state.messagesByThread[t.id] || [];
+    state.messagesByThread[t.id].push(msg);
+    inputEl.value = '';
+    replyTarget = null;
+    updateReplyBar();
+    saveState();
+    renderThreadList();
+    renderMessages();
+    if (!t.isLocalOnly) {
+      await publishToThread(t.id, { type: 'dm_msg', from: state.clientId, msg }, true);
+      if (t.circleSecret && t.peerHandle) publishCircleDmInvite(t, false);
+    }
+  }
+
+  function parseDmHash(raw) {
+    let s = String(raw || '').trim();
+    const idx = s.indexOf('#dm=');
+    if (idx >= 0) s = s.slice(idx + 4);
+    const [secPart, ...rest] = s.split('&');
+    const secret = decodeURIComponent(secPart || '').trim();
+    let title = '';
+    let singlet = '';
+    rest.forEach((p) => {
+      if (p.startsWith('name=')) title = decodeURIComponent(p.slice(5)).trim();
+      else if (p.startsWith('singlet=')) singlet = decodeURIComponent(p.slice(8)).trim().toLowerCase();
+    });
+    return { secret, title, singlet };
+  }
+
+  function renderAll() {
+    renderSenderSelector();
+    renderQuickFriends();
+    renderThreadList();
+    renderMessages();
+  }
+
+  // Event bindings
+  document.getElementById('msg-composer')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    sendCurrentMessage();
+  });
+  document.getElementById('msg-input')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendCurrentMessage();
+    } else {
+      const t = state.threads.find((x) => x.id === state.activeThreadId);
+      if (t && !t.isLocalOnly && (Date.now() - lastTypingSent) > 2200) {
+        lastTypingSent = Date.now();
+        const me = getSelectedSender();
+        publishToThread(t.id, { type: 'dm_typing', from: state.clientId, name: me.displayName || me.handle || 'Peer' }, false);
+      }
+    }
+  });
+
+  document.getElementById('msg-sender-select')?.addEventListener('change', renderSenderSelector);
+  window.addEventListener('fl-suite-mode-changed', renderSenderSelector);
+  document.getElementById('msg-thread-search')?.addEventListener('input', renderThreadList);
+  document.getElementById('btn-msg-people-toggle')?.addEventListener('click', () => {
+    const curOpen = peopleOpen === null ? (state.threads.length === 0) : Boolean(peopleOpen);
+    peopleOpen = !curOpen;
+    try { localStorage.setItem(PEOPLE_OPEN_KEY, peopleOpen ? '1' : '0'); } catch (_) {}
+    syncPeopleDrawerUI();
+  });
+  document.getElementById('btn-msg-people-tab-friends')?.addEventListener('click', (e) => {
+    if (e.currentTarget) e.currentTarget.dataset.userPicked = '1';
+    peopleTab = 'friends';
+    renderQuickFriends();
+  });
+  document.getElementById('btn-msg-people-tab-circles')?.addEventListener('click', () => {
+    const fBtn = document.getElementById('btn-msg-people-tab-friends');
+    if (fBtn) fBtn.dataset.userPicked = '1';
+    peopleTab = 'circles';
+    renderQuickFriends();
+  });
+  document.getElementById('msg-people-search')?.addEventListener('input', renderQuickFriends);
+  document.getElementById('msg-inthread-search')?.addEventListener('input', renderMessages);
+  document.getElementById('btn-msg-cancel-reply')?.addEventListener('click', () => { replyTarget = null; updateReplyBar(); });
+
+  const statusSel = document.getElementById('msg-status-select');
+  if (statusSel) {
+    statusSel.value = state.status;
+    statusSel.addEventListener('change', () => {
+      state.status = statusSel.value;
+      saveState();
+      if (state.activeThreadId) sendPresence(state.activeThreadId);
+    });
+  }
+
+  // Modal controls
+  function openModal(mode) {
+    const m = document.getElementById('msg-modal');
+    const title = document.getElementById('msg-modal-title');
+    const newB = document.getElementById('msg-modal-new-body');
+    const joinB = document.getElementById('msg-modal-join-body');
+    if (!m) return;
+    const turnB = document.getElementById('msg-modal-turn-body');
+    newB?.classList.add('hidden');
+    joinB?.classList.add('hidden');
+    turnB?.classList.add('hidden');
+    if (mode === 'join') {
+      title.textContent = 'Join Encrypted DM';
+      joinB?.classList.remove('hidden');
+    } else if (mode === 'turn') {
+      title.textContent = 'Call & P2P ICE Settings';
+      try {
+        const cfg = JSON.parse(localStorage.getItem(TURN_CFG_KEY) || 'null');
+        document.getElementById('msg-turn-url').value = (cfg && cfg.url) || '';
+        document.getElementById('msg-turn-user').value = (cfg && cfg.user) || '';
+        document.getElementById('msg-turn-pass').value = (cfg && cfg.pass) || '';
+      } catch (_) {}
+      turnB?.classList.remove('hidden');
+    } else {
+      title.textContent = 'Start New Conversation';
+      newB?.classList.remove('hidden');
+    }
+    m.classList.remove('hidden');
+  }
+  document.getElementById('btn-msg-new-thread')?.addEventListener('click', () => openModal('new'));
+  document.getElementById('btn-msg-join-link')?.addEventListener('click', () => openModal('join'));
+  document.getElementById('btn-msg-modal-close')?.addEventListener('click', () => document.getElementById('msg-modal')?.classList.add('hidden'));
+
+  document.getElementById('btn-msg-create-confirm')?.addEventListener('click', () => {
+    const title = document.getElementById('msg-new-title')?.value || '';
+    const isLocal = Boolean(document.getElementById('msg-new-local-only')?.checked);
+    document.getElementById('msg-modal')?.classList.add('hidden');
+    createThread(title, isLocal);
+  });
+
+  document.getElementById('btn-msg-join-confirm')?.addEventListener('click', () => {
+    const raw = document.getElementById('msg-join-input')?.value || '';
+    const nick = document.getElementById('msg-join-title')?.value || '';
+    const parsed = parseDmHash(raw);
+    if (!parsed.secret || parsed.secret.length < 16) return showToast('Please paste a valid #dm= link or secret');
+    document.getElementById('msg-modal')?.classList.add('hidden');
+    createThread(nick || parsed.title || 'Encrypted DM', false, parsed.secret);
+  });
+
+  document.getElementById('btn-msg-copy-invite')?.addEventListener('click', async () => {
+    const t = state.threads.find((x) => x.id === state.activeThreadId);
+    if (!t || !t.secret) return;
+    const url = window.location.origin + window.location.pathname + '#dm=' + encodeURIComponent(t.secret) + '&name=' + encodeURIComponent(t.title);
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast('Encrypted #dm invite link copied!');
+    } catch (_) {
+      showToast('Copy the invite link from the invite box');
+    }
+  });
+
+  document.getElementById('btn-msg-qr-invite')?.addEventListener('click', () => {
+    const t = state.threads.find((x) => x.id === state.activeThreadId);
+    if (!t || !t.secret) return showToast('This is a local-only thread');
+    if (!window.FrontlineQR) return;
+    const url = window.location.origin + window.location.pathname + '#dm=' + encodeURIComponent(t.secret) + '&name=' + encodeURIComponent(t.title);
+    window.FrontlineQR.show({
+      title: (t.title || 'Encrypted DM') + ' QR',
+      subtitle: 'Scan to join this end-to-end encrypted DM thread.',
+      badge: 'E2EE DM',
+      value: url,
+      filename: 'frontline-dm-invite-qr.png'
+    });
+  });
+
+  document.getElementById('btn-msg-singlet-lock')?.addEventListener('click', () => {
+    const t = state.threads.find((x) => x.id === state.activeThreadId);
+    if (!t) return;
+    if (t.singletProfileHandle) {
+      t.singletProfileHandle = '';
+      showToast('Singlet Lock removed for this thread');
+    } else {
+      const cur = getSelectedSender();
+      t.singletProfileHandle = String((cur && cur.handle) || '').trim().toLowerCase();
+      showToast('Thread locked to ' + (cur.displayName || cur.handle) + ' (Singlet Mode)');
+    }
+    saveState(); renderSenderSelector(); renderMessages();
+  });
+  document.getElementById('btn-msg-sync-now')?.addEventListener('click', () => {
+    if (state.activeThreadId) {
+      sendPresence(state.activeThreadId);
+      sendSyncRequest(state.activeThreadId);
+      showToast('Requested missed messages from online peers');
+    }
+  });
+
+  document.getElementById('btn-msg-export-txt')?.addEventListener('click', () => {
+    const t = state.threads.find((x) => x.id === state.activeThreadId);
+    if (!t) return;
+    const lines = (state.messagesByThread[t.id] || []).map((m) => '[' + new Date(m.ts).toLocaleString() + '] ' + m.authorName + ': ' + m.text);
+    const blob = new Blob([t.title + '\n' + '='.repeat(40) + '\n' + lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'frontline-dm-' + (t.title || 'chat').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.txt';
+    a.click();
+  });
+
+  document.getElementById('btn-msg-leave-thread')?.addEventListener('click', () => {
+    const t = state.threads.find((x) => x.id === state.activeThreadId);
+    if (!t || !confirm('Remove "' + t.title + '" from this device (and linked Passport devices)?')) return;
+    if (!state.deletedThreads || typeof state.deletedThreads !== 'object') state.deletedThreads = {};
+    const delKey = t.secret || t.id;
+    state.deletedThreads[delKey] = Date.now();
+    state.threads = state.threads.filter((x) => x.id !== t.id);
+    threadConnections.delete(t.id);
+    delete state.messagesByThread[t.id];
+    state.activeThreadId = state.threads[0] ? state.threads[0].id : null;
+    saveState();
+    renderAll();
+    publishMessengerPassportSync();
+  });
+
+  // Handle ?dmPeer= seamless jump from Social Directory
+  try {
+    const qp = new URLSearchParams(window.location.search || '');
+    const dmPeerParam = (qp.get('dmPeer') || '').trim().toLowerCase();
+    if (dmPeerParam) {
+      const peers = getCirclePeersForQuickDm();
+      const matched = peers.find((p) => p.handleLow === dmPeerParam || p.accountId === dmPeerParam || p.name.toLowerCase() === dmPeerParam);
+      if (matched) {
+        startDirectMessageWithPeer(matched);
+      } else {
+        const { soc } = getProfiles();
+        const circles = (soc && Array.isArray(soc.circles)) ? soc.circles.filter((c) => c && c.secret) : [];
+        const fallbackC = circles.find((c) => c.id === (soc && soc.activeCircleId)) || circles[0];
+        startDirectMessageWithPeer({
+          name: dmPeerParam,
+          handle: dmPeerParam,
+          handleLow: dmPeerParam,
+          accountId: '',
+          singletProfileHandle: '',
+          circleSecret: fallbackC ? fallbackC.secret : ''
+        });
+      }
+      try { history.replaceState(null, '', window.location.pathname + window.location.hash); } catch (_) {}
+    }
+  } catch (_) {}
+
+  // Handle incoming #dm= hash on load
+  if (window.location.hash && window.location.hash.includes('#dm=')) {
+    const parsed = parseDmHash(window.location.hash);
+    if (parsed.secret && parsed.secret.length >= 16) {
+      createThread(parsed.title || 'Encrypted DM', false, parsed.secret, parsed.singlet ? { singletProfileHandle: parsed.singlet } : null);
+      try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
+    }
+  }
+
+  window.addEventListener('fl:device-sync-applied', (ev) => {
+    const keys = (ev && ev.detail && Array.isArray(ev.detail.keys)) ? ev.detail.keys : [];
+    const needMsg = !keys.length || keys.some((k) => k.indexOf('frontline_messenger_state_') === 0 || k.indexOf('frontline_social_state_') === 0 || k.indexOf('frontline_social_account_id_') === 0);
+    if (!needMsg) return;
+    try {
+      const fresh = JSON.parse(localStorage.getItem(DM_STATE_KEY) || 'null');
+      if (fresh && typeof fresh === 'object') {
+        if (Array.isArray(fresh.threads)) state.threads = fresh.threads;
+        if (fresh.messagesByThread && typeof fresh.messagesByThread === 'object') state.messagesByThread = fresh.messagesByThread;
+        if (fresh.deletedThreads && typeof fresh.deletedThreads === 'object') state.deletedThreads = fresh.deletedThreads;
+        if (!state.threads.some((t) => t.id === state.activeThreadId)) {
+          state.activeThreadId = state.threads[0] ? state.threads[0].id : null;
+        }
+      }
+    } catch (_) {}
+    renderAll();
+    syncSubscriptions();
+  });
+
+  window.addEventListener('storage', (e) => {
+    if (!e || e.key !== DM_STATE_KEY) return;
+    try {
+      const next = JSON.parse(e.newValue || 'null');
+      if (!next || !Array.isArray(next.threads)) return;
+      let added = false;
+      next.threads.forEach((nt) => {
+        if (!nt || !nt.id) return;
+        const ex = state.threads.find((t) => (nt.secret && t.secret === nt.secret) || t.id === nt.id);
+        if (!ex) {
+          state.threads.unshift(nt);
+          if (!Array.isArray(state.messagesByThread[nt.id])) state.messagesByThread[nt.id] = [];
+          added = true;
+        }
+      });
+      if (added) {
+        renderAll();
+        ensureMqtt();
+        showToast('New thread synced');
+      }
+    } catch (_) {}
+  });
+
+  document.getElementById('msg-conn-badge')?.addEventListener('click', () => ensureMqtt(true));
+
+  document.getElementById('btn-msg-turn-settings')?.addEventListener('click', () => {
+    const resEl = document.getElementById('msg-turn-test-result');
+    if (resEl) { resEl.classList.add('hidden'); resEl.textContent = ''; }
+    openModal('turn');
+  });
+  document.getElementById('btn-msg-turn-save')?.addEventListener('click', () => {
+    const url = (document.getElementById('msg-turn-url')?.value || '').trim();
+    const user = (document.getElementById('msg-turn-user')?.value || '').trim();
+    const pass = (document.getElementById('msg-turn-pass')?.value || '').trim();
+    try {
+      localStorage.setItem(TURN_CFG_KEY, JSON.stringify({ url, user, pass, updatedAt: Date.now() }));
+    } catch (_) {}
+    publishMessengerPassportSync();
+    document.getElementById('msg-modal')?.classList.add('hidden');
+    showToast(url ? 'Custom TURN server saved & synced' : 'Using default STUN servers');
+  });
+  document.getElementById('btn-msg-turn-clear')?.addEventListener('click', () => {
+    try { localStorage.setItem(TURN_CFG_KEY, JSON.stringify({ url: '', user: '', pass: '', updatedAt: Date.now() })); } catch (_) {}
+    document.getElementById('msg-turn-url').value = '';
+    document.getElementById('msg-turn-user').value = '';
+    document.getElementById('msg-turn-pass').value = '';
+    publishMessengerPassportSync();
+    showToast('Reset to default STUN servers & synced');
+  });
+  document.getElementById('btn-msg-turn-test')?.addEventListener('click', async () => {
+    const resEl = document.getElementById('msg-turn-test-result');
+    if (!resEl) return;
+    if (typeof RTCPeerConnection === 'undefined') {
+      resEl.textContent = 'WebRTC is not supported in this browser.';
+      resEl.classList.remove('hidden');
+      return;
+    }
+    const url = (document.getElementById('msg-turn-url')?.value || '').trim();
+    const user = (document.getElementById('msg-turn-user')?.value || '').trim();
+    const pass = (document.getElementById('msg-turn-pass')?.value || '').trim();
+    const iceServers = [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' },
+      { urls: 'stun:stun.cloudflare.com:3478' }
+    ];
+    if (url) {
+      const entry = { urls: url };
+      if (user) entry.username = user;
+      if (pass) entry.credential = pass;
+      iceServers.push(entry);
+    }
+    resEl.textContent = 'Gathering ICE candidates (up to 4s)...';
+    resEl.classList.remove('hidden');
+    const counts = { host: 0, srflx: 0, relay: 0 };
+    let pc = null;
+    try {
+      pc = new RTCPeerConnection({ iceServers, iceCandidatePoolSize: 2, bundlePolicy: 'max-bundle' });
+      pc.createDataChannel('ice-test');
+      await new Promise((resolve) => {
+        let done = false;
+        const finish = () => { if (!done) { done = true; resolve(); } };
+        const timer = setTimeout(finish, 4000);
+        pc.onicecandidate = (ev) => {
+          if (ev.candidate && ev.candidate.candidate) {
+            const m = ev.candidate.candidate.match(/\styp\s(host|srflx|relay)/);
+            if (m && counts[m[1]] !== undefined) counts[m[1]]++;
+          } else if (!ev.candidate) {
+            clearTimeout(timer);
+            finish();
+          }
+        };
+        pc.onicegatheringstatechange = () => {
+          if (pc.iceGatheringState === 'complete') { clearTimeout(timer); finish(); }
+        };
+        pc.createOffer().then((o) => pc.setLocalDescription(o)).catch(() => { clearTimeout(timer); finish(); });
+      });
+    } catch (_) {
+      resEl.textContent = 'ICE test error, check TURN URL format (e.g. turn:host:port).';
+      if (pc) { try { pc.close(); } catch (_) {} }
+      return;
+    }
+    if (pc) { try { pc.close(); } catch (_) {} }
+    const parts = [
+      (counts.host ? 'OK' : 'None') + ' - Local (host): ' + counts.host,
+      (counts.srflx ? 'OK' : 'None') + ' - STUN (srflx): ' + counts.srflx
+    ];
+    if (url) {
+      parts.push((counts.relay ? 'OK' : 'None') + ' - TURN (relay): ' + counts.relay);
+    } else {
+      parts.push('TURN: not set');
+    }
+    resEl.textContent = parts.join('  ·  ');
+  });
+
+  document.getElementById('btn-msg-call-voice')?.addEventListener('click', () => startOutgoingCall(false));
+  document.getElementById('btn-msg-call-video')?.addEventListener('click', () => startOutgoingCall(true));
+  document.getElementById('btn-msg-answer-voice')?.addEventListener('click', () => acceptIncomingCall(false));
+  document.getElementById('btn-msg-answer-video')?.addEventListener('click', () => acceptIncomingCall(true));
+  document.getElementById('btn-msg-decline-call')?.addEventListener('click', () => {
+    if (pendingIncomingCall) {
+      publishToThread(pendingIncomingCall.threadId, { type: 'dm_call_hangup', from: state.clientId, toPeer: pendingIncomingCall.from, callId: pendingIncomingCall.callId, reason: 'declined' }, false);
+      pendingIncomingCall = null;
+    }
+    document.getElementById('msg-call-incoming')?.classList.add('hidden');
+  });
+  document.getElementById('btn-msg-call-hangup')?.addEventListener('click', () => endActiveCall(true, 'hangup'));
+  document.getElementById('btn-msg-call-mute')?.addEventListener('click', () => {
+    if (!activeCall || !activeCall.localStream) return;
+    activeCall.muted = !activeCall.muted;
+    activeCall.localStream.getAudioTracks().forEach((tr) => { tr.enabled = !activeCall.muted; });
+    document.getElementById('btn-msg-call-mute').textContent = activeCall.muted ? 'Unmute' : 'Mute';
+  });
+  document.getElementById('btn-msg-call-cam')?.addEventListener('click', () => {
+    if (!activeCall || !activeCall.localStream) return;
+    activeCall.camOff = !activeCall.camOff;
+    activeCall.localStream.getVideoTracks().forEach((tr) => { tr.enabled = !activeCall.camOff; });
+    document.getElementById('btn-msg-call-cam').textContent = activeCall.camOff ? 'Cam On' : 'Cam';
+  });
+  document.getElementById('btn-msg-call-screen')?.addEventListener('click', async () => {
+    if (!activeCall || !activeCall.pc || !navigator.mediaDevices?.getDisplayMedia) return showToast('Screen share unavailable');
+    try {
+      const scr = await navigator.mediaDevices.getDisplayMedia({ video: true });
+      const vTrack = scr.getVideoTracks()[0];
+      const sender = activeCall.pc.getSenders().find((s) => s.track && s.track.kind === 'video');
+      if (sender) await sender.replaceTrack(vTrack);
+      else activeCall.pc.addTrack(vTrack, activeCall.localStream);
+      document.getElementById('msg-call-videos')?.classList.remove('hidden');
+      showToast('Sharing screen');
+    } catch (_) {}
+  });
+
+  document.getElementById('msg-image-input')?.addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    const t = state.threads.find((x) => x.id === state.activeThreadId);
+    if (!t) return showToast('Open a conversation first');
+    try {
+      const dataUrl = await compressDmImage(file);
+      const me = getSelectedSender();
+      const caption = (document.getElementById('msg-input')?.value || '').trim();
+      if (caption) document.getElementById('msg-input').value = '';
+      const newMsg = {
+        id: 'm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+        clientId: state.clientId,
+        authorName: me.displayName || me.handle || 'Me',
+        authorHandle: me.handle || '@me',
+        accent: me.accent || '#5865f2',
+        text: caption,
+        media: { kind: 'image', dataUrl, name: file.name || 'image' },
+        replyTo: replyTarget,
+        reactions: {},
+        ts: Date.now()
+      };
+      state.messagesByThread[t.id] = state.messagesByThread[t.id] || [];
+      state.messagesByThread[t.id].push(newMsg);
+      replyTarget = null;
+      updateReplyBar();
+      saveState(); renderThreadList(); renderMessages();
+      if (!t.isLocalOnly) await publishToThread(t.id, { type: 'dm_msg', from: state.clientId, msg: newMsg }, true);
+      showToast('Image sent!');
+    } catch (_) {
+      showToast('Could not attach image');
+    }
+  });
+  document.getElementById('msg-video-input')?.addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    const t = state.threads.find((x) => x.id === state.activeThreadId);
+    if (!t) return showToast('Open a conversation first');
+    if (file.size > P2P_MAX_VIDEO_BYTES) return showToast('Video clip must be 25 MB or smaller');
+    showToast('Processing video clip...');
+    try {
+      const buf = await file.arrayBuffer();
+      const hash = 'p2p:sha256-' + await sha256Hex(buf);
+      await idbPutMedia(hash, file, true);
+      const meta = await createVideoPosterAndDuration(file);
+      const me = getSelectedSender();
+      const caption = (document.getElementById('msg-input')?.value || '').trim();
+      if (caption) document.getElementById('msg-input').value = '';
+      const msg = {
+        id: 'm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+        clientId: state.clientId,
+        authorName: me.displayName || me.handle || 'Me',
+        authorHandle: me.handle || '@me',
+        accent: me.accent || '#5865f2',
+        text: caption,
+        media: { kind: 'video', hash, mime: file.type || 'video/webm', size: file.size, duration: meta.duration, poster: meta.poster },
+        replyTo: replyTarget,
+        reactions: {},
+        ts: Date.now()
+      };
+      state.messagesByThread[t.id] = state.messagesByThread[t.id] || [];
+      state.messagesByThread[t.id].push(msg);
+      replyTarget = null;
+      updateReplyBar();
+      saveState();
+      renderThreadList();
+      renderMessages();
+      if (!t.isLocalOnly) await publishToThread(t.id, { type: 'dm_msg', from: state.clientId, msg }, true);
+      showToast('Video clip sent!');
+    } catch (_) {
+      showToast('Could not attach video clip');
+    }
+  });
+  window.addEventListener('beforeunload', () => endActiveCall(true, 'unload'));
+
+  window.addEventListener('online', () => ensureMqtt(false));
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') ensureMqtt(false);
+  });
+
+  function updateDemoModeUI() {
+    const isDemo = Boolean(state && state.demo);
+    const banner = document.getElementById('msg-demo-banner');
+    const btn = document.getElementById('btn-msg-demo-toggle');
+    if (banner) { banner.classList.toggle('hidden', !isDemo); banner.classList.toggle('flex', isDemo); }
+    if (btn) btn.textContent = isDemo ? 'Exit Demo' : 'Demo Mode';
+  }
+  function enterDemoMode(silent) {
+    if (!(state && state.demo)) {
+      preDemoSavedState = JSON.parse(JSON.stringify(state));
+    }
+    if (mqttClient) { try { mqttClient.end(true); } catch (_) {} mqttClient = null; }
+    state = buildDemoState();
+    if (!syncingDemoEvent && window.FrontlineDemoMode && !window.FrontlineDemoMode.isActive()) {
+      syncingDemoEvent = true;
+      try { window.FrontlineDemoMode.set(true, { silent: true }); } finally { syncingDemoEvent = false; }
+    }
+    renderAll();
+    ensureMqtt();
+    updateDemoModeUI();
+    if (!silent) showToast('Entered Demo Mode across all Social apps');
+  }
+  function exitDemoMode(silent) {
+    if (preDemoSavedState) {
+      state = preDemoSavedState;
+    } else {
+      state = { clientId: 'dm-' + Math.random().toString(36).slice(2, 10), status: 'available', activeThreadId: null, threads: [], deletedThreads: {}, messagesByThread: {} };
+      try {
+        const raw = JSON.parse(localStorage.getItem(DM_STATE_KEY) || 'null');
+        if (raw && typeof raw === 'object') {
+          state.clientId = raw.clientId || state.clientId;
+          state.status = raw.status || 'available';
+          state.activeThreadId = raw.activeThreadId || null;
+          state.threads = Array.isArray(raw.threads) ? raw.threads : [];
+          state.deletedThreads = (raw.deletedThreads && typeof raw.deletedThreads === 'object') ? raw.deletedThreads : {};
+          state.messagesByThread = (raw.messagesByThread && typeof raw.messagesByThread === 'object') ? raw.messagesByThread : {};
+        }
+      } catch (_) {}
+    }
+    preDemoSavedState = null;
+    if (!syncingDemoEvent && window.FrontlineDemoMode && window.FrontlineDemoMode.isActive()) {
+      syncingDemoEvent = true;
+      try { window.FrontlineDemoMode.set(false, { silent: true }); } finally { syncingDemoEvent = false; }
+    }
+    renderAll();
+    updateDemoModeUI();
+    ensureMqtt(true);
+    if (!silent) showToast('Exited Demo Mode');
+  }
+  document.getElementById('btn-msg-demo-toggle')?.addEventListener('click', () => {
+    if (state && state.demo) exitDemoMode(false);
+    else enterDemoMode(false);
+  });
+  document.getElementById('btn-msg-demo-exit')?.addEventListener('click', () => exitDemoMode(false));
+  document.getElementById('btn-msg-demo-onboarding')?.addEventListener('click', () => {
+    if (window.FrontlineDemoMode) window.FrontlineDemoMode.set(false, { silent: true });
+  });
+  window.addEventListener('fl-demo-mode-changed', (e) => {
+    if (syncingDemoEvent) return;
+    const active = Boolean(e && e.detail && e.detail.active);
+    syncingDemoEvent = true;
+    try {
+      if (active && !(state && state.demo)) enterDemoMode(Boolean(e.detail && e.detail.silent));
+      else if (!active && state && state.demo) exitDemoMode(Boolean(e.detail && e.detail.silent));
+    } finally { syncingDemoEvent = false; }
+  });
+  window.addEventListener('storage', (e) => {
+    if (!e || e.key !== 'frontline_demo_mode_v1') return;
+    const active = e.newValue === '1';
+    syncingDemoEvent = true;
+    try {
+      if (active && !(state && state.demo)) enterDemoMode(true);
+      else if (!active && state && state.demo) exitDemoMode(true);
+    } finally { syncingDemoEvent = false; }
+  });
+  if (window.FrontlineDemoMode && window.FrontlineDemoMode.isActive()) {
+    enterDemoMode(true);
+  } else {
+    renderAll();
+    updateDemoModeUI();
+    ensureMqtt();
+  }
+  setInterval(() => {
+    if (state.activeThreadId) {
+      const t = state.threads.find((x) => x.id === state.activeThreadId);
+      if (t && !t.isLocalOnly && mqttClient && mqttClient.connected) sendPresence(t.id);
+    }
+  }, 45000);
+})();
+</script>

@@ -1,0 +1,1231 @@
+<style type="text/css">
+#headspace-svg {
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+#headspace-svg.panning { cursor: grabbing; }
+#headspace-svg.dragging-zone { cursor: move; }
+</style>
+<div class="bg-[#0d0f14] text-slate-100 min-h-screen antialiased" id="headspace-app">
+<div class="max-w-5xl mx-auto px-4 pt-5 pb-20"><!-- HEADER -->
+<div role="banner" class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-[#252a3a]">
+<div class="flex items-center gap-3 min-w-0">
+<div aria-hidden="true" class="w-11 h-11 rounded-xl bg-[#5865f2] flex items-center justify-center text-xl font-bold text-white shadow-md shrink-0"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01" stroke-linecap="round"/></svg></div>
+<div class="min-w-0">
+<div class="flex items-center gap-2 flex-wrap">
+<h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-100 leading-tight">Frontline Headspace</h1>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-[11px] font-medium text-slate-400" id="conn-status-pill"><span class="w-1.5 h-1.5 rounded-full bg-slate-500" id="conn-status-dot"></span><span id="conn-status-label">Offline Mode</span></span></div>
+<p class="text-xs sm:text-sm text-slate-400 truncate">Infinite-zoom innerworld vector map &bull; zone labels &amp; live fronter placement</p>
+</div>
+</div>
+<div class="flex items-center gap-2"><button class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-medium text-slate-200" id="btn-refresh-pk" type="button">Sync PluralKit</button></div>
+</div>
+<!-- CURRENTLY FRONTING BANNER -->
+<section class="fl-card px-4 py-3 mb-5 flex flex-wrap items-center justify-between gap-3" id="fronter-banner">
+<div class="min-w-0">
+<div class="flex items-center gap-2 flex-wrap"><span class="text-[11px] font-semibold uppercase tracking-wider text-[#34d399]">Currently Fronting</span><span class="hidden px-2 py-0.5 rounded-full bg-[#34d399]/15 border border-[#34d399]/35 text-[11px] font-medium text-[#34d399]" id="front-location-pill"></span></div>
+<p class="text-sm sm:text-base font-bold text-slate-100 truncate mt-0.5" id="fronter-names-display">Offline / Local Map Mode</p>
+<p class="text-xs text-slate-400 truncate" id="fronter-sub-display">Connect a PluralKit token in Settings &amp; Backup to highlight active fronters on the map</p>
+</div>
+<div class="flex items-center gap-2 shrink-0"><span class="px-2.5 py-1 rounded-lg bg-[#1c202e] border border-[#252a3a] text-[11px] font-mono text-slate-300" id="zoom-readout">Zoom: 100%</span></div>
+</section>
+<!-- NAVIGATION TABS -->
+<nav aria-label="Headspace Views" class="flex flex-wrap gap-2 mb-5" role="tablist"><button class="tab-btn tap-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#5865f2] text-white border border-[#5865f2]" data-tab="map" type="button">Headspace Map</button><button class="tab-btn tap-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#151822] text-slate-300 hover:bg-[#1c202e] border border-[#252a3a]" data-tab="residents" type="button">Residents &amp; Sub-Systems</button><button class="tab-btn tap-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#151822] text-slate-300 hover:bg-[#1c202e] border border-[#252a3a]" data-tab="editor" type="button">Space Editor</button><button class="tab-btn tap-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#151822] text-slate-300 hover:bg-[#1c202e] border border-[#252a3a]" data-tab="settings" type="button">Settings &amp; Backup</button></nav>
+<!-- TAB 1: HEADSPACE MAP -->
+<section class="tab-panel space-y-4" id="tab-map"><!-- Map Toolbar -->
+<div class="fl-card p-3 flex flex-wrap items-center justify-between gap-2">
+<div class="flex flex-wrap items-center gap-2"><button class="tap-btn px-3 py-1.5 rounded-lg bg-[#5865f2] hover:bg-[#6875f5] text-xs font-semibold text-white" id="btn-add-zone-quick" type="button">+ Add Zone</button><button class="tap-btn px-3 py-1.5 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-medium text-slate-200" id="btn-add-path-quick" type="button">+ Link Zones</button>
+<div class="h-5 w-px bg-[#252a3a] hidden sm:block">&nbsp;</div>
+<button class="tap-btn px-3 py-1.5 rounded-lg bg-[#1c202e] border border-[#5865f2]/60 text-xs font-medium text-slate-100" id="btn-toggle-grid" type="button">Grid: On</button><button class="tap-btn px-3 py-1.5 rounded-lg bg-[#1c202e] border border-[#34d399]/60 text-xs font-medium text-[#34d399]" id="btn-toggle-snap" type="button">Snap: On</button><select aria-label="Grid Snap Size" class="px-2.5 py-1.5 rounded-lg bg-[#1c202e] border border-[#252a3a] text-xs text-slate-200" id="select-snap-size"><option value="10">Grid 10</option><option selected="selected" value="20">Grid 20</option><option value="40">Grid 40</option><option value="80">Grid 80</option> </select><button class="tap-btn px-3 py-1.5 rounded-lg bg-[#1c202e] border border-[#5865f2]/60 text-xs font-medium text-slate-100" id="btn-toggle-labels" type="button">Labels: On</button></div>
+<div class="flex items-center gap-1.5"><button class="tap-btn px-2.5 py-1.5 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-bold text-slate-200" id="btn-zoom-in" title="Zoom In" type="button">+</button><button class="tap-btn px-2.5 py-1.5 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-bold text-slate-200" id="btn-zoom-out" title="Zoom Out" type="button">&minus;</button><button class="tap-btn px-2.5 py-1.5 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-medium text-slate-300" id="btn-zoom-fit" type="button">Fit All</button><button class="tap-btn px-2.5 py-1.5 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-medium text-slate-300" id="btn-zoom-reset" type="button">Reset</button></div>
+</div>
+<!-- Path Linking Banner -->
+<div class="hidden rounded-xl bg-[#5865f2]/15 border border-[#5865f2]/50 px-4 py-2.5 flex items-center justify-between gap-2 text-xs text-slate-200" id="link-mode-banner"><span id="link-mode-text">Select the first zone to start a pathway...</span><button class="tap-btn px-2.5 py-1 rounded-lg bg-[#1c202e] border border-[#252a3a] text-xs text-slate-300" id="btn-cancel-link" type="button">Cancel</button></div>
+<!-- Vector Canvas + Inspector Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+<div class="lg:col-span-8 fl-card overflow-hidden relative bg-[#0b0d12]"><svg class="w-full h-[520px] sm:h-[580px] block" id="headspace-svg" viewbox="-400 -300 800 600" xmlns="http://www.w3.org/2000/svg"> <defs> <filter height="160%" id="glow-emerald" width="160%" x="-30%" y="-30%"> <fedropshadow dx="0" dy="0" flood-color="#34d399" flood-opacity="0.45" stddeviation="6"></fedropshadow> </filter> </defs> <g id="layer-grid"></g> <g id="layer-paths"></g> <g id="layer-zones"></g> <g id="layer-residents"></g> </svg>
+<div class="absolute bottom-3 left-3 pointer-events-none px-2.5 py-1 rounded-lg bg-[#151822]/90 border border-[#252a3a] text-[11px] text-slate-400">Scroll/pinch to zoom infinitely &bull; Drag background to pan &bull; Drag zones to move</div>
+</div>
+<!-- Selected Zone Inspector -->
+<aside class="lg:col-span-4 fl-card p-4 flex flex-col gap-3">
+<div class="flex items-center justify-between border-b border-[#252a3a] pb-2.5">
+<h2 class="text-sm font-bold text-slate-100">Zone &amp; Label Inspector</h2>
+<span class="text-[11px] text-slate-400" id="inspector-badge">None selected</span></div>
+<div class="text-xs text-slate-400 py-6 text-center" id="inspector-empty">Click any zone on the vector map to edit its title, subtitle label, shape, color, or coordinates.</div>
+<form class="hidden space-y-3 text-xs" id="inspector-form">
+<div><label class="block text-slate-400 mb-1 font-medium" for="insp-title">Zone Title</label> <input class="w-full px-3 py-2 rounded-lg bg-[#1c202e] border border-[#252a3a] text-slate-100 focus:outline-none focus:border-[#5865f2]" id="insp-title" placeholder="e.g. The Fronting Lounge" type="text" /></div>
+<div><label class="block text-slate-400 mb-1 font-medium" for="insp-label">Subtitle / Label Tag</label> <input class="w-full px-3 py-2 rounded-lg bg-[#1c202e] border border-[#252a3a] text-slate-100 focus:outline-none focus:border-[#5865f2]" id="insp-label" placeholder="e.g. Quiet Sanctuary" type="text" /></div>
+<div class="grid grid-cols-2 gap-2">
+<div><label class="block text-slate-400 mb-1 font-medium" for="insp-icon">Landmark Icon</label> <input class="w-full px-3 py-2 rounded-lg bg-[#1c202e] border border-[#252a3a] text-slate-100" id="insp-icon" maxlength="4" placeholder="" type="text" /></div>
+<div><label class="block text-slate-400 mb-1 font-medium" for="insp-label-pos">Label Position</label> <select class="w-full px-2.5 py-2 rounded-lg bg-[#1c202e] border border-[#252a3a] text-slate-100" id="insp-label-pos"><option value="center">Center</option><option value="top">Top</option><option value="bottom">Bottom</option> </select></div>
+</div>
+<div class="grid grid-cols-2 gap-2">
+<div><label class="block text-slate-400 mb-1 font-medium" for="insp-shape">Vector Shape</label> <select class="w-full px-2.5 py-2 rounded-lg bg-[#1c202e] border border-[#252a3a] text-slate-100" id="insp-shape"><option value="rounded">Rounded Room</option><option value="rect">Rectangle</option><option value="circle">Circle Sanctuary</option><option value="hex">Hexagon Chamber</option> </select></div>
+<div><label class="block text-slate-400 mb-1 font-medium" for="insp-color">Accent Color</label> <select class="w-full px-2.5 py-2 rounded-lg bg-[#1c202e] border border-[#252a3a] text-slate-100" id="insp-color"><option value="#5865f2">Blurple</option><option value="#34d399">Emerald</option><option value="#38bdf8">Sky</option><option value="#a78bfa">Lavender</option><option value="#fbbf24">Amber</option><option value="#f472b6">Rose</option> </select></div>
+</div>
+<div class="grid grid-cols-2 gap-2">
+<div><label class="block text-slate-400 mb-1 font-medium" for="insp-w">Width</label> <input class="w-full px-3 py-2 rounded-lg bg-[#1c202e] border border-[#252a3a] text-slate-100" id="insp-w" min="40" step="10" type="number" /></div>
+<div><label class="block text-slate-400 mb-1 font-medium" for="insp-h">Height</label> <input class="w-full px-3 py-2 rounded-lg bg-[#1c202e] border border-[#252a3a] text-slate-100" id="insp-h" min="40" step="10" type="number" /></div>
+</div>
+<label class="flex items-center gap-2 text-slate-300 cursor-pointer pt-1"><input class="rounded bg-[#1c202e] border border-[#252a3a] text-[#5865f2]" id="insp-show-label" type="checkbox" /> <span>Show this zone&#39;s title &amp; label on map</span> </label>
+<div><label class="block text-slate-400 mb-1 font-medium" for="insp-notes">Zone Notes</label><textarea class="w-full px-3 py-2 rounded-lg bg-[#1c202e] border border-[#252a3a] text-slate-100 focus:outline-none focus:border-[#5865f2]" id="insp-notes" placeholder="Sensory details, rules, or who hangs out here..." rows="2"></textarea></div>
+<div class="flex items-center justify-between gap-2 pt-2 border-t border-[#252a3a]"><button class="tap-btn px-3 py-1.5 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-200" id="btn-insp-focus" type="button">Center View</button><button class="tap-btn px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300" id="btn-insp-delete" type="button">Delete Zone</button></div>
+</form>
+</aside>
+</div>
+</section>
+<!-- TAB 2: RESIDENTS & SUB-SYSTEMS -->
+<section class="tab-panel hidden space-y-4" id="tab-residents">
+<div class="fl-card p-4 flex flex-wrap items-center justify-between gap-3">
+<div>
+<h2 class="text-base font-bold text-slate-100">Residents &amp; Sub-Systems</h2>
+<p class="text-xs text-slate-400">Assign PluralKit members, ◈ sub-systems, or local residents to headspace zones.</p>
+</div>
+<div class="flex flex-wrap items-center gap-2"><select class="px-3 py-1.5 rounded-xl bg-[#1c202e] border border-[#252a3a] text-xs text-slate-200" id="res-filter"><option value="all">All Residents &amp; Sub-Systems</option><option value="fronting">Currently Fronting Only</option><option value="subsystems">◈ Sub-Systems / Groups</option><option value="local">Local Custom Residents</option> </select><button class="tap-btn px-3 py-1.5 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-xs font-semibold text-white" id="btn-add-local-res" type="button">+ Add Local Resident</button></div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3" id="residents-list">&nbsp;</div>
+</section>
+<!-- TAB 3: SPACE EDITOR -->
+<section class="tab-panel hidden space-y-4" id="tab-editor">
+<div class="fl-card p-4 flex flex-wrap items-center justify-between gap-3">
+<div>
+<h2 class="text-base font-bold text-slate-100">Space &amp; Pathway Directory</h2>
+<p class="text-xs text-slate-400">Batch-edit zone titles, labels, dimensions, and portal pathways.</p>
+</div>
+<button class="tap-btn px-3 py-1.5 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-xs font-semibold text-white" id="btn-editor-add-zone" type="button">+ New Zone</button></div>
+<div class="fl-card p-4 space-y-3">
+<h3 class="text-sm font-bold text-slate-200">Zones</h3>
+<div class="space-y-2" id="editor-zones-list">&nbsp;</div>
+</div>
+<div class="fl-card p-4 space-y-3">
+<h3 class="text-sm font-bold text-slate-200">Pathways &amp; Portals</h3>
+<div class="space-y-2" id="editor-paths-list">&nbsp;</div>
+</div>
+</section>
+<!-- TAB 4: SETTINGS & BACKUP -->
+<section class="tab-panel hidden space-y-4" id="tab-settings">
+<div class="fl-card p-5 space-y-4">
+<div>
+<h2 class="text-base font-bold text-slate-100">PluralKit API v2 Connection</h2>
+<p class="text-xs text-slate-400 mt-0.5" id="pk-source-info">Checking browser storage for existing Frontline tokens...</p>
+</div>
+<div class="flex flex-wrap gap-2"><input class="flex-1 min-w-[220px] px-3 py-2 rounded-xl bg-[#1c202e] border border-[#252a3a] text-sm text-slate-100 focus:outline-none focus:border-[#5865f2]" id="input-pk-token" placeholder="Paste PluralKit token (optional if Frontline is connected)" type="password" /><button class="tap-btn px-4 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-xs font-semibold text-white" id="btn-save-token" type="button">Save &amp; Sync</button><button class="tap-btn px-4 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-medium text-slate-300" id="btn-clear-token" type="button">Clear</button></div>
+</div>
+<div class="fl-card p-5 space-y-4">
+<div>
+<h2 class="text-base font-bold text-slate-100">Backup &amp; Restore</h2>
+<p class="text-xs text-slate-400 mt-0.5">Export your entire headspace vector map, zone labels, and resident placements as JSON.</p>
+</div>
+<div class="flex flex-wrap gap-2"><a href="/FrontlineExporter/?app=headspace" class="tap-btn px-3.5 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-xs font-semibold text-indigo-100 inline-flex items-center gap-1.5">Backups in Exporter &rarr;</a><button class="tap-btn px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-xs font-semibold text-rose-300" id="btn-reset-default" type="button">Reset to Starter Map</button></div>
+</div>
+</section>
+</div>
+<!-- APPLICATION SCRIPT --><script>
+    (function () {
+      'use strict';
+      const DATA_KEY = 'frontline_headspace_data_v1';
+      const PK_TOKEN_KEY = 'frontline_pk_token';
+      const LEGACY_PK_TOKEN_KEY = 'frontline_headspace_pk_token_v1';
+      const SHARED_FRONTERS_KEY = 'frontline_live_fronters_v1';
+      const DEFAULT_STATE = {
+        gridEnabled: true,
+        snapEnabled: true,
+        snapSize: 20,
+        labelsEnabled: true,
+        viewBox: { x: -420, y: -300, w: 840, h: 600 },
+        zones: [
+          {
+            id: 'z-front',
+            title: 'Fronting Room',
+            label: 'Active Control & Observation',
+            icon: '',
+            shape: 'rounded',
+            color: '#34d399',
+            x: -140,
+            y: -120,
+            w: 240,
+            h: 140,
+            showLabel: true,
+            labelPos: 'center',
+            notes: 'Main fronting space where co-conscious parts can see out.'
+          },
+          {
+            id: 'z-garden',
+            title: 'Quiet Sanctuary',
+            label: 'Low-Sensory Rest Area',
+            icon: '',
+            shape: 'circle',
+            color: '#38bdf8',
+            x: 180,
+            y: -110,
+            w: 160,
+            h: 160,
+            showLabel: true,
+            labelPos: 'center',
+            notes: 'Soft lighting, quiet garden path, safe place to decompress.'
+          },
+          {
+            id: 'z-library',
+            title: 'Archive Hall',
+            label: 'Memories & Sub-System Wing',
+            icon: '',
+            shape: 'hex',
+            color: '#a78bfa',
+            x: -150,
+            y: 90,
+            w: 200,
+            h: 140,
+            showLabel: true,
+            labelPos: 'center',
+            notes: 'Connects deeper sub-systems and shared notes.'
+          }
+        ],
+        paths: [
+          { id: 'p-1', from: 'z-front', to: 'z-garden', label: 'Garden Hallway', dashed: false },
+          { id: 'p-2', from: 'z-front', to: 'z-library', label: 'Archive Stairs', dashed: true }
+        ],
+        localResidents: [
+          { id: 'loc-1', name: 'System Host', pronouns: 'they/them', isSubsystem: false }
+        ],
+        placements: {}
+      };
+      let currentSystemId = '';
+      let state = null;
+      let selectedZoneId = null;
+      let linkFromZoneId = null;
+      let isLinkingMode = false;
+      let pkToken = '';
+      let pkTokenSource = 'None';
+      let pkFronters = [];
+      let pkMembers = [];
+      let pkGroups = [];
+      function scopeId() {
+        return (currentSystemId || 'default').toLowerCase();
+      }
+      function scopedKey(baseKey) {
+        return `${baseKey}_${scopeId()}`;
+      }
+      function safeGetScoped(baseKey, fallback) {
+        try {
+          const sk = scopedKey(baseKey);
+          const rawScoped = localStorage.getItem(sk);
+          if (rawScoped !== null) return JSON.parse(rawScoped);
+          const rawLegacy = localStorage.getItem(baseKey);
+          if (rawLegacy !== null) {
+            localStorage.setItem(sk, rawLegacy);
+            return JSON.parse(rawLegacy);
+          }
+          return fallback;
+        } catch {
+          return fallback;
+        }
+      }
+      function safeSetScoped(baseKey, val) {
+        try {
+          localStorage.setItem(scopedKey(baseKey), JSON.stringify(val));
+        } catch (err) {
+          console.warn('Failed to save state:', err);
+        }
+      }
+      function normalizeState(parsed) {
+        if (!parsed || typeof parsed !== 'object') return structuredClone(DEFAULT_STATE);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          viewBox: { ...DEFAULT_STATE.viewBox, ...(parsed.viewBox || {}) },
+          zones: Array.isArray(parsed.zones) ? parsed.zones : structuredClone(DEFAULT_STATE.zones),
+          paths: Array.isArray(parsed.paths) ? parsed.paths : structuredClone(DEFAULT_STATE.paths),
+          localResidents: Array.isArray(parsed.localResidents) ? parsed.localResidents : [],
+          placements: parsed.placements && typeof parsed.placements === 'object' ? parsed.placements : {}
+        };
+      }
+      function loadState() {
+        const parsed = safeGetScoped(DATA_KEY, null);
+        return normalizeState(parsed);
+      }
+      function saveState() {
+        safeSetScoped(DATA_KEY, state);
+      }
+      state = loadState();
+      // ---- PluralKit Token Auto-Detection & Migration ----
+      function looksLikePkToken(val) {
+        if (typeof val !== 'string') return false;
+        const s = val.trim();
+        return s.length >= 24 && !/\s/.test(s) && !s.startsWith('{');
+      }
+      function extractTokenFromValue(raw) {
+        if (!raw) return '';
+        if (looksLikePkToken(raw)) return raw.trim();
+        try {
+          const obj = JSON.parse(raw);
+          if (obj && typeof obj === 'object') {
+            for (const k of ['token', 'pkToken', 'pk_token', 'frontline_pk_token']) {
+              if (looksLikePkToken(obj[k])) return obj[k].trim();
+            }
+          }
+        } catch {}
+        return '';
+      }
+      function migrateLegacyPkToken() {
+        try {
+          const shared = localStorage.getItem(PK_TOKEN_KEY);
+          if (looksLikePkToken(shared)) return;
+          const legacy = localStorage.getItem(LEGACY_PK_TOKEN_KEY);
+          if (looksLikePkToken(legacy)) {
+            localStorage.setItem(PK_TOKEN_KEY, legacy.trim());
+          }
+        } catch {}
+      }
+      function resolvePkToken() {
+        migrateLegacyPkToken();
+        const own = localStorage.getItem(PK_TOKEN_KEY);
+        if (looksLikePkToken(own)) {
+          return { token: own.trim(), source: 'Shared Frontline token' };
+        }
+        const priorityKeys = [
+          'frontline_pk_token', 'pk_token', 'frontline_token', 'pluralkit_token',
+          'fl_token', 'pkToken', 'frontlineToken', 'pluralkitToken',
+          'frontline_headspace_pk_token_v1', 'frontline_handoff_pk_token_v1',
+          'frontline_social_pk_token_v1', 'frontline_care_pk_token_v1',
+          'frontline_littles_pk_token_v1', 'frontline_grounding_pk_token_v1',
+          'bunnys_corner_pk_token_v1', 'token'
+        ];
+        for (const key of priorityKeys) {
+          const candidate = extractTokenFromValue(localStorage.getItem(key));
+          if (candidate) return { token: candidate, source: `Auto-synced from Frontline (${key})` };
+        }
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          if (!key || key.startsWith(DATA_KEY) || key === SHARED_FRONTERS_KEY) continue;
+          if (/(frontline|pluralkit|pk|token|switch)/i.test(key)) {
+            const candidate = extractTokenFromValue(localStorage.getItem(key));
+            if (candidate) return { token: candidate, source: `Auto-synced from browser memory (${key})` };
+          }
+        }
+        return { token: '', source: 'No token found' };
+      }
+      function loadSharedFronters() {
+        try {
+          const raw = localStorage.getItem(SHARED_FRONTERS_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.fronters)) return parsed.fronters;
+        } catch {}
+        return null;
+      }
+      async function syncPluralKit() {
+        const resolved = resolvePkToken();
+        pkToken = resolved.token;
+        pkTokenSource = resolved.source;
+        document.getElementById('pk-source-info').textContent = `Token status: ${pkTokenSource}`;
+        const pillDot = document.getElementById('conn-status-dot');
+        const pillLabel = document.getElementById('conn-status-label');
+        if (!pkToken) {
+          currentSystemId = '';
+          const shared = loadSharedFronters();
+          if (Array.isArray(shared) && shared.length) {
+            pkFronters = shared;
+            pillDot.className = 'w-1.5 h-1.5 rounded-full bg-[#34d399]';
+            pillLabel.textContent = 'Tab Synced';
+          } else {
+            pillDot.className = 'w-1.5 h-1.5 rounded-full bg-slate-500';
+            pillLabel.textContent = 'Offline Mode';
+          }
+          updateFronterBanner();
+          renderResidents();
+          renderMap();
+          return;
+        }
+        pillDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse';
+        pillLabel.textContent = 'Syncing...';
+        try {
+          const headers = { Authorization: pkToken };
+          const [sysRes, frontRes, memRes, grpRes] = await Promise.all([
+            fetch('https://api.pluralkit.me/v2/systems/@me', { headers, cache: 'no-store' }).catch(() => null),
+            fetch('https://api.pluralkit.me/v2/systems/@me/fronters', { headers, cache: 'no-store' }),
+            fetch('https://api.pluralkit.me/v2/systems/@me/members', { headers, cache: 'no-store' }).catch(() => null),
+            fetch('https://api.pluralkit.me/v2/systems/@me/groups', { headers, cache: 'no-store' }).catch(() => null)
+          ]);
+          if (sysRes && sysRes.ok) {
+            const sysJson = await sysRes.json();
+            const nextSysId = sysJson && sysJson.id ? String(sysJson.id) : '';
+            if (nextSysId && nextSysId !== currentSystemId) {
+              currentSystemId = nextSysId;
+              state = loadState();
+              updateToolbarButtons();
+              renderEditor();
+            }
+          }
+          if (frontRes.status === 204) {
+            pkFronters = [];
+          } else if (!frontRes.ok) {
+            throw new Error('HTTP ' + frontRes.status);
+          } else {
+            const frontJson = await frontRes.json();
+            pkFronters = Array.isArray(frontJson.members) ? frontJson.members : [];
+          }
+          if (memRes && memRes.ok) {
+            const mList = await memRes.json();
+            if (Array.isArray(mList)) pkMembers = mList;
+          }
+          if (grpRes && grpRes.ok) {
+            const gList = await grpRes.json();
+            if (Array.isArray(gList)) pkGroups = gList;
+          }
+          pillDot.className = 'w-1.5 h-1.5 rounded-full bg-[#34d399]';
+          pillLabel.textContent = 'PluralKit Live';
+        } catch (err) {
+          pillDot.className = 'w-1.5 h-1.5 rounded-full bg-rose-400';
+          pillLabel.textContent = 'Sync Error';
+          console.warn('PluralKit sync error:', err);
+        }
+        updateFronterBanner();
+        renderResidents();
+        renderMap();
+      }
+      function updateFronterBanner() {
+        const namesEl = document.getElementById('fronter-names-display');
+        const subEl = document.getElementById('fronter-sub-display');
+        const locPill = document.getElementById('front-location-pill');
+        if (!pkToken && pkFronters.length === 0) {
+          namesEl.textContent = 'Offline / Local Map Mode';
+          subEl.textContent = 'Connect a PluralKit token in Settings & Backup to highlight active fronters on the map';
+          locPill.classList.add('hidden');
+          return;
+        }
+        if (pkFronters.length === 0) {
+          namesEl.textContent = 'No Active Fronters Recorded';
+          subEl.textContent = `${pkMembers.length} members & ${pkGroups.length} groups synced`;
+          locPill.classList.add('hidden');
+          return;
+        }
+        const names = pkFronters.map(m => m.display_name || m.name);
+        namesEl.textContent = names.join(', ');
+        const locs = pkFronters
+          .map(m => state.placements[m.id])
+          .map(zid => state.zones.find(z => z.id === zid))
+          .filter(Boolean);
+        if (locs.length > 0) {
+          const uniqueTitles = [...new Set(locs.map(z => z.title))];
+          locPill.textContent = `In: ${uniqueTitles.join(', ')}`;
+          locPill.classList.remove('hidden');
+        } else {
+          locPill.classList.add('hidden');
+        }
+        subEl.textContent = pkToken
+          ? `${pkFronters.length} fronting now • ${pkMembers.length} members synced`
+          : `${pkFronters.length} fronting now • synced from open Frontline tab`;
+      }
+      // ---- SVG Vector Map Engine (Infinite Zoom + Adaptive Grid + Snap + Zone Labels) ----
+      const svg = document.getElementById('headspace-svg');
+      const layerGrid = document.getElementById('layer-grid');
+      const layerPaths = document.getElementById('layer-paths');
+      const layerZones = document.getElementById('layer-zones');
+      const layerResidents = document.getElementById('layer-residents');
+      function snapVal(v) {
+        if (!state.snapEnabled) return Math.round(v);
+        const step = Number(state.snapSize) || 20;
+        return Math.round(v / step) * step;
+      }
+      function applyViewBox() {
+        const { x, y, w, h } = state.viewBox;
+        svg.setAttribute('viewBox', `${x} ${y} ${w} ${h}`);
+        const zoomPct = Math.round((840 / w) * 100);
+        document.getElementById('zoom-readout').textContent = zoomPct >= 1000 || zoomPct < 1
+          ? `Zoom: ${(840 / w).toExponential(1)}x`
+          : `Zoom: ${zoomPct}%`;
+      }
+      function renderGrid() {
+        layerGrid.innerHTML = '';
+        if (!state.gridEnabled) return;
+        const { x, y, w, h } = state.viewBox;
+        const baseStep = Number(state.snapSize) || 20;
+        let step = baseStep;
+        while (w / step > 48) step *= 2;
+        while (w / step < 8 && step > 0.0001) step /= 2;
+        const startX = Math.floor(x / step) * step;
+        const endX = x + w;
+        const startY = Math.floor(y / step) * step;
+        const endY = y + h;
+        const strokeW = w / 800;
+        for (let gx = startX; gx <= endX; gx += step) {
+          const isAxis = Math.abs(gx) < step * 0.01;
+          const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          line.setAttribute('x1', gx);
+          line.setAttribute('y1', y);
+          line.setAttribute('x2', gx);
+          line.setAttribute('y2', y + h);
+          line.setAttribute('stroke', isAxis ? '#334155' : '#1b2030');
+          line.setAttribute('stroke-width', isAxis ? strokeW * 1.6 : strokeW);
+          layerGrid.appendChild(line);
+        }
+        for (let gy = startY; gy <= endY; gy += step) {
+          const isAxis = Math.abs(gy) < step * 0.01;
+          const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          line.setAttribute('x1', x);
+          line.setAttribute('y1', gy);
+          line.setAttribute('x2', x + w);
+          line.setAttribute('y2', gy);
+          line.setAttribute('stroke', isAxis ? '#334155' : '#1b2030');
+          line.setAttribute('stroke-width', isAxis ? strokeW * 1.6 : strokeW);
+          layerGrid.appendChild(line);
+        }
+      }
+      function getZoneCenter(z) {
+        return { cx: z.x + z.w / 2, cy: z.y + z.h / 2 };
+      }
+      function createZoneShapeEl(z, isSelected, hasFronter) {
+        const ns = 'http://www.w3.org/2000/svg';
+        let el;
+        if (z.shape === 'circle') {
+          const r = Math.min(z.w, z.h) / 2;
+          el = document.createElementNS(ns, 'circle');
+          el.setAttribute('cx', z.x + z.w / 2);
+          el.setAttribute('cy', z.y + z.h / 2);
+          el.setAttribute('r', r);
+        } else if (z.shape === 'hex') {
+          const cx = z.x + z.w / 2;
+          const cy = z.y + z.h / 2;
+          const rx = z.w / 2;
+          const pts = [
+            `${cx - rx * 0.5},${z.y}`,
+            `${cx + rx * 0.5},${z.y}`,
+            `${z.x + z.w},${cy}`,
+            `${cx + rx * 0.5},${z.y + z.h}`,
+            `${cx - rx * 0.5},${z.y + z.h}`,
+            `${z.x},${cy}`
+          ].join(' ');
+          el = document.createElementNS(ns, 'polygon');
+          el.setAttribute('points', pts);
+        } else {
+          el = document.createElementNS(ns, 'rect');
+          el.setAttribute('x', z.x);
+          el.setAttribute('y', z.y);
+          el.setAttribute('width', z.w);
+          el.setAttribute('height', z.h);
+          el.setAttribute('rx', z.shape === 'rounded' ? 18 : 4);
+        }
+        el.setAttribute('fill', '#151822');
+        el.setAttribute('fill-opacity', '0.92');
+        el.setAttribute('stroke', hasFronter ? '#34d399' : (isSelected ? '#ffffff' : z.color));
+        el.setAttribute('stroke-width', isSelected || hasFronter ? 3 : 2);
+        if (hasFronter) el.setAttribute('filter', 'url(#glow-emerald)');
+        return el;
+      }
+      function getAllResidents() {
+        const list = [];
+        const frontingIds = new Set(pkFronters.map(m => m.id));
+        for (const m of pkMembers) {
+          list.push({
+            id: m.id,
+            name: m.display_name || m.name,
+            pronouns: m.pronouns || '',
+            isSubsystem: false,
+            isFronting: frontingIds.has(m.id),
+            source: 'PluralKit'
+          });
+        }
+        for (const g of pkGroups) {
+          list.push({
+            id: 'grp-' + g.id,
+            name: '◈ ' + (g.display_name || g.name),
+            pronouns: 'Sub-System / Group',
+            isSubsystem: true,
+            isFronting: false,
+            source: 'PluralKit Group'
+          });
+        }
+        for (const lr of state.localResidents) {
+          list.push({
+            id: lr.id,
+            name: lr.isSubsystem ? '◈ ' + lr.name : lr.name,
+            pronouns: lr.pronouns || '',
+            isSubsystem: Boolean(lr.isSubsystem),
+            isFronting: false,
+            source: 'Local'
+          });
+        }
+        return list;
+      }
+      function renderMap() {
+        applyViewBox();
+        renderGrid();
+        layerPaths.innerHTML = '';
+        layerZones.innerHTML = '';
+        layerResidents.innerHTML = '';
+        const ns = 'http://www.w3.org/2000/svg';
+        const allRes = getAllResidents();
+        // Render Pathways
+        for (const p of state.paths) {
+          const z1 = state.zones.find(z => z.id === p.from);
+          const z2 = state.zones.find(z => z.id === p.to);
+          if (!z1 || !z2) continue;
+          const c1 = getZoneCenter(z1);
+          const c2 = getZoneCenter(z2);
+          const line = document.createElementNS(ns, 'line');
+          line.setAttribute('x1', c1.cx);
+          line.setAttribute('y1', c1.cy);
+          line.setAttribute('x2', c2.cx);
+          line.setAttribute('y2', c2.cy);
+          line.setAttribute('stroke', '#475569');
+          line.setAttribute('stroke-width', 2.5);
+          if (p.dashed) line.setAttribute('stroke-dasharray', '7 6');
+          layerPaths.appendChild(line);
+          if (state.labelsEnabled && p.label) {
+            const mx = (c1.cx + c2.cx) / 2;
+            const my = (c1.cy + c2.cy) / 2;
+            const txt = document.createElementNS(ns, 'text');
+            txt.setAttribute('x', mx);
+            txt.setAttribute('y', my - 6);
+            txt.setAttribute('text-anchor', 'middle');
+            txt.setAttribute('fill', '#94a3b8');
+            txt.setAttribute('font-size', '11');
+            txt.setAttribute('font-weight', '500');
+            txt.textContent = p.label;
+            layerPaths.appendChild(txt);
+          }
+        }
+        // Render Zones & Zone Labels
+        for (const z of state.zones) {
+          const zoneRes = allRes.filter(r => state.placements[r.id] === z.id);
+          const hasFronter = zoneRes.some(r => r.isFronting);
+          const isSelected = z.id === selectedZoneId;
+          const g = document.createElementNS(ns, 'g');
+          g.setAttribute('data-zone-id', z.id);
+          g.style.cursor = isLinkingMode ? 'crosshair' : 'pointer';
+          const shapeEl = createZoneShapeEl(z, isSelected, hasFronter);
+          g.appendChild(shapeEl);
+          const { cx, cy } = getZoneCenter(z);
+          // Zone Titling & Labels
+          if (state.labelsEnabled && z.showLabel !== false) {
+            let labelY = cy;
+            if (z.labelPos === 'top') labelY = z.y - 18;
+            else if (z.labelPos === 'bottom') labelY = z.y + z.h + 18;
+            const titleTxt = document.createElementNS(ns, 'text');
+            titleTxt.setAttribute('x', cx);
+            titleTxt.setAttribute('y', labelY - (z.label ? 4 : 0));
+            titleTxt.setAttribute('text-anchor', 'middle');
+            titleTxt.setAttribute('fill', '#f8fafc');
+            titleTxt.setAttribute('font-size', '14');
+            titleTxt.setAttribute('font-weight', '700');
+            titleTxt.textContent = `${z.icon ? z.icon + ' ' : ''}${z.title || 'Untitled Zone'}`;
+            g.appendChild(titleTxt);
+            if (z.label) {
+              const subTxt = document.createElementNS(ns, 'text');
+              subTxt.setAttribute('x', cx);
+              subTxt.setAttribute('y', labelY + 14);
+              subTxt.setAttribute('text-anchor', 'middle');
+              subTxt.setAttribute('fill', '#94a3b8');
+              subTxt.setAttribute('font-size', '11');
+              subTxt.setAttribute('font-weight', '500');
+              subTxt.textContent = z.label;
+              g.appendChild(subTxt);
+            }
+          }
+          // Resident Badges inside Zone
+          if (zoneRes.length > 0) {
+            const badgeY = z.y + z.h - 16;
+            const summary = zoneRes.slice(0, 3).map(r => r.name).join(', ') + (zoneRes.length > 3 ? ` +${zoneRes.length - 3}` : '');
+            const resTxt = document.createElementNS(ns, 'text');
+            resTxt.setAttribute('x', cx);
+            resTxt.setAttribute('y', badgeY);
+            resTxt.setAttribute('text-anchor', 'middle');
+            resTxt.setAttribute('fill', hasFronter ? '#34d399' : '#cbd5e1');
+            resTxt.setAttribute('font-size', '10.5');
+            resTxt.setAttribute('font-weight', '600');
+            resTxt.textContent = summary;
+            layerResidents.appendChild(resTxt);
+          }
+          layerZones.appendChild(g);
+        }
+      }
+      // ---- Map Pointer Interactions (Pan, Infinite Wheel & Pinch Zoom, Drag Zones) ----
+      const activePointers = new Map();
+      let pinchState = null;
+      let dragMode = null; // 'pan' | 'zone'
+      let dragStart = { clientX: 0, clientY: 0, vx: 0, vy: 0, zx: 0, zy: 0, zoneId: null };
+      function screenToWorld(clientX, clientY) {
+        const rect = svg.getBoundingClientRect();
+        const rx = (clientX - rect.left) / rect.width;
+        const ry = (clientY - rect.top) / rect.height;
+        return {
+          wx: state.viewBox.x + rx * state.viewBox.w,
+          wy: state.viewBox.y + ry * state.viewBox.h,
+          rx,
+          ry
+        };
+      }
+      svg.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const { rx, ry } = screenToWorld(e.clientX, e.clientY);
+        const factor = Math.pow(1.0016, e.deltaY);
+        const oldW = state.viewBox.w;
+        const oldH = state.viewBox.h;
+        const newW = oldW * factor;
+        const newH = oldH * factor;
+        state.viewBox.x += (oldW - newW) * rx;
+        state.viewBox.y += (oldH - newH) * ry;
+        state.viewBox.w = newW;
+        state.viewBox.h = newH;
+        renderMap();
+        saveState();
+      }, { passive: false });
+      svg.addEventListener('pointerdown', (e) => {
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (activePointers.size === 2) {
+          dragMode = null;
+          svg.classList.remove('panning', 'dragging-zone');
+          const pts = [...activePointers.values()];
+          const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          const midX = (pts[0].x + pts[1].x) / 2;
+          const midY = (pts[0].y + pts[1].y) / 2;
+          const { rx, ry } = screenToWorld(midX, midY);
+          pinchState = { dist, rx, ry, vb: { ...state.viewBox } };
+          return;
+        }
+        const zoneGroup = e.target.closest('[data-zone-id]');
+        if (zoneGroup) {
+          const zid = zoneGroup.getAttribute('data-zone-id');
+          if (isLinkingMode) {
+            handleZoneLinkClick(zid);
+            return;
+          }
+          selectZone(zid);
+          const z = state.zones.find(item => item.id === zid);
+          if (!z) return;
+          dragMode = 'zone';
+          svg.classList.add('dragging-zone');
+          dragStart = { clientX: e.clientX, clientY: e.clientY, zx: z.x, zy: z.y, zoneId: zid };
+          svg.setPointerCapture(e.pointerId);
+          return;
+        }
+        if (!isLinkingMode) {
+          dragMode = 'pan';
+          svg.classList.add('panning');
+          dragStart = { clientX: e.clientX, clientY: e.clientY, vx: state.viewBox.x, vy: state.viewBox.y };
+          svg.setPointerCapture(e.pointerId);
+        }
+      });
+      svg.addEventListener('pointermove', (e) => {
+        if (activePointers.has(e.pointerId)) {
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        }
+        if (activePointers.size === 2 && pinchState) {
+          const pts = [...activePointers.values()];
+          const newDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          if (newDist > 0 && pinchState.dist > 0) {
+            const scale = pinchState.dist / newDist;
+            const newW = pinchState.vb.w * scale;
+            const newH = pinchState.vb.h * scale;
+            state.viewBox.x = pinchState.vb.x + (pinchState.vb.w - newW) * pinchState.rx;
+            state.viewBox.y = pinchState.vb.y + (pinchState.vb.h - newH) * pinchState.ry;
+            state.viewBox.w = newW;
+            state.viewBox.h = newH;
+            renderMap();
+          }
+          return;
+        }
+        if (!dragMode) return;
+        const rect = svg.getBoundingClientRect();
+        const dxWorld = ((e.clientX - dragStart.clientX) / rect.width) * state.viewBox.w;
+        const dyWorld = ((e.clientY - dragStart.clientY) / rect.height) * state.viewBox.h;
+        if (dragMode === 'pan') {
+          state.viewBox.x = dragStart.vx - dxWorld;
+          state.viewBox.y = dragStart.vy - dyWorld;
+          renderMap();
+        } else if (dragMode === 'zone') {
+          const z = state.zones.find(item => item.id === dragStart.zoneId);
+          if (z) {
+            z.x = snapVal(dragStart.zx + dxWorld);
+            z.y = snapVal(dragStart.zy + dyWorld);
+            renderMap();
+          }
+        }
+      });
+      function endPointer(e) {
+        activePointers.delete(e.pointerId);
+        if (activePointers.size < 2) pinchState = null;
+        if (dragMode) {
+          dragMode = null;
+          svg.classList.remove('panning', 'dragging-zone');
+          try { svg.releasePointerCapture(e.pointerId); } catch {}
+          saveState();
+        }
+      }
+      svg.addEventListener('pointerup', endPointer);
+      svg.addEventListener('pointercancel', endPointer);
+      function handleZoneLinkClick(zid) {
+        const bannerText = document.getElementById('link-mode-text');
+        if (!linkFromZoneId) {
+          linkFromZoneId = zid;
+          const z = state.zones.find(item => item.id === zid);
+          bannerText.textContent = `Linking from "${z ? z.title : zid}". Click destination zone...`;
+          return;
+        }
+        if (linkFromZoneId === zid) return;
+        state.paths.push({
+          id: 'p-' + Date.now(),
+          from: linkFromZoneId,
+          to: zid,
+          label: 'Pathway',
+          dashed: false
+        });
+        isLinkingMode = false;
+        linkFromZoneId = null;
+        document.getElementById('link-mode-banner').classList.add('hidden');
+        saveState();
+        renderMap();
+        renderEditor();
+      }
+      // ---- Inspector & Zone Editing ----
+      function selectZone(zid) {
+        selectedZoneId = zid;
+        const z = state.zones.find(item => item.id === zid);
+        const emptyEl = document.getElementById('inspector-empty');
+        const formEl = document.getElementById('inspector-form');
+        const badgeEl = document.getElementById('inspector-badge');
+        if (!z) {
+          emptyEl.classList.remove('hidden');
+          formEl.classList.add('hidden');
+          badgeEl.textContent = 'None selected';
+          renderMap();
+          return;
+        }
+        emptyEl.classList.add('hidden');
+        formEl.classList.remove('hidden');
+        badgeEl.textContent = z.id;
+        document.getElementById('insp-title').value = z.title || '';
+        document.getElementById('insp-label').value = z.label || '';
+        document.getElementById('insp-icon').value = z.icon || '';
+        document.getElementById('insp-label-pos').value = z.labelPos || 'center';
+        document.getElementById('insp-shape').value = z.shape || 'rounded';
+        document.getElementById('insp-color').value = z.color || '#5865f2';
+        document.getElementById('insp-w').value = z.w;
+        document.getElementById('insp-h').value = z.h;
+        document.getElementById('insp-show-label').checked = z.showLabel !== false;
+        document.getElementById('insp-notes').value = z.notes || '';
+        renderMap();
+      }
+      function bindInspector() {
+        const fields = [
+          ['insp-title', 'title'],
+          ['insp-label', 'label'],
+          ['insp-icon', 'icon'],
+          ['insp-label-pos', 'labelPos'],
+          ['insp-shape', 'shape'],
+          ['insp-color', 'color'],
+          ['insp-notes', 'notes']
+        ];
+        for (const [elId, prop] of fields) {
+          document.getElementById(elId).addEventListener('input', (e) => {
+            const z = state.zones.find(item => item.id === selectedZoneId);
+            if (!z) return;
+            z[prop] = e.target.value;
+            saveState();
+            renderMap();
+            renderEditor();
+          });
+        }
+        for (const [elId, prop] of [['insp-w', 'w'], ['insp-h', 'h']]) {
+          document.getElementById(elId).addEventListener('input', (e) => {
+            const z = state.zones.find(item => item.id === selectedZoneId);
+            if (!z) return;
+            z[prop] = Math.max(40, Number(e.target.value) || 40);
+            saveState();
+            renderMap();
+          });
+        }
+        document.getElementById('insp-show-label').addEventListener('change', (e) => {
+          const z = state.zones.find(item => item.id === selectedZoneId);
+          if (!z) return;
+          z.showLabel = e.target.checked;
+          saveState();
+          renderMap();
+        });
+        document.getElementById('btn-insp-focus').addEventListener('click', () => {
+          const z = state.zones.find(item => item.id === selectedZoneId);
+          if (!z) return;
+          const { cx, cy } = getZoneCenter(z);
+          state.viewBox.x = cx - state.viewBox.w / 2;
+          state.viewBox.y = cy - state.viewBox.h / 2;
+          saveState();
+          renderMap();
+        });
+        document.getElementById('btn-insp-delete').addEventListener('click', () => {
+          if (!selectedZoneId) return;
+          state.zones = state.zones.filter(z => z.id !== selectedZoneId);
+          state.paths = state.paths.filter(p => p.from !== selectedZoneId && p.to !== selectedZoneId);
+          selectedZoneId = null;
+          saveState();
+          selectZone(null);
+          renderEditor();
+          renderResidents();
+        });
+      }
+      function addNewZone() {
+        const cx = state.viewBox.x + state.viewBox.w / 2 - 90;
+        const cy = state.viewBox.y + state.viewBox.h / 2 - 60;
+        const newZone = {
+          id: 'z-' + Date.now(),
+          title: 'New Zone',
+          label: 'Custom Space',
+          icon: '',
+          shape: 'rounded',
+          color: '#5865f2',
+          x: snapVal(cx),
+          y: snapVal(cy),
+          w: 180,
+          h: 120,
+          showLabel: true,
+          labelPos: 'center',
+          notes: ''
+        };
+        state.zones.push(newZone);
+        saveState();
+        selectZone(newZone.id);
+        renderEditor();
+      }
+      // ---- Residents & Sub-Systems Tab ----
+      function renderResidents() {
+        const container = document.getElementById('residents-list');
+        const filter = document.getElementById('res-filter').value;
+        let list = getAllResidents();
+        if (filter === 'fronting') list = list.filter(r => r.isFronting);
+        else if (filter === 'subsystems') list = list.filter(r => r.isSubsystem);
+        else if (filter === 'local') list = list.filter(r => r.source === 'Local');
+        container.innerHTML = '';
+        if (list.length === 0) {
+          container.innerHTML = '<div class="fl-card p-6 text-xs text-slate-400 col-span-full text-center">No matching residents or sub-systems found.</div>';
+          return;
+        }
+        for (const r of list) {
+          const card = document.createElement('div');
+          card.className = 'fl-card p-4 flex flex-col justify-between gap-3 ' + (r.isFronting ? 'border-[#34d399]/50' : '');
+          const top = document.createElement('div');
+          top.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-bold text-slate-100 truncate">${escapeHtml(r.name)}</span>
+              ${r.isFronting ? '<span class="px-2 py-0.5 rounded-full bg-[#34d399]/15 text-[#34d399] text-[10px] font-semibold">Fronting</span>' : `<span class="text-[10px] text-slate-400">${escapeHtml(r.source)}</span>`}
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(r.pronouns || 'No pronouns set')}</p>
+          `;
+          const sel = document.createElement('select');
+          sel.className = 'w-full px-2.5 py-2 rounded-lg bg-[#1c202e] border border-[#252a3a] text-xs text-slate-100';
+          const noneOpt = document.createElement('option');
+          noneOpt.value = '';
+          noneOpt.textContent = ' -  Unassigned  - ';
+          sel.appendChild(noneOpt);
+          for (const z of state.zones) {
+            const opt = document.createElement('option');
+            opt.value = z.id;
+            opt.textContent = `${z.icon ? z.icon + ' ' : ''}${z.title}`;
+            if (state.placements[r.id] === z.id) opt.selected = true;
+            sel.appendChild(opt);
+          }
+          sel.addEventListener('change', (e) => {
+            if (e.target.value) state.placements[r.id] = e.target.value;
+            else delete state.placements[r.id];
+            saveState();
+            updateFronterBanner();
+            renderMap();
+          });
+          card.appendChild(top);
+          card.appendChild(sel);
+          container.appendChild(card);
+        }
+      }
+      // ---- Space Editor Tab ----
+      function renderEditor() {
+        const zList = document.getElementById('editor-zones-list');
+        const pList = document.getElementById('editor-paths-list');
+        zList.innerHTML = '';
+        pList.innerHTML = '';
+        for (const z of state.zones) {
+          const row = document.createElement('div');
+          row.className = 'flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-[#1c202e] border border-[#252a3a]';
+          row.innerHTML = `
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-bold text-slate-100">${escapeHtml(z.icon || '')} ${escapeHtml(z.title)}</div>
+              <div class="text-[11px] text-slate-400">${escapeHtml(z.label || 'No label')} • (${z.x}, ${z.y}) • ${z.w}×${z.h}</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" class="edit-z-btn tap-btn px-2.5 py-1 rounded-lg bg-[#151822] border border-[#252a3a] text-xs text-slate-200 hover:border-[#5865f2]">Inspect on Map</button>
+            </div>
+          `;
+          row.querySelector('.edit-z-btn').addEventListener('click', () => {
+            switchTab('map');
+            selectZone(z.id);
+            const { cx, cy } = getZoneCenter(z);
+            state.viewBox.x = cx - state.viewBox.w / 2;
+            state.viewBox.y = cy - state.viewBox.h / 2;
+            renderMap();
+          });
+          zList.appendChild(row);
+        }
+        if (state.paths.length === 0) {
+          pList.innerHTML = '<p class="text-xs text-slate-400">No pathways created yet. Use "+ Link Zones" on the map toolbar.</p>';
+        } else {
+          for (const p of state.paths) {
+            const z1 = state.zones.find(z => z.id === p.from);
+            const z2 = state.zones.find(z => z.id === p.to);
+            const row = document.createElement('div');
+            row.className = 'flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-[#1c202e] border border-[#252a3a]';
+            row.innerHTML = `
+              <div class="text-xs text-slate-200 flex flex-wrap items-center gap-2">
+                <span class="font-semibold">${escapeHtml(z1 ? z1.title : p.from)}</span>
+                <span class="text-slate-500">→</span>
+                <span class="font-semibold">${escapeHtml(z2 ? z2.title : p.to)}</span>
+                <input type="text" class="path-label-input px-2 py-1 rounded-lg bg-[#151822] border border-[#252a3a] text-xs text-slate-200" value="${escapeHtml(p.label || '')}" placeholder="Pathway label" />
+              </div>
+              <button type="button" class="del-p-btn tap-btn px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/40 text-xs text-rose-300">Remove</button>
+            `;
+            row.querySelector('.path-label-input').addEventListener('input', (e) => {
+              p.label = e.target.value;
+              saveState();
+              renderMap();
+            });
+            row.querySelector('.del-p-btn').addEventListener('click', () => {
+              state.paths = state.paths.filter(item => item.id !== p.id);
+              saveState();
+              renderMap();
+              renderEditor();
+            });
+            pList.appendChild(row);
+          }
+        }
+      }
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+      // ---- Tabs & Toolbar Controls ----
+      function switchTab(tabName) {
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById('tab-' + tabName).classList.remove('hidden');
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const active = btn.getAttribute('data-tab') === tabName;
+          btn.className = active
+            ? 'tab-btn tap-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#5865f2] text-white border border-[#5865f2]'
+            : 'tab-btn tap-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#151822] text-slate-300 hover:bg-[#1c202e] border border-[#252a3a]';
+        });
+      }
+      function updateToolbarButtons() {
+        const gridBtn = document.getElementById('btn-toggle-grid');
+        gridBtn.textContent = `Grid: ${state.gridEnabled ? 'On' : 'Off'}`;
+        gridBtn.className = state.gridEnabled
+          ? 'tap-btn px-3 py-1.5 rounded-lg bg-[#1c202e] border border-[#5865f2]/60 text-xs font-medium text-slate-100'
+          : 'tap-btn px-3 py-1.5 rounded-lg bg-[#1c202e] border border-[#252a3a] text-xs font-medium text-slate-400';
+        const snapBtn = document.getElementById('btn-toggle-snap');
+        snapBtn.textContent = `Snap: ${state.snapEnabled ? 'On' : 'Off'}`;
+        snapBtn.className = state.snapEnabled
+          ? 'tap-btn px-3 py-1.5 rounded-lg bg-[#1c202e] border border-[#34d399]/60 text-xs font-medium text-[#34d399]'
+          : 'tap-btn px-3 py-1.5 rounded-lg bg-[#1c202e] border border-[#252a3a] text-xs font-medium text-slate-400';
+        const lblBtn = document.getElementById('btn-toggle-labels');
+        lblBtn.textContent = `Labels: ${state.labelsEnabled ? 'On' : 'Off'}`;
+        lblBtn.className = state.labelsEnabled
+          ? 'tap-btn px-3 py-1.5 rounded-lg bg-[#1c202e] border border-[#5865f2]/60 text-xs font-medium text-slate-100'
+          : 'tap-btn px-3 py-1.5 rounded-lg bg-[#1c202e] border border-[#252a3a] text-xs font-medium text-slate-400';
+        document.getElementById('select-snap-size').value = String(state.snapSize || 20);
+      }
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+      });
+      document.getElementById('btn-toggle-grid').addEventListener('click', () => {
+        state.gridEnabled = !state.gridEnabled;
+        saveState();
+        updateToolbarButtons();
+        renderMap();
+      });
+      document.getElementById('btn-toggle-snap').addEventListener('click', () => {
+        state.snapEnabled = !state.snapEnabled;
+        saveState();
+        updateToolbarButtons();
+      });
+      document.getElementById('select-snap-size').addEventListener('change', (e) => {
+        state.snapSize = Number(e.target.value) || 20;
+        saveState();
+        renderMap();
+      });
+      document.getElementById('btn-toggle-labels').addEventListener('click', () => {
+        state.labelsEnabled = !state.labelsEnabled;
+        saveState();
+        updateToolbarButtons();
+        renderMap();
+      });
+      document.getElementById('btn-zoom-in').addEventListener('click', () => {
+        const cx = state.viewBox.x + state.viewBox.w / 2;
+        const cy = state.viewBox.y + state.viewBox.h / 2;
+        state.viewBox.w *= 0.75;
+        state.viewBox.h *= 0.75;
+        state.viewBox.x = cx - state.viewBox.w / 2;
+        state.viewBox.y = cy - state.viewBox.h / 2;
+        saveState();
+        renderMap();
+      });
+      document.getElementById('btn-zoom-out').addEventListener('click', () => {
+        const cx = state.viewBox.x + state.viewBox.w / 2;
+        const cy = state.viewBox.y + state.viewBox.h / 2;
+        state.viewBox.w *= 1.333;
+        state.viewBox.h *= 1.333;
+        state.viewBox.x = cx - state.viewBox.w / 2;
+        state.viewBox.y = cy - state.viewBox.h / 2;
+        saveState();
+        renderMap();
+      });
+      document.getElementById('btn-zoom-reset').addEventListener('click', () => {
+        state.viewBox = { ...DEFAULT_STATE.viewBox };
+        saveState();
+        renderMap();
+      });
+      document.getElementById('btn-zoom-fit').addEventListener('click', () => {
+        if (state.zones.length === 0) return;
+        const minX = Math.min(...state.zones.map(z => z.x)) - 80;
+        const minY = Math.min(...state.zones.map(z => z.y)) - 80;
+        const maxX = Math.max(...state.zones.map(z => z.x + z.w)) + 80;
+        const maxY = Math.max(...state.zones.map(z => z.y + z.h)) + 80;
+        const w = Math.max(200, maxX - minX);
+        const h = w * 0.714;
+        const cy = (minY + maxY) / 2;
+        state.viewBox = { x: minX, y: cy - h / 2, w, h };
+        saveState();
+        renderMap();
+      });
+      document.getElementById('btn-add-zone-quick').addEventListener('click', addNewZone);
+      document.getElementById('btn-editor-add-zone').addEventListener('click', () => {
+        switchTab('map');
+        addNewZone();
+      });
+      document.getElementById('btn-add-path-quick').addEventListener('click', () => {
+        isLinkingMode = true;
+        linkFromZoneId = null;
+        document.getElementById('link-mode-text').textContent = 'Select the first zone to start a pathway...';
+        document.getElementById('link-mode-banner').classList.remove('hidden');
+      });
+      document.getElementById('btn-cancel-link').addEventListener('click', () => {
+        isLinkingMode = false;
+        linkFromZoneId = null;
+        document.getElementById('link-mode-banner').classList.add('hidden');
+      });
+      document.getElementById('res-filter').addEventListener('change', renderResidents);
+      document.getElementById('btn-add-local-res').addEventListener('click', async () => {
+        const name = await window.__flDialog.prompt('Enter resident or sub-system name:', '', { title: 'Add Resident', confirmLabel: 'Next' });
+        if (!name || !name.trim()) return;
+        const isSub = await window.__flDialog.confirm('Is this a sub-system (adds ◈ prefix)?', { title: 'Sub-system Prefix', confirmLabel: 'Yes, add ◈', cancelLabel: 'No' });
+        state.localResidents.push({
+          id: 'loc-' + Date.now(),
+          name: name.trim(),
+          pronouns: '',
+          isSubsystem: isSub
+        });
+        saveState();
+        renderResidents();
+      });
+      document.getElementById('btn-refresh-pk').addEventListener('click', syncPluralKit);
+      document.getElementById('btn-save-token').addEventListener('click', () => {
+        const val = document.getElementById('input-pk-token').value.trim();
+        if (val) {
+          try { localStorage.setItem(PK_TOKEN_KEY, val); } catch {}
+          document.getElementById('input-pk-token').value = '';
+        }
+        syncPluralKit();
+      });
+      document.getElementById('btn-clear-token').addEventListener('click', () => {
+        try {
+          localStorage.removeItem(PK_TOKEN_KEY);
+          localStorage.removeItem(LEGACY_PK_TOKEN_KEY);
+        } catch {}
+        document.getElementById('input-pk-token').value = '';
+        syncPluralKit();
+      });
+      (document.getElementById('btn-export-json')||{addEventListener:function(){}}).addEventListener('click', () => {
+        const payload = {
+          app: 'frontline_headspace',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          data: state
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `frontline-headspace-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+      (document.getElementById('input-import-json')||{addEventListener:function(){}}).addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            const rawData = parsed && typeof parsed === 'object' && parsed.data && typeof parsed.data === 'object'
+              ? parsed.data
+              : parsed;
+            state = normalizeState(rawData);
+            saveState();
+            updateToolbarButtons();
+            renderMap();
+            renderResidents();
+            renderEditor();
+          } catch {
+            window.__flDialog.alert('Invalid JSON backup file.', { title: 'Import Error' });
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+      document.getElementById('btn-reset-default').addEventListener('click', async () => {
+        if (!(await window.__flDialog.confirm('Reset Frontline Headspace to the starter map?', { title: 'Reset Headspace', confirmLabel: 'Reset', danger: true }))) return;
+        state = structuredClone(DEFAULT_STATE);
+        selectedZoneId = null;
+        saveState();
+        updateToolbarButtons();
+        selectZone(null);
+        renderResidents();
+        renderEditor();
+      });
+      window.addEventListener('storage', (e) => {
+        if (!e.key || e.key === scopedKey(DATA_KEY) || e.key === DATA_KEY) {
+          state = loadState();
+          updateToolbarButtons();
+          renderMap();
+          renderResidents();
+          renderEditor();
+        }
+        if (e.key === SHARED_FRONTERS_KEY) {
+          const shared = loadSharedFronters();
+          if (Array.isArray(shared)) {
+            pkFronters = shared;
+            updateFronterBanner();
+            renderResidents();
+            renderMap();
+          }
+          return;
+        }
+        if (!e.key || /(frontline|pluralkit|pk|token|switch)/i.test(e.key)) {
+          if (e.key !== 'frontline_suite_pages_v6' && e.key !== 'frontline_suite_pages_scan_ts_v6') {
+            syncPluralKit();
+          }
+        }
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && pkToken) syncPluralKit();
+      });
+      // ---- Boot ----
+      bindInspector();
+      updateToolbarButtons();
+      renderMap();
+      renderResidents();
+      renderEditor();
+      syncPluralKit();
+      setInterval(() => {
+        if (!document.hidden && pkToken) syncPluralKit();
+      }, 30000);
+    })();
+  </script>
+</div>

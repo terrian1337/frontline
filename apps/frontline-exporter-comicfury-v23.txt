@@ -1,0 +1,3772 @@
+<style type="text/css">
+  #exporter-app .dropzone.is-dragover {
+    border-color: #5865f2;
+    background-color: rgba(88, 101, 242, 0.12);
+  }
+</style>
+<div id="exporter-app" class="min-h-screen bg-[#0d0f14] text-slate-100 antialiased">
+<div class="max-w-5xl mx-auto px-4 pt-5 pb-20 space-y-5">
+  <!-- HEADER -->
+  <div role="banner" class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#252a3a]">
+    <div class="flex items-center gap-3 min-w-0">
+      <div aria-hidden="true" class="w-11 h-11 rounded-xl bg-[#5865f2] flex items-center justify-center text-xl font-bold text-white shadow-md shrink-0">FE</div>
+      <div class="min-w-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-100 leading-tight">Frontline Exporter</h1>
+          <span id="conn-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-[11px] font-medium text-slate-400">
+            <span id="conn-status-dot" class="w-1.5 h-1.5 rounded-full bg-[#34d399]"></span>
+            <span id="conn-status-label">Live Browser Origin</span>
+          </span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-400 truncate">Suite site status dashboard, unified backup, native-format export &amp; diff-preview restore.</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 flex-wrap">
+      <button type="button" id="btn-rescan" class="tap-btn px-3 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-medium text-slate-200 inline-flex items-center gap-1.5">
+        <span aria-hidden="true">↻</span>
+        <span>Rescan Sites &amp; Storage</span>
+      </button>
+      <button type="button" id="btn-toggle-source" class="tap-btn px-3.5 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-xs font-semibold text-white">
+        <span id="btn-toggle-source-label">Load Demo Data</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- STORAGE SOURCE & STATUS BANNER -->
+  <section id="source-banner" class="fl-card-active px-4 py-3 flex flex-wrap items-center justify-between gap-3" aria-live="polite">
+    <div class="min-w-0 space-y-0.5">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span id="source-mode-chip" class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[11px] font-semibold text-[#34d399]">Live Browser Origin</span>
+        <strong id="source-banner-title" class="text-sm font-bold text-slate-100">Scanning browser localStorage &amp; IndexedDB</strong>
+        <span id="backup-status-pill" class="hidden px-2 py-0.5 rounded-full border text-[11px] font-semibold"></span>
+      </div>
+      <p id="source-banner-desc" class="text-xs text-slate-400">Reads and writes directly on the active origin. Private PluralKit tokens are excluded from exports by default.</p>
+    </div>
+    <div class="flex items-center gap-2 flex-wrap shrink-0">
+      <button type="button" id="btn-undo-restore" class="hidden tap-btn px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-xs font-semibold text-amber-200">
+        Undo Last Restore
+      </button>
+      <button type="button" id="btn-demo-quickload" class="hidden tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200">
+        Populate Sample Frontline Data
+      </button>
+    </div>
+  </section>
+
+  <!-- PROACTIVE BACKUP REMINDER BANNER -->
+  <div id="backup-reminder-banner" class="hidden rounded-2xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="min-w-0 space-y-0.5">
+      <div id="backup-reminder-title" class="text-xs sm:text-sm font-bold text-amber-200">Backup Recommended</div>
+      <p id="backup-reminder-desc" class="text-[11px] sm:text-xs text-slate-300"></p>
+    </div>
+    <div class="flex items-center gap-2 shrink-0 flex-wrap">
+      <button type="button" id="btn-reminder-export" class="tap-btn px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-[#0d0f14] text-xs font-bold">Download Master Bundle</button>
+      <button type="button" id="btn-reminder-snooze" class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-300">Remind in 24h</button>
+    </div>
+  </div>
+
+  <!-- INLINE GLOBAL FEEDBACK -->
+  <div id="global-feedback" class="hidden fl-card px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs font-medium" role="status" aria-live="polite">
+    <span id="global-feedback-text"></span>
+    <button type="button" id="btn-dismiss-feedback" class="tap-btn px-2.5 py-1 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs text-slate-300">Dismiss</button>
+  </div>
+
+  <!-- HEADLINE SUMMARY METRICS -->
+  <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" aria-label="Suite &amp; Storage Overview">
+    <div class="fl-card p-4 space-y-1">
+      <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Suite Sites Online</span>
+      <div id="metric-apps" class="text-2xl font-bold text-slate-100 tabular-nums">0 / 11</div>
+      <span id="metric-apps-sub" class="block text-xs text-slate-400">Checking published pages…</span>
+    </div>
+    <div class="fl-card p-4 space-y-1">
+      <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Suite Sync Bus</span>
+      <div id="metric-sync" class="text-2xl font-bold text-slate-100">Checking…</div>
+      <span id="metric-sync-sub" class="block text-xs text-slate-400">Checking PK token &amp; fronters</span>
+    </div>
+    <div class="fl-card p-4 space-y-1">
+      <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Saved Data &amp; Payload</span>
+      <div id="metric-size" class="text-2xl font-bold text-slate-100 tabular-nums">0 KB</div>
+      <span id="metric-size-sub" class="block text-xs text-slate-400">0 keys · 0 IDB stores</span>
+    </div>
+    <div class="fl-card p-4 space-y-1">
+      <span id="metric-tokens-label" class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">PluralKit Token Guard</span>
+      <div id="metric-tokens" class="text-2xl font-bold text-slate-100">Protected</div>
+      <span id="metric-tokens-sub" class="block text-xs text-[#34d399]">0 tokens detected</span>
+    </div>
+  </section>
+
+  <!-- PRIMARY MODE TABS -->
+  <nav class="flex flex-wrap gap-2" role="tablist" aria-label="Exporter Modes">
+    <button type="button" id="tab-btn-bundle" class="tab-btn tap-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#151822] text-slate-300 hover:bg-[#1c202e] border border-[#252a3a]" role="tab" aria-selected="true" aria-controls="panel-bundle" data-view="bundle">
+      Master Bundle Export
+    </button>
+    <button type="button" id="tab-btn-restore" class="tab-btn tap-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#151822] text-slate-300 hover:bg-[#1c202e] border border-[#252a3a]" role="tab" aria-selected="false" aria-controls="panel-restore" data-view="restore">
+      Import &amp; 1-Click Restore
+    </button>
+    <button type="button" id="tab-btn-explorer" class="tab-btn tap-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#151822] text-slate-300 hover:bg-[#1c202e] border border-[#252a3a]" role="tab" aria-selected="false" aria-controls="panel-explorer" data-view="explorer">
+      App Native Formats &amp; Inspector
+    </button>
+    <button type="button" id="tab-btn-peers" class="tab-btn tap-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#151822] text-slate-300 hover:bg-[#1c202e] border border-[#252a3a] inline-flex items-center gap-2" role="tab" aria-selected="false" aria-controls="panel-peers" data-view="peers">
+      <span id="peers-tab-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+      <span>Live Peers</span>
+      <span id="peers-tab-badge" class="hidden px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-[#34d399] text-[10px] font-bold leading-none">0</span>
+    </button>
+  </nav>
+
+  <!-- TAB 1: MASTER BUNDLE EXPORT -->
+  <section id="panel-bundle" role="tabpanel" aria-labelledby="tab-btn-bundle" class="space-y-4">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <!-- Left: App Selection Grid -->
+      <section class="lg:col-span-8 space-y-4" aria-label="Select Apps to Export">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-100">Frontline Suite Sites &amp; Storage Status</h2>
+            <p class="text-xs text-slate-400">Live reachability, cross-app sync readiness, and saved data per site. Checkboxes control what is included in the Master Bundle.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-select-all" class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200">Select All Active</button>
+            <button type="button" id="btn-select-none" class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-300">Select None</button>
+          </div>
+        </div>
+        <div id="bundle-app-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </section>
+
+      <!-- Right: Security & Export Controls -->
+      <aside class="lg:col-span-4 fl-card p-4 sm:p-5 space-y-4" aria-label="Export Configuration">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Unified Bundle Controls</span>
+          <h2 class="text-base font-bold text-slate-100 mt-0.5">Export &amp; Migration Guard</h2>
+        </div>
+
+        <label id="token-include-row" class="flex items-start justify-between gap-3 p-3 rounded-xl bg-[#0d0f14] border border-[#252a3a] cursor-pointer" for="chk-include-tokens">
+          <div class="space-y-0.5">
+            <div class="text-xs font-bold text-slate-100">Include Private PluralKit Tokens</div>
+            <p class="text-[11px] text-slate-400">Off by default. Excludes <code class="text-indigo-300">frontline_pk_token</code> and legacy per-app token keys unless migrating devices.</p>
+          </div>
+          <input type="checkbox" id="chk-include-tokens" class="mt-0.5 rounded bg-[#151822] border-[#252a3a] text-[#5865f2] focus:ring-0 shrink-0" />
+        </label>
+
+        <div id="token-guard-box" class="p-3 rounded-xl bg-[#0d0f14] border border-[#252a3a] space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Detected Token Keys</span>
+            <span id="token-guard-badge" class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[10px] font-semibold text-[#34d399]">Excluded</span>
+          </div>
+          <div id="token-guard-list" class="text-[11px] text-slate-400">No private token keys found in current storage.</div>
+        </div>
+
+        <label class="flex items-start justify-between gap-3 p-3 rounded-xl bg-[#0d0f14] border border-[#252a3a] cursor-pointer" for="chk-include-idb">
+          <div class="space-y-0.5">
+            <div class="text-xs font-bold text-slate-100">Include IndexedDB Media &amp; Blobs</div>
+            <p class="text-[11px] text-slate-400">Serializes Frontline Social media (<code class="text-indigo-300">fl_social_media_v1</code>) and any discovered IndexedDB stores.</p>
+          </div>
+          <input type="checkbox" id="chk-include-idb" class="mt-0.5 rounded bg-[#151822] border-[#252a3a] text-[#5865f2] focus:ring-0 shrink-0" checked />
+        </label>
+
+        <label class="flex items-start justify-between gap-3 p-3 rounded-xl bg-[#0d0f14] border border-[#252a3a] cursor-pointer" for="chk-include-discovered">
+          <div class="space-y-0.5">
+            <div class="text-xs font-bold text-slate-100">Include Auto-Discovered Future Apps</div>
+            <p class="text-[11px] text-slate-400">Automatically captures unrecognized <code class="text-indigo-300">localStorage</code> prefixes and <code class="text-indigo-300">IndexedDB</code> databases.</p>
+          </div>
+          <input type="checkbox" id="chk-include-discovered" class="mt-0.5 rounded bg-[#151822] border-[#252a3a] text-[#5865f2] focus:ring-0 shrink-0" checked />
+        </label>
+
+        <div class="p-3 rounded-xl bg-[#0d0f14] border border-emerald-500/30 space-y-2">
+          <label class="flex items-start justify-between gap-3 cursor-pointer" for="chk-encrypt-export">
+            <div class="space-y-0.5">
+              <div class="text-xs font-bold text-emerald-200">Encrypt Download (AES-256-GCM)</div>
+              <p class="text-[11px] text-slate-400">Optional passphrase lock for Backline provider handoffs or secure offline backups.</p>
+            </div>
+            <input type="checkbox" id="chk-encrypt-export" class="mt-0.5 rounded bg-[#151822] border-[#252a3a] text-emerald-500 focus:ring-0 shrink-0" />
+          </label>
+          <div id="export-passphrase-wrap" class="hidden pt-1 space-y-1.5">
+            <input type="password" id="export-passphrase-input" autocomplete="new-password" placeholder="Enter one-time passphrase (min 6 chars)" class="w-full rounded-lg bg-[#151822] border border-[#252a3a] px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+            <p class="text-[10px] text-slate-400">Share this passphrase separately with your provider or keep it safe for your backup.</p>
+          </div>
+        </div>
+
+        <div class="space-y-2 pt-1">
+          <button type="button" id="btn-export-master" class="tap-btn w-full py-2.5 px-4 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs sm:text-sm font-semibold">
+            Download Master JSON Bundle
+          </button>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="btn-copy-master" class="tap-btn py-2 px-3 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200">
+              Copy Bundle JSON
+            </button>
+            <button type="button" id="btn-toggle-preview" class="tap-btn py-2 px-3 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200">
+              <span id="btn-preview-toggle-label">Preview Payload</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="master-preview-wrap" class="hidden space-y-2 pt-2 border-t border-[#252a3a]">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Master JSON Preview</span>
+            <span id="master-preview-meta" class="text-[11px] font-mono text-slate-400">0 apps</span>
+          </div>
+          <pre id="master-preview-code" class="p-3 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-[11px] font-mono text-slate-200 overflow-x-auto max-h-72 whitespace-pre-wrap break-words"></pre>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- TAB 2: IMPORT & 1-CLICK RESTORE -->
+  <section id="panel-restore" role="tabpanel" aria-labelledby="tab-btn-restore" class="hidden space-y-4">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <!-- Left: Upload / Paste / Test -->
+      <div class="lg:col-span-7 fl-card p-4 sm:p-5 space-y-4">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Master Bundle or Native App JSON</span>
+          <h2 class="text-base font-bold text-slate-100 mt-0.5">Load Backup File to Preview</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Nothing is written until you review the overwrite diff and click Restore.</p>
+        </div>
+
+        <div id="restore-dropzone" class="dropzone rounded-xl border-2 border-dashed border-[#334155] bg-[#0d0f14] p-6 text-center flex flex-col items-center gap-2 transition">
+                    <div class="text-sm font-bold text-slate-100">Drop a Frontline JSON backup here</div>
+          <p class="text-xs text-slate-400 max-w-md">Supports Master Bundles, Frontline native backups, Social feeds, Handoff exports, and custom app JSON.</p>
+          <label class="tap-btn mt-1 px-4 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200 cursor-pointer">
+            Choose Backup File (.json)
+            <input id="restore-file-input" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="restore-json-paste" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Or paste backup JSON directly</label>
+          <textarea id="restore-json-paste" rows="5" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs font-mono text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2] resize-y" placeholder="Paste a Frontline Master Bundle or native app JSON payload..."></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-analyze-paste" class="tap-btn px-4 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-semibold">Analyze Pasted JSON</button>
+            <button type="button" id="btn-clear-restore" class="tap-btn px-3 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-medium text-slate-300">Clear</button>
+          </div>
+          <button type="button" id="btn-load-sample-restore" class="tap-btn px-3 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-indigo-300">
+            Load Sample Backup to Test Diff
+          </button>
+        </div>
+      </div>
+
+      <!-- Right: Diff Summary & 1-Click Restore Action -->
+      <aside class="lg:col-span-5 fl-card p-4 sm:p-5 space-y-4">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Pre-Flight Verification</span>
+          <h2 class="text-base font-bold text-slate-100 mt-0.5">Restore Diff &amp; Controls</h2>
+        </div>
+
+        <div id="restore-empty-state" class="p-4 rounded-xl bg-[#0d0f14] border border-[#252a3a] space-y-1">
+          <strong class="text-sm font-bold text-slate-200">No backup loaded yet</strong>
+          <p class="text-xs text-slate-400">Upload or paste a JSON backup on the left to inspect every key that will be created, overwritten, or skipped before restoring.</p>
+        </div>
+
+        <div id="restore-summary-wrap" class="hidden space-y-3">
+          <div class="p-3 rounded-xl bg-[#0d0f14] border border-[#252a3a] space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Detected Format</span>
+              <span id="restore-format-chip" class="px-2 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/40 text-[11px] font-semibold text-indigo-200">Master Bundle</span>
+            </div>
+            <div id="restore-format-meta" class="text-xs text-slate-400"></div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            <span id="diff-count-new" class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[11px] font-semibold text-[#34d399]">0 new keys</span>
+            <span id="diff-count-overwrite" class="px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-[11px] font-semibold text-amber-300">0 overwrites</span>
+            <span id="diff-count-same" class="px-2.5 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-[11px] font-medium text-slate-400">0 unchanged</span>
+            <span id="diff-count-idb" class="px-2.5 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-400/35 text-[11px] font-semibold text-indigo-300">0 IDB stores</span>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="restore-strategy-select" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Restore Strategy</label>
+            <select id="restore-strategy-select" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]">
+              <option value="smart_merge" selected>Non-Destructive Smart Merge (combine items &amp; ask on conflicts)</option>
+              <option value="merge">Overwrite matching keys (keep other existing keys)</option>
+              <option value="replace">Clean Replace selected apps (clear existing app keys first)</option>
+            </select>
+          </div>
+
+          <label id="restore-token-opt-row" class="hidden flex items-start justify-between gap-3 p-3 rounded-xl bg-[#0d0f14] border border-amber-500/35 cursor-pointer" for="chk-restore-tokens">
+            <div class="space-y-0.5">
+              <div class="text-xs font-bold text-amber-200">Restore Included Private Tokens</div>
+              <p id="restore-token-opt-desc" class="text-[11px] text-slate-400">This backup contains PluralKit tokens. Leave unchecked unless migrating to a new device.</p>
+            </div>
+            <input type="checkbox" id="chk-restore-tokens" class="mt-0.5 rounded bg-[#151822] border-[#252a3a] text-[#5865f2] focus:ring-0 shrink-0" />
+          </label>
+
+          <div id="restore-conflicts-wrap" class="hidden rounded-xl bg-[#0d0f14] border border-amber-500/40 p-3 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-bold text-amber-300">Conflicts Found (<span id="restore-conflicts-count">0</span>)</span>
+                <p class="text-[11px] text-slate-400">Choose which version to keep for each conflicting item before restoring.</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="btn-conflicts-keep-all" class="tap-btn px-2 py-1 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-[10px] font-semibold text-slate-200">Keep All Current</button>
+                <button type="button" id="btn-conflicts-use-all" class="tap-btn px-2 py-1 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-[10px] font-semibold text-indigo-300">Use All Incoming</button>
+              </div>
+            </div>
+            <div id="restore-conflicts-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+          </div>
+
+          <div class="space-y-1.5">
+            <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Apps in Backup (toggle to include)</span>
+            <div id="restore-app-checklist" class="space-y-1.5 max-h-60 overflow-y-auto pr-1"></div>
+          </div>
+
+          <button type="button" id="btn-execute-restore" class="tap-btn w-full py-2.5 px-4 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs sm:text-sm font-semibold">
+            1-Click Restore Selected Data
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Full Key-Level Diff Preview Table -->
+    <section id="restore-diff-table-section" class="hidden fl-card p-4 sm:p-5 space-y-4" aria-label="Detailed Key Overwrite Preview">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Key-by-Key Preview</span>
+          <h3 class="text-base font-bold text-slate-100">What Will Be Restored or Overwritten</h3>
+        </div>
+        <div class="min-w-[200px]">
+          <select id="diff-filter-select" aria-label="Filter Diff Status" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]">
+            <option value="all">All Operations</option>
+            <option value="overwrite">Overwrites Only</option>
+            <option value="new">New Keys Only</option>
+            <option value="remove">Cleared by Replace</option>
+            <option value="same">Unchanged Only</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-[#252a3a] bg-[#0d0f14]">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-[#252a3a] bg-[#151822] text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <th class="px-3 py-2.5">Status</th>
+              <th class="px-3 py-2.5">App</th>
+              <th class="px-3 py-2.5">Storage Key / Store</th>
+              <th class="px-3 py-2.5">Current &rarr; Incoming Preview</th>
+              <th class="px-3 py-2.5 text-right">Size</th>
+            </tr>
+          </thead>
+          <tbody id="restore-diff-tbody" class="divide-y divide-[#252a3a] text-xs"></tbody>
+        </table>
+      </div>
+    </section>
+  </section>
+
+  <!-- TAB 3: APP NATIVE FORMATS & INSPECTOR -->
+  <section id="panel-explorer" role="tabpanel" aria-labelledby="tab-btn-explorer" class="hidden fl-card p-4 sm:p-5 space-y-5">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <div class="flex-1 min-w-[260px] space-y-1.5">
+        <label for="explorer-app-select" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Inspecting Frontline Suite App</label>
+        <select id="explorer-app-select" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-[#5865f2]"></select>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="btn-native-export" class="tap-btn px-4 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-semibold">Export Native JSON</button>
+        <button type="button" id="btn-native-import-jump" class="tap-btn px-3.5 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200">Import Into This App</button>
+        <button type="button" id="btn-clear-app-data" class="tap-btn px-3.5 py-2 rounded-xl bg-rose-950/50 hover:bg-rose-900/70 border border-rose-500/40 text-xs font-semibold text-rose-200">Clear App Data</button>
+      </div>
+    </div>
+
+    <div id="explorer-app-summary" class="p-3.5 rounded-xl bg-[#0d0f14] border border-[#252a3a]"></div>
+
+    <!-- localStorage Keys Table -->
+    <div class="space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-sm font-bold text-slate-100">localStorage Keys</h3>
+        <span id="explorer-ls-count" class="text-[11px] font-mono text-slate-400">0 keys</span>
+      </div>
+      <div id="explorer-ls-empty" class="hidden p-4 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-xs text-slate-400">No localStorage keys found for this app.</div>
+      <div id="explorer-ls-table-wrap" class="overflow-x-auto rounded-xl border border-[#252a3a] bg-[#0d0f14]">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-[#252a3a] bg-[#151822] text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <th class="px-3 py-2.5">Key</th>
+              <th class="px-3 py-2.5">Classification</th>
+              <th class="px-3 py-2.5">Value Preview</th>
+              <th class="px-3 py-2.5 text-right">Bytes</th>
+            </tr>
+          </thead>
+          <tbody id="explorer-ls-tbody" class="divide-y divide-[#252a3a] text-xs"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- IndexedDB Databases & Object Stores -->
+    <div class="space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-sm font-bold text-slate-100">IndexedDB Databases &amp; Media Stores</h3>
+        <span id="explorer-idb-count" class="text-[11px] font-mono text-slate-400">0 stores</span>
+      </div>
+      <div id="explorer-idb-empty" class="hidden p-4 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-xs text-slate-400">No IndexedDB stores attached to this app.</div>
+      <div id="explorer-idb-table-wrap" class="overflow-x-auto rounded-xl border border-[#252a3a] bg-[#0d0f14]">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-[#252a3a] bg-[#151822] text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <th class="px-3 py-2.5">Database</th>
+              <th class="px-3 py-2.5">Object Store</th>
+              <th class="px-3 py-2.5">Records</th>
+              <th class="px-3 py-2.5">Media Blobs</th>
+              <th class="px-3 py-2.5 text-right">Est. Size</th>
+            </tr>
+          </thead>
+          <tbody id="explorer-idb-tbody" class="divide-y divide-[#252a3a] text-xs"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Native JSON Schema Preview -->
+    <div class="space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-sm font-bold text-slate-100">Native JSON Format Preview</h3>
+        <button type="button" id="btn-copy-native" class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200">Copy Native JSON</button>
+      </div>
+      <pre id="explorer-native-preview" class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3 text-[11px] font-mono text-slate-300 overflow-x-auto max-h-64 whitespace-pre-wrap break-all">{}</pre>
+    </div>
+  </section>
+
+  <!-- TAB 4: LIVE PEERS MONITOR -->
+  <section id="panel-peers" role="tabpanel" aria-labelledby="tab-btn-peers" class="hidden fl-card p-4 sm:p-5 space-y-5">
+    <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#252a3a]">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2 flex-wrap">
+          <h2 class="text-base font-bold text-slate-100">Active Encrypted Peers</h2>
+          <span id="peers-conn-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-[11px] font-medium text-slate-400">
+            <span id="peers-conn-dot" class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+            <span id="peers-conn-label">Idle</span>
+          </span>
+        </div>
+        <p class="text-xs text-slate-400">Pings your saved Social Circles, Channels Servers, and Messenger DM threads over the encrypted relay to see which peers and tabs are currently online.</p>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <button type="button" id="btn-peers-scan" class="tap-btn px-3.5 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-semibold">Scan Active Peers</button>
+        <button type="button" id="btn-peers-stop" class="hidden tap-btn px-3 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-300 text-xs font-semibold">Disconnect</button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Live Peers Online</div>
+        <div id="peers-online-count" class="text-2xl font-bold text-slate-100 mt-1">0</div>
+        <div id="peers-online-sub" class="text-[11px] text-slate-400 mt-0.5">Click Scan to ping rooms</div>
+      </div>
+      <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Social Circles</div>
+        <div id="peers-circles-count" class="text-2xl font-bold text-slate-100 mt-1">0</div>
+        <div class="text-[11px] text-slate-400 mt-0.5">Encrypted circle rooms</div>
+      </div>
+      <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Channels &amp; DMs</div>
+        <div id="peers-channels-count" class="text-2xl font-bold text-slate-100 mt-1">0</div>
+        <div class="text-[11px] text-slate-400 mt-0.5">Servers &amp; DM threads</div>
+      </div>
+    </div>
+
+    <div id="peers-list" class="space-y-3">
+      <div class="rounded-xl border border-dashed border-[#252a3a] p-8 text-center text-xs text-slate-400">
+        Open this tab or click <strong>Scan Active Peers</strong> to check who is currently online across your circles, servers, and DMs.
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIMENTAL / BETA TOOLS OPT-IN -->
+  <section class="fl-card p-4 sm:p-5 space-y-3" aria-label="Experimental and Beta Tools">
+    <div class="flex flex-wrap items-start justify-between gap-3">
+      <div class="min-w-0 flex-1 space-y-0.5">
+        <div class="flex items-center gap-2 flex-wrap">
+          <h2 class="text-sm sm:text-base font-bold text-slate-100">Experimental / Beta Tools</h2>
+          <span class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-[10px] font-semibold text-amber-200">Power Users</span>
+        </div>
+        <p class="text-xs text-slate-400">Optional P2P storage &amp; server tools still in active testing. Keep using standard <code>.json</code> Master Bundles above for your primary backups.</p>
+      </div>
+      <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-xs text-slate-200 cursor-pointer select-none shrink-0">
+        <input id="chk-beta-tools" type="checkbox" class="rounded bg-[#151822] border-[#252a3a] text-[#5865f2] focus:ring-0" />
+        <span>Show in Nav Menu</span>
+      </label>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <a href="/FrontlineStash/" class="rounded-xl bg-[#0d0f14] hover:bg-[#1c202e] border border-[#252a3a] p-3.5 no-underline transition flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="text-xs font-bold text-emerald-300">Frontline Stash (Beta)</div>
+          <p class="text-[11px] text-slate-400 mt-0.5">E2E-encrypted P2P file storage, app auto-backup &amp; live folder sync.</p>
+        </div>
+        <span class="text-xs font-semibold text-slate-300 shrink-0">Open →</span>
+      </a>
+      <a href="/FrontlineServer/" class="rounded-xl bg-[#0d0f14] hover:bg-[#1c202e] border border-[#252a3a] p-3.5 no-underline transition flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="text-xs font-bold text-indigo-300">Circle Server Peer (Beta)</div>
+          <p class="text-[11px] text-slate-400 mt-0.5">24/7 Node.js or browser relay peer for Circle social &amp; chat sync.</p>
+        </div>
+        <span class="text-xs font-semibold text-slate-300 shrink-0">Open →</span>
+      </a>
+    </div>
+  </section>
+
+  <div role="contentinfo" class="pt-3 border-t border-[#252a3a] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+    <span>Frontline Exporter &bull; LocalStorage and IndexedDB backup tool for the Frontline Suite.</span>
+    <span>Private Token Exclusion &bull; Same-Origin Backup &amp; Restore</span>
+  </div>
+</div>
+</div>
+<script>
+  (function () {
+    'use strict';
+
+    const PK_TOKEN_KEY = 'frontline_pk_token';
+    const SUITE_MODE_KEY = 'frontline_suite_mode_v1';
+    function isPluralMode() {
+      if (appState && appState.tokenEntries && appState.tokenEntries.length > 0) return true;
+      try { return localStorage.getItem(SUITE_MODE_KEY) === 'plural'; } catch (_) { return false; }
+    }
+
+    const BUILTIN_APPS = [
+      {
+        id: 'frontline',
+        name: 'Frontline',
+        path: '/Frontline/',
+        category: 'System Hub',
+        description: 'Main PluralKit fronting dashboard: pins, sub-systems, co-front presets, saved Discord servers, journal entries, and polls.',
+        nativeFormat: 'frontline-backup (v1)',
+        exactKeys: [
+          'frontline_pk_token',
+          'frontline_theme',
+          'frontline_last_guild_id',
+          'frontline_click_mode',
+          'frontline_compact_mode',
+          'frontline_share_app',
+          'frontline_live_fronters_v1',
+          'frontline_suite_mode_v1',
+          'frontline_support_focus_v1',
+          'frontline_easy_tap_v1',
+          'frontline_high_contrast_v1',
+          'frontline_reduced_motion_v1'
+        ],
+        prefixes: [
+          'frontline_pinned_members',
+          'frontline_front_presets',
+          'frontline_saved_servers',
+          'frontline_subsystem_ids'
+        ],
+        idbPatterns: ['frontline_main', 'frontline_core'],
+        tokenKeys: ['frontline_pk_token']
+      },
+      {
+        id: 'journal',
+        name: 'Frontline Journal & Polls',
+        path: '/FrontlineJournal/',
+        category: 'Continuity & Care',
+        description: 'Private alter journal entries and internal system decision polls.',
+        nativeFormat: 'frontline-journal-polls (v1)',
+        exactKeys: ['frontline_journal_last_sys_v1'],
+        prefixes: ['frontline_journal', 'frontline_polls'],
+        idbPatterns: [],
+        tokenKeys: []
+      },
+      {
+        id: 'fronting_board',
+        name: 'Fronting Board',
+        path: '/FrontingBoard/',
+        altPaths: ['/FrontlineFrontingBoard/'],
+        category: 'Live Status',
+        description: 'Visual fronting board tiles, status cards, mood/capacity indicators, and quick-switch layout state.',
+        nativeFormat: 'fronting-board-backup (v1)',
+        exactKeys: ['fronting_board_pk_token', 'board_pk_token'],
+        prefixes: ['fronting_board', 'frontline_board', 'frontingboard', 'fl_board'],
+        idbPatterns: ['fronting_board', 'frontline_board'],
+        tokenKeys: ['fronting_board_pk_token', 'board_pk_token']
+      },
+      {
+        id: 'handoff_meds',
+        name: 'Frontline Handoff & Meds',
+        path: '/FrontlineHandoff/',
+        category: 'Continuity & Care',
+        description: 'Amnesia-safe handoff notes (Context, Urgent, To-Do, Care), body check-ins, daily/PRN medication schedules, and 14-day dose logs.',
+        nativeFormat: 'frontline-handoff-export (v1)',
+        exactKeys: ['handoff_pk_token', 'frontline_handoff_pk_token', 'frontline_handoff_pk_token_v1'],
+        prefixes: ['frontline_handoff', 'handoff_', 'frontline_meds', 'fl_handoff'],
+        idbPatterns: ['frontline_handoff', 'handoff_db'],
+        tokenKeys: ['handoff_pk_token', 'frontline_handoff_pk_token', 'frontline_handoff_pk_token_v1']
+      },
+      {
+        id: 'quiet_corner',
+        name: "Bunny's Corner / Quiet Corner",
+        path: '/BunnysCorner/',
+        altPaths: ['/FrontlineBunnysCorner/', '/QuietCorner/'],
+        category: 'Nonverbal & Low-Demand',
+        description: 'Low-stimulation sensory comfort cards, nonverbal communication buttons, and calming ambient preferences.',
+        nativeFormat: 'quiet-corner-export (v1)',
+        exactKeys: ['quiet_corner_pk_token', 'bunnys_corner_pk_token', 'bunnys_corner_pk_token_v1'],
+        prefixes: ['bunnys_corner', 'bunny_corner', 'quiet_corner', 'quietcorner', 'frontline_quiet', 'frontline_bunny'],
+        idbPatterns: ['quiet_corner', 'bunnys_corner'],
+        tokenKeys: ['quiet_corner_pk_token', 'bunnys_corner_pk_token', 'bunnys_corner_pk_token_v1']
+      },
+      {
+        id: 'littles_corner',
+        name: "Little's Safe Corner",
+        path: '/LittlesSafeCorner/',
+        altPaths: ['/FrontlineLittles/'],
+        category: 'Age-Appropriate Safety',
+        description: 'Safe-space comfort items, gentle check-ins, stickers/drawings, and caregiver reassurance notes.',
+        nativeFormat: 'littles-safe-corner-export (v1)',
+        exactKeys: ['littles_pk_token', 'littles_safe_corner_pk_token', 'frontline_littles_pk_token_v1'],
+        prefixes: ['littles_safe_corner', 'little_safe_corner', 'littles_corner', 'littles_', 'frontline_little'],
+        idbPatterns: ['littles_safe_corner', 'littles_db'],
+        tokenKeys: ['littles_pk_token', 'littles_safe_corner_pk_token', 'frontline_littles_pk_token_v1']
+      },
+      {
+        id: 'headspace',
+        name: 'Frontline Headspace',
+        path: '/FrontlineHeadspace/',
+        category: 'Internal Mapping',
+        description: 'Inner-world room layouts, member placements, safe spaces, and internal cooperation notes.',
+        nativeFormat: 'frontline-headspace-export (v1)',
+        exactKeys: ['headspace_pk_token', 'frontline_headspace_pk_token', 'frontline_headspace_pk_token_v1'],
+        prefixes: ['frontline_headspace', 'headspace_', 'fl_headspace'],
+        idbPatterns: ['frontline_headspace', 'headspace_db'],
+        tokenKeys: ['headspace_pk_token', 'frontline_headspace_pk_token', 'frontline_headspace_pk_token_v1']
+      },
+      {
+        id: 'messenger',
+        name: 'Frontline Messenger',
+        path: '/FrontlineMessenger/',
+        category: 'Community & Media',
+        description: 'Encrypted 1-on-1 & group DM threads, local-only threads, and availability status.',
+        nativeFormat: 'frontline-messenger-state.json',
+        exactKeys: ['frontline_messenger_state_v1'],
+        prefixes: ['frontline_messenger'],
+        idbPatterns: [],
+        tokenKeys: []
+      },
+      {
+        id: 'moments',
+        name: 'Frontline Moments',
+        path: '/FrontlineMoments/',
+        category: 'Community & Media',
+        description: 'Visual gallery, 24-hour check-in stories, and shared IndexedDB media (fl_social_media_v1).',
+        nativeFormat: 'frontline-moments-state.json',
+        exactKeys: ['frontline_moments_state_v1'],
+        prefixes: ['frontline_moments'],
+        idbPatterns: ['fl_social_media_v1'],
+        tokenKeys: []
+      },
+      {
+        id: 'social',
+        name: 'Frontline Social',
+        path: '/FrontlineSocial/',
+        category: 'Community & Media',
+        description: 'Feed posts, profiles, friend circle keys, and optional IndexedDB media attachments (fl_social_media_v1).',
+        nativeFormat: 'frontline-social-feed.json',
+        exactKeys: ['frontline_social_pk_token', 'frontline_social_pk_token_v1', 'social_pk_token', 'frontline_social_login', 'frontline_social_login_code'],
+        prefixes: ['frontline_social', 'fl_social', 'social_'],
+        idbPatterns: ['fl_social_media_v1', 'frontline_social', 'FrontlineSocialMedia', 'fl_social', 'social_media'],
+        tokenKeys: ['frontline_social_pk_token', 'frontline_social_pk_token_v1', 'social_pk_token', 'frontline_social_login', 'frontline_social_login_code']
+      },
+      {
+        id: 'garden',
+        name: 'Frontline Garden',
+        path: '/FrontlineGarden/',
+        category: 'Sensory Anchoring',
+        description: 'Calming and happy-inducing image sanctuary stored locally in IndexedDB (frontline_garden_media_v1).',
+        nativeFormat: 'frontline-garden-export (v1)',
+        exactKeys: ['frontline_garden_state_v1'],
+        prefixes: ['frontline_garden'],
+        idbPatterns: ['frontline_garden_media_v1'],
+        tokenKeys: []
+      },
+      {
+        id: 'grounding',
+        name: 'Frontline Grounding',
+        path: '/FrontlineGrounding/',
+        category: 'Sensory Anchoring',
+        description: 'Voice-toggle and dimmer state, grounding anchor exercises, breathing timers, and sensory stabilization presets.',
+        nativeFormat: 'frontline-grounding-export (v1)',
+        exactKeys: ['grounding_pk_token', 'frontline_grounding_pk_token', 'frontline_grounding_pk_token_v1'],
+        prefixes: ['frontline_grounding', 'fl_grounding', 'grounding_'],
+        idbPatterns: ['frontline_grounding', 'grounding_db'],
+        tokenKeys: ['grounding_pk_token', 'frontline_grounding_pk_token', 'frontline_grounding_pk_token_v1']
+      },
+            {
+        id: 'care_card',
+        name: 'Live Care Card',
+        path: '/CareCard/',
+        category: 'Boundary & Crisis Card',
+        description: 'Shareable boundary card, current access needs, communication cues, and emergency support instructions.',
+        nativeFormat: 'live-care-card-export (v1)',
+        exactKeys: ['care_card_pk_token', 'live_care_card_pk_token', 'frontline_care_pk_token_v1'],
+        prefixes: ['live_care_card', 'care_card', 'carecard', 'frontline_care', 'fl_care'],
+        idbPatterns: ['live_care_card', 'care_card'],
+        tokenKeys: ['care_card_pk_token', 'live_care_card_pk_token', 'frontline_care_pk_token_v1']
+      },
+      {
+        id: 'session_prep',
+        name: 'Frontline Session Prep',
+        path: '/SessionPrep/',
+        category: 'Clinical & Care',
+        description: 'Asynchronous therapy/psychiatrist/medical topic queue, co-con plans, silent handover cards, and aftercare.',
+        nativeFormat: 'frontline-session-prep-export (v1)',
+        exactKeys: ['frontline_session_prep_v1'],
+        prefixes: ['frontline_session_prep', 'session_prep_'],
+        idbPatterns: ['session_prep'],
+        tokenKeys: []
+      },
+      {
+        id: 'routines',
+        name: 'Frontline Routines',
+        path: '/FrontlineRoutines/',
+        category: 'Daily Continuity',
+        description: 'Amnesia-safe step-by-step checklists, capacity modes, Where Things Live directory, and weekly timeline.',
+        nativeFormat: 'frontline-routines-export (v1)',
+        exactKeys: ['frontline_routines_state_v1'],
+        prefixes: ['frontline_routines'],
+        idbPatterns: ['frontline_routines'],
+        tokenKeys: ['frontline_routines_pk_token_v1']
+      },
+      {
+        id: 'nightstand',
+        name: 'Frontline Nightstand',
+        path: '/FrontlineNightstand/',
+        category: 'Sleep & Orientation',
+        description: 'Sleep/wake check-ins, safety anchor, wind-down checklist, and dream/fragment catcher.',
+        nativeFormat: 'frontline-nightstand-export (v1)',
+        exactKeys: ['frontline_nightstand_data_v1'],
+        prefixes: ['frontline_nightstand'],
+        idbPatterns: ['frontline_nightstand'],
+        tokenKeys: []
+      },
+      {
+        id: 'agreements',
+        name: 'Frontline Agreements',
+        path: '/FrontlineAgreements/',
+        category: 'System Charter',
+        description: 'Versioned house rules, consent & social boundaries, multi-part sign-offs, and Council Table proposals.',
+        nativeFormat: 'frontline-agreements-export (v1)',
+        exactKeys: ['frontline_agreements_data_v1'],
+        prefixes: ['frontline_agreements'],
+        idbPatterns: ['frontline_agreements'],
+        tokenKeys: []
+      },
+      {
+        id: 'patterns',
+        name: 'Frontline Patterns',
+        path: '/FrontlinePatterns/',
+        category: 'Mental Health & Somatic',
+        description: 'Cross-app mental health aggregator, somatic flare logs, event bus, and manually editable clinician reports.',
+        nativeFormat: 'frontline-patterns-export (v1)',
+        exactKeys: ['frontline_patterns_data_v1', 'frontline_patterns_events_v1'],
+        prefixes: ['frontline_patterns'],
+        idbPatterns: ['frontline_patterns'],
+        tokenKeys: []
+      },
+      {
+        id: 'gatekeeper',
+        name: 'Frontline Gatekeeper',
+        path: '/FrontlineGatekeeper/',
+        category: 'Privacy & Masking',
+        description: 'Shared-device Neurotypical Mask settings, page visibility rules, and local passcode hash.',
+        nativeFormat: 'frontline-gatekeeper-export (v1)',
+        exactKeys: ['frontline_gatekeeper_state_v1'],
+        prefixes: ['frontline_gatekeeper', 'frontline_gk_'],
+        idbPatterns: ['frontline_gatekeeper'],
+        tokenKeys: []
+      }
+    ];
+
+    const KNOWN_IDB_PROBE_NAMES = [
+      'fl_social_media_v1',
+      'FrontlineSocialMedia',
+      'frontline_social_db',
+      'frontline_social_media',
+      'frontline-social',
+      'frontline_media',
+      'QuietCornerDB',
+      'LittlesCornerDB',
+      'FrontlineHeadspaceDB',
+      'FrontlineHandoffDB'
+    ];
+
+    const BACKUP_LAST_KEY = 'frontline_backup_last_export_v1';
+    const BACKUP_SNOOZE_KEY = 'frontline_backup_remind_snooze_v1';
+    const BACKUP_WARN_MS = 7 * 24 * 60 * 60 * 1000;
+
+    const SUITE_NAV_CACHE_KEYS = new Set([
+      'frontline_suite_pages_v6',
+      'frontline_suite_pages_scan_ts_v6',
+      BACKUP_LAST_KEY,
+      BACKUP_SNOOZE_KEY
+    ]);
+
+    function isGatekeeperLockedNow() {
+      try {
+        const gk = JSON.parse(localStorage.getItem('frontline_gatekeeper_state_v1') || 'null');
+        return Boolean(gk && gk.locked);
+      } catch (_) { return false; }
+    }
+
+    function renderBackupReminder() {
+      const pill = document.getElementById('backup-status-pill');
+      const banner = document.getElementById('backup-reminder-banner');
+      const titleEl = document.getElementById('backup-reminder-title');
+      const descEl = document.getElementById('backup-reminder-desc');
+      const snoozeBtn = document.getElementById('btn-reminder-snooze');
+      if (appState.storageMode !== 'live' || isGatekeeperLockedNow()) {
+        if (pill) pill.classList.add('hidden');
+        if (banner) banner.classList.add('hidden');
+        return;
+      }
+      const ls = getBrowserLocalStorage();
+      let lastExport = 0;
+      let snoozeUntil = 0;
+      try {
+        lastExport = ls ? (Number(ls.getItem(BACKUP_LAST_KEY) || '0') || 0) : 0;
+        snoozeUntil = ls ? (Number(ls.getItem(BACKUP_SNOOZE_KEY) || '0') || 0) : 0;
+      } catch (_) {}
+      const hasData = appState.apps.some(function (a) { return a.lsEntries.length > 0 || a.idbDbs.length > 0; });
+      const now = Date.now();
+      const ageMs = lastExport ? Math.max(0, now - lastExport) : 0;
+      const daysAgo = lastExport ? Math.floor(ageMs / (24 * 60 * 60 * 1000)) : 0;
+      const isOverdue = lastExport ? (ageMs >= BACKUP_WARN_MS) : hasData;
+      const isSnoozed = snoozeUntil > now;
+
+      if (pill) {
+        if (!lastExport && !hasData) {
+          pill.classList.add('hidden');
+        } else {
+          pill.classList.remove('hidden');
+          if (!lastExport) {
+            pill.textContent = 'Backup: None yet';
+            pill.className = 'px-2 py-0.5 rounded-full border border-amber-500/40 bg-amber-500/15 text-[11px] font-semibold text-amber-200';
+          } else if (isOverdue) {
+            pill.textContent = 'Backup: ' + daysAgo + 'd ago (overdue)';
+            pill.className = 'px-2 py-0.5 rounded-full border border-amber-500/40 bg-amber-500/15 text-[11px] font-semibold text-amber-200';
+          } else {
+            pill.textContent = daysAgo === 0 ? 'Backed up today' : ('Last backup: ' + daysAgo + 'd ago');
+            pill.className = 'px-2 py-0.5 rounded-full border border-emerald-500/35 bg-emerald-500/15 text-[11px] font-semibold text-[#34d399]';
+          }
+        }
+      }
+
+      if (!banner) return;
+      if (!isOverdue || isSnoozed) {
+        banner.classList.add('hidden');
+        return;
+      }
+      banner.classList.remove('hidden');
+      if (!lastExport) {
+        if (titleEl) titleEl.textContent = 'No Master Backup Saved Yet';
+        if (descEl) descEl.textContent = 'Your Frontline apps and IndexedDB media live in this browser. Download a Master JSON Bundle (encrypted or plain) so clearing site data never wipes your work.';
+        if (snoozeBtn) snoozeBtn.textContent = 'Remind in 24h';
+      } else {
+        if (titleEl) titleEl.textContent = 'Backup Overdue (Last Exported ' + daysAgo + ' Day' + (daysAgo === 1 ? '' : 's') + ' Ago)';
+        if (descEl) descEl.textContent = 'Download a fresh Master JSON Bundle to protect recent posts, journals, routines, and media.';
+        if (snoozeBtn) snoozeBtn.textContent = 'Snooze 3 Days';
+      }
+    }
+
+    function getBrowserLocalStorage() {
+      try {
+        if (!window.localStorage) return null;
+        const probe = '__fl_exp_probe__';
+        window.localStorage.setItem(probe, '1');
+        window.localStorage.removeItem(probe);
+        return window.localStorage;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function getBrowserIdbFactory() {
+      try {
+        return window.indexedDB || null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    const appState = {
+      storageMode: 'live',
+      activeView: 'bundle',
+      selectedAppId: 'frontline',
+      selectedForBundle: new Set(),
+      includeTokens: false,
+      includeIdbMedia: true,
+      includeDiscovered: true,
+      previewMasterOpen: false,
+      apps: [],
+      allLsEntries: [],
+      allIdbDbs: [],
+      tokenEntries: [],
+      demoLs: {},
+      demoIdb: {},
+      restorePayload: null,
+      restoreSelectedApps: new Set(),
+      restoreDiffItems: [],
+      restoreConflicts: [],
+      restoreIdbPlan: [],
+      lastUndoSnapshot: null,
+      siteStatus: {},
+      siteProbeRunId: 0,
+      resolvedPaths: {}
+    };
+
+    function looksLikePkToken(val) {
+      if (typeof val !== 'string') return false;
+      const s = val.trim();
+      return s.length >= 24 && s.length <= 128 && /^[A-Za-z0-9+/=_-]+$/.test(s);
+    }
+
+    function extractTokenFromValue(raw) {
+      if (!raw) return '';
+      if (looksLikePkToken(raw)) return raw.trim();
+      try {
+        const obj = JSON.parse(raw);
+        if (obj && typeof obj === 'object') {
+          const keys = ['token', 'pkToken', 'pk_token', 'frontline_pk_token'];
+          for (let i = 0; i < keys.length; i++) {
+            if (looksLikePkToken(obj[keys[i]])) return obj[keys[i]].trim();
+          }
+        }
+      } catch (e) {}
+      return '';
+    }
+
+    function isTokenKeyName(key, rawValue) {
+      if (!key) return false;
+      const k = String(key).toLowerCase();
+      if (k === PK_TOKEN_KEY || k === 'pk_token' || k === 'pluralkit_token') return true;
+      for (let i = 0; i < BUILTIN_APPS.length; i++) {
+        const tks = BUILTIN_APPS[i].tokenKeys || [];
+        for (let j = 0; j < tks.length; j++) {
+          if (k === tks[j].toLowerCase()) return true;
+        }
+      }
+      if (/(?:^|_|-)(?:pk_token|pluralkit_token|auth_token|login_token|login_code|private_key|secret_token)$|_token$/i.test(k)) {
+        return true;
+      }
+      if (rawValue && /(frontline|pluralkit|pk|token)/i.test(k) && extractTokenFromValue(rawValue)) {
+        return true;
+      }
+      return false;
+    }
+
+    function classifyLocalStorageKey(key) {
+      const kl = String(key).toLowerCase();
+      for (let i = 0; i < BUILTIN_APPS.length; i++) {
+        const app = BUILTIN_APPS[i];
+        if ((app.exactKeys || []).some(function (ex) { return ex.toLowerCase() === kl; })) {
+          return app.id;
+        }
+      }
+      let bestMatch = null;
+      let bestLen = 0;
+      for (let i = 0; i < BUILTIN_APPS.length; i++) {
+        const app = BUILTIN_APPS[i];
+        const prefixes = app.prefixes || [];
+        for (let j = 0; j < prefixes.length; j++) {
+          const p = prefixes[j].toLowerCase();
+          if (kl.startsWith(p) && p.length > bestLen) {
+            bestMatch = app.id;
+            bestLen = p.length;
+          }
+        }
+      }
+      if (bestMatch) return bestMatch;
+      const flMatch = kl.match(/^(?:frontline|fl)[_-]([a-z0-9]+)/i);
+      if (flMatch && flMatch[1]) return 'discovered:fl_' + flMatch[1].toLowerCase();
+      const genericMatch = kl.match(/^([a-z0-9]+)[_:-]/i);
+      if (genericMatch && genericMatch[1]) return 'discovered:' + genericMatch[1].toLowerCase();
+      return 'discovered:misc';
+    }
+
+    function classifyIdbDatabase(dbName) {
+      const dl = String(dbName).toLowerCase();
+      for (let i = 0; i < BUILTIN_APPS.length; i++) {
+        const app = BUILTIN_APPS[i];
+        const pats = app.idbPatterns || [];
+        for (let j = 0; j < pats.length; j++) {
+          if (dl.includes(pats[j].toLowerCase())) return app.id;
+        }
+      }
+      const flMatch = dl.match(/^(?:frontline|fl)[_-]?([a-z0-9]+)/i);
+      if (flMatch && flMatch[1]) return 'discovered:fl_' + flMatch[1].toLowerCase();
+      return 'discovered:idb_' + dl.replace(/[^a-z0-9]+/g, '_');
+    }
+
+    function formatDiscoveredAppName(appId) {
+      const slug = appId.replace(/^discovered:/, '');
+      if (slug === 'misc') return 'Discovered: Standalone Keys';
+      if (slug.startsWith('fl_')) {
+        const part = slug.slice(3).replace(/_/g, ' ');
+        return 'Frontline ' + part.charAt(0).toUpperCase() + part.slice(1);
+      }
+      if (slug.startsWith('idb_')) {
+        const part = slug.slice(4).replace(/_/g, ' ');
+        return 'Discovered DB: ' + part.charAt(0).toUpperCase() + part.slice(1);
+      }
+      return 'Discovered: ' + slug.charAt(0).toUpperCase() + slug.slice(1);
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes <= 0) return '0 B';
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function estimateStringBytes(str) {
+      if (!str) return 0;
+      try { return new Blob([String(str)]).size; } catch (e) { return String(str).length * 2; }
+    }
+
+    function maskTokenValue(val) {
+      const s = String(val || '').trim();
+      if (s.length <= 6) return '••••••';
+      return '••••••' + s.slice(-4);
+    }
+
+    function escapeHtml(str) {
+      return String(str === null || str === undefined ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function blobToBase64(blob) {
+      return new Promise(function (resolve) {
+        try {
+          const reader = new FileReader();
+          reader.onload = function () {
+            const res = String(reader.result || '');
+            const idx = res.indexOf(',');
+            resolve(idx >= 0 ? res.slice(idx + 1) : res);
+          };
+          reader.onerror = function () { resolve(''); };
+          reader.readAsDataURL(blob);
+        } catch (e) { resolve(''); }
+      });
+    }
+
+    function base64ToBlob(b64, mimeType) {
+      try {
+        const byteChars = atob(b64 || '');
+        const bytes = new Uint8Array(byteChars.length);
+        for (let i = 0; i < byteChars.length; i++) bytes[i] = byteChars.charCodeAt(i);
+        return new Blob([bytes], { type: mimeType || 'application/octet-stream' });
+      } catch (e) {
+        return new Blob([], { type: mimeType || 'application/octet-stream' });
+      }
+    }
+
+    async function serializeRecordForExport(rec) {
+      if (rec === null || rec === undefined) return rec;
+      if (typeof Blob !== 'undefined' && rec instanceof Blob) {
+        const b64 = await blobToBase64(rec);
+        return { __flBinary: true, kind: 'Blob', mimeType: rec.type || 'application/octet-stream', name: rec.name || null, size: rec.size || 0, base64: b64 };
+      }
+      if (rec instanceof ArrayBuffer) {
+        const b64 = await blobToBase64(new Blob([rec]));
+        return { __flBinary: true, kind: 'ArrayBuffer', mimeType: 'application/octet-stream', size: rec.byteLength, base64: b64 };
+      }
+      if (Array.isArray(rec)) {
+        const out = [];
+        for (let i = 0; i < rec.length; i++) out.push(await serializeRecordForExport(rec[i]));
+        return out;
+      }
+      if (typeof rec === 'object') {
+        const out = {};
+        const keys = Object.keys(rec);
+        for (let i = 0; i < keys.length; i++) out[keys[i]] = await serializeRecordForExport(rec[keys[i]]);
+        return out;
+      }
+      return rec;
+    }
+
+    function deserializeRecordFromImport(rec) {
+      if (rec === null || rec === undefined) return rec;
+      if (Array.isArray(rec)) return rec.map(deserializeRecordFromImport);
+      if (typeof rec === 'object') {
+        if (rec.__flBinary === true && typeof rec.base64 === 'string') {
+          return base64ToBlob(rec.base64, rec.mimeType);
+        }
+        const out = {};
+        const keys = Object.keys(rec);
+        for (let i = 0; i < keys.length; i++) out[keys[i]] = deserializeRecordFromImport(rec[keys[i]]);
+        return out;
+      }
+      return rec;
+    }
+
+    function countMediaInRecord(rec) {
+      if (!rec || typeof rec !== 'object') return 0;
+      if (rec.__flBinary === true || (typeof Blob !== 'undefined' && rec instanceof Blob) || rec instanceof ArrayBuffer) return 1;
+      let c = 0;
+      if (Array.isArray(rec)) {
+        for (let i = 0; i < rec.length; i++) c += countMediaInRecord(rec[i]);
+      } else {
+        const keys = Object.keys(rec);
+        for (let i = 0; i < keys.length; i++) c += countMediaInRecord(rec[keys[i]]);
+      }
+      return c;
+    }
+
+    async function scanBrowserIdbDatabases() {
+      const idb = getBrowserIdbFactory();
+      if (!idb) return [];
+      let dbNames = [];
+      try {
+        if (typeof idb.databases === 'function') {
+          const list = await idb.databases();
+          dbNames = (list || []).map(function (d) { return d && d.name; }).filter(Boolean);
+        }
+      } catch (e) { dbNames = []; }
+      const nameSet = new Set(dbNames);
+      if (dbNames.length === 0) {
+        for (let i = 0; i < KNOWN_IDB_PROBE_NAMES.length; i++) nameSet.add(KNOWN_IDB_PROBE_NAMES[i]);
+      }
+      const results = [];
+      const candidates = Array.from(nameSet);
+      for (let i = 0; i < candidates.length; i++) {
+        const inspected = await inspectSingleLiveIdb(idb, candidates[i]);
+        if (inspected && inspected.stores.length > 0) results.push(inspected);
+      }
+      return results;
+    }
+
+    function inspectSingleLiveIdb(idb, dbName) {
+      return new Promise(function (resolve) {
+        try {
+          let existed = true;
+          const req = idb.open(dbName);
+          req.onupgradeneeded = function () {
+            existed = false;
+            try { req.transaction.abort(); } catch (e) {}
+          };
+          req.onerror = function () { resolve(null); };
+          req.onsuccess = async function () {
+            const db = req.result;
+            if (!existed || !db.objectStoreNames || db.objectStoreNames.length === 0) {
+              try { db.close(); } catch (e) {}
+              if (!existed) { try { idb.deleteDatabase(dbName); } catch (e) {} }
+              resolve(null);
+              return;
+            }
+            const storeNames = Array.from(db.objectStoreNames);
+            const stores = [];
+            for (let s = 0; s < storeNames.length; s++) {
+              const sName = storeNames[s];
+              const records = await readIdbStoreAll(db, sName);
+              const serialized = [];
+              let mediaCount = 0;
+              for (let r = 0; r < records.length; r++) {
+                const ser = await serializeRecordForExport(records[r]);
+                mediaCount += countMediaInRecord(ser);
+                serialized.push(ser);
+              }
+              stores.push({
+                storeName: sName,
+                records: serialized,
+                recordCount: serialized.length,
+                mediaCount: mediaCount,
+                bytes: estimateStringBytes(JSON.stringify(serialized))
+              });
+            }
+            try { db.close(); } catch (e) {}
+            resolve({ dbName: dbName, appId: classifyIdbDatabase(dbName), stores: stores });
+          };
+        } catch (e) { resolve(null); }
+      });
+    }
+
+    function readIdbStoreAll(db, storeName) {
+      return new Promise(function (resolve) {
+        try {
+          const tx = db.transaction(storeName, 'readonly');
+          const store = tx.objectStore(storeName);
+          const records = [];
+          const cursorReq = store.openCursor();
+          cursorReq.onsuccess = function (ev) {
+            const cursor = ev.target.result;
+            if (cursor) {
+              records.push({ key: cursor.key, value: cursor.value });
+              cursor.continue();
+            } else {
+              resolve(records);
+            }
+          };
+          cursorReq.onerror = function () { resolve([]); };
+        } catch (e) { resolve([]); }
+      });
+    }
+
+    function getSuiteSyncSummary() {
+      const hasSharedPk = appState.tokenEntries.some(function (t) { return t.key.toLowerCase() === PK_TOKEN_KEY; })
+        || appState.tokenEntries.length > 0;
+      let frontersCount = 0;
+      let hasFronterBus = false;
+      const busEntry = appState.allLsEntries.find(function (e) { return e.key === 'frontline_live_fronters_v1'; });
+      if (busEntry && busEntry.value) {
+        hasFronterBus = true;
+        try {
+          const parsed = JSON.parse(busEntry.value);
+          if (Array.isArray(parsed)) frontersCount = parsed.length;
+          else if (parsed && Array.isArray(parsed.members)) frontersCount = parsed.members.length;
+        } catch (e) {}
+      }
+      return { hasSharedPk: hasSharedPk, hasFronterBus: hasFronterBus, frontersCount: frontersCount };
+    }
+
+    function matchNavEntryToAppId(title, pathname) {
+      const t = String(title || '').toLowerCase();
+      const p = String(pathname || '').toLowerCase();
+      const combined = t + ' ' + p;
+      if (combined.includes('exporter')) return 'exporter';
+      if (combined.includes('handoff') || combined.includes('meds')) return 'handoff_meds';
+      if (combined.includes('board')) return 'fronting_board';
+      if (combined.includes('bunny') || combined.includes('quiet')) return 'quiet_corner';
+      if (combined.includes('little')) return 'littles_corner';
+      if (combined.includes('headspace') || combined.includes('inner')) return 'headspace';
+      if (combined.includes('social')) return 'social';
+      if (combined.includes('ground')) return 'grounding';
+      if (combined.includes('session') || combined.includes('prep')) return 'session_prep';
+      if (combined.includes('routine')) return 'routines';
+      if (combined.includes('nightstand') || combined.includes('sleep')) return 'nightstand';
+      if (combined.includes('agreement') || combined.includes('charter')) return 'agreements';
+      if (combined.includes('pattern')) return 'patterns';
+      if (combined.includes('gatekeeper') || combined.includes('mask')) return 'gatekeeper';
+      if (combined.includes('care')) return 'care_card';
+      const slug = p.replace(/^\/+|\/+$/g, '');
+      if (slug === 'frontline' || t.trim() === 'frontline' || t.trim() === 'frontline hub') return 'frontline';
+      return null;
+    }
+
+    function resolveSuitePathsFromNav() {
+      const resolved = {};
+      try {
+        const navLinks = document.querySelectorAll('#fl-nav-drawer .fl-nav-link, #fl-nav-drawer .fl-nav-featured, .fl-nav-link, .fl-nav-featured');
+        for (let i = 0; i < navLinks.length; i++) {
+          const a = navLinks[i];
+          const href = a.getAttribute('href');
+          if (!href) continue;
+          let pathname = href;
+          try {
+            const u = new URL(href, window.location.origin);
+            if (u.origin !== window.location.origin) continue;
+            pathname = u.pathname;
+          } catch (e) {}
+          const titleEl = a.querySelector('.fl-nav-title');
+          const title = titleEl ? titleEl.textContent.trim() : (a.textContent || '').trim();
+          const appId = matchNavEntryToAppId(title, pathname);
+          if (appId && appId !== 'exporter' && !resolved[appId]) {
+            resolved[appId] = pathname;
+          }
+        }
+      } catch (e) {}
+      appState.resolvedPaths = resolved;
+      for (let i = 0; i < appState.apps.length; i++) {
+        const app = appState.apps[i];
+        if (!app.discovered && resolved[app.id]) {
+          app.path = resolved[app.id];
+        }
+      }
+    }
+
+    function getAppPath(app) {
+      if (!app) return '';
+      if (!app.discovered && appState.resolvedPaths && appState.resolvedPaths[app.id]) {
+        return appState.resolvedPaths[app.id];
+      }
+      return app.path;
+    }
+
+    let isProbingSites = false;
+    async function probeSuiteSites(forceProbe) {
+      if (appState.storageMode === 'demo') {
+        BUILTIN_APPS.forEach(function (a) { appState.siteStatus[a.id] = 'demo'; });
+        renderMetrics();
+        renderBundleTab();
+        return;
+      }
+      if (!/^https?:$/i.test(window.location.protocol)) {
+        BUILTIN_APPS.forEach(function (a) { appState.siteStatus[a.id] = 'local'; });
+        renderMetrics();
+        renderBundleTab();
+        return;
+      }
+      if (isProbingSites && !forceProbe) return;
+      isProbingSites = true;
+      const runId = ++appState.siteProbeRunId;
+      BUILTIN_APPS.forEach(function (a) {
+        if (!appState.siteStatus[a.id]) appState.siteStatus[a.id] = 'checking';
+      });
+      renderMetrics();
+      renderBundleTab();
+
+      resolveSuitePathsFromNav();
+
+      async function probeSingleApp(app) {
+        const candidates = [getAppPath(app)].concat(Array.isArray(app.altPaths) ? app.altPaths : []).filter(Boolean);
+        let foundOnline = false;
+        for (let ci = 0; ci < candidates.length; ci++) {
+          if (appState.siteProbeRunId !== runId) return;
+          const targetPath = candidates[ci];
+          const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 4500) : null;
+          try {
+            const opts = { method: 'HEAD', credentials: 'same-origin', cache: 'no-store' };
+            if (ctrl) opts.signal = ctrl.signal;
+            let res = await fetch(targetPath, opts);
+            if (res.status === 405 || res.status === 501) {
+              const gOpts = { method: 'GET', credentials: 'same-origin', cache: 'no-store' };
+              if (ctrl) gOpts.signal = ctrl.signal;
+              res = await fetch(targetPath, gOpts);
+            }
+            if (timer) clearTimeout(timer);
+            if (appState.siteProbeRunId !== runId) return;
+            if (!res.ok) continue;
+            const ct = res.headers.get('content-type') || '';
+            if (ct && !ct.includes('text/html')) continue;
+            foundOnline = true;
+            if (!appState.resolvedPaths[app.id]) appState.resolvedPaths[app.id] = targetPath;
+            break;
+          } catch (e) {
+            if (timer) clearTimeout(timer);
+          }
+        }
+        if (appState.siteProbeRunId === runId) {
+          appState.siteStatus[app.id] = foundOnline ? 'online' : 'offline';
+        }
+      }
+
+      try {
+        const queue = BUILTIN_APPS.slice();
+        const workers = [];
+        for (let w = 0; w < 3; w++) {
+          workers.push((async function () {
+            while (queue.length > 0 && appState.siteProbeRunId === runId) {
+              const nextApp = queue.shift();
+              if (nextApp) await probeSingleApp(nextApp);
+            }
+          })());
+        }
+        await Promise.all(workers);
+      } finally {
+        if (appState.siteProbeRunId === runId) {
+          isProbingSites = false;
+          renderMetrics();
+          renderBundleTab();
+        }
+      }
+    }
+
+    let isRescanningStorage = false;
+    async function rescanStorage(opts) {
+      if (isRescanningStorage) return;
+      isRescanningStorage = true;
+      try {
+      const lsEntries = [];
+      const idbDbs = [];
+
+      if (appState.storageMode === 'live') {
+        const ls = getBrowserLocalStorage();
+        if (ls) {
+          for (let i = 0; i < ls.length; i++) {
+            const k = ls.key(i);
+            if (!k || SUITE_NAV_CACHE_KEYS.has(k)) continue;
+            const v = ls.getItem(k);
+            lsEntries.push({
+              key: k,
+              value: v,
+              bytes: estimateStringBytes(k) + estimateStringBytes(v),
+              appId: classifyLocalStorageKey(k),
+              isToken: isTokenKeyName(k, v)
+            });
+          }
+        }
+        const liveDbs = await scanBrowserIdbDatabases();
+        for (let i = 0; i < liveDbs.length; i++) idbDbs.push(liveDbs[i]);
+      } else {
+        const keys = Object.keys(appState.demoLs);
+        for (let i = 0; i < keys.length; i++) {
+          const k = keys[i];
+          const v = appState.demoLs[k];
+          lsEntries.push({
+            key: k,
+            value: v,
+            bytes: estimateStringBytes(k) + estimateStringBytes(v),
+            appId: classifyLocalStorageKey(k),
+            isToken: isTokenKeyName(k, v)
+          });
+        }
+        const dbNames = Object.keys(appState.demoIdb);
+        for (let i = 0; i < dbNames.length; i++) {
+          const dbName = dbNames[i];
+          const rawStores = appState.demoIdb[dbName].stores || {};
+          const stores = [];
+          const sNames = Object.keys(rawStores);
+          for (let j = 0; j < sNames.length; j++) {
+            const sName = sNames[j];
+            const recs = rawStores[sName] || [];
+            let mediaCount = 0;
+            for (let r = 0; r < recs.length; r++) mediaCount += countMediaInRecord(recs[r]);
+            stores.push({
+              storeName: sName,
+              records: recs,
+              recordCount: recs.length,
+              mediaCount: mediaCount,
+              bytes: estimateStringBytes(JSON.stringify(recs))
+            });
+          }
+          if (stores.length > 0) idbDbs.push({ dbName: dbName, appId: classifyIdbDatabase(dbName), stores: stores });
+        }
+      }
+
+      const appMap = new Map();
+      for (let i = 0; i < BUILTIN_APPS.length; i++) {
+        const b = BUILTIN_APPS[i];
+        appMap.set(b.id, {
+          ...b,
+          discovered: false,
+          lsEntries: [],
+          tokenEntries: [],
+          idbDbs: [],
+          totalBytes: 0,
+          idbBytes: 0
+        });
+      }
+
+      function ensureDiscoveredApp(appId) {
+        if (!appMap.has(appId)) {
+          appMap.set(appId, {
+            id: appId,
+            name: formatDiscoveredAppName(appId),
+            path: 'Auto-discovered prefix',
+            category: 'Auto-Discovery',
+            description: 'Automatically detected in browser storage without prior app registration.',
+            nativeFormat: appId.replace(/^discovered:/, '') + '-backup (auto)',
+            discovered: true,
+            lsEntries: [],
+            tokenEntries: [],
+            idbDbs: [],
+            totalBytes: 0,
+            idbBytes: 0
+          });
+        }
+        return appMap.get(appId);
+      }
+
+      const tokenEntries = [];
+      for (let i = 0; i < lsEntries.length; i++) {
+        const entry = lsEntries[i];
+        const app = ensureDiscoveredApp(entry.appId);
+        if (entry.isToken) {
+          app.tokenEntries.push(entry);
+          tokenEntries.push({ key: entry.key, value: entry.value, bytes: entry.bytes, appId: app.id, appName: app.name });
+        } else {
+          app.lsEntries.push(entry);
+          app.totalBytes += entry.bytes;
+        }
+      }
+
+      for (let i = 0; i < idbDbs.length; i++) {
+        const db = idbDbs[i];
+        const app = ensureDiscoveredApp(db.appId);
+        app.idbDbs.push(db);
+        for (let s = 0; s < db.stores.length; s++) app.idbBytes += db.stores[s].bytes;
+      }
+
+      appState.apps = Array.from(appMap.values());
+      resolveSuitePathsFromNav();
+      appState.allLsEntries = lsEntries;
+      appState.allIdbDbs = idbDbs;
+      appState.tokenEntries = tokenEntries;
+
+      if (appState.selectedForBundle.size === 0) {
+        for (let i = 0; i < appState.apps.length; i++) {
+          const a = appState.apps[i];
+          if (a.id !== 'garden' && (a.lsEntries.length > 0 || a.idbDbs.length > 0 || a.tokenEntries.length > 0)) {
+            appState.selectedForBundle.add(a.id);
+          }
+        }
+      }
+      if (!appMap.has(appState.selectedAppId)) appState.selectedAppId = 'frontline';
+      try {
+        const qp = new URLSearchParams(window.location.search).get('app');
+        if (qp) {
+          const targetApp = appState.apps.find(function (a) { return a.id === qp; });
+          if (targetApp) appState.selectedAppId = targetApp.id;
+        }
+      } catch (e) {}
+      renderAll();
+      try {
+        const qp = new URLSearchParams(window.location.search).get('app');
+        if (qp) {
+          const explorerEl = document.getElementById('explorer-select-app') || document.getElementById('explorer-native-preview');
+          if (explorerEl) setTimeout(function () { explorerEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 120);
+        }
+      } catch (e) {}
+      const shouldProbe = !(opts && opts.skipProbe);
+      if (shouldProbe) probeSuiteSites(Boolean(opts && opts.forceProbe));
+      } finally {
+        isRescanningStorage = false;
+      }
+    }
+
+    function buildSampleSuiteData() {
+      const nowIso = new Date().toISOString();
+      const demoLs = {
+        frontline_theme: 'dark',
+        frontline_pk_token: 'pk_demo_live_token_excluded_by_default_9f2a',
+        frontline_click_mode: 'quick',
+        frontline_compact_mode: '0',
+        frontline_last_guild_id: '104829104829104829',
+        'frontline_pinned_members:demos': JSON.stringify(['astra', 'kairo']),
+        'frontline_subsystem_ids:demos': JSON.stringify(['sub01']),
+        'frontline_front_presets:demos': JSON.stringify([
+          { id: 'pre-1', name: 'Work Co-Front', memberIds: ['astra', 'miloq'] },
+          { id: 'pre-2', name: 'Night Watch', memberIds: ['kairo', 'nyxie'] }
+        ]),
+        'frontline_saved_servers:demos': JSON.stringify([{ id: '104829104829104829', name: 'Stardust Lounge' }]),
+        'frontline_journal:demos': JSON.stringify([{ id: 'jr-1', authorId: 'astra', title: 'Morning check-in', body: 'Steady co-fronting day, hydration on track.', tag: 'checkin', ts: nowIso }]),
+        'frontline_polls:demos': JSON.stringify([{ id: 'pl-1', question: 'Evening wind-down activity?', options: [{ id: 'op-1', text: 'Lo-fi + sketchbook' }, { id: 'op-2', text: 'Cozy puzzle game' }], multi: false, closed: false, created: nowIso, votes: { astra: ['op-1'], nyxie: ['op-1'] } }]),
+        fronting_board_pk_token: 'legacy_board_token_44c1',
+        fronting_board_layout: JSON.stringify({ columns: 3, showPronouns: true, compactCards: false }),
+        fronting_board_status: JSON.stringify({ blurLevel: 'clear', capacity: 'moderate', note: 'Co-fronting smoothly' }),
+        handoff_pk_token: 'legacy_handoff_token_77e9',
+        frontline_handoff_anchor: JSON.stringify({ doing: 'Reviewing weekly notes and drinking water', blurry: false, updatedBy: 'Astra', ts: nowIso }),
+        frontline_handoff_body: JSON.stringify({ Water: true, Food: true, Meds: true, Rest: false, SelfCare: true, LowBatt: false }),
+        frontline_handoff_meds: JSON.stringify([
+          { id: 'med-1', name: 'Daily HRT', type: 'daily', kept: 'Desk', directions: 'Morning with water', takenToday: true, loggedBy: 'Astra' },
+          { id: 'med-2', name: 'PRN Relief', type: 'prn', maxDaily: 2, spacingHours: 2, kept: 'Our Purse', directions: 'As needed for panic or headache' }
+        ]),
+        frontline_handoff_notes: JSON.stringify([
+          { id: 'hn-1', tag: 'Context', text: 'Left tea mug on kitchen counter.', fronter: 'Milo', ts: nowIso },
+          { id: 'hn-2', tag: 'Care', text: 'Quiet music helps if energy dips tonight.', fronter: 'Solis', ts: nowIso }
+        ]),
+        bunnys_corner_prefs: JSON.stringify({ lowStimMode: true, warmTint: true, soundscape: 'soft_rain' }),
+        quiet_corner_cards: JSON.stringify([{ id: 'qc-1', label: 'Need quiet space', color: 'sage' }, { id: 'qc-2', label: 'Nonverbal right now', color: 'cyan' }]),
+        littles_safe_corner_profile: JSON.stringify({ comfortColor: 'soft_lavender', buddyName: 'Clover', bedtimeReminder: '21:00' }),
+        littles_safe_corner_stickers: JSON.stringify(['star', 'moon', 'bunny', 'teacup']),
+        frontline_headspace_rooms: JSON.stringify([{ id: 'rm-1', name: 'Library Loft', occupants: ['veyla', 'miloq'], ambiance: 'quiet' }]),
+        frontline_headspace_notes: JSON.stringify({ lastUpdatedBy: 'Veyla', note: 'Front room doors open for calm handoffs.' }),
+        frontline_social_login: 'social_secret_login_link_do_not_share_88b2',
+        frontline_social_profile: JSON.stringify({ handle: 'stardust_collective', bio: 'Shared creative updates.', e2eeEnabled: true }),
+        frontline_social_friends: JSON.stringify([{ id: 'fr-1', label: 'Willow System', trusted: true }]),
+        frontline_social_feed: JSON.stringify([{ id: 'post-1', author: 'Nyx', text: 'Finished the sketchbook page tonight.', visibility: 'circle', ts: nowIso }]),
+        frontline_grounding_prefs: JSON.stringify({ voiceEnabled: false, dimmerActive: true, breathPaceSec: 4 }),
+        frontline_grounding_anchors: JSON.stringify([{ id: 'anc-1', title: '5-4-3-2-1 Room Check', pinned: true }]),
+        live_care_card_profile: JSON.stringify({ displayName: 'Stardust Collective', pronouns: 'they/we', currentAccessNeed: 'Text preferred if blurry' }),
+        live_care_card_boundaries: JSON.stringify(['Ask before loud sudden sounds', 'Offer water during long conversations']),
+        frontline_sleep_logs: JSON.stringify([{ date: '2026-12-18', hours: 7.5, restful: true }]),
+        frontline_sleep_prefs: JSON.stringify({ targetHours: 8, reminder: '22:30' })
+      };
+
+      const demoIdb = {
+        fl_social_media_v1: {
+          stores: {
+            blobs: [
+              {
+                key: 'p2p:sha256-demo01',
+                value: {
+                  hash: 'p2p:sha256-demo01',
+                  mime: 'image/svg+xml',
+                  size: 168,
+                  pinned: true,
+                  blob: {
+                    __flBinary: true,
+                    kind: 'Blob',
+                    mimeType: 'image/svg+xml',
+                    name: 'sketchbook.svg',
+                    size: 168,
+                    base64: btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#5865f2"/></svg>')
+                  }
+                }
+              }
+            ]
+          }
+        }
+      };
+      return { demoLs: demoLs, demoIdb: demoIdb };
+    }
+
+    function loadSampleSuite() {
+      const sample = buildSampleSuiteData();
+      appState.demoLs = sample.demoLs;
+      appState.demoIdb = sample.demoIdb;
+      appState.storageMode = 'demo';
+      appState.selectedForBundle.clear();
+      rescanStorage().then(function () {
+        showFeedback('Loaded sample data across all 9 Frontline Suite apps, auto-discovered apps, and IndexedDB media.', 'success');
+      });
+    }
+
+    function toggleStorageMode() {
+      if (appState.storageMode === 'live') {
+        if (Object.keys(appState.demoLs).length === 0) {
+          const sample = buildSampleSuiteData();
+          appState.demoLs = sample.demoLs;
+          appState.demoIdb = sample.demoIdb;
+        }
+        appState.storageMode = 'demo';
+      } else {
+        appState.storageMode = 'live';
+      }
+      appState.selectedForBundle.clear();
+      rescanStorage();
+    }
+
+    function buildMasterBundleObject() {
+      const appsBucket = {};
+      const tokenBucket = {};
+      const idbBucket = {};
+
+      for (let i = 0; i < appState.apps.length; i++) {
+        const app = appState.apps[i];
+        if (!appState.selectedForBundle.has(app.id)) continue;
+        if (app.discovered && !appState.includeDiscovered) continue;
+
+        const lsMap = {};
+        for (let j = 0; j < app.lsEntries.length; j++) {
+          lsMap[app.lsEntries[j].key] = app.lsEntries[j].value;
+        }
+        if (appState.includeTokens) {
+          for (let t = 0; t < app.tokenEntries.length; t++) {
+            tokenBucket[app.tokenEntries[t].key] = app.tokenEntries[t].value;
+          }
+        }
+        const appIdbNames = [];
+        if (appState.includeIdbMedia) {
+          for (let d = 0; d < app.idbDbs.length; d++) {
+            const db = app.idbDbs[d];
+            appIdbNames.push(db.dbName);
+            const storesOut = {};
+            for (let s = 0; s < db.stores.length; s++) storesOut[db.stores[s].storeName] = db.stores[s].records;
+            idbBucket[db.dbName] = { appId: app.id, stores: storesOut };
+          }
+        }
+        if (Object.keys(lsMap).length > 0 || appIdbNames.length > 0) {
+          appsBucket[app.id] = {
+            name: app.name,
+            path: app.path,
+            discovered: app.discovered,
+            localStorage: lsMap,
+            indexedDBDatabases: appIdbNames
+          };
+        }
+      }
+
+      const bundle = {
+        format: 'frontline-suite-bundle',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        sourceOrigin: appState.storageMode === 'demo' ? 'sandbox-demo' : (window.location.origin || 'local'),
+        options: {
+          tokensIncluded: appState.includeTokens,
+          idbMediaIncluded: appState.includeIdbMedia,
+          discoveredAppsIncluded: appState.includeDiscovered
+        },
+        apps: appsBucket
+      };
+
+      if (appState.includeIdbMedia && Object.keys(idbBucket).length > 0) bundle.indexedDB = idbBucket;
+      if (appState.includeTokens && Object.keys(tokenBucket).length > 0) bundle.tokens = tokenBucket;
+      return bundle;
+    }
+
+    function buildNativeAppExport(app) {
+      if (!app) return null;
+      const lsMap = {};
+      for (let i = 0; i < app.lsEntries.length; i++) lsMap[app.lsEntries[i].key] = app.lsEntries[i].value;
+      const tokenMap = {};
+      if (appState.includeTokens) {
+        for (let i = 0; i < app.tokenEntries.length; i++) tokenMap[app.tokenEntries[i].key] = app.tokenEntries[i].value;
+      }
+
+      if (app.id === 'journal') {
+        const readJsonKey = function (prefix, fallback) {
+          const hit = app.lsEntries.find(function (e) { return e.key === prefix || e.key.startsWith(prefix + ':'); });
+          if (!hit) return fallback;
+          try { return JSON.parse(hit.value); } catch (e) { return fallback; }
+        };
+        const scopeEntry = app.lsEntries.find(function (e) { return e.key.includes(':'); });
+        const scope = scopeEntry ? scopeEntry.key.split(':')[1] : 'demo';
+        const journalObj = {
+          app: 'frontline-journal',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          data: {
+            system: scope,
+            journal: readJsonKey('frontline_journal', []),
+            polls: readJsonKey('frontline_polls', [])
+          }
+        };
+        return { filename: 'frontline-journal-polls-' + scope + '-' + new Date().toISOString().slice(0, 10) + '.json', payload: journalObj };
+      }
+
+      if (app.id === 'frontline') {
+        const readJsonKey = function (prefix, fallback) {
+          const hit = app.lsEntries.find(function (e) { return e.key === prefix || e.key.startsWith(prefix + ':'); });
+          if (!hit) return fallback;
+          try { return JSON.parse(hit.value); } catch (e) { return fallback; }
+        };
+        const scopeEntry = app.lsEntries.find(function (e) { return e.key.includes(':'); });
+        const scope = scopeEntry ? scopeEntry.key.split(':')[1] : 'demo';
+        const nativeObj = {
+          app: 'frontline',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          data: {
+            system: scope,
+            pinned: readJsonKey('frontline_pinned_members', []),
+            subsystems: readJsonKey('frontline_subsystem_ids', []),
+            presets: readJsonKey('frontline_front_presets', []),
+            servers: readJsonKey('frontline_saved_servers', []),
+            journal: readJsonKey('frontline_journal', []),
+            polls: readJsonKey('frontline_polls', [])
+          },
+          suitePreferences: lsMap
+        };
+        if (appState.includeTokens && Object.keys(tokenMap).length > 0) nativeObj.tokens = tokenMap;
+        return { filename: 'frontline-backup-' + scope + '-' + new Date().toISOString().slice(0, 10) + '.json', payload: nativeObj };
+      }
+
+      const idbOut = {};
+      if (appState.includeIdbMedia) {
+        for (let d = 0; d < app.idbDbs.length; d++) {
+          const db = app.idbDbs[d];
+          idbOut[db.dbName] = {};
+          for (let s = 0; s < db.stores.length; s++) idbOut[db.dbName][db.stores[s].storeName] = db.stores[s].records;
+        }
+      }
+
+      if (app.id === 'social') {
+        const parseKey = function (k, fb) {
+          const hit = app.lsEntries.find(function (e) { return e.key === k; });
+          if (!hit) return fb;
+          try { return JSON.parse(hit.value); } catch (e) { return hit.value; }
+        };
+        const socialObj = {
+          app: 'frontline-social',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          profile: parseKey('frontline_social_profile', null),
+          friends: parseKey('frontline_social_friends', []),
+          feed: parseKey('frontline_social_feed', []),
+          localStorage: lsMap
+        };
+        if (Object.keys(idbOut).length > 0) socialObj.indexedDB = idbOut;
+        if (appState.includeTokens && Object.keys(tokenMap).length > 0) socialObj.tokens = tokenMap;
+        return { filename: 'frontline-social-feed.json', payload: socialObj };
+      }
+
+      const payload = {
+        app: app.id,
+        appName: app.name,
+        format: app.nativeFormat,
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        localStorage: lsMap
+      };
+      if (Object.keys(idbOut).length > 0) payload.indexedDB = idbOut;
+      if (appState.includeTokens && Object.keys(tokenMap).length > 0) payload.tokens = tokenMap;
+      const cleanId = app.id.replace(/[^a-z0-9_-]+/gi, '-');
+      return { filename: cleanId + '-backup-' + new Date().toISOString().slice(0, 10) + '.json', payload: payload };
+    }
+
+    function downloadJsonPayload(obj, filename) {
+      const jsonStr = JSON.stringify(obj, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1200);
+    }
+
+    function copyToClipboard(text, okMsg) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(text)
+          .then(function () { showFeedback(okMsg, 'success'); })
+          .catch(function () { fallbackCopyText(text, okMsg); });
+      } else {
+        fallbackCopyText(text, okMsg);
+      }
+    }
+
+    function fallbackCopyText(text, okMsg) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showFeedback(okMsg, 'success');
+      } catch (e) {
+        showFeedback('Could not copy automatically. Use Download JSON instead.', 'warning');
+      }
+    }
+
+    function bytesToBase64Ex(buf) {
+      const bytes = new Uint8Array(buf);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    async function encryptBundleEnvelope(payloadObj, passphrase) {
+      const enc = new TextEncoder();
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const iter = 250000;
+      const baseKey = await crypto.subtle.importKey('raw', enc.encode(passphrase), 'PBKDF2', false, ['deriveKey']);
+      const key = await crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: salt, iterations: iter, hash: 'SHA-256' },
+        baseKey,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt']
+      );
+      const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, enc.encode(JSON.stringify(payloadObj)));
+      return {
+        v: 1,
+        alg: 'AES-256-GCM',
+        kdf: 'PBKDF2-SHA256',
+        iter: iter,
+        format: 'frontline-encrypted-bundle',
+        exportedAt: new Date().toISOString(),
+        salt: bytesToBase64Ex(salt),
+        iv: bytesToBase64Ex(iv),
+        ct: bytesToBase64Ex(ct)
+      };
+    }
+
+    function getOptionalExportPassphrase() {
+      const chk = document.getElementById('chk-encrypt-export');
+      if (!chk || !chk.checked) return { encrypt: false, passphrase: '' };
+      const inp = document.getElementById('export-passphrase-input');
+      const pass = inp ? String(inp.value || '') : '';
+      if (pass.length < 6) {
+        showFeedback('Enter an encryption passphrase (at least 6 characters) or uncheck Encrypt Download.', 'warning');
+        return { encrypt: true, passphrase: '', invalid: true };
+      }
+      return { encrypt: true, passphrase: pass };
+    }
+
+    async function exportMasterBundle() {
+      const bundle = buildMasterBundleObject();
+      const appCount = Object.keys(bundle.apps).length;
+      if (appCount === 0) {
+        showFeedback('Select at least one active app with data before exporting a Master Bundle.', 'warning');
+        return;
+      }
+      const encOpt = getOptionalExportPassphrase();
+      if (encOpt.invalid) return;
+      const dateStr = new Date().toISOString().slice(0, 10);
+      let outObj = bundle;
+      let fname = 'frontline-suite-bundle-' + dateStr + '.json';
+      if (encOpt.encrypt) {
+        try {
+          outObj = await encryptBundleEnvelope(bundle, encOpt.passphrase);
+          fname = 'frontline-suite-bundle-' + dateStr + '-encrypted.json';
+        } catch (err) {
+          showFeedback('Encryption failed: ' + (err && err.message ? err.message : 'Web Crypto unavailable'), 'error');
+          return;
+        }
+      }
+      downloadJsonPayload(outObj, fname);
+      if (appState.storageMode === 'live') {
+        const ls = getBrowserLocalStorage();
+        if (ls) {
+          try {
+            ls.setItem(BACKUP_LAST_KEY, String(Date.now()));
+            ls.removeItem(BACKUP_SNOOZE_KEY);
+          } catch (_) {}
+        }
+      }
+      renderBackupReminder();
+      const tokenNote = bundle.tokens ? ' (includes ' + Object.keys(bundle.tokens).length + ' private token key(s) - store securely)' : ' (private tokens excluded)';
+      showFeedback((encOpt.encrypt ? 'Encrypted & exported ' : 'Exported ') + fname + ' covering ' + appCount + ' app(s)' + tokenNote + '.', 'success');
+    }
+
+    async function exportSingleAppNative(appId) {
+      const app = appState.apps.find(function (a) { return a.id === appId; });
+      if (!app) return;
+      const res = buildNativeAppExport(app);
+      if (!res) return;
+      const encOpt = getOptionalExportPassphrase();
+      if (encOpt.invalid) return;
+      let outObj = res.payload;
+      let fname = res.filename;
+      if (encOpt.encrypt) {
+        try {
+          outObj = await encryptBundleEnvelope(res.payload, encOpt.passphrase);
+          fname = fname.replace(/\.json$/i, '') + '-encrypted.json';
+        } catch (err) {
+          showFeedback('Encryption failed: ' + (err && err.message ? err.message : 'Web Crypto unavailable'), 'error');
+          return;
+        }
+      }
+      downloadJsonPayload(outObj, fname);
+      showFeedback((encOpt.encrypt ? 'Encrypted & exported ' : 'Exported ') + fname + ' (' + app.name + ' native format).', 'success');
+    }
+
+    function analyzeRestoreJsonText(rawText, label) {
+      let parsed;
+      try {
+        parsed = JSON.parse(rawText);
+      } catch (e) {
+        showFeedback('Invalid JSON in ' + label + ': ' + e.message, 'error');
+        return;
+      }
+      if (!parsed || typeof parsed !== 'object') {
+        showFeedback('Backup JSON must be an object containing Frontline Suite or app data.', 'error');
+        return;
+      }
+
+      let detectedFormat = 'raw-key-map';
+      const normalizedApps = {};
+      const incomingTokens = {};
+
+      if (parsed.format === 'frontline-suite-bundle' && parsed.apps && typeof parsed.apps === 'object') {
+        detectedFormat = 'master-bundle';
+        const ids = Object.keys(parsed.apps);
+        for (let i = 0; i < ids.length; i++) {
+          const id = ids[i];
+          const entry = parsed.apps[id] || {};
+          normalizedApps[id] = {
+            name: entry.name || id,
+            lsMap: (entry.localStorage && typeof entry.localStorage === 'object') ? { ...entry.localStorage } : {},
+            idbDbs: {}
+          };
+          const dbNames = Array.isArray(entry.indexedDBDatabases) ? entry.indexedDBDatabases : [];
+          for (let d = 0; d < dbNames.length; d++) {
+            const dbName = dbNames[d];
+            if (parsed.indexedDB && parsed.indexedDB[dbName]) {
+              normalizedApps[id].idbDbs[dbName] = parsed.indexedDB[dbName].stores || {};
+            }
+          }
+        }
+        if (parsed.indexedDB && typeof parsed.indexedDB === 'object') {
+          const allDbNames = Object.keys(parsed.indexedDB);
+          for (let i = 0; i < allDbNames.length; i++) {
+            const dbName = allDbNames[i];
+            const dbInfo = parsed.indexedDB[dbName];
+            const targetId = (dbInfo && dbInfo.appId) ? dbInfo.appId : classifyIdbDatabase(dbName);
+            if (!normalizedApps[targetId]) {
+              normalizedApps[targetId] = { name: formatDiscoveredAppName(targetId), lsMap: {}, idbDbs: {} };
+            }
+            if (!normalizedApps[targetId].idbDbs[dbName]) {
+              normalizedApps[targetId].idbDbs[dbName] = dbInfo.stores || {};
+            }
+          }
+        }
+        if (parsed.tokens && typeof parsed.tokens === 'object') Object.assign(incomingTokens, parsed.tokens);
+      } else if (parsed.app === 'frontline' && parsed.data && typeof parsed.data === 'object') {
+        detectedFormat = 'frontline-native';
+        const d = parsed.data;
+        const scope = d.system || 'demo';
+        const lsMap = { ...(parsed.suitePreferences || {}) };
+        if (Array.isArray(d.pinned)) lsMap['frontline_pinned_members:' + scope] = JSON.stringify(d.pinned);
+        if (Array.isArray(d.subsystems)) lsMap['frontline_subsystem_ids:' + scope] = JSON.stringify(d.subsystems);
+        if (Array.isArray(d.presets)) lsMap['frontline_front_presets:' + scope] = JSON.stringify(d.presets);
+        if (Array.isArray(d.servers)) lsMap['frontline_saved_servers:' + scope] = JSON.stringify(d.servers);
+        normalizedApps.frontline = { name: 'Frontline', lsMap: lsMap, idbDbs: {} };
+        const jMap = {};
+        if (Array.isArray(d.journal)) jMap['frontline_journal:' + scope] = JSON.stringify(d.journal);
+        if (Array.isArray(d.polls)) jMap['frontline_polls:' + scope] = JSON.stringify(d.polls);
+        if (Object.keys(jMap).length > 0) {
+          normalizedApps.journal = { name: 'Frontline Journal & Polls', lsMap: jMap, idbDbs: {} };
+        }
+        if (parsed.tokens && typeof parsed.tokens === 'object') Object.assign(incomingTokens, parsed.tokens);
+      } else if (parsed.app === 'frontline-journal' && parsed.data && typeof parsed.data === 'object') {
+        detectedFormat = 'frontline-journal-native';
+        const d = parsed.data;
+        const scope = d.system || 'demo';
+        const lsMap = {};
+        if (Array.isArray(d.journal)) lsMap['frontline_journal:' + scope] = JSON.stringify(d.journal);
+        if (Array.isArray(d.polls)) lsMap['frontline_polls:' + scope] = JSON.stringify(d.polls);
+        normalizedApps.journal = { name: 'Frontline Journal & Polls', lsMap: lsMap, idbDbs: {} };
+      } else if (parsed.app === 'frontline-social' || parsed.app === 'frontline_social' || ('feed' in parsed && 'profile' in parsed && 'friends' in parsed)) {
+        detectedFormat = 'social-native';
+        const lsMap = (parsed.localStorage && typeof parsed.localStorage === 'object') ? { ...parsed.localStorage } : {};
+        if (parsed.data && Array.isArray(parsed.data.posts) && Array.isArray(parsed.data.profiles)) {
+          lsMap.frontline_social_state_v1 = JSON.stringify(parsed.data);
+        } else {
+          if (parsed.profile !== undefined && !lsMap.frontline_social_profile) lsMap.frontline_social_profile = typeof parsed.profile === 'string' ? parsed.profile : JSON.stringify(parsed.profile);
+          if (parsed.friends !== undefined && !lsMap.frontline_social_friends) lsMap.frontline_social_friends = typeof parsed.friends === 'string' ? parsed.friends : JSON.stringify(parsed.friends);
+          if (parsed.feed !== undefined && !lsMap.frontline_social_feed) lsMap.frontline_social_feed = typeof parsed.feed === 'string' ? parsed.feed : JSON.stringify(parsed.feed);
+        }
+        normalizedApps.social = {
+          name: 'Frontline Social',
+          lsMap: lsMap,
+          idbDbs: (parsed.indexedDB && typeof parsed.indexedDB === 'object') ? parsed.indexedDB : {}
+        };
+        if (parsed.tokens && typeof parsed.tokens === 'object') Object.assign(incomingTokens, parsed.tokens);
+      } else if (typeof parsed.app === 'string' && (parsed.localStorage || parsed.indexedDB)) {
+        detectedFormat = 'app-native';
+        normalizedApps[parsed.app] = {
+          name: parsed.appName || parsed.app,
+          lsMap: (parsed.localStorage && typeof parsed.localStorage === 'object') ? { ...parsed.localStorage } : {},
+          idbDbs: (parsed.indexedDB && typeof parsed.indexedDB === 'object') ? parsed.indexedDB : {}
+        };
+        if (parsed.tokens && typeof parsed.tokens === 'object') Object.assign(incomingTokens, parsed.tokens);
+      } else {
+        detectedFormat = 'raw-key-map';
+        const flatKeys = Object.keys(parsed);
+        const byApp = {};
+        for (let i = 0; i < flatKeys.length; i++) {
+          const k = flatKeys[i];
+          const val = typeof parsed[k] === 'string' ? parsed[k] : JSON.stringify(parsed[k]);
+          if (isTokenKeyName(k, val)) {
+            incomingTokens[k] = val;
+            continue;
+          }
+          const cid = classifyLocalStorageKey(k);
+          if (!byApp[cid]) {
+            const found = appState.apps.find(function (a) { return a.id === cid; });
+            byApp[cid] = { name: found ? found.name : formatDiscoveredAppName(cid), lsMap: {}, idbDbs: {} };
+          }
+          byApp[cid].lsMap[k] = val;
+        }
+        Object.assign(normalizedApps, byApp);
+      }
+
+      const appIds = Object.keys(normalizedApps);
+      for (let i = 0; i < appIds.length; i++) {
+        const entry = normalizedApps[appIds[i]];
+        const ks = Object.keys(entry.lsMap);
+        for (let j = 0; j < ks.length; j++) {
+          const k = ks[j];
+          if (isTokenKeyName(k, entry.lsMap[k])) {
+            incomingTokens[k] = entry.lsMap[k];
+            delete entry.lsMap[k];
+          }
+        }
+      }
+
+      appState.restorePayload = {
+        raw: parsed,
+        format: detectedFormat,
+        exportedAt: parsed.exportedAt || null,
+        apps: normalizedApps,
+        tokens: incomingTokens
+      };
+      appState.restoreSelectedApps = new Set(Object.keys(normalizedApps));
+      const tokenOpt = document.getElementById('chk-restore-tokens');
+      if (tokenOpt) tokenOpt.checked = false;
+      recomputeRestoreDiff();
+      showFeedback('Analyzed ' + label + '. Review the Restore Diff below before applying.', 'success');
+    }
+
+    function getCurrentKeyValue(key) {
+      const hit = appState.allLsEntries.find(function (e) { return e.key === key; });
+      return hit ? hit.value : null;
+    }
+
+    function resolveTargetStorageKey(incomingKey) {
+      if (getCurrentKeyValue(incomingKey) !== null) return incomingKey;
+      const underscoreMatch = appState.allLsEntries.find(function (e) {
+        return !e.isToken && e.key.startsWith(incomingKey + '_');
+      });
+      if (underscoreMatch) return underscoreMatch.key;
+
+      const colonIdx = incomingKey.indexOf(':');
+      if (colonIdx > 0) {
+        const baseKey = incomingKey.slice(0, colonIdx);
+        if (baseKey === 'frontline_journal' || baseKey === 'frontline_polls') {
+          const lastSys = getCurrentKeyValue('frontline_journal_last_sys_v1');
+          if (lastSys) {
+            const preferredKey = baseKey + ':' + String(lastSys).trim();
+            if (getCurrentKeyValue(preferredKey) !== null) return preferredKey;
+          }
+        }
+        const colonMatches = appState.allLsEntries.filter(function (e) {
+          return !e.isToken && e.key.startsWith(baseKey + ':');
+        });
+        if (colonMatches.length > 0) {
+          const nonDemo = colonMatches.find(function (e) { return e.key !== baseKey + ':demo'; });
+          return (nonDemo || colonMatches[0]).key;
+        }
+      }
+      return incomingKey;
+    }
+
+    function mergeArrayByMatch(curArr, incArr, matchFn, labelFn, keyPrefix, appId, appName, conflictsOut) {
+      const out = Array.isArray(curArr) ? curArr.map(function (x) { return JSON.parse(JSON.stringify(x)); }) : [];
+      let added = 0;
+      (Array.isArray(incArr) ? incArr : []).forEach(function (incItem) {
+        if (!incItem || typeof incItem !== 'object') return;
+        const idx = out.findIndex(function (curItem) { return matchFn(curItem, incItem); });
+        if (idx === -1) {
+          out.push(JSON.parse(JSON.stringify(incItem)));
+          added++;
+        } else {
+          const curItem = out[idx];
+          const curStr = JSON.stringify(curItem);
+          const incStr = JSON.stringify(incItem);
+          if (curStr !== incStr) {
+            const cid = keyPrefix + '::' + (incItem.id || labelFn(incItem) || idx);
+            conflictsOut.push({
+              id: cid,
+              appId: appId,
+              appName: appName,
+              label: labelFn(curItem) || labelFn(incItem) || ('Item ' + (idx + 1)),
+              currentSummary: summarizeValue(curStr),
+              incomingSummary: summarizeValue(incStr),
+              choice: 'keep',
+              applyToResult: function (targetArr, choice) {
+                const tIdx = targetArr.findIndex(function (x) { return matchFn(x, incItem); });
+                if (tIdx !== -1 && choice === 'incoming') targetArr[tIdx] = JSON.parse(JSON.stringify(incItem));
+              }
+            });
+          }
+        }
+      });
+      return { merged: out, added: added };
+    }
+
+    function smartMergeJsonKey(targetKey, appId, appName, currentVal, incomingVal) {
+      let curObj = null;
+      let incObj = null;
+      try {
+        curObj = JSON.parse(currentVal);
+        incObj = JSON.parse(incomingVal);
+      } catch (e) { return null; }
+      if (!curObj || !incObj || typeof curObj !== 'object' || typeof incObj !== 'object') return null;
+
+      const conflicts = [];
+      let totalAdded = 0;
+      const merged = JSON.parse(JSON.stringify(curObj));
+
+      const mergeObjProps = function (curSub, incSub, subLabel) {
+        if (!curSub || !incSub || typeof curSub !== 'object') return;
+        Object.keys(incSub).forEach(function (pk) {
+          const cv = curSub[pk];
+          const iv = incSub[pk];
+          if (iv === undefined || iv === null || iv === '') return;
+          if (cv === undefined || cv === null || cv === '' || (Array.isArray(cv) && cv.length === 0)) {
+            curSub[pk] = JSON.parse(JSON.stringify(iv));
+            totalAdded++;
+          } else if (JSON.stringify(cv) !== JSON.stringify(iv)) {
+            conflicts.push({
+              id: targetKey + '::' + subLabel + '::' + pk,
+              appId: appId,
+              appName: appName,
+              label: subLabel + ' → ' + pk,
+              currentSummary: summarizeValue(typeof cv === 'string' ? cv : JSON.stringify(cv)),
+              incomingSummary: summarizeValue(typeof iv === 'string' ? iv : JSON.stringify(iv)),
+              choice: 'keep',
+              applyToObj: function (rootObj, choice) {
+                if (choice === 'incoming') {
+                  const targetSub = subLabel === 'Root' ? rootObj : (rootObj[subLabel] || rootObj);
+                  targetSub[pk] = JSON.parse(JSON.stringify(iv));
+                }
+              }
+            });
+          }
+        });
+      };
+
+      if (targetKey.startsWith('frontline_social_state_v1') && Array.isArray(merged.profiles) && Array.isArray(incObj.profiles)) {
+        const res = mergeArrayByMatch(
+          merged.profiles, incObj.profiles,
+          function (a, b) {
+            const ah = String((a && a.handle) || '').trim().toLowerCase();
+            const bh = String((b && b.handle) || '').trim().toLowerCase();
+            return (a.id && b.id && a.id === b.id) || (ah && bh && ah === bh);
+          },
+          function (x) { return (x.displayName || '') + (x.handle ? ' (' + x.handle + ')' : ''); },
+          targetKey + '::profile', appId, appName, conflicts
+        );
+        merged.profiles = res.merged;
+        totalAdded += res.added;
+        if (Array.isArray(incObj.posts) && incObj.posts.length) {
+          const pRes = mergeArrayByMatch(merged.posts || [], incObj.posts, function (a, b) { return a.id === b.id; }, function (x) { return 'Post ' + (x.id || ''); }, targetKey + '::post', appId, appName, conflicts);
+          merged.posts = pRes.merged;
+          totalAdded += pRes.added;
+        }
+        return { mergedObj: merged, added: totalAdded, conflicts: conflicts, buildValue: function () {
+          const finalObj = JSON.parse(JSON.stringify(merged));
+          conflicts.forEach(function (c) { if (c.applyToResult) c.applyToResult(c.id.includes('::post::') ? finalObj.posts : finalObj.profiles, c.choice); });
+          return JSON.stringify(finalObj);
+        }};
+      }
+
+      if (targetKey.startsWith('frontline_care_cards_v1') && Array.isArray(merged.cards) && Array.isArray(incObj.cards)) {
+        const res = mergeArrayByMatch(
+          merged.cards, incObj.cards,
+          function (a, b) { return (a.id && b.id && a.id === b.id) || (a.name && b.name && a.name.toLowerCase() === b.name.toLowerCase()); },
+          function (x) { return x.name || x.id; },
+          targetKey + '::card', appId, appName, conflicts
+        );
+        merged.cards = res.merged;
+        totalAdded += res.added;
+        if (incObj.system && typeof incObj.system === 'object') {
+          if (!merged.system) merged.system = {};
+          mergeObjProps(merged.system, incObj.system, 'system');
+        }
+        return { mergedObj: merged, added: totalAdded, conflicts: conflicts, buildValue: function () {
+          const finalObj = JSON.parse(JSON.stringify(merged));
+          conflicts.forEach(function (c) {
+            if (c.applyToResult) c.applyToResult(finalObj.cards, c.choice);
+            if (c.applyToObj) c.applyToObj(finalObj, c.choice);
+          });
+          return JSON.stringify(finalObj);
+        }};
+      }
+
+      if (targetKey.startsWith('frontline_headspace_data_v1') && Array.isArray(merged.zones)) {
+        const zRes = mergeArrayByMatch(merged.zones, incObj.zones || [], function (a, b) { return a.id === b.id; }, function (x) { return 'Room: ' + (x.title || x.id); }, targetKey + '::zone', appId, appName, conflicts);
+        merged.zones = zRes.merged; totalAdded += zRes.added;
+        const pRes = mergeArrayByMatch(merged.paths || [], incObj.paths || [], function (a, b) { return a.id === b.id; }, function (x) { return 'Path: ' + (x.label || x.id); }, targetKey + '::path', appId, appName, conflicts);
+        merged.paths = pRes.merged; totalAdded += pRes.added;
+        const rRes = mergeArrayByMatch(merged.localResidents || [], incObj.localResidents || [], function (a, b) { return a.id === b.id || (a.name && b.name && a.name.toLowerCase() === b.name.toLowerCase()); }, function (x) { return 'Member: ' + (x.name || x.id); }, targetKey + '::res', appId, appName, conflicts);
+        merged.localResidents = rRes.merged; totalAdded += rRes.added;
+        if (incObj.placements && typeof incObj.placements === 'object') {
+          merged.placements = Object.assign({}, incObj.placements, merged.placements || {});
+        }
+        return { mergedObj: merged, added: totalAdded, conflicts: conflicts, buildValue: function () {
+          const finalObj = JSON.parse(JSON.stringify(merged));
+          conflicts.forEach(function (c) {
+            if (c.applyToResult) {
+              if (c.id.includes('::zone::')) c.applyToResult(finalObj.zones, c.choice);
+              else if (c.id.includes('::path::')) c.applyToResult(finalObj.paths, c.choice);
+              else if (c.id.includes('::res::')) c.applyToResult(finalObj.localResidents, c.choice);
+            }
+          });
+          return JSON.stringify(finalObj);
+        }};
+      }
+
+      if (targetKey.startsWith('frontline_agreements_data_v1') && Array.isArray(merged.agreements)) {
+        const aRes = mergeArrayByMatch(merged.agreements, incObj.agreements || [], function (a, b) { return a.id === b.id; }, function (x) { return x.title || x.id; }, targetKey + '::ag', appId, appName, conflicts);
+        merged.agreements = aRes.merged; totalAdded += aRes.added;
+        const prRes = mergeArrayByMatch(merged.proposals || [], incObj.proposals || [], function (a, b) { return a.id === b.id; }, function (x) { return 'Proposal: ' + (x.title || x.id); }, targetKey + '::prop', appId, appName, conflicts);
+        merged.proposals = prRes.merged; totalAdded += prRes.added;
+        return { mergedObj: merged, added: totalAdded, conflicts: conflicts, buildValue: function () {
+          const finalObj = JSON.parse(JSON.stringify(merged));
+          conflicts.forEach(function (c) {
+            if (c.applyToResult) c.applyToResult(c.id.includes('::prop::') ? finalObj.proposals : finalObj.agreements, c.choice);
+          });
+          return JSON.stringify(finalObj);
+        }};
+      }
+
+      if (targetKey.startsWith('frontline_littles_config_v2') && Array.isArray(merged.littles)) {
+        const lRes = mergeArrayByMatch(merged.littles, incObj.littles || [], function (a, b) { return (a.id && b.id && a.id === b.id) || (a.name && b.name && a.name.toLowerCase() === b.name.toLowerCase()); }, function (x) { return x.name || x.id; }, targetKey + '::little', appId, appName, conflicts);
+        merged.littles = lRes.merged; totalAdded += lRes.added;
+        if (incObj.shared && typeof incObj.shared === 'object') {
+          if (!merged.shared) merged.shared = {};
+          mergeObjProps(merged.shared, incObj.shared, 'shared');
+        }
+        return { mergedObj: merged, added: totalAdded, conflicts: conflicts, buildValue: function () {
+          const finalObj = JSON.parse(JSON.stringify(merged));
+          conflicts.forEach(function (c) {
+            if (c.applyToResult) c.applyToResult(finalObj.littles, c.choice);
+            if (c.applyToObj) c.applyToObj(finalObj, c.choice);
+          });
+          return JSON.stringify(finalObj);
+        }};
+      }
+
+      if (Array.isArray(merged) && Array.isArray(incObj)) {
+        const matchFn = function (a, b) {
+          if (a && b && typeof a === 'object' && typeof b === 'object' && typeof a.id === 'string' && a.id && typeof b.id === 'string' && b.id) {
+            return a.id === b.id;
+          }
+          return JSON.stringify(a) === JSON.stringify(b);
+        };
+        const labelFn = function (x) {
+          if (!x || typeof x !== 'object') return '';
+          return String(x.title || x.question || x.name || x.display_name || x.id || '');
+        };
+        const res = mergeArrayByMatch(merged, incObj, matchFn, labelFn, targetKey, appId, appName, conflicts);
+        const sortJournalOrPolls = function (arr) {
+          if (!targetKey.startsWith('frontline_journal') && !targetKey.startsWith('frontline_polls')) return arr;
+          return arr.slice().sort(function (a, b) {
+            const ta = String((a && (a.ts || a.createdAt)) || '');
+            const tb = String((b && (b.ts || b.createdAt)) || '');
+            return tb.localeCompare(ta);
+          });
+        };
+        const previewArr = sortJournalOrPolls(res.merged);
+        return { mergedObj: previewArr, added: res.added, conflicts: conflicts, buildValue: function () {
+          let finalArr = JSON.parse(JSON.stringify(res.merged));
+          conflicts.forEach(function (c) {
+            if (c.applyToResult) c.applyToResult(finalArr, c.choice);
+          });
+          finalArr = sortJournalOrPolls(finalArr);
+          return JSON.stringify(finalArr);
+        }};
+      }
+
+      if (!Array.isArray(merged) && !Array.isArray(incObj)) {
+        mergeObjProps(merged, incObj, 'Root');
+        return { mergedObj: merged, added: totalAdded, conflicts: conflicts, buildValue: function () {
+          const finalObj = JSON.parse(JSON.stringify(merged));
+          conflicts.forEach(function (c) { if (c.applyToObj) c.applyToObj(finalObj, c.choice); });
+          return JSON.stringify(finalObj);
+        }};
+      }
+      return null;
+    }
+
+    function recomputeRestoreDiff() {
+      const payload = appState.restorePayload;
+      if (!payload) return;
+      const strategyEl = document.getElementById('restore-strategy-select');
+      const strategy = strategyEl ? strategyEl.value : 'smart_merge';
+      const includeTokensEl = document.getElementById('chk-restore-tokens');
+      const restoreTokens = includeTokensEl ? includeTokensEl.checked : false;
+
+      const diffItems = [];
+      const allConflicts = [];
+      const idbPlan = [];
+      const appIds = Object.keys(payload.apps);
+
+      for (let i = 0; i < appIds.length; i++) {
+        const appId = appIds[i];
+        if (!appState.restoreSelectedApps.has(appId)) continue;
+        const appData = payload.apps[appId];
+        const appMeta = appState.apps.find(function (a) { return a.id === appId; });
+        const appName = appMeta ? appMeta.name : (appData.name || appId);
+
+        if (strategy === 'replace' && appMeta) {
+          for (let ex = 0; ex < appMeta.lsEntries.length; ex++) {
+            const existing = appMeta.lsEntries[ex];
+            if (!(existing.key in appData.lsMap)) {
+              diffItems.push({ status: 'remove', appId: appId, appName: appName, key: existing.key, oldValue: existing.value, newValue: null, bytes: existing.bytes, isToken: false });
+            }
+          }
+        }
+
+        const keys = Object.keys(appData.lsMap);
+        for (let k = 0; k < keys.length; k++) {
+          const rawKey = keys[k];
+          const key = strategy === 'smart_merge' ? resolveTargetStorageKey(rawKey) : rawKey;
+          const incomingVal = String(appData.lsMap[rawKey]);
+          const currentVal = getCurrentKeyValue(key);
+          let status = 'new';
+          let finalNewVal = incomingVal;
+          let smartPlan = null;
+          if (currentVal !== null) {
+            if (currentVal === incomingVal) {
+              status = 'same';
+            } else if (strategy === 'smart_merge') {
+              smartPlan = smartMergeJsonKey(key, appId, appName, currentVal, incomingVal);
+              if (smartPlan) {
+                status = smartPlan.conflicts.length > 0 ? 'conflict' : (smartPlan.added > 0 ? 'merge' : 'same');
+                finalNewVal = smartPlan.buildValue();
+                smartPlan.conflicts.forEach(function (c) { allConflicts.push(c); });
+              } else {
+                status = 'conflict';
+                const keyConflict = {
+                  id: key + '::raw',
+                  appId: appId,
+                  appName: appName,
+                  label: key,
+                  currentSummary: summarizeValue(currentVal),
+                  incomingSummary: summarizeValue(incomingVal),
+                  choice: 'keep'
+                };
+                allConflicts.push(keyConflict);
+                smartPlan = { buildValue: function () { return keyConflict.choice === 'incoming' ? incomingVal : currentVal; } };
+              }
+            } else {
+              status = 'overwrite';
+            }
+          }
+          diffItems.push({ status: status, appId: appId, appName: appName, key: key, oldValue: currentVal, newValue: finalNewVal, smartPlan: smartPlan, bytes: estimateStringBytes(finalNewVal), isToken: false });
+        }
+
+        const dbNames = Object.keys(appData.idbDbs || {});
+        for (let d = 0; d < dbNames.length; d++) {
+          const dbName = dbNames[d];
+          const stores = appData.idbDbs[dbName] || {};
+          const storeNames = Object.keys(stores);
+          for (let s = 0; s < storeNames.length; s++) {
+            const storeName = storeNames[s];
+            const recs = Array.isArray(stores[storeName]) ? stores[storeName] : [];
+            const existingDb = appState.allIdbDbs.find(function (x) { return x.dbName === dbName; });
+            const existingStore = existingDb ? existingDb.stores.find(function (st) { return st.storeName === storeName; }) : null;
+            idbPlan.push({ appId: appId, appName: appName, dbName: dbName, storeName: storeName, recordCount: recs.length, records: recs, status: existingStore ? 'overwrite' : 'new', bytes: estimateStringBytes(JSON.stringify(recs)) });
+          }
+        }
+      }
+
+      if (restoreTokens) {
+        const tokenKeys = Object.keys(payload.tokens || {});
+        for (let t = 0; t < tokenKeys.length; t++) {
+          const key = tokenKeys[t];
+          const val = String(payload.tokens[key]);
+          const currentVal = getCurrentKeyValue(key);
+          const cid = classifyLocalStorageKey(key);
+          const appMeta = appState.apps.find(function (a) { return a.id === cid; });
+          diffItems.push({
+            status: currentVal === null ? 'new' : (currentVal === val ? 'same' : 'overwrite'),
+            appId: cid,
+            appName: appMeta ? appMeta.name : 'Token Vault',
+            key: key,
+            oldValue: currentVal,
+            newValue: val,
+            bytes: estimateStringBytes(val),
+            isToken: true
+          });
+        }
+      }
+
+      appState.restoreDiffItems = diffItems;
+      appState.restoreConflicts = allConflicts;
+      appState.restoreIdbPlan = idbPlan;
+      renderRestorePanel();
+    }
+
+    function captureUndoSnapshot() {
+      const lsCopy = {};
+      if (appState.storageMode === 'live') {
+        const ls = getBrowserLocalStorage();
+        if (ls) {
+          for (let i = 0; i < ls.length; i++) {
+            const k = ls.key(i);
+            if (k && !SUITE_NAV_CACHE_KEYS.has(k)) lsCopy[k] = ls.getItem(k);
+          }
+        }
+      } else {
+        Object.assign(lsCopy, appState.demoLs);
+      }
+      appState.lastUndoSnapshot = {
+        mode: appState.storageMode,
+        ls: lsCopy,
+        idb: JSON.parse(JSON.stringify(appState.allIdbDbs || [])),
+        capturedAt: new Date().toLocaleTimeString()
+      };
+    }
+
+    async function writeLiveIdbDatabase(dbName, storesObj) {
+      const idb = getBrowserIdbFactory();
+      if (!idb) return false;
+      const storeNames = Object.keys(storesObj || {});
+      if (storeNames.length === 0) return true;
+      return new Promise(function (resolve) {
+        try {
+          const probeReq = idb.open(dbName);
+          probeReq.onerror = function () { resolve(false); };
+          probeReq.onupgradeneeded = function () {
+            const db = probeReq.result;
+            for (let i = 0; i < storeNames.length; i++) {
+              if (!db.objectStoreNames.contains(storeNames[i])) db.createObjectStore(storeNames[i]);
+            }
+          };
+          probeReq.onsuccess = function () {
+            const db = probeReq.result;
+            const missing = storeNames.filter(function (s) { return !db.objectStoreNames.contains(s); });
+            if (missing.length > 0) {
+              const nextVer = (db.version || 1) + 1;
+              db.close();
+              const upReq = idb.open(dbName, nextVer);
+              upReq.onupgradeneeded = function () {
+                const udb = upReq.result;
+                for (let i = 0; i < missing.length; i++) udb.createObjectStore(missing[i]);
+              };
+              upReq.onerror = function () { resolve(false); };
+              upReq.onsuccess = function () { writeRecordsToDb(upReq.result, storesObj).then(resolve); };
+            } else {
+              writeRecordsToDb(db, storesObj).then(resolve);
+            }
+          };
+        } catch (e) { resolve(false); }
+      });
+    }
+
+    function writeRecordsToDb(db, storesObj) {
+      return new Promise(function (resolve) {
+        try {
+          const storeNames = Object.keys(storesObj);
+          const tx = db.transaction(storeNames, 'readwrite');
+          for (let i = 0; i < storeNames.length; i++) {
+            const sName = storeNames[i];
+            const store = tx.objectStore(sName);
+            const recs = storesObj[sName] || [];
+            for (let r = 0; r < recs.length; r++) {
+              const rec = recs[r];
+              const val = deserializeRecordFromImport(rec.value !== undefined ? rec.value : rec);
+              if (rec.key !== undefined && store.keyPath === null) store.put(val, rec.key);
+              else store.put(val);
+            }
+          }
+          tx.oncomplete = function () { try { db.close(); } catch (e) {} resolve(true); };
+          tx.onerror = function () { try { db.close(); } catch (e) {} resolve(false); };
+        } catch (e) {
+          try { db.close(); } catch (err) {}
+          resolve(false);
+        }
+      });
+    }
+
+    async function executeRestore() {
+      if (!appState.restorePayload) return;
+      if (appState.restoreDiffItems.length === 0 && appState.restoreIdbPlan.length === 0) {
+        showFeedback('Nothing selected to restore. Enable at least one app in the checklist.', 'warning');
+        return;
+      }
+      captureUndoSnapshot();
+      let writtenKeys = 0;
+      let removedKeys = 0;
+      let restoredStores = 0;
+
+      if (appState.storageMode === 'live') {
+        const ls = getBrowserLocalStorage();
+        if (!ls) {
+          showFeedback('Browser localStorage is blocked in this frame. Switch to Demo Data to test restore.', 'error');
+          return;
+        }
+        for (let i = 0; i < appState.restoreDiffItems.length; i++) {
+          const item = appState.restoreDiffItems[i];
+          if (item.status === 'remove') {
+            ls.removeItem(item.key);
+            removedKeys++;
+          } else if (item.status !== 'same') {
+            const valToWrite = item.smartPlan ? item.smartPlan.buildValue() : item.newValue;
+            ls.setItem(item.key, valToWrite);
+            writtenKeys++;
+          }
+        }
+        const dbGroups = {};
+        for (let i = 0; i < appState.restoreIdbPlan.length; i++) {
+          const p = appState.restoreIdbPlan[i];
+          if (!dbGroups[p.dbName]) dbGroups[p.dbName] = {};
+          dbGroups[p.dbName][p.storeName] = p.records;
+          restoredStores++;
+        }
+        const dbNames = Object.keys(dbGroups);
+        for (let i = 0; i < dbNames.length; i++) await writeLiveIdbDatabase(dbNames[i], dbGroups[dbNames[i]]);
+      } else {
+        for (let i = 0; i < appState.restoreDiffItems.length; i++) {
+          const item = appState.restoreDiffItems[i];
+          if (item.status === 'remove') {
+            delete appState.demoLs[item.key];
+            removedKeys++;
+          } else if (item.status !== 'same') {
+            const valToWrite = item.smartPlan ? item.smartPlan.buildValue() : item.newValue;
+            appState.demoLs[item.key] = valToWrite;
+            writtenKeys++;
+          }
+        }
+        for (let i = 0; i < appState.restoreIdbPlan.length; i++) {
+          const p = appState.restoreIdbPlan[i];
+          if (!appState.demoIdb[p.dbName]) appState.demoIdb[p.dbName] = { stores: {} };
+          appState.demoIdb[p.dbName].stores[p.storeName] = p.records;
+          restoredStores++;
+        }
+      }
+
+      await rescanStorage();
+      recomputeRestoreDiff();
+      showFeedback('Restore complete: wrote ' + writtenKeys + ' key(s), restored ' + restoredStores + ' IndexedDB store(s), cleared ' + removedKeys + ' replaced key(s).', 'success');
+    }
+
+    async function undoLastRestore() {
+      const snap = appState.lastUndoSnapshot;
+      if (!snap) return;
+      appState.storageMode = snap.mode;
+
+      if (snap.mode === 'live') {
+        const ls = getBrowserLocalStorage();
+        if (ls) {
+          const toDelete = [];
+          for (let i = 0; i < ls.length; i++) {
+            const k = ls.key(i);
+            if (k && !SUITE_NAV_CACHE_KEYS.has(k)) toDelete.push(k);
+          }
+          for (let i = 0; i < toDelete.length; i++) ls.removeItem(toDelete[i]);
+          const keys = Object.keys(snap.ls);
+          for (let i = 0; i < keys.length; i++) ls.setItem(keys[i], snap.ls[keys[i]]);
+        }
+        for (let i = 0; i < snap.idb.length; i++) {
+          const db = snap.idb[i];
+          const storesObj = {};
+          for (let s = 0; s < db.stores.length; s++) storesObj[db.stores[s].storeName] = db.stores[s].records;
+          await writeLiveIdbDatabase(db.dbName, storesObj);
+        }
+      } else {
+        appState.demoLs = { ...snap.ls };
+        appState.demoIdb = {};
+        for (let i = 0; i < snap.idb.length; i++) {
+          const db = snap.idb[i];
+          appState.demoIdb[db.dbName] = { stores: {} };
+          for (let s = 0; s < db.stores.length; s++) appState.demoIdb[db.dbName].stores[db.stores[s].storeName] = db.stores[s].records;
+        }
+      }
+
+      appState.lastUndoSnapshot = null;
+      await rescanStorage();
+      if (appState.restorePayload) recomputeRestoreDiff();
+      showFeedback('Reverted storage back to pre-restore snapshot (' + snap.capturedAt + ').', 'success');
+    }
+
+    function loadSampleRestorePayload() {
+      const nowIso = new Date().toISOString();
+      const sampleIncoming = {
+        format: 'frontline-suite-bundle',
+        version: 1,
+        exportedAt: nowIso,
+        sourceOrigin: 'frontline.cfw.me',
+        options: { tokensIncluded: true, idbMediaIncluded: true, discoveredAppsIncluded: true },
+        apps: {
+          frontline: {
+            name: 'Frontline',
+            path: '/Frontline/',
+            localStorage: {
+              frontline_theme: 'dark',
+              'frontline_pinned_members:demos': JSON.stringify(['astra', 'kairo', 'solis']),
+              'frontline_journal:demos': JSON.stringify([{ id: 'jr-2', authorId: 'solis', title: 'Restored evening log', body: 'Imported from backup bundle.', tag: 'migration', ts: nowIso }])
+            },
+            indexedDBDatabases: []
+          },
+          handoff_meds: {
+            name: 'Frontline Handoff & Meds',
+            path: '/FrontlineHandoff/',
+            localStorage: {
+              frontline_handoff_body: JSON.stringify({ Water: true, Food: true, Meds: true, Rest: true, SelfCare: true, LowBatt: false })
+            },
+            indexedDBDatabases: []
+          },
+          'discovered:fl_calm': {
+            name: 'Frontline Calm',
+            path: 'Auto-discovered prefix',
+            discovered: true,
+            localStorage: {
+              frontline_calm_breath: JSON.stringify({ pattern: '4-7-8', rounds: 5 })
+            },
+            indexedDBDatabases: []
+          }
+        },
+        tokens: {
+          frontline_pk_token: 'pk_migrated_token_example_33a8'
+        }
+      };
+      const text = JSON.stringify(sampleIncoming, null, 2);
+      const pasteEl = document.getElementById('restore-json-paste');
+      if (pasteEl) pasteEl.value = text;
+      analyzeRestoreJsonText(text, 'sample migration bundle');
+    }
+
+    function switchView(viewName) {
+      appState.activeView = viewName;
+      const views = ['bundle', 'restore', 'explorer', 'peers'];
+      for (let i = 0; i < views.length; i++) {
+        const v = views[i];
+        const btn = document.getElementById('tab-btn-' + v);
+        const panel = document.getElementById('panel-' + v);
+        if (btn) btn.setAttribute('aria-selected', v === viewName ? 'true' : 'false');
+        if (panel) panel.classList.toggle('hidden', v !== viewName);
+      }
+      if (viewName === 'explorer') renderExplorerTab();
+      if (viewName === 'restore') renderRestorePanel();
+      if (viewName === 'peers') startPeerMonitor(false);
+    }
+
+    function showFeedback(text, kind) {
+      const bar = document.getElementById('global-feedback');
+      const span = document.getElementById('global-feedback-text');
+      if (!bar || !span) return;
+      const cls = kind === 'error'
+        ? 'fl-card px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs font-medium border-rose-500/40 bg-rose-950/40 text-rose-200'
+        : (kind === 'warning'
+          ? 'fl-card px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs font-medium border-amber-500/40 bg-amber-950/35 text-amber-200'
+          : 'fl-card px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs font-medium border-emerald-500/40 bg-emerald-950/40 text-[#34d399]');
+      bar.className = cls;
+      span.textContent = text;
+    }
+
+    function summarizeValue(val) {
+      if (val === null || val === undefined) return '-';
+      const s = String(val);
+      return s.length > 160 ? s.slice(0, 160) + '…' : s;
+    }
+
+    function renderAll() {
+      renderHeaderAndBanner();
+      renderMetrics();
+      renderBundleTab();
+      renderRestorePanel();
+      renderExplorerTab();
+    }
+
+    function renderHeaderAndBanner() {
+      const pillDot = document.getElementById('conn-status-dot');
+      const pillLabel = document.getElementById('conn-status-label');
+      const chip = document.getElementById('source-mode-chip');
+      const title = document.getElementById('source-banner-title');
+      const desc = document.getElementById('source-banner-desc');
+      const toggleLabel = document.getElementById('btn-toggle-source-label');
+      const quickLoadBtn = document.getElementById('btn-demo-quickload');
+      const undoBtn = document.getElementById('btn-undo-restore');
+
+      const lsAvailable = !!getBrowserLocalStorage();
+      const totalKeys = appState.allLsEntries.length + appState.allIdbDbs.length;
+
+      if (appState.storageMode === 'demo') {
+        if (pillDot) pillDot.className = 'w-1.5 h-1.5 rounded-full bg-[#5865f2]';
+        if (pillLabel) pillLabel.textContent = 'Demo Sandbox';
+        if (chip) {
+          chip.className = 'px-2 py-0.5 rounded-full bg-[#5865f2]/20 border border-[#5865f2]/40 text-[11px] font-semibold text-indigo-300';
+          chip.textContent = 'Demo Sandbox';
+        }
+        if (title) title.textContent = 'Sample Frontline Suite Data Active';
+        if (desc) desc.textContent = 'Testing with sample data across all 9 Frontline apps, an auto-discovered future app, and IndexedDB media.';
+        if (toggleLabel) toggleLabel.textContent = 'Switch to Live Storage';
+        if (quickLoadBtn) quickLoadBtn.classList.add('hidden');
+      } else {
+        if (pillDot) pillDot.className = lsAvailable ? 'w-1.5 h-1.5 rounded-full bg-[#34d399]' : 'w-1.5 h-1.5 rounded-full bg-amber-400';
+        if (pillLabel) pillLabel.textContent = lsAvailable ? 'Live Browser Origin' : 'Storage Blocked';
+        if (chip) {
+          chip.className = lsAvailable
+            ? 'px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[11px] font-semibold text-[#34d399]'
+            : 'px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-[11px] font-semibold text-amber-300';
+          chip.textContent = lsAvailable ? 'Live Browser Origin' : 'Sandbox Origin Empty';
+        }
+        if (title) {
+          title.textContent = totalKeys > 0
+            ? 'Connected to browser storage (' + totalKeys + ' item group(s) found)'
+            : 'No Frontline Suite data found on this browser origin yet';
+        }
+        if (desc) {
+          desc.textContent = totalKeys > 0
+            ? 'Reading live browser localStorage & IndexedDB on this origin. Private PluralKit tokens are excluded by default.'
+            : 'Browser storage is currently empty. Click "Load Demo Data" to test exports and restores with sample data.';
+        }
+        if (toggleLabel) toggleLabel.textContent = 'Load Demo Data';
+        if (quickLoadBtn) quickLoadBtn.classList.toggle('hidden', totalKeys > 0);
+      }
+
+      if (undoBtn) undoBtn.classList.toggle('hidden', !appState.lastUndoSnapshot);
+    }
+
+    const PLURAL_ONLY_IDS = new Set(['frontline', 'fronting_board', 'littles_corner', 'headspace']);
+
+    function isAppVisibleInCurrentMode(a, plural) {
+      if (!a) return false;
+      const hasData = a.lsEntries.length > 0 || a.idbDbs.length > 0 || a.tokenEntries.length > 0;
+      if (!plural && PLURAL_ONLY_IDS.has(a.id) && !hasData) return false;
+      return !a.discovered || appState.includeDiscovered || a.lsEntries.length > 0 || a.idbDbs.length > 0;
+    }
+
+    function renderMetrics() {
+      const plural = isPluralMode();
+      const builtIn = appState.apps.filter(function (a) { return !a.discovered && isAppVisibleInCurrentMode(a, plural); });
+      const withData = builtIn.filter(function (a) { return a.lsEntries.length > 0 || a.idbDbs.length > 0; }).length;
+      const onlineCount = builtIn.filter(function (a) {
+        const st = appState.siteStatus[a.id];
+        return st === 'online' || st === 'demo';
+      }).length;
+      const checkingCount = builtIn.filter(function (a) { return appState.siteStatus[a.id] === 'checking'; }).length;
+      const readyEmpty = Math.max(0, onlineCount - withData);
+
+      let totalStores = 0;
+      for (let i = 0; i < appState.allIdbDbs.length; i++) totalStores += appState.allIdbDbs[i].stores.length;
+
+      let bundleBytes = 0;
+      let selectedAppCount = 0;
+      for (let i = 0; i < appState.apps.length; i++) {
+        const a = appState.apps[i];
+        if (!appState.selectedForBundle.has(a.id)) continue;
+        if (a.discovered && !appState.includeDiscovered) continue;
+        const appBytes = a.totalBytes + (appState.includeIdbMedia ? a.idbBytes : 0);
+        if (appBytes > 0 || a.lsEntries.length > 0 || a.idbDbs.length > 0) {
+          selectedAppCount++;
+          bundleBytes += appBytes;
+        }
+      }
+
+      const totalBuiltIn = builtIn.length || BUILTIN_APPS.length;
+      document.getElementById('metric-apps').textContent = checkingCount > 0 ? (onlineCount + ' / ' + totalBuiltIn + '…') : (onlineCount + ' / ' + totalBuiltIn);
+      document.getElementById('metric-apps-sub').textContent = withData + ' with saved data · ' + readyEmpty + ' ready (empty)';
+      const sync = getSuiteSyncSummary();
+      const elSync = document.getElementById('metric-sync');
+      const elSyncSub = document.getElementById('metric-sync-sub');
+      if (elSync && elSyncSub) {
+        if (!plural) {
+          elSync.textContent = 'Local Browser';
+          elSyncSub.className = 'block text-xs text-[#34d399]';
+          elSyncSub.textContent = 'Ready for backup & restore';
+        } else {
+          elSync.textContent = sync.hasSharedPk ? 'Synced' : 'Local Only';
+          elSyncSub.className = sync.hasSharedPk ? 'block text-xs text-[#34d399]' : 'block text-xs text-slate-400';
+          elSyncSub.textContent = sync.hasSharedPk
+            ? ('PK token active · ' + (sync.hasFronterBus ? (sync.frontersCount + ' fronter(s) broadcast') : 'bus idle'))
+            : 'No PluralKit token saved yet';
+        }
+      }
+
+      document.getElementById('metric-size').textContent = formatBytes(bundleBytes);
+      document.getElementById('metric-size-sub').textContent = appState.allLsEntries.length + ' key(s) · ' + totalStores + ' IDB · ' + selectedAppCount + ' selected';
+
+      const tokCount = appState.tokenEntries.length;
+      const elTokLbl = document.getElementById('metric-tokens-label');
+      const elTok = document.getElementById('metric-tokens');
+      const elTokSub = document.getElementById('metric-tokens-sub');
+      if (elTokLbl) elTokLbl.textContent = plural ? 'PluralKit Token Guard' : 'Backup Privacy';
+      if (!plural) {
+        elTok.textContent = 'Local-Only';
+        elTokSub.className = 'block text-xs text-[#34d399]';
+        elTokSub.textContent = 'Zero cloud tracking';
+      } else {
+        elTok.textContent = appState.includeTokens ? 'Migrating' : 'Protected';
+        elTokSub.className = appState.includeTokens ? 'block text-xs text-amber-300' : 'block text-xs text-[#34d399]';
+        elTokSub.textContent = appState.includeTokens ? (tokCount + ' token key(s) INCLUDED') : (tokCount + ' token key(s) excluded');
+      }
+
+      const srcDesc = document.getElementById('source-banner-desc');
+      if (srcDesc) {
+        srcDesc.textContent = plural
+          ? 'Reads and writes directly on the active origin. Private PluralKit tokens are excluded from exports by default.'
+          : 'Reads and writes directly on your device. All backups stay strictly local in your browser.';
+      }
+      const tokIncRow = document.getElementById('token-include-row');
+      const tokGuardBox = document.getElementById('token-guard-box');
+      if (tokIncRow) tokIncRow.classList.toggle('hidden', !plural);
+      if (tokGuardBox) tokGuardBox.classList.toggle('hidden', !plural);
+      renderBackupReminder();
+    }
+
+    function renderBundleTab() {
+      const grid = document.getElementById('bundle-app-grid');
+      if (!grid) return;
+      const plural = isPluralMode();
+      const EVERYDAY_META = {
+        handoff_meds: { name: 'Meds & Daily Notes', desc: 'Daily/PRN medication schedules, 14-day dose logs, body check-ins & quick notes.' },
+        care_card: { name: 'Personal Care Card', desc: 'Shareable support card, communication cues, sensory needs & emergency boundaries.' },
+        quiet_corner: { name: 'Quiet Corner', desc: 'Low-stimulation sensory comfort cards, nonverbal buttons, and calming preferences.' },
+        agreements: { name: 'Frontline Agreements', desc: 'Personal boundaries, household rules & shared commitments with version history.' }
+      };
+      const visibleApps = appState.apps.filter(function (a) {
+        return isAppVisibleInCurrentMode(a, plural);
+      });
+
+      const sync = getSuiteSyncSummary();
+      grid.innerHTML = visibleApps.map(function (app) {
+        const checked = appState.selectedForBundle.has(app.id);
+        const keyCount = app.lsEntries.length;
+        const idbStores = app.idbDbs.reduce(function (s, d) { return s + d.stores.length; }, 0);
+        const tokCount = app.tokenEntries.length;
+        const hasAny = keyCount > 0 || idbStores > 0 || tokCount > 0;
+        const sizeLabel = formatBytes(app.totalBytes + (appState.includeIdbMedia ? app.idbBytes : 0));
+        const st = app.discovered ? 'discovered' : (appState.siteStatus[app.id] || 'checking');
+
+        let siteBadge = '';
+        if (st === 'online') {
+          siteBadge = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[#34d399] text-[10px] font-semibold shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-[#34d399]"></span>Online</span>';
+        } else if (st === 'checking') {
+          siteBadge = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[10px] font-semibold shrink-0">Checking…</span>';
+        } else if (st === 'offline') {
+          siteBadge = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/35 text-rose-300 text-[10px] font-semibold shrink-0">Not Found</span>';
+        } else if (st === 'demo') {
+          siteBadge = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#5865f2]/20 border border-[#5865f2]/40 text-indigo-300 text-[10px] font-semibold shrink-0">Demo</span>';
+        }
+
+        const isSyncCapable = !app.discovered && app.id !== 'fronting_board';
+        const syncPill = isSyncCapable
+          ? (sync.hasSharedPk
+            ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[10px] font-semibold">PK Synced</span>'
+            : '<span class="px-2 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-slate-400 text-[10px] font-medium">Local Only</span>')
+          : '';
+
+        const dataLabel = keyCount > 0 ? (keyCount + ' key(s)') : 'Ready (0 saved)';
+        const em = (!plural && EVERYDAY_META[app.id]) ? EVERYDAY_META[app.id] : null;
+        const dispName = em ? em.name : app.name;
+        const dispDesc = em ? em.desc : (app.description || '');
+
+        return '<article class="' + (checked ? 'fl-card-active' : 'fl-card') + ' p-4 flex flex-col gap-3">'
+          + '<div class="flex items-start justify-between gap-2">'
+          + '<div class="min-w-0">'
+          + '<div class="flex items-center gap-2 flex-wrap">'
+          + '<h3 class="text-sm font-bold text-slate-100 truncate">' + escapeHtml(dispName) + '</h3>'
+          + siteBadge
+          + '</div>'
+          + '<div class="text-[11px] font-mono text-slate-400 truncate mt-0.5">' + escapeHtml(app.path) + ' &middot; ' + escapeHtml(app.category) + '</div>'
+          + '</div>'
+          + '<input type="checkbox" data-bundle-app="' + escapeHtml(app.id) + '" aria-label="Include ' + escapeHtml(dispName) + ' in master bundle" class="rounded bg-[#0d0f14] border-[#252a3a] text-[#5865f2] focus:ring-0 shrink-0 mt-0.5"' + (checked ? ' checked' : '') + ' />'
+          + '</div>'
+          + '<p class="text-xs text-slate-400 leading-relaxed">' + escapeHtml(dispDesc) + '</p>'
+          + '<div class="flex flex-wrap gap-1.5">'
+          + syncPill
+          + '<span class="px-2 py-0.5 rounded-full ' + (keyCount > 0 ? 'bg-indigo-500/15 border border-indigo-400/35 text-indigo-300 font-semibold' : 'bg-[#1c202e] border border-[#252a3a] text-slate-400 font-medium') + ' text-[10px]">' + dataLabel + '</span>'
+          + (idbStores > 0 ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[#34d399] text-[10px] font-semibold">' + idbStores + ' IDB store(s)</span>' : '')
+          + (keyCount > 0 || idbStores > 0 ? '<span class="px-2 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-slate-300 text-[10px] font-mono">' + sizeLabel + '</span>' : '')
+          + (app.discovered ? '<span class="px-2 py-0.5 rounded-full bg-[#5865f2]/20 border border-[#5865f2]/40 text-indigo-300 text-[10px] font-semibold">Auto-Discovered</span>' : '')
+          + (tokCount > 0 ? '<span class="px-2 py-0.5 rounded-full ' + (appState.includeTokens ? 'bg-amber-500/15 border border-amber-500/35 text-amber-300' : 'bg-emerald-500/15 border border-emerald-500/35 text-[#34d399]') + ' text-[10px] font-semibold">' + tokCount + ' token ' + (appState.includeTokens ? 'included' : 'excluded') + '</span>' : '')
+          + '</div>'
+          + '<div class="flex items-center gap-2 pt-2 mt-auto border-t border-[#252a3a]">'
+          + (!app.discovered && getAppPath(app) && getAppPath(app).startsWith('/') ? '<a href="' + escapeHtml(getAppPath(app)) + '" class="tap-btn px-3 py-1.5 rounded-lg bg-[#5865f2]/15 hover:bg-[#5865f2]/25 border border-[#5865f2]/40 text-[11px] font-semibold text-indigo-200">Open ↗</a>' : '')
+          + '<button type="button" data-native-export="' + escapeHtml(app.id) + '" class="tap-btn px-3 py-1.5 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-[11px] font-semibold text-slate-200 disabled:opacity-40"' + (hasAny ? '' : ' disabled') + '>Native JSON</button>'
+          + '<button type="button" data-inspect-app="' + escapeHtml(app.id) + '" class="tap-btn px-3 py-1.5 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-[11px] font-semibold text-indigo-300">Inspect</button>'
+          + '</div></article>';
+      }).join('');
+
+      grid.querySelectorAll('[data-bundle-app]').forEach(function (chk) {
+        chk.addEventListener('change', function () {
+          if (chk.checked) appState.selectedForBundle.add(chk.dataset.bundleApp);
+          else appState.selectedForBundle.delete(chk.dataset.bundleApp);
+          renderMetrics();
+          renderBundleTab();
+        });
+      });
+
+      grid.querySelectorAll('[data-native-export]').forEach(function (btn) {
+        btn.addEventListener('click', function () { exportSingleAppNative(btn.dataset.nativeExport); });
+      });
+
+      grid.querySelectorAll('[data-inspect-app]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          appState.selectedAppId = btn.dataset.inspectApp;
+          switchView('explorer');
+        });
+      });
+
+      const tokBadge = document.getElementById('token-guard-badge');
+      const tokList = document.getElementById('token-guard-list');
+      if (tokBadge) {
+        tokBadge.className = appState.includeTokens
+          ? 'px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-[10px] font-semibold text-amber-300'
+          : 'px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[10px] font-semibold text-[#34d399]';
+        tokBadge.textContent = appState.includeTokens ? 'Included (Migration)' : 'Excluded by Default';
+      }
+      if (tokList) {
+        if (appState.tokenEntries.length === 0) {
+          tokList.textContent = 'No private PluralKit or login token keys detected in current storage.';
+        } else {
+          tokList.innerHTML = appState.tokenEntries.map(function (t) {
+            return '<div class="mt-1"><code class="text-indigo-300">' + escapeHtml(t.key) + '</code> &rarr; <code class="text-slate-300">' + escapeHtml(maskTokenValue(t.value)) + '</code> (' + escapeHtml(t.appName) + ')</div>';
+          }).join('');
+        }
+      }
+
+      const prevWrap = document.getElementById('master-preview-wrap');
+      const prevLabel = document.getElementById('btn-preview-toggle-label');
+      const prevCode = document.getElementById('master-preview-code');
+      const prevMeta = document.getElementById('master-preview-meta');
+      if (prevWrap) prevWrap.classList.toggle('hidden', !appState.previewMasterOpen);
+      if (prevLabel) prevLabel.textContent = appState.previewMasterOpen ? 'Hide Payload' : 'Preview Payload';
+      if (appState.previewMasterOpen && prevCode && prevMeta) {
+        const bundle = buildMasterBundleObject();
+        prevMeta.textContent = Object.keys(bundle.apps).length + ' apps · ' + formatBytes(estimateStringBytes(JSON.stringify(bundle)));
+        const txt = JSON.stringify(bundle, null, 2);
+        prevCode.textContent = txt.length > 14000 ? txt.slice(0, 14000) + '\n… (truncated preview; full payload downloads intact)' : txt;
+      }
+    }
+
+    function renderRestorePanel() {
+      const emptyEl = document.getElementById('restore-empty-state');
+      const sumWrap = document.getElementById('restore-summary-wrap');
+      const tableSec = document.getElementById('restore-diff-table-section');
+
+      if (!appState.restorePayload) {
+        if (emptyEl) emptyEl.classList.remove('hidden');
+        if (sumWrap) sumWrap.classList.add('hidden');
+        if (tableSec) tableSec.classList.add('hidden');
+        return;
+      }
+      if (emptyEl) emptyEl.classList.add('hidden');
+      if (sumWrap) sumWrap.classList.remove('hidden');
+      if (tableSec) tableSec.classList.remove('hidden');
+
+      const p = appState.restorePayload;
+      const fmtLabels = {
+        'master-bundle': 'Frontline Master Bundle',
+        'frontline-native': 'Frontline Native Backup',
+        'social-native': 'Frontline Social Native Export',
+        'app-native': 'Single App Native Export',
+        'raw-key-map': 'Raw Key-Value JSON'
+      };
+      document.getElementById('restore-format-chip').textContent = fmtLabels[p.format] || p.format;
+      document.getElementById('restore-format-meta').textContent = p.exportedAt
+        ? 'Exported ' + new Date(p.exportedAt).toLocaleString() + ' · ' + Object.keys(p.apps).length + ' app section(s)'
+        : Object.keys(p.apps).length + ' app section(s) detected';
+
+      const tokenOptRow = document.getElementById('restore-token-opt-row');
+      const tokenOptDesc = document.getElementById('restore-token-opt-desc');
+      const tokKeys = Object.keys(p.tokens || {});
+      if (tokenOptRow) tokenOptRow.classList.toggle('hidden', tokKeys.length === 0);
+      if (tokenOptDesc && tokKeys.length > 0) {
+        tokenOptDesc.textContent = 'Contains ' + tokKeys.length + ' private token key(s): ' + tokKeys.join(', ') + '. Leave unchecked unless migrating devices.';
+      }
+
+      const items = appState.restoreDiffItems;
+      document.getElementById('diff-count-new').textContent = items.filter(function (x) { return x.status === 'new' || x.status === 'merge'; }).length + ' new / merged';
+      document.getElementById('diff-count-overwrite').textContent = items.filter(function (x) { return x.status === 'overwrite' || x.status === 'conflict'; }).length + ' overwrite / conflict(s)';
+      document.getElementById('diff-count-same').textContent = items.filter(function (x) { return x.status === 'same'; }).length + ' unchanged';
+      document.getElementById('diff-count-idb').textContent = appState.restoreIdbPlan.length + ' IDB store(s)';
+
+      const confWrap = document.getElementById('restore-conflicts-wrap');
+      const confCount = document.getElementById('restore-conflicts-count');
+      const confList = document.getElementById('restore-conflicts-list');
+      const conflicts = appState.restoreConflicts || [];
+      if (confWrap && confList && confCount) {
+        confWrap.classList.toggle('hidden', conflicts.length === 0);
+        confCount.textContent = String(conflicts.length);
+        const renderConfList = function () {
+          confList.innerHTML = conflicts.map(function (c, idx) {
+            return '<div class="p-2.5 rounded-lg bg-[#151822] border border-[#252a3a] space-y-1.5">'
+              + '<div class="flex flex-wrap items-center justify-between gap-2">'
+              + '<span class="text-[11px] font-bold text-slate-100">' + escapeHtml(c.appName) + ': <span class="text-amber-300">' + escapeHtml(c.label) + '</span></span>'
+              + '<select data-conf-idx="' + idx + '" class="rounded-lg bg-[#0d0f14] border border-[#252a3a] px-2 py-1 text-[11px] font-semibold text-slate-100">'
+              + '<option value="keep"' + (c.choice === 'keep' ? ' selected' : '') + '>Keep Current</option>'
+              + '<option value="incoming"' + (c.choice === 'incoming' ? ' selected' : '') + '>Use Incoming</option>'
+              + '</select></div>'
+              + '<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[10px] font-mono">'
+              + '<div class="p-1.5 rounded bg-[#0d0f14] border border-[#252a3a] text-slate-300 break-all"><span class="text-slate-500">Current: </span>' + escapeHtml(c.currentSummary) + '</div>'
+              + '<div class="p-1.5 rounded bg-[#0d0f14] border border-indigo-500/30 text-indigo-200 break-all"><span class="text-indigo-400">Incoming: </span>' + escapeHtml(c.incomingSummary) + '</div>'
+              + '</div></div>';
+          }).join('');
+          confList.querySelectorAll('[data-conf-idx]').forEach(function (sel) {
+            sel.addEventListener('change', function () {
+              conflicts[Number(sel.dataset.confIdx)].choice = sel.value;
+            });
+          });
+        };
+        renderConfList();
+        const kAll = document.getElementById('btn-conflicts-keep-all');
+        const uAll = document.getElementById('btn-conflicts-use-all');
+        if (kAll) kAll.onclick = function () { conflicts.forEach(function (c) { c.choice = 'keep'; }); renderConfList(); };
+        if (uAll) uAll.onclick = function () { conflicts.forEach(function (c) { c.choice = 'incoming'; }); renderConfList(); };
+      }
+
+      const checkEl = document.getElementById('restore-app-checklist');
+      if (checkEl) {
+        const appIds = Object.keys(p.apps);
+        checkEl.innerHTML = appIds.map(function (id) {
+          const entry = p.apps[id];
+          const appMeta = appState.apps.find(function (a) { return a.id === id; });
+          const label = appMeta ? appMeta.name : (entry.name || id);
+          const kLen = Object.keys(entry.lsMap || {}).length;
+          const dbLen = Object.keys(entry.idbDbs || {}).length;
+          const checked = appState.restoreSelectedApps.has(id);
+          return '<label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#0d0f14] border border-[#252a3a] cursor-pointer">'
+            + '<div class="min-w-0"><div class="text-xs font-bold text-slate-100 truncate">' + escapeHtml(label) + '</div>'
+            + '<div class="text-[11px] text-slate-400">' + kLen + ' key(s)' + (dbLen ? ' · ' + dbLen + ' IndexedDB database(s)' : '') + '</div></div>'
+            + '<input type="checkbox" data-restore-app="' + escapeHtml(id) + '" class="rounded bg-[#151822] border-[#252a3a] text-[#5865f2] focus:ring-0 shrink-0"' + (checked ? ' checked' : '') + ' />'
+            + '</label>';
+        }).join('');
+
+        checkEl.querySelectorAll('[data-restore-app]').forEach(function (chk) {
+          chk.addEventListener('change', function () {
+            if (chk.checked) appState.restoreSelectedApps.add(chk.dataset.restoreApp);
+            else appState.restoreSelectedApps.delete(chk.dataset.restoreApp);
+            recomputeRestoreDiff();
+          });
+        });
+      }
+
+      renderRestoreDiffTable();
+    }
+
+    function renderRestoreDiffTable() {
+      const tbody = document.getElementById('restore-diff-tbody');
+      const filterEl = document.getElementById('diff-filter-select');
+      if (!tbody) return;
+      const filter = filterEl ? filterEl.value : 'all';
+      const rows = [];
+
+      for (let i = 0; i < appState.restoreDiffItems.length; i++) {
+        const item = appState.restoreDiffItems[i];
+        if (filter !== 'all' && item.status !== filter) continue;
+
+        let badge = '<span class="px-2 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-slate-400 text-[10px] font-semibold">Unchanged</span>';
+        if (item.status === 'new') badge = '<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[#34d399] text-[10px] font-semibold">New</span>';
+        else if (item.status === 'merge') badge = '<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[#34d399] text-[10px] font-semibold">Smart Merge</span>';
+        else if (item.status === 'conflict') badge = '<span class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[10px] font-semibold">Needs Choice</span>';
+        else if (item.status === 'overwrite') badge = '<span class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[10px] font-semibold">Overwrite</span>';
+        else if (item.status === 'remove') badge = '<span class="px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/35 text-rose-300 text-[10px] font-semibold">Clear</span>';
+
+        const oldPreview = item.isToken ? maskTokenValue(item.oldValue) : summarizeValue(item.oldValue);
+        const newPreview = item.isToken ? maskTokenValue(item.newValue) : summarizeValue(item.newValue);
+
+        let valueCell = '';
+        if (item.status === 'overwrite') {
+          valueCell = '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">'
+            + '<div class="p-2 rounded-lg bg-[#151822] border border-[#252a3a] font-mono text-[11px] break-all"><div class="text-[10px] uppercase text-slate-400 mb-0.5">Current</div>' + escapeHtml(oldPreview) + '</div>'
+            + '<div class="p-2 rounded-lg bg-[#151822] border border-[#252a3a] font-mono text-[11px] break-all"><div class="text-[10px] uppercase text-indigo-300 mb-0.5">Incoming</div>' + escapeHtml(newPreview) + '</div>'
+            + '</div>';
+        } else if (item.status === 'remove') {
+          valueCell = '<span class="font-mono text-rose-300">Will be removed by Clean Replace</span>';
+        } else {
+          valueCell = '<span class="font-mono text-slate-300 break-all">' + escapeHtml(newPreview) + '</span>';
+        }
+
+        rows.push('<tr>'
+          + '<td class="px-3 py-2.5 align-top whitespace-nowrap">' + badge + (item.isToken ? ' <span class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[10px] font-semibold">Token</span>' : '') + '</td>'
+          + '<td class="px-3 py-2.5 align-top text-slate-200">' + escapeHtml(item.appName) + '</td>'
+          + '<td class="px-3 py-2.5 align-top font-mono text-indigo-300 break-all">' + escapeHtml(item.key) + '</td>'
+          + '<td class="px-3 py-2.5 align-top">' + valueCell + '</td>'
+          + '<td class="px-3 py-2.5 align-top text-right font-mono text-slate-400 whitespace-nowrap">' + formatBytes(item.bytes) + '</td>'
+          + '</tr>');
+      }
+
+      for (let i = 0; i < appState.restoreIdbPlan.length; i++) {
+        const p = appState.restoreIdbPlan[i];
+        if (filter !== 'all' && p.status !== filter) continue;
+        rows.push('<tr>'
+          + '<td class="px-3 py-2.5 align-top whitespace-nowrap"><span class="px-2 py-0.5 rounded-full ' + (p.status === 'new' ? 'bg-emerald-500/15 border border-emerald-500/35 text-[#34d399]' : 'bg-amber-500/15 border border-amber-500/35 text-amber-300') + ' text-[10px] font-semibold">' + (p.status === 'new' ? 'New IDB' : 'Update IDB') + '</span></td>'
+          + '<td class="px-3 py-2.5 align-top text-slate-200">' + escapeHtml(p.appName) + '</td>'
+          + '<td class="px-3 py-2.5 align-top font-mono text-indigo-300 break-all">' + escapeHtml(p.dbName) + ' / ' + escapeHtml(p.storeName) + '</td>'
+          + '<td class="px-3 py-2.5 align-top text-slate-300">' + p.recordCount + ' record(s) including serialized media/blobs</td>'
+          + '<td class="px-3 py-2.5 align-top text-right font-mono text-slate-400 whitespace-nowrap">' + formatBytes(p.bytes) + '</td>'
+          + '</tr>');
+      }
+
+      tbody.innerHTML = rows.length > 0
+        ? rows.join('')
+        : '<tr><td colspan="5" class="px-3 py-6 text-center text-slate-400">No diff items match this filter.</td></tr>';
+    }
+
+    function renderExplorerTab() {
+      const sel = document.getElementById('explorer-app-select');
+      if (sel) {
+        sel.innerHTML = appState.apps.map(function (a) {
+          const count = a.lsEntries.length + a.idbDbs.reduce(function (acc, d) { return acc + d.stores.length; }, 0);
+          return '<option value="' + escapeHtml(a.id) + '"' + (a.id === appState.selectedAppId ? ' selected' : '') + '>' + escapeHtml(a.name) + ' (' + escapeHtml(a.path) + ') - ' + count + ' item(s)</option>';
+        }).join('');
+      }
+
+      const app = appState.apps.find(function (a) { return a.id === appState.selectedAppId; }) || appState.apps[0];
+      if (!app) return;
+
+      const sumEl = document.getElementById('explorer-app-summary');
+      if (sumEl) {
+        sumEl.innerHTML = '<div class="flex flex-wrap items-center justify-between gap-2">'
+          + '<div><div class="text-sm font-bold text-slate-100">' + escapeHtml(app.name) + '</div><div class="text-xs text-slate-400">' + escapeHtml(app.description) + '</div></div>'
+          + '<div class="flex flex-wrap gap-1.5"><span class="px-2 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-400/35 text-[11px] font-mono text-indigo-300">Path: ' + escapeHtml(app.path) + '</span>'
+          + '<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[11px] font-mono text-[#34d399]">Native: ' + escapeHtml(app.nativeFormat) + '</span></div>'
+          + '</div>';
+      }
+
+      const lsAll = app.lsEntries.concat(app.tokenEntries);
+      document.getElementById('explorer-ls-count').textContent = lsAll.length + ' key(s)';
+      document.getElementById('explorer-ls-empty').classList.toggle('hidden', lsAll.length > 0);
+      document.getElementById('explorer-ls-table-wrap').classList.toggle('hidden', lsAll.length === 0);
+
+      document.getElementById('explorer-ls-tbody').innerHTML = lsAll.map(function (e) {
+        const clsBadge = e.isToken
+          ? '<span class="px-2 py-0.5 rounded-full ' + (appState.includeTokens ? 'bg-amber-500/15 border border-amber-500/35 text-amber-300' : 'bg-emerald-500/15 border border-emerald-500/35 text-[#34d399]') + ' text-[10px] font-semibold">Private Token (' + (appState.includeTokens ? 'Included' : 'Excluded') + ')</span>'
+          : '<span class="px-2 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-400/35 text-indigo-300 text-[10px] font-semibold">App Data</span>';
+        const preview = e.isToken ? maskTokenValue(e.value) : summarizeValue(e.value);
+        return '<tr>'
+          + '<td class="px-3 py-2 font-mono text-indigo-300 break-all">' + escapeHtml(e.key) + '</td>'
+          + '<td class="px-3 py-2 whitespace-nowrap">' + clsBadge + '</td>'
+          + '<td class="px-3 py-2 font-mono text-slate-300 break-all">' + escapeHtml(preview) + '</td>'
+          + '<td class="px-3 py-2 text-right font-mono text-slate-400 whitespace-nowrap">' + formatBytes(e.bytes) + '</td>'
+          + '</tr>';
+      }).join('');
+
+      const idbRows = [];
+      for (let d = 0; d < app.idbDbs.length; d++) {
+        const db = app.idbDbs[d];
+        for (let s = 0; s < db.stores.length; s++) idbRows.push({ dbName: db.dbName, ...db.stores[s] });
+      }
+      document.getElementById('explorer-idb-count').textContent = idbRows.length + ' store(s)';
+      document.getElementById('explorer-idb-empty').classList.toggle('hidden', idbRows.length > 0);
+      document.getElementById('explorer-idb-table-wrap').classList.toggle('hidden', idbRows.length === 0);
+
+      document.getElementById('explorer-idb-tbody').innerHTML = idbRows.map(function (r) {
+        return '<tr>'
+          + '<td class="px-3 py-2 font-mono text-indigo-300 break-all">' + escapeHtml(r.dbName) + '</td>'
+          + '<td class="px-3 py-2 font-mono text-slate-200 break-all">' + escapeHtml(r.storeName) + '</td>'
+          + '<td class="px-3 py-2 text-slate-300">' + r.recordCount + ' record(s)</td>'
+          + '<td class="px-3 py-2">' + (r.mediaCount > 0 ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[#34d399] text-[10px] font-semibold">' + r.mediaCount + ' binary blob(s)</span>' : '<span class="text-slate-400">Metadata only</span>') + '</td>'
+          + '<td class="px-3 py-2 text-right font-mono text-slate-400 whitespace-nowrap">' + formatBytes(r.bytes) + '</td>'
+          + '</tr>';
+      }).join('');
+
+      const nativePre = document.getElementById('explorer-native-preview');
+      if (nativePre) {
+        const nativeRes = buildNativeAppExport(app);
+        const txt = nativeRes ? JSON.stringify(nativeRes.payload, null, 2) : '{}';
+        nativePre.textContent = txt.length > 10000 ? txt.slice(0, 10000) + '\n… (truncated preview)' : txt;
+      }
+    }
+
+    // ---- Wire UI Events ----
+    document.getElementById('btn-rescan').addEventListener('click', rescanStorage);
+    document.getElementById('btn-toggle-source').addEventListener('click', toggleStorageMode);
+    document.getElementById('btn-demo-quickload').addEventListener('click', loadSampleSuite);
+    document.getElementById('btn-undo-restore').addEventListener('click', undoLastRestore);
+    document.getElementById('btn-dismiss-feedback').addEventListener('click', function () {
+      document.getElementById('global-feedback').classList.add('hidden');
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () { switchView(btn.dataset.view); });
+    });
+
+    document.getElementById('btn-select-all').addEventListener('click', function () {
+      appState.selectedForBundle.clear();
+      appState.apps.forEach(function (a) {
+        if (a.lsEntries.length > 0 || a.idbDbs.length > 0 || a.tokenEntries.length > 0) appState.selectedForBundle.add(a.id);
+      });
+      renderMetrics();
+      renderBundleTab();
+    });
+
+    document.getElementById('btn-select-none').addEventListener('click', function () {
+      appState.selectedForBundle.clear();
+      renderMetrics();
+      renderBundleTab();
+    });
+
+    ['chk-include-tokens', 'chk-include-idb', 'chk-include-discovered'].forEach(function (id) {
+      document.getElementById(id).addEventListener('change', function () {
+        appState.includeTokens = document.getElementById('chk-include-tokens').checked;
+        appState.includeIdbMedia = document.getElementById('chk-include-idb').checked;
+        appState.includeDiscovered = document.getElementById('chk-include-discovered').checked;
+        renderMetrics();
+        renderBundleTab();
+        if (appState.activeView === 'explorer') renderExplorerTab();
+      });
+    });
+
+    const encChk = document.getElementById('chk-encrypt-export');
+    const encWrap = document.getElementById('export-passphrase-wrap');
+    if (encChk && encWrap) {
+      encChk.addEventListener('change', function () {
+        encWrap.classList.toggle('hidden', !encChk.checked);
+      });
+    }
+    document.getElementById('btn-export-master').addEventListener('click', exportMasterBundle);
+    document.getElementById('btn-reminder-export')?.addEventListener('click', exportMasterBundle);
+    document.getElementById('btn-reminder-snooze')?.addEventListener('click', function () {
+      const ls = getBrowserLocalStorage();
+      if (!ls) return;
+      const hasLast = Boolean(Number(ls.getItem(BACKUP_LAST_KEY) || '0'));
+      const dur = hasLast ? (3 * 24 * 60 * 60 * 1000) : (24 * 60 * 60 * 1000);
+      try { ls.setItem(BACKUP_SNOOZE_KEY, String(Date.now() + dur)); } catch (_) {}
+      renderBackupReminder();
+    });
+    document.getElementById('btn-copy-master').addEventListener('click', function () {
+      copyToClipboard(JSON.stringify(buildMasterBundleObject(), null, 2), 'Master Bundle JSON copied to clipboard.');
+    });
+    document.getElementById('btn-toggle-preview').addEventListener('click', function () {
+      appState.previewMasterOpen = !appState.previewMasterOpen;
+      renderBundleTab();
+    });
+
+    document.getElementById('restore-file-input').addEventListener('change', function (e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function () {
+        document.getElementById('restore-json-paste').value = String(reader.result || '');
+        analyzeRestoreJsonText(String(reader.result || ''), file.name);
+      };
+      reader.onerror = function () { showFeedback('Could not read "' + file.name + '".', 'error'); };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('btn-analyze-paste').addEventListener('click', function () {
+      const raw = document.getElementById('restore-json-paste').value.trim();
+      if (!raw) { showFeedback('Paste a JSON backup payload first, or choose a .json file above.', 'warning'); return; }
+      analyzeRestoreJsonText(raw, 'pasted JSON');
+    });
+
+    document.getElementById('btn-clear-restore').addEventListener('click', function () {
+      appState.restorePayload = null;
+      appState.restoreDiffItems = [];
+      appState.restoreIdbPlan = [];
+      document.getElementById('restore-json-paste').value = '';
+      renderRestorePanel();
+    });
+
+    document.getElementById('btn-load-sample-restore').addEventListener('click', loadSampleRestorePayload);
+    document.getElementById('restore-strategy-select').addEventListener('change', recomputeRestoreDiff);
+    document.getElementById('chk-restore-tokens').addEventListener('change', recomputeRestoreDiff);
+    document.getElementById('diff-filter-select').addEventListener('change', renderRestoreDiffTable);
+    document.getElementById('btn-execute-restore').addEventListener('click', executeRestore);
+
+    document.getElementById('explorer-app-select').addEventListener('change', function (e) {
+      appState.selectedAppId = e.target.value;
+      renderExplorerTab();
+    });
+    document.getElementById('btn-native-export').addEventListener('click', function () { exportSingleAppNative(appState.selectedAppId); });
+    document.getElementById('btn-copy-native').addEventListener('click', function () {
+      const app = appState.apps.find(function (a) { return a.id === appState.selectedAppId; });
+      if (!app) return;
+      const res = buildNativeAppExport(app);
+      if (res) copyToClipboard(JSON.stringify(res.payload, null, 2), app.name + ' native JSON copied to clipboard.');
+    });
+    document.getElementById('btn-native-import-jump').addEventListener('click', function () {
+      switchView('restore');
+      showFeedback('Drop or paste a native JSON file for the selected app below to preview changes before restoring.', 'success');
+    });
+
+    document.getElementById('btn-clear-app-data').addEventListener('click', function () {
+      const btn = this;
+      const app = appState.apps.find(function (a) { return a.id === appState.selectedAppId; });
+      if (!app) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = 'Click again to confirm clear';
+        setTimeout(function () { btn.dataset.armed = 'false'; btn.textContent = 'Clear App Data'; }, 4500);
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = 'Clear App Data';
+      captureUndoSnapshot();
+      if (appState.storageMode === 'live') {
+        const ls = getBrowserLocalStorage();
+        if (ls) {
+          for (let i = 0; i < app.lsEntries.length; i++) ls.removeItem(app.lsEntries[i].key);
+        }
+      } else {
+        for (let i = 0; i < app.lsEntries.length; i++) delete appState.demoLs[app.lsEntries[i].key];
+        for (let i = 0; i < app.idbDbs.length; i++) delete appState.demoIdb[app.idbDbs[i].dbName];
+      }
+      rescanStorage().then(function () {
+        showFeedback('Cleared ' + app.name + ' local data. Use "Undo Last Restore" if needed.', 'warning');
+      });
+    });
+
+    const dz = document.getElementById('restore-dropzone');
+    if (dz) {
+      dz.addEventListener('dragover', function (e) { e.preventDefault(); dz.classList.add('is-dragover'); });
+      dz.addEventListener('dragleave', function () { dz.classList.remove('is-dragover'); });
+      dz.addEventListener('drop', function (e) {
+        e.preventDefault();
+        dz.classList.remove('is-dragover');
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          document.getElementById('restore-json-paste').value = String(reader.result || '');
+          analyzeRestoreJsonText(String(reader.result || ''), file.name);
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    let storageRescanTimer = null;
+    window.addEventListener('storage', function (e) {
+      if (e.key && (SUITE_NAV_CACHE_KEYS.has(e.key) || e.key === 'frontline_gk_last_active_v1' || e.key.startsWith('frontline_nav_'))) return;
+      if (appState.storageMode !== 'live') return;
+      clearTimeout(storageRescanTimer);
+      storageRescanTimer = setTimeout(function () {
+        rescanStorage({ skipProbe: true });
+      }, 1200);
+    });
+
+    // ---- LIVE PEERS MONITOR ----
+    const peerState = {
+      client: null,
+      scanning: false,
+      clientId: 'flexp-' + Math.random().toString(36).slice(2, 8),
+      rooms: [], // { id, kind, name, topic, key, livePeers: Map, dirPeers: Map }
+      topicMap: new Map(), // baseTopic -> room
+      refreshTimer: null
+    };
+
+    function isGatekeeperLockedEx() {
+      try {
+        const gk = JSON.parse(localStorage.getItem('frontline_gatekeeper_state_v1') || 'null');
+        return Boolean(gk && gk.locked);
+      } catch (_) { return false; }
+    }
+
+    function getExporterTokenScope() {
+      try {
+        const keys = [
+          'frontline_pk_token', 'frontline_social_pk_token', 'frontline_social_pk_token_v1',
+          'pk_token', 'frontline_token', 'pluralkit_token', 'fl_token', 'pkToken',
+          'frontlineToken', 'pluralkitToken', 'frontline_handoff_pk_token_v1',
+          'frontline_care_pk_token_v1', 'bunnys_corner_pk_token_v1', 'frontline_littles_pk_token_v1', 'token'
+        ];
+        let t = '';
+        for (let i = 0; i < keys.length; i++) {
+          const v = (localStorage.getItem(keys[i]) || '').trim();
+          if (v.length >= 32 && v.length <= 128 && /^[A-Za-z0-9+/=_-]+$/.test(v)) { t = v; break; }
+        }
+        if (!t) return '';
+        let h = 0;
+        for (let j = 0; j < t.length; j++) h = ((h << 5) - h + t.charCodeAt(j)) | 0;
+        return 'pk_' + Math.abs(h).toString(36);
+      } catch (_) { return ''; }
+    }
+
+    function readBestScopedJson(baseKey, scoreFn) {
+      try {
+        const sc = getExporterTokenScope();
+        const primary = JSON.parse(localStorage.getItem(sc ? (baseKey + '_' + sc) : baseKey) || localStorage.getItem(baseKey) || 'null');
+        let best = (primary && typeof primary === 'object') ? primary : null;
+        let bestScore = best ? scoreFn(best) : -1;
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (!k || k.indexOf(baseKey) !== 0) continue;
+          try {
+            const cand = JSON.parse(localStorage.getItem(k) || 'null');
+            if (!cand || typeof cand !== 'object') continue;
+            const s = scoreFn(cand);
+            if (s > bestScore) { best = cand; bestScore = s; }
+          } catch (_) {}
+        }
+        return best;
+      } catch (_) { return null; }
+    }
+
+    async function derivePeerCrypto(topicSalt, aesSalt, prefix, secret) {
+      const enc = new TextEncoder();
+      const th = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(topicSalt + secret)));
+      let hex = '';
+      for (let i = 0; i < 16; i++) hex += th[i].toString(16).padStart(2, '0');
+      const km = await crypto.subtle.digest('SHA-256', enc.encode(aesSalt + secret));
+      const key = await crypto.subtle.importKey('raw', km, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+      return { topic: prefix + hex, key: key };
+    }
+
+    function b64uToBytesEx(str) {
+      const pad = str.length % 4 === 0 ? '' : '='.repeat(4 - (str.length % 4));
+      const bin = atob(str.replace(/-/g, '+').replace(/_/g, '/') + pad);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    function bytesToB64uEx(bytes) {
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    async function encryptPeerEnv(obj, key) {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, new TextEncoder().encode(JSON.stringify(obj))));
+      const packed = new Uint8Array(12 + ct.length);
+      packed.set(iv, 0);
+      packed.set(ct, 12);
+      return 'FLE1.' + bytesToB64uEx(packed);
+    }
+
+    async function decryptPeerEnv(text, key) {
+      const s = String(text || '').trim();
+      if (!s.startsWith('FLE1.')) return null;
+      const raw = b64uToBytesEx(s.slice(5));
+      if (raw.length < 28) return null;
+      const buf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: raw.slice(0, 12) }, key, raw.slice(12));
+      return JSON.parse(new TextDecoder().decode(buf));
+    }
+
+    function formatAgoShort(ts) {
+      if (!ts) return 'just now';
+      const sec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (sec < 10) return 'just now';
+      if (sec < 60) return sec + 's ago';
+      const min = Math.floor(sec / 60);
+      if (min < 60) return min + 'm ago';
+      const hr = Math.floor(min / 60);
+      if (hr < 24) return hr + 'h ago';
+      return Math.floor(hr / 24) + 'd ago';
+    }
+
+    function setPeersConnStatus(mode, label) {
+      const dot = document.getElementById('peers-conn-dot');
+      const tabDot = document.getElementById('peers-tab-dot');
+      const lbl = document.getElementById('peers-conn-label');
+      const stopBtn = document.getElementById('btn-peers-stop');
+      const dotCls = mode === 'on' ? 'bg-[#34d399]' : (mode === 'wait' ? 'bg-amber-400 animate-pulse' : 'bg-slate-500');
+      if (dot) dot.className = 'w-1.5 h-1.5 rounded-full ' + dotCls;
+      if (tabDot) tabDot.className = 'w-2 h-2 rounded-full ' + dotCls;
+      if (lbl) lbl.textContent = label;
+      if (stopBtn) stopBtn.classList.toggle('hidden', mode === 'off');
+    }
+
+    function renderPeersTab() {
+      const listEl = document.getElementById('peers-list');
+      const onlineEl = document.getElementById('peers-online-count');
+      const onlineSubEl = document.getElementById('peers-online-sub');
+      const cirEl = document.getElementById('peers-circles-count');
+      const chEl = document.getElementById('peers-channels-count');
+      const badgeEl = document.getElementById('peers-tab-badge');
+      if (!listEl) return;
+
+      const now = Date.now();
+      const uniqueLive = new Set();
+      let circleCount = 0;
+      let chDmCount = 0;
+      peerState.rooms.forEach(function (r) {
+        if (r.kind === 'circle') circleCount++;
+        else chDmCount++;
+        r.livePeers.forEach(function (p, k) {
+          if (now - p.ts < 180000) uniqueLive.add(p.actorId || p.handle || k);
+        });
+      });
+
+      if (onlineEl) onlineEl.textContent = String(uniqueLive.size);
+      if (onlineSubEl) onlineSubEl.textContent = peerState.scanning ? 'Listening for live replies' : 'Scan paused';
+      if (cirEl) cirEl.textContent = String(circleCount);
+      if (chEl) chEl.textContent = String(chDmCount);
+      if (badgeEl) {
+        badgeEl.textContent = String(uniqueLive.size);
+        badgeEl.classList.toggle('hidden', uniqueLive.size === 0);
+      }
+
+      if (isGatekeeperLockedEx()) {
+        listEl.innerHTML = '<div class="rounded-xl border border-amber-500/30 bg-amber-950/20 p-6 text-center text-xs text-amber-200">Gatekeeper lock is active. Unlock Gatekeeper to inspect encrypted rooms and peers.</div>';
+        return;
+      }
+
+      if (!peerState.rooms.length) {
+        listEl.innerHTML = '<div class="rounded-xl border border-dashed border-[#252a3a] p-8 text-center text-xs text-slate-400">No encrypted Social Circles, Channels Servers, or DM threads found on this browser origin yet.</div>';
+        return;
+      }
+
+      listEl.innerHTML = peerState.rooms.map(function (r) {
+        const kindBadge = r.kind === 'circle'
+          ? '<span class="px-2 py-0.5 rounded-full bg-[#5865f2]/20 border border-[#5865f2]/40 text-indigo-300 text-[10px] font-semibold">Circle</span>'
+          : (r.kind === 'channel'
+            ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[#34d399] text-[10px] font-semibold">Channels</span>'
+            : '<span class="px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-500/35 text-sky-300 text-[10px] font-semibold">DM</span>');
+
+        const liveList = Array.from(r.livePeers.values()).filter(function (p) { return (now - p.ts) < 180000; }).sort(function (a, b) { return b.ts - a.ts; });
+        const dirList = Array.from(r.dirPeers.values()).sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+
+        let peersHtml = '';
+        if (liveList.length) {
+          peersHtml += '<div class="space-y-1.5">' + liveList.map(function (p) {
+            const col = /^#?[0-9a-f]{6}$/i.test(p.accent || '') ? (p.accent.startsWith('#') ? p.accent : '#' + p.accent) : '#34d399';
+            return '<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#151822] border border-emerald-500/30">'
+              + '<div class="flex items-center gap-2 min-w-0">'
+              + '<span class="w-2 h-2 rounded-full bg-[#34d399] shrink-0"></span>'
+              + '<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:' + escapeHtml(col) + '"></span>'
+              + '<span class="text-xs font-semibold text-slate-100 truncate">' + escapeHtml(p.name || p.handle || 'Active Peer') + '</span>'
+              + (p.handle ? '<span class="text-[11px] font-mono text-indigo-300 truncate">' + escapeHtml(p.handle) + '</span>' : '')
+              + '</div>'
+              + '<div class="flex items-center gap-2 shrink-0">'
+              + '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-[#34d399] text-[10px] font-semibold">● Live Now</span>'
+              + '<span class="text-[10px] text-slate-400 font-mono">' + escapeHtml(formatAgoShort(p.ts)) + '</span>'
+              + '</div></div>';
+          }).join('') + '</div>';
+        } else {
+          peersHtml += '<p class="text-[11px] text-slate-400 italic">No live peer responses heard yet in this room.</p>';
+        }
+
+        if (dirList.length) {
+          peersHtml += '<div class="pt-2 border-t border-[#252a3a]/70">'
+            + '<div class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Directory / Known Members (' + dirList.length + ')</div>'
+            + '<div class="flex flex-wrap gap-1.5">' + dirList.slice(0, 16).map(function (d) {
+              return '<span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-[#151822] border border-[#252a3a] text-[11px] text-slate-300">'
+                + '<span>' + escapeHtml(d.name || d.handle || 'Member') + '</span>'
+                + (d.handle ? '<span class="text-slate-500 font-mono text-[10px]">' + escapeHtml(d.handle) + '</span>' : '')
+                + '</span>';
+            }).join('') + (dirList.length > 16 ? '<span class="text-[11px] text-slate-500 px-1">+' + (dirList.length - 16) + ' more</span>' : '') + '</div></div>';
+        }
+
+        return '<div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-4 space-y-3">'
+          + '<div class="flex flex-wrap items-center justify-between gap-2">'
+          + '<div class="flex items-center gap-2 min-w-0">' + kindBadge
+          + '<h3 class="text-sm font-bold text-slate-100 truncate">' + escapeHtml(r.name) + '</h3></div>'
+          + '<span class="text-[10px] font-mono text-slate-500">' + escapeHtml(r.topic) + '</span>'
+          + '</div>'
+          + peersHtml
+          + '</div>';
+      }).join('');
+    }
+
+    function stopPeerMonitor() {
+      peerState.scanning = false;
+      if (peerState.refreshTimer) { clearInterval(peerState.refreshTimer); peerState.refreshTimer = null; }
+      if (peerState.client) { try { peerState.client.end(true); } catch (_) {} peerState.client = null; }
+      setPeersConnStatus('off', 'Disconnected');
+      renderPeersTab();
+    }
+
+    async function startPeerMonitor(forceRescan) {
+      if (isGatekeeperLockedEx()) {
+        setPeersConnStatus('off', 'Locked');
+        renderPeersTab();
+        return;
+      }
+      if (!window.crypto || !window.crypto.subtle) {
+        setPeersConnStatus('off', 'HTTPS required');
+        renderPeersTab();
+        return;
+      }
+      if (peerState.scanning && !forceRescan && peerState.client) {
+        renderPeersTab();
+        return;
+      }
+      stopPeerMonitor();
+      peerState.rooms = [];
+      peerState.topicMap.clear();
+      setPeersConnStatus('wait', 'Discovering rooms...');
+
+      const soc = readBestScopedJson('frontline_social_state_v1', function (c) {
+        return (Array.isArray(c.circles) ? c.circles.length * 100 : 0) + (Array.isArray(c.posts) ? c.posts.length : 0);
+      });
+      const ch = readBestScopedJson('frontline_channels_state_v1', function (c) {
+        return Array.isArray(c.servers) ? c.servers.length * 100 : 0;
+      });
+      let dm = null;
+      try { dm = JSON.parse(localStorage.getItem('frontline_messenger_state_v1') || 'null'); } catch (_) {}
+
+      const pendingRooms = [];
+      if (soc && Array.isArray(soc.circles)) {
+        soc.circles.forEach(function (c) {
+          if (c && c.secret) pendingRooms.push({ id: 'c:' + c.id, kind: 'circle', name: c.name || 'Social Circle', secret: c.secret });
+        });
+      }
+      if (ch && Array.isArray(ch.servers)) {
+        ch.servers.forEach(function (s) {
+          if (s && !s.isLocalOnly && s.secret) pendingRooms.push({ id: 's:' + s.id, kind: 'channel', name: s.name || 'Channels Server', secret: s.secret });
+        });
+      }
+      if (dm && Array.isArray(dm.threads)) {
+        dm.threads.forEach(function (t) {
+          if (t && !t.isLocalOnly && t.secret) pendingRooms.push({ id: 'd:' + t.id, kind: 'dm', name: t.name || 'DM Thread', secret: t.secret });
+        });
+      }
+
+      if (!pendingRooms.length) {
+        setPeersConnStatus('off', 'No encrypted rooms');
+        renderPeersTab();
+        return;
+      }
+
+      for (let i = 0; i < pendingRooms.length; i++) {
+        const pr = pendingRooms[i];
+        try {
+          const d = pr.kind === 'circle'
+            ? await derivePeerCrypto('fl-social-topic-v1:', 'fl-social-aes-v1:', 'fls-', pr.secret)
+            : (pr.kind === 'channel'
+              ? await derivePeerCrypto('fl-chan-topic-v1:', 'fl-chan-aes-v1:', 'flc-', pr.secret)
+              : await derivePeerCrypto('fl-dm-topic-v1:', 'fl-dm-aes-v1:', 'fldm-', pr.secret));
+          const roomObj = { id: pr.id, kind: pr.kind, name: pr.name, topic: d.topic, key: d.key, livePeers: new Map(), dirPeers: new Map() };
+          peerState.rooms.push(roomObj);
+          peerState.topicMap.set(d.topic, roomObj);
+        } catch (_) {}
+      }
+
+      renderPeersTab();
+      let tries = 0;
+      const connectWhenReady = function () {
+        if (typeof mqtt === 'undefined') {
+          if (++tries < 30) { setTimeout(connectWhenReady, 300); return; }
+          setPeersConnStatus('off', 'MQTT library unavailable');
+          return;
+        }
+        let relayBase = 'wss://broker.emqx.io:8084/mqtt';
+        try {
+          const saved = (localStorage.getItem('frontline_social_relay_base_v1') || '').trim().replace(/\/+$/, '');
+          if (/^wss:\/\/\S+$/.test(saved)) relayBase = saved;
+        } catch (_) {}
+
+        peerState.scanning = true;
+        setPeersConnStatus('wait', 'Connecting to relay...');
+        try {
+          peerState.client = mqtt.connect(relayBase, {
+            clientId: (peerState.clientId + '-' + Math.random().toString(36).slice(2, 5)).slice(0, 22),
+            clean: true,
+            keepalive: 30,
+            reconnectPeriod: 4000,
+            connectTimeout: 10000
+          });
+        } catch (_) {
+          setPeersConnStatus('off', 'Connection failed');
+          return;
+        }
+
+        peerState.client.on('connect', async function () {
+          setPeersConnStatus('on', 'Listening on ' + peerState.rooms.length + ' room(s)');
+          for (let i = 0; i < peerState.rooms.length; i++) {
+            const r = peerState.rooms[i];
+            const subPattern = r.kind === 'circle' ? (r.topic + '/#') : (r.topic + '/ev');
+            peerState.client.subscribe(subPattern, { qos: 0 }, async function (err) {
+              if (err || !peerState.client || !peerState.client.connected) return;
+              try {
+                if (r.kind === 'circle') {
+                  const ping = await encryptPeerEnv({ type: 'sync_request', from: peerState.clientId, have: {}, at: Date.now() }, r.key);
+                  peerState.client.publish(r.topic + '/ev', ping, { qos: 0, retain: false });
+                } else if (r.kind === 'channel') {
+                  const ping = await encryptPeerEnv({ type: 'ch_sync_req', from: peerState.clientId, channelId: 'general', have: [], ts: Date.now() }, r.key);
+                  peerState.client.publish(r.topic + '/ev', ping, { qos: 0, retain: false });
+                } else {
+                  const ping = await encryptPeerEnv({ type: 'dm_sync_req', from: peerState.clientId, have: [], ts: Date.now() }, r.key);
+                  peerState.client.publish(r.topic + '/ev', ping, { qos: 0, retain: false });
+                }
+              } catch (_) {}
+            });
+          }
+        });
+
+        peerState.client.on('message', async function (topic, payloadBuf) {
+          const baseTopic = topic.split('/')[0];
+          const r = peerState.topicMap.get(baseTopic);
+          if (!r) return;
+          let env = null;
+          try { env = await decryptPeerEnv(payloadBuf ? payloadBuf.toString() : '', r.key); } catch (_) { return; }
+          if (!env || env.from === peerState.clientId) return;
+
+          const now = Date.now();
+          if (r.kind === 'circle' && topic.indexOf('/dir/') !== -1 && env.type === 'member_hello') {
+            const list = Array.isArray(env.members) ? env.members : (env.member ? [env.member] : []);
+            list.forEach(function (m) {
+              if (!m) return;
+              const k = String(m.handle || m.accountId || m.name || '').toLowerCase();
+              if (k) r.dirPeers.set(k, { name: m.name || m.handle || 'Member', handle: m.handle || '', accent: m.accent || '', ts: Number(m.lastSeen) || now });
+            });
+            renderPeersTab();
+            return;
+          }
+
+          if (r.kind === 'circle' && env.type === 'dir_sync' && env.directory && typeof env.directory === 'object') {
+            Object.keys(env.directory).forEach(function (dk) {
+              const m = env.directory[dk];
+              if (m) r.dirPeers.set(dk.toLowerCase(), { name: m.name || m.handle || dk, handle: m.handle || '', accent: m.accent || '', ts: Number(m.lastSeen) || now });
+            });
+          }
+
+          const peerKey = String(env.from || env.actorId || env.actorHandle || '');
+          if (peerKey) {
+            let pName = env.name || '';
+            let pHandle = env.actorHandle || env.handle || '';
+            let pAccent = env.accent || '';
+            if (!pName && pHandle) {
+              const dirHit = r.dirPeers.get(String(pHandle).toLowerCase());
+              if (dirHit) { pName = dirHit.name; pAccent = dirHit.accent; }
+            }
+            if (!pName && env.member && env.member.name) pName = env.member.name;
+            if (!pName) pName = pHandle || ('Device ' + peerKey.slice(0, 6));
+            r.livePeers.set(peerKey, {
+              actorId: env.actorId || peerKey,
+              name: pName,
+              handle: pHandle,
+              accent: pAccent,
+              ts: now
+            });
+            renderPeersTab();
+          }
+        });
+      };
+
+      connectWhenReady();
+      peerState.refreshTimer = setInterval(renderPeersTab, 10000);
+    }
+
+    document.getElementById('btn-peers-scan').addEventListener('click', function () { startPeerMonitor(true); });
+    document.getElementById('btn-peers-stop').addEventListener('click', stopPeerMonitor);
+
+    (function initBetaToolsToggle() {
+      const BETA_KEY = 'frontline_beta_tools_enabled_v1';
+      const chk = document.getElementById('chk-beta-tools');
+      if (!chk) return;
+      try { chk.checked = localStorage.getItem(BETA_KEY) === '1'; } catch (_) {}
+      chk.addEventListener('change', function () {
+        const on = Boolean(chk.checked);
+        try { localStorage.setItem(BETA_KEY, on ? '1' : '0'); } catch (_) {}
+        showFeedback(on ? 'Beta tools enabled in the navigation menu (refresh to update drawer).' : 'Beta tools hidden from the navigation menu (refresh to update drawer).', 'ok');
+      });
+    })();
+
+    rescanStorage({ forceProbe: true });
+    switchView('bundle');
+  })();
+</script>

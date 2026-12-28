@@ -1,0 +1,1465 @@
+<style type="text/css">
+  #session-prep-app .sp-pill-active {
+    background-color: rgba(88, 101, 242, 0.2);
+    border-color: rgba(88, 101, 242, 0.65);
+    color: #e0e7ff;
+  }
+  #session-prep-app .sp-cap-active {
+    background-color: rgba(52, 211, 153, 0.16);
+    border-color: rgba(52, 211, 153, 0.55);
+    color: #a7f3d0;
+  }
+</style>
+
+<div id="session-prep-app" class="min-h-screen bg-[#0d0f14] text-slate-100 antialiased">
+  <div class="max-w-5xl mx-auto px-4 pt-5 pb-24 space-y-5">
+
+    <!-- HEADER -->
+    <div role="banner" class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#252a3a]">
+      <div class="flex items-center gap-3 min-w-0">
+        <div aria-hidden="true" class="w-11 h-11 rounded-xl bg-[#5865f2] flex items-center justify-center text-xl font-bold text-white shadow-md shrink-0"></div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-100 leading-tight">Frontline Session Prep</h1>
+            <span id="conn-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-[11px] font-medium text-slate-400">
+              <span id="conn-status-dot" class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+              <span id="conn-status-label">Local Mode</span>
+            </span>
+          </div>
+          <p id="sp-header-sub" class="text-xs sm:text-sm text-slate-400 truncate">Appointment prep, silent handover cards, symptom notes &amp; aftercare</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button type="button" id="btn-silent-mode" class="tap-btn px-3 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/40 text-xs font-semibold text-indigo-200 inline-flex items-center gap-1.5">
+          
+          <span>Show Silently</span>
+        </button>
+        <button type="button" id="btn-refresh-pk" class="tap-btn px-3 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-medium text-slate-200 inline-flex items-center gap-1.5" title="Sync PluralKit &amp; Handoff">
+          <span aria-hidden="true">↻</span>
+          <span class="hidden sm:inline">Sync</span>
+        </button>
+        <button type="button" id="btn-toggle-settings" aria-expanded="false" class="tap-btn px-3 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-medium text-slate-200 inline-flex items-center gap-1.5">
+          
+          <span class="hidden sm:inline">Settings</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- TOAST FEEDBACK -->
+    <div id="sp-toast" role="status" aria-live="polite" class="hidden fl-card px-4 py-2.5 text-xs font-medium text-emerald-200 border-emerald-500/40 bg-emerald-950/30 flex items-center justify-between gap-2">
+      <span id="sp-toast-text"></span>
+      <button type="button" id="btn-dismiss-toast" class="text-slate-400 hover:text-slate-200 text-xs px-2 py-0.5 rounded bg-[#1c202e]">Dismiss</button>
+    </div>
+
+    <!-- SETTINGS & BACKUP DRAWER -->
+    <section id="settings-panel" class="hidden fl-card">
+      <div class="h-1 w-full bg-[#5865f2]">&nbsp;</div>
+      <div class="p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-100">Sync &amp; Session Prep Backup</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Reads your Frontline token and Handoff/Meds logs from this browser. All session notes stay local.</p>
+          </div>
+          <button type="button" id="btn-close-settings" class="tap-btn px-3 py-1.5 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-medium text-slate-300">Close</button>
+        </div>
+
+        <details id="sp-pk-details" class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5">
+          <summary class="flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none list-none">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Optional: PluralKit System Sync</span>
+            <span id="pk-source-text" class="text-xs text-slate-400">Not connected</span>
+          </summary>
+          <div class="space-y-3 pt-3 mt-3 border-t border-[#252a3a]/70">
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="pk-token-input" type="password" autocomplete="off" placeholder="Paste pk;token here (optional)..." class="flex-1 min-w-0 rounded-xl bg-[#151822] border border-[#252a3a] px-3.5 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+            <button type="button" id="btn-save-token" class="tap-btn px-4 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs sm:text-sm font-semibold shrink-0">Connect</button>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button type="button" id="btn-rescan-token" class="tap-btn text-xs font-medium text-indigo-300 hover:text-indigo-200 py-1">Re-scan browser memory for Frontline</button>
+            <button type="button" id="btn-disconnect-token" class="tap-btn hidden text-xs font-medium text-rose-300 hover:text-rose-200 py-1">Disconnect saved token</button>
+          </div>
+          </div>
+        </details>
+
+        <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Customize Session Accommodations</p>
+              <p class="text-xs text-slate-400 mt-0.5">Add custom sensory, mobility, or communication checkboxes or hide defaults.</p>
+            </div>
+            <button type="button" id="btn-reset-accomms" class="tap-btn text-xs font-medium text-indigo-300 hover:text-indigo-200">Restore Defaults</button>
+          </div>
+          <div id="sp-settings-accomm-list" class="flex flex-wrap gap-1.5"></div>
+          <div class="flex gap-2">
+            <input id="sp-new-accomm-input" type="text" maxlength="60" placeholder="Add accommodation (e.g., Bring fidgets, Frequent breaks)..." class="flex-1 min-w-0 rounded-xl bg-[#151822] border border-[#252a3a] px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+            <button type="button" id="btn-add-custom-accomm" class="tap-btn px-3.5 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-semibold shrink-0">+ Add</button>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 space-y-3">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Backup &amp; Restore</p>
+            <p class="text-xs text-slate-400 mt-0.5">Exports your upcoming appointment, topic queue, co-con plan, aftercare, and archived sessions as JSON. Never includes your PluralKit token.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-export-json" class="tap-btn px-3.5 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200">⬇ Export Session Prep</button>
+            <label class="tap-btn px-3.5 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200 cursor-pointer inline-flex items-center">
+              <span>⬆ Import Backup</span>
+              <input id="input-import-json" type="file" accept="application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CURRENTLY FRONTING & HANDOFF BRIDGE -->
+    <section class="fl-card p-4 flex flex-wrap items-center justify-between gap-3">
+      <div id="sp-fronter-left" class="hidden flex items-center gap-3 min-w-0">
+        <div id="fronter-avatars" class="flex -space-x-2 shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-[#1c202e] border border-[#252a3a] flex items-center justify-center text-xs font-bold text-slate-400"> - </div>
+        </div>
+        <div class="min-w-0">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Currently Fronting</p>
+          <p id="fronter-names" class="text-sm font-bold text-slate-100 truncate">Local Mode</p>
+        </div>
+      </div>
+      <div id="sp-everyday-left" class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-[#1c202e] border border-[#252a3a] flex items-center justify-center text-base shrink-0"></div>
+        <div class="min-w-0">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">Personal Session Prep</p>
+          <p class="text-xs text-slate-300 truncate">Private &amp; stored locally in your browser</p>
+        </div>
+      </div>
+      <div id="handoff-bridge-pill" class="px-3 py-1.5 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-xs text-slate-300">
+        Checking Handoff &amp; Meds…
+      </div>
+    </section>
+
+    <!-- NAVIGATION TABS -->
+    <nav aria-label="Session Prep Sections" class="flex flex-wrap gap-2">
+      <button type="button" class="tab-btn tap-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#151822] text-slate-300 hover:bg-[#1c202e] border border-[#252a3a]" data-tab="prep" aria-selected="true">Appointment &amp; Topics</button>
+      <button type="button" class="tab-btn tap-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#151822] text-slate-300 hover:bg-[#1c202e] border border-[#252a3a]" data-tab="brief" aria-selected="false">1-Click Brief</button>
+      <button type="button" class="tab-btn tap-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#151822] text-slate-300 hover:bg-[#1c202e] border border-[#252a3a]" data-tab="aftercare" aria-selected="false">Aftercare &amp; Takeaways</button>
+      <button type="button" class="tab-btn tap-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#151822] text-slate-300 hover:bg-[#1c202e] border border-[#252a3a]" data-tab="archive" aria-selected="false">Past Sessions (<span id="archive-count">0</span>)</button>
+    </nav>
+
+    <!-- ============================================================ -->
+    <!-- TAB 1: APPOINTMENT & TOPICS                                  -->
+    <!-- ============================================================ -->
+    <section id="panel-prep" class="space-y-5">
+
+      <!-- APPOINTMENT CARD & PACING -->
+      <div class="fl-card p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-100">Next Appointment</h2>
+            <p class="text-xs text-slate-400">Tailors your 1-click brief and boundaries for the right provider.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5" role="group" aria-label="Appointment Type">
+            <button type="button" data-appt-type="therapy" class="appt-type-btn tap-btn px-3 py-1.5 rounded-xl border border-[#252a3a] bg-[#0d0f14] text-xs font-semibold text-slate-300">Therapy</button>
+            <button type="button" data-appt-type="psychiatrist" class="appt-type-btn tap-btn px-3 py-1.5 rounded-xl border border-[#252a3a] bg-[#0d0f14] text-xs font-semibold text-slate-300">Psychiatrist / Meds</button>
+            <button type="button" data-appt-type="medical" class="appt-type-btn tap-btn px-3 py-1.5 rounded-xl border border-[#252a3a] bg-[#0d0f14] text-xs font-semibold text-slate-300">Medical Doctor</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="appt-provider" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Provider / Clinic</label>
+            <input id="appt-provider" type="text" placeholder="e.g. Dr. Patel / VA Clinic" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+          </div>
+          <div>
+            <label for="appt-datetime" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Date &amp; Time</label>
+            <input id="appt-datetime" type="text" placeholder="e.g. Thu Dec 24 · 2:00 PM" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+          </div>
+          <div>
+            <label for="appt-format" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Format</label>
+            <select id="appt-format" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-[#5865f2]">
+              <option value="Telehealth (Video)">Telehealth (Video)</option>
+              <option value="In-Person">In-Person</option>
+              <option value="Phone Call">Phone Call</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- PHASE-ORIENTED PACING & CAPACITY -->
+        <div class="pt-2 border-t border-[#252a3a] space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Today's Capacity &amp; Pacing</span>
+            <span class="text-[11px] text-slate-400">Helps keep the session inside your window of tolerance</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button type="button" data-capacity="stabilize" class="cap-btn tap-btn p-2.5 rounded-xl border border-[#252a3a] bg-[#0d0f14] text-left">
+              <div class="text-xs font-bold text-slate-100">Stabilization Only</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Present-day, grounding &amp; logistics. No trauma processing.</div>
+            </button>
+            <button type="button" data-capacity="gentle" class="cap-btn tap-btn p-2.5 rounded-xl border border-[#252a3a] bg-[#0d0f14] text-left">
+              <div class="text-xs font-bold text-slate-100">Gentle Check-In</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Light topics &amp; symptoms. Pause if dissociation spikes.</div>
+            </button>
+            <button type="button" data-capacity="deeper" class="cap-btn tap-btn p-2.5 rounded-xl border border-[#252a3a] bg-[#0d0f14] text-left">
+              <div class="text-xs font-bold text-slate-100">Ready for Deeper Work</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Internal consent checked; leave 10 min to ground before ending.</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- MEDICAL BOUNDARIES (Shown prominently for Medical, toggleable anytime) -->
+        <div id="medical-boundaries-box" class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-200">Exam &amp; Touch Boundaries (Optional)</span>
+            <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+              <input id="chk-include-boundaries" type="checkbox" class="rounded bg-[#151822] border-[#252a3a] text-[#5865f2] focus:ring-0" />
+              <span>Include in Brief &amp; Silent Card</span>
+            </label>
+          </div>
+          <textarea id="appt-boundaries" rows="2" placeholder="e.g. Please narrate before touching; ask before adjusting clothing; may go non-verbal if overwhelmed; dissociation can mute pain signals." class="w-full rounded-xl bg-[#151822] border border-[#252a3a] px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]"></textarea>
+          <div class="pt-2 border-t border-[#252a3a]/70 space-y-1.5">
+            <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Session &amp; Accessibility Accommodations</span>
+            <div id="sp-accom-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-slate-300">
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="sp-accom-chk rounded bg-[#151822] border-[#252a3a] text-[#5865f2]" value="Written summary after session" /><span>Written summary after session</span></label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="sp-accom-chk rounded bg-[#151822] border-[#252a3a] text-[#5865f2]" value="Extra processing time" /><span>Extra processing time</span></label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="sp-accom-chk rounded bg-[#151822] border-[#252a3a] text-[#5865f2]" value="Low-sensory / camera-optional" /><span>Low-sensory / camera-optional</span></label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="sp-accom-chk rounded bg-[#151822] border-[#252a3a] text-[#5865f2]" value="Direct, literal phrasing" /><span>Direct, literal phrasing</span></label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="sp-accom-chk rounded bg-[#151822] border-[#252a3a] text-[#5865f2]" value="Seated / mobility-friendly pacing" /><span>Seated / mobility-friendly pacing</span></label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="sp-accom-chk rounded bg-[#151822] border-[#252a3a] text-[#5865f2]" value="Visual / text-chat support" /><span>Visual / text-chat support</span></label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOPIC COMPOSER & QUEUE -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Left: Add Topic Form -->
+        <section class="lg:col-span-5 fl-card p-4 sm:p-5 space-y-3.5" aria-label="Add Session Topic">
+          <div>
+            <h2 class="text-base font-bold text-slate-100">Add Topic to Queue</h2>
+            <p id="sp-composer-sub" class="text-xs text-slate-400">Jot down topics or questions ahead of time so you don't have to remember on the spot.</p>
+          </div>
+
+          <div id="sp-author-cat-grid" class="grid grid-cols-1 gap-2">
+            <div id="sp-author-col" class="hidden">
+              <label for="topic-author" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">From Part</label>
+              <select id="topic-author" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]"></select>
+            </div>
+            <div>
+              <label for="topic-category" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Category</label>
+              <select id="topic-category" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]">
+                <option value="therapy">Therapy Topic</option>
+                <option value="meds">Med / Side Effect</option>
+                <option value="somatic">Somatic / Body Pain</option>
+                <option value="question">Question for Provider</option>
+                <option value="win">Win / Progress</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="custom-author-wrap" class="hidden">
+            <input id="topic-custom-author" type="text" placeholder="Enter part name..." class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+          </div>
+
+          <div>
+            <label for="topic-text" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Note / Question</label>
+            <textarea id="topic-text" rows="3" placeholder="What should be brought up or remembered?" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]"></textarea>
+          </div>
+
+          <!-- Somatic Details (auto-shown when Somatic category selected or toggled) -->
+          <div id="somatic-fields" class="hidden rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3 space-y-2">
+            <span class="block text-[11px] font-semibold uppercase tracking-wider text-amber-300">Somatic &amp; Pain Context</span>
+            <input id="somatic-location" type="text" placeholder="Where in body? (e.g. chest tightness, neck, migraine)" class="w-full rounded-lg bg-[#151822] border border-[#252a3a] px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+            <div class="grid grid-cols-2 gap-2">
+              <select id="somatic-feel" class="rounded-lg bg-[#151822] border border-[#252a3a] px-2 py-1.5 text-xs text-slate-100 focus:outline-none">
+                <option value="Unsure / Mixed">Unsure / Mixed</option>
+                <option value="Somatic Flashback / Body Memory">Body Memory / Flashback</option>
+                <option value="Emotion-Linked (Sadness / Grief)">Emotion-Linked</option>
+                <option value="Physical / Medical">Physical / Medical</option>
+              </select>
+              <input id="somatic-trigger" type="text" placeholder="Trigger / around switch?" class="rounded-lg bg-[#151822] border border-[#252a3a] px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="topic-priority" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Priority / Delivery</label>
+              <select id="topic-priority" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]">
+                <option value="must">Must Mention</option>
+                <option value="if_time">If Time</option>
+                <option value="silent">Read Silently / Hand Over</option>
+              </select>
+            </div>
+            <div>
+              <label id="sp-consent-lbl" for="topic-consent" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Share Readiness</label>
+              <select id="topic-consent" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]">
+                <option value="confirmed">Okay to Share</option>
+                <option id="sp-opt-check-first" value="check_first">Decide in Session</option>
+              </select>
+            </div>
+          </div>
+
+          <label id="sp-secondhand-wrap" class="hidden flex items-center gap-2 text-xs text-slate-300 cursor-pointer pt-0.5">
+            <input id="topic-secondhand" type="checkbox" class="rounded bg-[#0d0f14] border-[#252a3a] text-[#5865f2] focus:ring-0" />
+            <span>Second-hand / Headspace note (part won't be co-fronting)</span>
+          </label>
+
+          <button type="button" id="btn-add-topic" class="tap-btn w-full py-2.5 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs sm:text-sm font-semibold">Add to Session Queue</button>
+        </section>
+
+        <!-- Right: Queue List & Co-Con Plan -->
+        <div class="lg:col-span-7 space-y-4">
+          <section class="fl-card p-4 sm:p-5 space-y-3" aria-label="Queued Topics">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-base font-bold text-slate-100">Session Topic Queue (<span id="topic-count">0</span>)</h2>
+              <select id="topic-filter" class="rounded-xl bg-[#0d0f14] border border-[#252a3a] px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none">
+                <option value="all">All Categories</option>
+                <option value="must">Must Mention Only</option>
+                <option value="silent">Silent / Handover Only</option>
+                <option value="somatic">Somatic / Body Notes</option>
+                <option value="meds">Meds &amp; Side Effects</option>
+              </select>
+            </div>
+            <div id="topic-list" class="space-y-2.5"></div>
+          </section>
+
+          <!-- WHO WANTS TO BE AROUND (CO-CON CHECKLIST) -->
+          <section id="cocon-section" class="hidden fl-card p-4 sm:p-5 space-y-3" aria-label="Co-Consciousness Plan">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold text-slate-100">Who Wants to Be Present?</h2>
+                <p class="text-[11px] text-slate-400">Tap a part to cycle: Co-Front · Observe · Stay Back in Headspace</p>
+              </div>
+              <button type="button" id="btn-add-cocon-part" class="tap-btn px-2.5 py-1 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-[11px] font-semibold text-slate-200">+ Add Part</button>
+            </div>
+            <div id="cocon-grid" class="flex flex-wrap gap-2"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- TAB 2: 1-CLICK APPOINTMENT BRIEF                             -->
+    <!-- ============================================================ -->
+    <section id="panel-brief" class="hidden space-y-4">
+      <div class="fl-card p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-100">1-Click Appointment Brief</h2>
+            <p id="brief-subtitle" class="text-xs text-slate-400">Custom summary combining your queue, capacity, and Meds &amp; Notes data.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-copy-brief" class="tap-btn px-3.5 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-semibold">Copy Brief</button>
+            <button type="button" id="btn-silent-from-brief" class="tap-btn px-3.5 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-indigo-200">Open Silent Card</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-3 text-xs text-slate-300 bg-[#0d0f14] border border-[#252a3a] rounded-xl px-3.5 py-2.5">
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input id="chk-brief-meds" type="checkbox" checked class="rounded bg-[#151822] border-[#252a3a] text-[#5865f2] focus:ring-0" />
+            <span id="sp-brief-meds-lbl">Include Meds &amp; Notes (14-day summary)</span>
+          </label>
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input id="chk-brief-unchecked-consent" type="checkbox" class="rounded bg-[#151822] border-[#252a3a] text-[#5865f2] focus:ring-0" />
+            <span id="sp-brief-consent-lbl">Include items marked "Decide in Session"</span>
+          </label>
+        </div>
+
+        <pre id="brief-preview" class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-4 text-xs text-slate-200 whitespace-pre-wrap font-mono leading-relaxed overflow-x-auto"></pre>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- TAB 3: AFTERCARE & TAKEAWAYS                                 -->
+    <!-- ============================================================ -->
+    <section id="panel-aftercare" class="hidden space-y-4">
+      <!-- Time-Stamping Orientation Card -->
+      <div class="fl-card-active p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div class="space-y-1">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">Post-Session Orientation</span>
+          <p id="orientation-stamp" class="text-sm font-bold text-slate-100">Today is … - You are in an adult body and currently safe.</p>
+          <p class="text-xs text-slate-400">The appointment is over or paused. Take 2 minutes before switching tasks or driving.</p>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <a id="link-grounding" href="/FrontlineGrounding/" class="tap-btn px-3 py-2 rounded-xl bg-teal-900/50 hover:bg-teal-900/70 border border-teal-400/35 text-xs font-semibold text-teal-100">Grounding</a>
+          <a id="link-bunny" href="/BunnysCorner/" class="tap-btn px-3 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200">Bunny's Corner</a>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Aftercare Checklist -->
+        <section class="fl-card p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-base font-bold text-slate-100">Post-Session Aftercare</h2>
+            <button type="button" id="btn-reset-aftercare" class="tap-btn text-xs text-slate-400 hover:text-slate-200">Reset checks</button>
+          </div>
+          <div id="aftercare-list" class="space-y-2"></div>
+          <div class="flex gap-2 pt-1">
+            <input id="aftercare-new-item" type="text" placeholder="Add custom aftercare step..." class="flex-1 min-w-0 rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+            <button type="button" id="btn-add-aftercare" class="tap-btn px-3 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200">Add</button>
+          </div>
+        </section>
+
+        <!-- Session Takeaways & Archive -->
+        <section class="fl-card p-4 sm:p-5 space-y-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-100">Session Takeaways &amp; Next Steps</h2>
+            <p class="text-xs text-slate-400">Jot down med changes, homework, or next appointment date before switching out.</p>
+          </div>
+          <textarea id="session-takeaways" rows="6" placeholder="e.g. Increased morning dose? Homework: notice triggers without analyzing. Next visit: Jan 7 at 2 PM." class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]"></textarea>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <span class="text-[11px] text-slate-400">Archiving saves this session to Past Sessions &amp; clears the active queue.</span>
+            <button type="button" id="btn-archive-session" class="tap-btn px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-xs font-semibold text-emerald-200">Archive &amp; Start Fresh</button>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- TAB 4: PAST SESSIONS ARCHIVE                                 -->
+    <!-- ============================================================ -->
+    <section id="panel-archive" class="hidden space-y-4">
+      <div class="fl-card p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-100">Past Sessions Archive</h2>
+            <p class="text-xs text-slate-400">Searchable history of archived briefs and takeaways.</p>
+          </div>
+          <input id="archive-search" type="search" placeholder="Search provider, topic, or takeaway…" class="rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2] w-full sm:w-64" />
+        </div>
+        <div id="archive-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- SILENT HANDOVER / SHOW PROVIDER MODAL                        -->
+  <!-- ============================================================ -->
+  <div id="silent-modal" role="dialog" aria-modal="true" aria-label="Silent Handover Card" class="hidden fixed inset-0 z-50 bg-[#0d0f14]/95 backdrop-blur-sm p-4 sm:p-8 overflow-y-auto">
+    <div class="max-w-2xl mx-auto space-y-5">
+      <div class="flex items-center justify-between gap-3 pb-3 border-b border-[#252a3a]">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-indigo-300">Silent Handover Card</span>
+          <h2 id="silent-modal-title" class="text-xl font-bold text-slate-100">Session Notes</h2>
+        </div>
+        <button type="button" id="btn-close-silent" class="tap-btn px-4 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-sm font-semibold text-slate-100">Close</button>
+      </div>
+      <div id="silent-modal-body" class="space-y-4"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    'use strict';
+
+    const PK_TOKEN_KEY = 'frontline_pk_token';
+    const SHARED_FRONTERS_KEY = 'frontline_live_fronters_v1';
+    const SUITE_MODE_KEY = 'frontline_suite_mode_v1';
+    function isPluralMode() {
+      try {
+        if (pkToken || (currentFronters && currentFronters.length > 0)) return true;
+        return localStorage.getItem(SUITE_MODE_KEY) === 'plural';
+      } catch (_) { return false; }
+    }
+    const STORAGE_BASE_KEY = 'frontline_session_prep_v1';
+    const HANDOFF_BASE_KEY = 'frontline_handoff_data_v1';
+    const MEDS_BASE_KEY = 'frontline_meds_data_v1';
+
+    let pkToken = '';
+    let pkTokenSource = '';
+    let pkSystemId = '';
+    let currentFronters = [];
+    let allMembers = [];
+    let activeTab = 'prep';
+
+    function looksLikePkToken(val) {
+      if (typeof val !== 'string') return false;
+      const s = val.trim();
+      return s.length >= 24 && s.length <= 128 && /^[A-Za-z0-9+/=_-]+$/.test(s);
+    }
+
+    function extractTokenFromValue(raw) {
+      if (!raw) return '';
+      const trimmed = String(raw).trim();
+      if (looksLikePkToken(trimmed)) return trimmed;
+      if (trimmed.startsWith('{')) {
+        try {
+          const obj = JSON.parse(trimmed);
+          const keys = ['token', 'pkToken', 'pk_token', 'pluralkitToken', 'pluralkit_token'];
+          for (let i = 0; i < keys.length; i++) {
+            if (looksLikePkToken(obj[keys[i]])) return obj[keys[i]].trim();
+          }
+        } catch (e) {}
+      }
+      return '';
+    }
+
+    function detectFrontlineToken() {
+      try {
+        const direct = localStorage.getItem(PK_TOKEN_KEY);
+        if (looksLikePkToken(direct)) return { token: direct.trim(), source: 'Shared Frontline Token' };
+        const fallbackKeys = ['frontline_social_pk_token_v1', 'pk_token', 'frontline_token', 'pluralkit_token', 'fl_token', 'pkToken'];
+        for (let i = 0; i < fallbackKeys.length; i++) {
+          const cand = extractTokenFromValue(localStorage.getItem(fallbackKeys[i]));
+          if (cand) return { token: cand, source: fallbackKeys[i] };
+        }
+      } catch (e) {}
+      return { token: '', source: '' };
+    }
+
+    function getStorageKey(base) {
+      return pkSystemId ? (base + ':' + pkSystemId) : base;
+    }
+
+    function defaultState() {
+      return {
+        appointment: {
+          type: 'therapy',
+          provider: '',
+          datetime: '',
+          format: 'Telehealth (Video)',
+          capacity: 'gentle',
+          includeBoundaries: false,
+          boundaries: '',
+          accommodations: []
+        },
+        topics: [],
+        cocon: {},
+        customParts: ['Eli', 'Tessa', 'Delia', 'Quincy', 'Hannah', 'Winter', 'Hope', 'Bunny'],
+        customAccommodations: [],
+        hiddenAccommodations: [],
+        aftercare: [
+          { id: 'ac-1', label: 'Drink a full glass of water', done: false },
+          { id: 'ac-2', label: 'Eat something small or grounding', done: false },
+          { id: 'ac-3', label: '5 minutes quiet decompression before next task', done: false },
+          { id: 'ac-4', label: 'Check Handoff & Meds if switching out', done: false }
+        ],
+        takeaways: '',
+        archive: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(getStorageKey(STORAGE_BASE_KEY)) || localStorage.getItem(STORAGE_BASE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const def = defaultState();
+          return {
+            appointment: Object.assign({}, def.appointment, parsed.appointment || {}),
+            topics: Array.isArray(parsed.topics) ? parsed.topics : [],
+            cocon: (parsed.cocon && typeof parsed.cocon === 'object') ? parsed.cocon : {},
+            customParts: Array.isArray(parsed.customParts) && parsed.customParts.length ? parsed.customParts : def.customParts,
+          customAccommodations: Array.isArray(parsed.customAccommodations) ? parsed.customAccommodations : [],
+          hiddenAccommodations: Array.isArray(parsed.hiddenAccommodations) ? parsed.hiddenAccommodations : [],
+            aftercare: Array.isArray(parsed.aftercare) && parsed.aftercare.length ? parsed.aftercare : def.aftercare,
+            takeaways: typeof parsed.takeaways === 'string' ? parsed.takeaways : '',
+            archive: Array.isArray(parsed.archive) ? parsed.archive : []
+          };
+        }
+      } catch (e) {}
+      return defaultState();
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(getStorageKey(STORAGE_BASE_KEY), JSON.stringify(state));
+      } catch (e) {
+        showToast('Could not save to browser storage.');
+      }
+    }
+
+    function esc(str) {
+      return String(str || '').replace(/[&<>"']/g, function (c) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+      });
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('sp-toast');
+      const txt = document.getElementById('sp-toast-text');
+      if (!box || !txt) return;
+      txt.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { box.classList.add('hidden'); }, 3500);
+    }
+
+    function readSuiteHandoffAndMeds() {
+      let meds = null;
+      let handoff = null;
+      try {
+        const mRaw = localStorage.getItem(getStorageKey(MEDS_BASE_KEY)) || localStorage.getItem(MEDS_BASE_KEY);
+        if (mRaw) meds = JSON.parse(mRaw);
+      } catch (e) {}
+      try {
+        const hRaw = localStorage.getItem(getStorageKey(HANDOFF_BASE_KEY)) || localStorage.getItem(HANDOFF_BASE_KEY);
+        if (hRaw) handoff = JSON.parse(hRaw);
+      } catch (e) {}
+      return { meds: meds, handoff: handoff };
+    }
+
+    function renderHandoffBridgePill() {
+      const pill = document.getElementById('handoff-bridge-pill');
+      if (!pill) return;
+      const data = readSuiteHandoffAndMeds();
+      const medCount = data.meds && Array.isArray(data.meds.meds) ? data.meds.meds.length : 0;
+      const logCount = data.meds && Array.isArray(data.meds.logs) ? data.meds.logs.length : 0;
+      const noteCount = data.handoff && Array.isArray(data.handoff.notes) ? data.handoff.notes.filter(function (n) { return !n.done; }).length : 0;
+      if (!medCount && !logCount && !noteCount) {
+        pill.textContent = (isPluralMode() ? 'Handoff & Meds' : 'Meds & Notes') + ': Ready (no logs yet)';
+      } else {
+        pill.textContent = 'Linked: ' + medCount + ' med(s) · ' + logCount + ' dose log(s) · ' + noteCount + (isPluralMode() ? ' open handoff note(s)' : ' open note(s)');
+      }
+    }
+
+    function resolveSuiteNavLinks() {
+      try {
+        const links = document.querySelectorAll('#fl-nav-drawer .fl-nav-link, .fl-nav-link');
+        links.forEach(function (a) {
+          const href = a.getAttribute('href') || '';
+          const txt = (a.textContent || '').toLowerCase() + ' ' + href.toLowerCase();
+          if (txt.includes('ground')) {
+            const el = document.getElementById('link-grounding');
+            if (el) el.setAttribute('href', href);
+          }
+          if (txt.includes('bunny') || txt.includes('quiet')) {
+            const el = document.getElementById('link-bunny');
+            if (el) el.setAttribute('href', href);
+          }
+        });
+      } catch (e) {}
+    }
+
+    function renderFronters() {
+      const pill = document.getElementById('conn-status-pill');
+      const dot = document.getElementById('conn-status-dot');
+      const label = document.getElementById('conn-status-label');
+      const avatars = document.getElementById('fronter-avatars');
+      const names = document.getElementById('fronter-names');
+      const pkSource = document.getElementById('pk-source-text');
+      const discBtn = document.getElementById('btn-disconnect-token');
+
+      const plural = isPluralMode();
+      const pkDet = document.getElementById('sp-pk-details');
+      if (pkDet) pkDet.open = plural;
+      const refPk = document.getElementById('btn-refresh-pk');
+      if (refPk) refPk.classList.toggle('hidden', !plural);
+      const fLeft = document.getElementById('sp-fronter-left');
+      if (fLeft) fLeft.classList.toggle('hidden', !plural);
+      const eLeft = document.getElementById('sp-everyday-left');
+      if (eLeft) eLeft.classList.toggle('hidden', plural);
+      const hSub = document.getElementById('sp-header-sub');
+      if (hSub) hSub.textContent = plural ? 'Asynchronous appointment prep, silent handover cards, somatic notes & aftercare' : 'Appointment prep, silent handover cards, symptom notes & aftercare';
+      const cSub = document.getElementById('sp-composer-sub');
+      if (cSub) cSub.textContent = plural ? 'Any part can drop a note now so nobody has to remember on the spot.' : "Jot down topics or questions ahead of time so you don't have to remember on the spot.";
+      const acGrid = document.getElementById('sp-author-cat-grid');
+      if (acGrid) acGrid.className = plural ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-1 gap-2';
+      const aCol = document.getElementById('sp-author-col');
+      if (aCol) aCol.classList.toggle('hidden', !plural);
+      const shWrap = document.getElementById('sp-secondhand-wrap');
+      if (shWrap) shWrap.classList.toggle('hidden', !plural);
+      const ccSec = document.getElementById('cocon-section');
+      if (ccSec) ccSec.classList.toggle('hidden', !plural);
+      const cLbl = document.getElementById('sp-consent-lbl');
+      if (cLbl) cLbl.textContent = plural ? 'Internal Consent' : 'Share Readiness';
+      const optCf = document.getElementById('sp-opt-check-first');
+      if (optCf) optCf.textContent = plural ? 'Check Internally First' : 'Decide in Session';
+      const bSub = document.getElementById('brief-subtitle');
+      if (bSub) bSub.textContent = plural ? 'Custom summary combining your queue, capacity, and Handoff & Meds data.' : 'Custom summary combining your queue, capacity, and Meds & Notes data.';
+      const bMeds = document.getElementById('sp-brief-meds-lbl');
+      if (bMeds) bMeds.textContent = plural ? 'Include Handoff & Meds (14-day summary)' : 'Include Meds & Notes (14-day summary)';
+      const bCons = document.getElementById('sp-brief-consent-lbl');
+      if (bCons) bCons.textContent = plural ? 'Include items marked "Check Internally First"' : 'Include items marked "Decide in Session"';
+      const linkBunny = document.getElementById('link-bunny');
+      if (linkBunny) linkBunny.classList.toggle('hidden', !plural);
+      const somTrig = document.getElementById('somatic-trigger');
+      if (somTrig) somTrig.placeholder = plural ? 'Trigger / around switch?' : 'Possible trigger or context?';
+
+      if (pkToken) {
+        if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-[#34d399]';
+        if (label) label.textContent = 'Frontline Synced';
+        if (pill) pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-950/60 border border-emerald-500/35 text-[11px] font-medium text-emerald-300';
+        if (pkSource) pkSource.textContent = 'Connected (' + pkTokenSource + ')';
+        if (discBtn) discBtn.classList.remove('hidden');
+      } else {
+        if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-slate-500';
+        if (label) label.textContent = 'Local Mode';
+        if (pill) pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-[11px] font-medium text-slate-400';
+        if (pkSource) pkSource.textContent = 'Not connected';
+        if (discBtn) discBtn.classList.add('hidden');
+      }
+
+      if (currentFronters.length) {
+        if (names) names.textContent = currentFronters.map(function (m) { return m.display_name || m.name; }).join(', ');
+        if (avatars) {
+          avatars.innerHTML = currentFronters.slice(0, 4).map(function (m) {
+            const col = m.color ? ('#' + String(m.color).replace(/^#/, '')) : '#5865f2';
+            const init = esc((m.display_name || m.name || '?').slice(0, 1).toUpperCase());
+            if (m.avatar_url) {
+              return '<img src="' + esc(m.avatar_url) + '" alt="" class="w-9 h-9 rounded-xl object-cover border-2 border-[#0d0f14]" style="background:' + esc(col) + '" />';
+            }
+            return '<div class="w-9 h-9 rounded-xl border-2 border-[#0d0f14] flex items-center justify-center text-xs font-bold text-white" style="background:' + esc(col) + '">' + init + '</div>';
+          }).join('');
+        }
+      } else {
+        if (names) names.textContent = pkToken ? 'No active fronters set' : 'Solo / Local Mode';
+        if (avatars) avatars.innerHTML = '<div class="w-9 h-9 rounded-xl bg-[#1c202e] border border-[#252a3a] flex items-center justify-center text-xs font-bold text-slate-400"> - </div>';
+      }
+    }
+
+    function populateAuthorDropdown() {
+      const sel = document.getElementById('topic-author');
+      if (!sel) return;
+      const prev = sel.value;
+      const seen = new Set();
+      const opts = [];
+
+      currentFronters.forEach(function (m) {
+        const name = m.display_name || m.name;
+        if (!name || seen.has(name.toLowerCase())) return;
+        seen.add(name.toLowerCase());
+        opts.push('<option value="' + esc(name) + '">● ' + esc(name) + ' (Fronting)</option>');
+      });
+
+      allMembers.forEach(function (m) {
+        const name = m.display_name || m.name;
+        if (!name || seen.has(name.toLowerCase())) return;
+        seen.add(name.toLowerCase());
+        opts.push('<option value="' + esc(name) + '">' + esc(name) + '</option>');
+      });
+
+      state.customParts.forEach(function (name) {
+        if (!name || seen.has(name.toLowerCase())) return;
+        seen.add(name.toLowerCase());
+        opts.push('<option value="' + esc(name) + '">' + esc(name) + '</option>');
+      });
+
+      opts.push('<option value="System / Shared">System / Shared</option>');
+      opts.push('<option value="__custom__">+ Other Part…</option>');
+      sel.innerHTML = opts.join('');
+      if (prev && Array.from(sel.options).some(function (o) { return o.value === prev; })) sel.value = prev;
+    }
+
+    async function syncPluralKit(showFeedback) {
+      const found = detectFrontlineToken();
+      pkToken = found.token;
+      pkTokenSource = found.source;
+
+      if (!pkToken) {
+        try {
+          const shared = JSON.parse(localStorage.getItem(SHARED_FRONTERS_KEY) || 'null');
+          if (shared && Array.isArray(shared.members)) currentFronters = shared.members;
+        } catch (e) {}
+        renderFronters();
+        populateAuthorDropdown();
+        renderCoConGrid();
+        if (showFeedback) showToast('No PluralKit token found - using local mode');
+        return;
+      }
+
+      try {
+        let frontersJson = null;
+        if (window.__flEarlyFrontersPromise && !showFeedback) {
+          const p = window.__flEarlyFrontersPromise;
+          window.__flEarlyFrontersPromise = null;
+          frontersJson = await p;
+        }
+        if (!frontersJson) {
+          const r = await fetch('https://api.pluralkit.me/v2/systems/@me/fronters', {
+            headers: { Authorization: pkToken },
+            cache: 'no-store'
+          });
+          if (r.ok) frontersJson = await r.json();
+        }
+        if (frontersJson && Array.isArray(frontersJson.members)) {
+          currentFronters = frontersJson.members;
+        }
+        const sysRes = await fetch('https://api.pluralkit.me/v2/systems/@me', { headers: { Authorization: pkToken } });
+        if (sysRes.ok) {
+          const sys = await sysRes.json();
+          if (sys && sys.id && sys.id !== pkSystemId) {
+            pkSystemId = sys.id;
+            state = loadState();
+            renderAll();
+          }
+        }
+        const memRes = await fetch('https://api.pluralkit.me/v2/systems/@me/members', { headers: { Authorization: pkToken } });
+        if (memRes.ok) {
+          const mems = await memRes.json();
+          if (Array.isArray(mems)) allMembers = mems;
+        }
+        if (showFeedback) showToast('Synced with PluralKit');
+      } catch (e) {
+        if (showFeedback) showToast('Could not reach PluralKit right now');
+      }
+      renderFronters();
+      populateAuthorDropdown();
+      renderCoConGrid();
+      renderHandoffBridgePill();
+    }
+
+    function renderAppointmentControls() {
+      const a = state.appointment;
+      document.querySelectorAll('.appt-type-btn').forEach(function (btn) {
+        const active = btn.dataset.apptType === a.type;
+        btn.classList.toggle('sp-pill-active', active);
+      });
+      document.querySelectorAll('.cap-btn').forEach(function (btn) {
+        const active = btn.dataset.capacity === a.capacity;
+        btn.classList.toggle('sp-cap-active', active);
+      });
+      document.getElementById('appt-provider').value = a.provider || '';
+      document.getElementById('appt-datetime').value = a.datetime || '';
+      document.getElementById('appt-format').value = a.format || 'Telehealth (Video)';
+      document.getElementById('chk-include-boundaries').checked = Boolean(a.includeBoundaries);
+      document.getElementById('appt-boundaries').value = a.boundaries || '';
+      const accomSet = new Set(Array.isArray(a.accommodations) ? a.accommodations : []);
+      document.querySelectorAll('.sp-accom-chk').forEach((chk) => { chk.checked = accomSet.has(chk.value); });
+      const bBox = document.getElementById('medical-boundaries-box');
+      if (bBox) {
+        bBox.classList.toggle('border-emerald-500/40', a.type === 'medical' || a.includeBoundaries);
+      }
+    }
+
+    function categoryBadge(cat) {
+      const map = {
+        therapy: { label: 'Therapy', cls: 'bg-indigo-500/15 border-indigo-400/35 text-indigo-200' },
+        meds: { label: 'Meds', cls: 'bg-sky-500/15 border-sky-400/35 text-sky-200' },
+        somatic: { label: 'Somatic / Body', cls: 'bg-amber-500/15 border-amber-400/35 text-amber-200' },
+        question: { label: 'Question', cls: 'bg-purple-500/15 border-purple-400/35 text-purple-200' },
+        win: { label: 'Win', cls: 'bg-emerald-500/15 border-emerald-400/35 text-emerald-200' }
+      };
+      const m = map[cat] || map.therapy;
+      return '<span class="px-2 py-0.5 rounded-full border text-[10px] font-semibold ' + m.cls + '">' + m.label + '</span>';
+    }
+
+    function priorityBadge(pri) {
+      if (pri === 'must') return '<span class="px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/35 text-rose-200 text-[10px] font-semibold">Must Mention</span>';
+      if (pri === 'silent') return '<span class="px-2 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/45 text-indigo-200 text-[10px] font-semibold">Read Silently</span>';
+      return '<span class="px-2 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-slate-300 text-[10px] font-semibold">If Time</span>';
+    }
+
+    function renderTopics() {
+      const listEl = document.getElementById('topic-list');
+      const countEl = document.getElementById('topic-count');
+      const filter = document.getElementById('topic-filter').value;
+      if (!listEl) return;
+
+      const filtered = state.topics.filter(function (t) {
+        if (filter === 'must') return t.priority === 'must';
+        if (filter === 'silent') return t.priority === 'silent';
+        if (filter === 'somatic') return t.category === 'somatic';
+        if (filter === 'meds') return t.category === 'meds';
+        return true;
+      });
+      if (countEl) countEl.textContent = String(state.topics.length);
+
+      if (!filtered.length) {
+        listEl.innerHTML = '<div class="rounded-xl bg-[#0d0f14] border border-dashed border-[#252a3a] p-5 text-center text-xs text-slate-400">No topics queued yet. Any part can add a note on the left - even days ahead of time.</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(function (t) {
+        return '<article class="rounded-xl bg-[#0d0f14] border ' + (t.done ? 'border-[#252a3a] opacity-60' : 'border-[#252a3a]') + ' p-3.5 space-y-2">'
+          + '<div class="flex flex-wrap items-center justify-between gap-2">'
+          + '<div class="flex flex-wrap items-center gap-1.5">'
+          + '<span class="text-xs font-bold text-slate-100">' + esc(t.author) + '</span>'
+          + categoryBadge(t.category)
+          + priorityBadge(t.priority)
+          + (t.secondHand ? '<span class="px-2 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-slate-300 text-[10px]">Second-Hand</span>' : '')
+          + (t.consent === 'check_first' ? '<span class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-200 text-[10px] font-semibold">Check Consent</span>' : '')
+          + '</div>'
+          + '<div class="flex items-center gap-1.5">'
+          + '<button type="button" data-toggle-done="' + esc(t.id) + '" class="tap-btn px-2 py-1 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-[11px] text-slate-200">' + (t.done ? 'Reopen' : '✓ Covered') + '</button>'
+          + '<button type="button" data-del-topic="' + esc(t.id) + '" class="tap-btn px-2 py-1 rounded-lg bg-rose-950/40 hover:bg-rose-950/70 border border-rose-500/30 text-[11px] text-rose-200">✕</button>'
+          + '</div></div>'
+          + '<p class="text-sm text-slate-200 leading-relaxed ' + (t.done ? 'line-through' : '') + '">' + esc(t.text) + '</p>'
+          + (t.somatic && (t.somatic.location || t.somatic.trigger)
+            ? '<div class="text-[11px] text-amber-200/90 bg-amber-500/10 border border-amber-500/25 rounded-lg px-2.5 py-1.5"><strong>' + esc(t.somatic.location || 'Body note') + '</strong> · ' + esc(t.somatic.feel || '') + (t.somatic.trigger ? (' · Trigger: ' + esc(t.somatic.trigger)) : '') + '</div>'
+            : '')
+          + '</article>';
+      }).join('');
+
+      listEl.querySelectorAll('[data-toggle-done]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const item = state.topics.find(function (x) { return x.id === btn.dataset.toggleDone; });
+          if (item) { item.done = !item.done; saveState(); renderTopics(); renderBrief(); }
+        });
+      });
+      listEl.querySelectorAll('[data-del-topic]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.topics = state.topics.filter(function (x) { return x.id !== btn.dataset.delTopic; });
+          saveState(); renderTopics(); renderBrief();
+        });
+      });
+    }
+
+    function renderCoConGrid() {
+      const grid = document.getElementById('cocon-grid');
+      if (!grid) return;
+      const names = [];
+      const seen = new Set();
+      allMembers.forEach(function (m) {
+        const n = m.display_name || m.name;
+        if (n && !seen.has(n.toLowerCase())) { seen.add(n.toLowerCase()); names.push(n); }
+      });
+      state.customParts.forEach(function (n) {
+        if (n && !seen.has(n.toLowerCase())) { seen.add(n.toLowerCase()); names.push(n); }
+      });
+
+      const cycle = ['none', 'cofront', 'observe', 'back'];
+      const labels = {
+        none: { text: 'Undecided', cls: 'bg-[#0d0f14] border-[#252a3a] text-slate-400' },
+        cofront: { text: 'Co-Front', cls: 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200' },
+        observe: { text: 'Observe', cls: 'bg-indigo-500/15 border-indigo-400/40 text-indigo-200' },
+        back: { text: 'Stay Back', cls: 'bg-[#1c202e] border-slate-600/50 text-slate-300' }
+      };
+
+      grid.innerHTML = names.map(function (name) {
+        const mode = state.cocon[name] || 'none';
+        const cfg = labels[mode] || labels.none;
+        return '<button type="button" data-cocon-name="' + esc(name) + '" class="tap-btn px-3 py-1.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 ' + cfg.cls + '">'
+          + '<span>' + esc(name) + '</span>'
+          + '<span class="opacity-80 text-[10px]">· ' + cfg.text + '</span>'
+          + '</button>';
+      }).join('');
+
+      grid.querySelectorAll('[data-cocon-name]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const n = btn.dataset.coconName;
+          const cur = state.cocon[n] || 'none';
+          const next = cycle[(cycle.indexOf(cur) + 1) % cycle.length];
+          if (next === 'none') delete state.cocon[n];
+          else state.cocon[n] = next;
+          saveState();
+          renderCoConGrid();
+          renderBrief();
+        });
+      });
+    }
+
+    function buildBriefText() {
+      const a = state.appointment;
+      const includeMeds = document.getElementById('chk-brief-meds').checked;
+      const includeUnchecked = document.getElementById('chk-brief-unchecked-consent').checked;
+
+      const typeLabel = a.type === 'psychiatrist' ? 'Psychiatrist / Medication Management'
+        : (a.type === 'medical' ? 'Medical Appointment' : 'Psychotherapy Session');
+      const capLabel = a.capacity === 'stabilize' ? 'Stabilization & Present-Day Only (no trauma processing)'
+        : (a.capacity === 'deeper' ? 'Ready for Deeper Work (internal consent checked; leave 10m to ground)' : 'Gentle Check-In (pause if dissociation spikes)');
+
+      const lines = [];
+      lines.push('=== APPOINTMENT BRIEF (' + typeLabel.toUpperCase() + ') ===');
+      if (a.provider) lines.push('Provider: ' + a.provider);
+      if (a.datetime) lines.push('When: ' + a.datetime + ' (' + (a.format || 'Telehealth') + ')');
+      lines.push('Capacity / Pacing: ' + capLabel);
+
+      if (a.includeBoundaries && a.boundaries.trim()) {
+        lines.push('');
+        lines.push('--- EXAM & COMMUNICATION BOUNDARIES ---');
+        lines.push(a.boundaries.trim());
+      }
+      if (Array.isArray(a.accommodations) && a.accommodations.length) {
+        lines.push('');
+        lines.push('--- SESSION ACCOMMODATIONS ---');
+        a.accommodations.forEach(function (ac) { lines.push('- ' + ac); });
+      }
+
+      const cofront = Object.keys(state.cocon).filter(function (k) { return state.cocon[k] === 'cofront'; });
+      const observe = Object.keys(state.cocon).filter(function (k) { return state.cocon[k] === 'observe'; });
+      if (cofront.length || observe.length) {
+        lines.push('');
+        lines.push('--- INTERNAL ATTENDANCE PLAN ---');
+        if (isPluralMode() && cofront.length) lines.push('Co-Fronting: ' + cofront.join(', '));
+        if (observe.length) lines.push('Observing: ' + observe.join(', '));
+      }
+
+      const eligible = state.topics.filter(function (t) {
+        if (t.done) return false;
+        if (!includeUnchecked && t.consent === 'check_first') return false;
+        if (a.type === 'psychiatrist') return t.category === 'meds' || t.category === 'somatic' || t.category === 'question' || t.priority === 'must';
+        if (a.type === 'medical') return t.category === 'somatic' || t.category === 'meds' || t.category === 'question' || t.priority === 'must';
+        return true;
+      });
+
+      lines.push('');
+      lines.push('--- QUEUED TOPICS (' + eligible.length + ') ---');
+      if (!eligible.length) {
+        lines.push('(No open topics matching this appointment filter)');
+      } else {
+        eligible.forEach(function (t, i) {
+          const flags = [];
+          if (t.priority === 'must') flags.push('MUST MENTION');
+          if (t.priority === 'silent') flags.push('READ SILENTLY');
+          if (t.secondHand) flags.push('second-hand/headspace');
+          if (t.consent === 'check_first') flags.push('CHECK CONSENT FIRST');
+          lines.push((i + 1) + '. [' + t.author + (flags.length ? ' · ' + flags.join(', ') : '') + '] ' + t.text);
+          if (t.somatic && (t.somatic.location || t.somatic.trigger)) {
+            lines.push(' Body Note: ' + (t.somatic.location || '') + ' (' + (t.somatic.feel || '') + (t.somatic.trigger ? ', Trigger: ' + t.somatic.trigger : '') + ')');
+          }
+        });
+      }
+
+      if (includeMeds) {
+        const suite = readSuiteHandoffAndMeds();
+        if (suite.meds && Array.isArray(suite.meds.meds) && suite.meds.meds.length) {
+          lines.push('');
+          lines.push('--- CURRENT MEDICATIONS (FROM ' + (isPluralMode() ? 'HANDOFF & MEDS' : 'MEDS & NOTES') + ') ---');
+          suite.meds.meds.forEach(function (m) {
+            lines.push('- ' + (m.name || 'Medication') + (m.dose ? ' (' + m.dose + ')' : '') + (m.schedule ? ' - ' + m.schedule : ''));
+          });
+          if (Array.isArray(suite.meds.logs) && suite.meds.logs.length) {
+            const cutoff = Date.now() - (14 * 86400000);
+            const recent = suite.meds.logs.filter(function (l) { return new Date(l.ts || l.time || 0).getTime() >= cutoff; });
+            lines.push('14-Day Dose Logs Recorded: ' + recent.length + ' entries');
+          }
+        }
+        if (suite.handoff && Array.isArray(suite.handoff.notes)) {
+          const openHandoff = suite.handoff.notes.filter(function (n) { return !n.done; }).slice(0, 5);
+          if (openHandoff.length) {
+            lines.push('');
+            lines.push(isPluralMode() ? '--- RECENT HANDOFF NOTES ---' : '--- RECENT NOTES ---');
+            openHandoff.forEach(function (n) {
+              lines.push('- ' + (n.author ? n.author + ': ' : '') + (n.text || n.note || ''));
+            });
+          }
+        }
+      }
+
+      return lines.join('\n');
+    }
+
+    function renderBrief() {
+      const pre = document.getElementById('brief-preview');
+      if (pre) pre.textContent = buildBriefText();
+    }
+
+    function renderAftercare() {
+      const stamp = document.getElementById('orientation-stamp');
+      if (stamp) {
+        const now = new Date();
+        const fmt = now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+        stamp.textContent = 'Today is ' + fmt + ' - You are in an adult body and currently safe.';
+      }
+      const list = document.getElementById('aftercare-list');
+      if (!list) return;
+      list.innerHTML = state.aftercare.map(function (item) {
+        return '<label class="flex items-center justify-between gap-2 rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2.5 cursor-pointer">'
+          + '<span class="flex items-center gap-2.5 text-xs ' + (item.done ? 'line-through text-slate-500' : 'text-slate-200') + '">'
+          + '<input type="checkbox" data-ac-id="' + esc(item.id) + '" class="rounded bg-[#151822] border-[#252a3a] text-[#34d399] focus:ring-0"' + (item.done ? ' checked' : '') + ' />'
+          + '<span>' + esc(item.label) + '</span></span>'
+          + '<button type="button" data-ac-del="' + esc(item.id) + '" class="text-slate-500 hover:text-rose-300 text-xs px-1.5">✕</button>'
+          + '</label>';
+      }).join('');
+
+      list.querySelectorAll('[data-ac-id]').forEach(function (chk) {
+        chk.addEventListener('change', function () {
+          const it = state.aftercare.find(function (x) { return x.id === chk.dataset.acId; });
+          if (it) { it.done = chk.checked; saveState(); renderAftercare(); }
+        });
+      });
+      list.querySelectorAll('[data-ac-del]').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+          e.preventDefault();
+          state.aftercare = state.aftercare.filter(function (x) { return x.id !== btn.dataset.acDel; });
+          saveState(); renderAftercare();
+        });
+      });
+      document.getElementById('session-takeaways').value = state.takeaways || '';
+    }
+
+    function renderArchive() {
+      const cnt = document.getElementById('archive-count');
+      if (cnt) cnt.textContent = String(state.archive.length);
+      const list = document.getElementById('archive-list');
+      if (!list) return;
+      const q = (document.getElementById('archive-search').value || '').trim().toLowerCase();
+      const items = state.archive.filter(function (s) {
+        if (!q) return true;
+        return JSON.stringify(s).toLowerCase().includes(q);
+      });
+      if (!items.length) {
+        list.innerHTML = '<div class="rounded-xl bg-[#0d0f14] border border-dashed border-[#252a3a] p-5 text-center text-xs text-slate-400">No archived sessions yet.</div>';
+        return;
+      }
+      list.innerHTML = items.map(function (s) {
+        return '<article class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-4 space-y-2">'
+          + '<div class="flex flex-wrap items-center justify-between gap-2">'
+          + '<div><strong class="text-sm text-slate-100">' + esc(s.provider || 'Appointment') + '</strong>'
+          + '<span class="ml-2 text-xs text-slate-400">' + esc(s.datetime || s.archivedAtLabel || '') + '</span></div>'
+          + '<button type="button" data-del-arch="' + esc(s.id) + '" class="text-xs text-rose-300 hover:text-rose-200 px-2 py-1 rounded bg-rose-950/30 border border-rose-500/25">Delete</button>'
+          + '</div>'
+          + (s.takeaways ? '<p class="text-xs text-emerald-200 bg-emerald-500/10 border border-emerald-500/25 rounded-lg p-2.5 whitespace-pre-wrap">' + esc(s.takeaways) + '</p>' : '')
+          + '<details class="text-xs text-slate-300"><summary class="cursor-pointer text-indigo-300 font-semibold">View Brief Snapshot</summary>'
+          + '<pre class="mt-2 whitespace-pre-wrap font-mono text-[11px] text-slate-300 bg-[#151822] p-3 rounded-lg border border-[#252a3a]">' + esc(s.brief || '') + '</pre></details>'
+          + '</article>';
+      }).join('');
+
+      list.querySelectorAll('[data-del-arch]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.archive = state.archive.filter(function (x) { return x.id !== btn.dataset.delArch; });
+          saveState(); renderArchive();
+        });
+      });
+    }
+
+    function openSilentModal() {
+      const modal = document.getElementById('silent-modal');
+      const body = document.getElementById('silent-modal-body');
+      const title = document.getElementById('silent-modal-title');
+      if (!modal || !body) return;
+
+      const a = state.appointment;
+      if (title) title.textContent = a.provider ? ('Notes for ' + a.provider) : 'Session Notes (Read Silently)';
+
+      const cards = [];
+      if (a.includeBoundaries && a.boundaries.trim()) {
+        cards.push('<div class="rounded-2xl bg-emerald-950/40 border border-emerald-500/40 p-5 space-y-1.5">'
+          + '<div class="text-xs font-bold uppercase tracking-wider text-emerald-300">Communication &amp; Exam Boundaries</div>'
+          + '<p class="text-lg font-medium text-slate-100 leading-relaxed">' + esc(a.boundaries.trim()) + '</p></div>');
+      }
+
+      const silentTopics = state.topics.filter(function (t) { return !t.done && t.consent !== 'check_first'; });
+      const prioritized = silentTopics.slice().sort(function (x, y) {
+        const score = function (item) { return item.priority === 'silent' ? 0 : (item.priority === 'must' ? 1 : 2); };
+        return score(x) - score(y);
+      });
+
+      if (!prioritized.length) {
+        cards.push('<div class="rounded-2xl bg-[#151822] border border-[#252a3a] p-6 text-center text-base text-slate-300">No open notes queued to show right now.</div>');
+      } else {
+        prioritized.forEach(function (t) {
+          cards.push('<div class="rounded-2xl bg-[#151822] border border-[#252a3a] p-5 space-y-2">'
+            + '<div class="flex flex-wrap items-center gap-2">'
+            + '<span class="text-xs font-bold uppercase tracking-wider text-indigo-300">' + esc(t.author) + '</span>'
+            + priorityBadge(t.priority)
+            + '</div>'
+            + '<p class="text-lg sm:text-xl font-medium text-slate-100 leading-relaxed">' + esc(t.text) + '</p>'
+            + (t.somatic && t.somatic.location ? '<p class="text-sm text-amber-200">' + esc(t.somatic.location) + (t.somatic.feel ? ' - ' + esc(t.somatic.feel) : '') + '</p>' : '')
+            + '</div>');
+        });
+      }
+      body.innerHTML = cards.join('');
+      modal.classList.remove('hidden');
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.tab-btn[data-tab]').forEach(function (b) {
+        b.setAttribute('aria-selected', b.dataset.tab === tab ? 'true' : 'false');
+      });
+      ['prep', 'brief', 'aftercare', 'archive'].forEach(function (name) {
+        const p = document.getElementById('panel-' + name);
+        if (p) p.classList.toggle('hidden', name !== tab);
+      });
+      if (tab === 'brief') renderBrief();
+      if (tab === 'aftercare') renderAftercare();
+      if (tab === 'archive') renderArchive();
+    }
+
+    function renderAll() {
+      renderAppointmentControls();
+      renderTopics();
+      renderCoConGrid();
+      renderBrief();
+      renderAftercare();
+      renderArchive();
+      renderHandoffBridgePill();
+    }
+
+    // Event bindings
+    document.querySelectorAll('.tab-btn[data-tab]').forEach(function (btn) {
+      btn.addEventListener('click', function () { switchTab(btn.dataset.tab); });
+    });
+
+    document.querySelectorAll('.appt-type-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.appointment.type = btn.dataset.apptType;
+        if (state.appointment.type === 'medical' && !state.appointment.boundaries) {
+          state.appointment.includeBoundaries = true;
+          state.appointment.boundaries = 'Please narrate before touching; ask before adjusting clothing; may go non-verbal if overwhelmed.';
+        }
+        saveState(); renderAppointmentControls(); renderBrief();
+      });
+    });
+
+    document.querySelectorAll('.cap-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.appointment.capacity = btn.dataset.capacity;
+        saveState(); renderAppointmentControls(); renderBrief();
+      });
+    });
+
+    ['appt-provider', 'appt-datetime', 'appt-format', 'appt-boundaries'].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('input', function () {
+        if (id === 'appt-provider') state.appointment.provider = el.value;
+        if (id === 'appt-datetime') state.appointment.datetime = el.value;
+        if (id === 'appt-format') state.appointment.format = el.value;
+        if (id === 'appt-boundaries') state.appointment.boundaries = el.value;
+        saveState();
+      });
+    });
+
+    const DEFAULT_ACCOMMODATIONS = [
+      'Written summary after session',
+      'Extra processing time',
+      'Low-sensory / camera-optional',
+      'Direct, literal phrasing',
+      'Seated / mobility-friendly pacing',
+      'Visual / text-chat support'
+    ];
+    function renderAccommodations() {
+      const grid = document.getElementById('sp-accom-grid');
+      const listWrap = document.getElementById('sp-settings-accomm-list');
+      const hiddenSet = new Set(Array.isArray(state.hiddenAccommodations) ? state.hiddenAccommodations : []);
+      const all = DEFAULT_ACCOMMODATIONS.filter((d) => !hiddenSet.has(d)).map((d) => ({ label: d, custom: false }))
+        .concat((state.customAccommodations || []).map((c) => ({ label: c, custom: true })));
+      const checkedSet = new Set(Array.isArray(state.appointment.accommodations) ? state.appointment.accommodations : []);
+      if (grid) {
+        grid.innerHTML = all.map((it) =>
+          '<label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="sp-accom-chk rounded bg-[#151822] border-[#252a3a] text-[#5865f2]" value="' + esc(it.label) + '" ' + (checkedSet.has(it.label) ? 'checked' : '') + ' /><span>' + esc(it.label) + '</span></label>'
+        ).join('');
+      }
+      if (listWrap) {
+        listWrap.innerHTML = all.map((it) =>
+          '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#151822] border border-[#252a3a] text-xs text-slate-200">'
+          + '<span>' + esc(it.label) + '</span>'
+          + '<button type="button" data-del-accom="' + esc(it.label) + '" data-is-custom="' + (it.custom ? '1' : '0') + '" class="text-rose-300 hover:text-rose-200 font-bold bg-transparent border-0 p-0 cursor-pointer" title="Remove / Hide">✕</button>'
+          + '</span>'
+        ).join('');
+      }
+    }
+    renderAccommodations();
+
+    document.getElementById('sp-accom-grid')?.addEventListener('change', (e) => {
+      if (!e.target.classList.contains('sp-accom-chk')) return;
+      state.appointment.accommodations = Array.from(document.querySelectorAll('.sp-accom-chk:checked')).map((c) => c.value);
+      saveState();
+      renderBrief();
+    });
+    document.getElementById('btn-add-custom-accomm')?.addEventListener('click', () => {
+      const inp = document.getElementById('sp-new-accomm-input');
+      const val = (inp?.value || '').trim();
+      if (!val) return;
+      state.hiddenAccommodations = (state.hiddenAccommodations || []).filter((h) => h !== val);
+      if (!(state.customAccommodations || []).includes(val) && !DEFAULT_ACCOMMODATIONS.includes(val)) {
+        state.customAccommodations = state.customAccommodations || [];
+        state.customAccommodations.push(val.slice(0, 60));
+      }
+      inp.value = '';
+      saveState();
+      renderAccommodations();
+      showToast('Added session accommodation');
+    });
+    document.getElementById('sp-settings-accomm-list')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-del-accom]');
+      if (!btn) return;
+      const lbl = btn.getAttribute('data-del-accom');
+      if (btn.getAttribute('data-is-custom') === '1') {
+        state.customAccommodations = (state.customAccommodations || []).filter((c) => c !== lbl);
+      } else {
+        state.hiddenAccommodations = state.hiddenAccommodations || [];
+        if (!state.hiddenAccommodations.includes(lbl)) state.hiddenAccommodations.push(lbl);
+      }
+      saveState();
+      renderAccommodations();
+    });
+    document.getElementById('btn-reset-accomms')?.addEventListener('click', () => {
+      state.hiddenAccommodations = [];
+      saveState();
+      renderAccommodations();
+      showToast('Default accommodations restored');
+    });
+    document.getElementById('chk-include-boundaries').addEventListener('change', function (e) {
+      state.appointment.includeBoundaries = e.target.checked;
+      saveState(); renderAppointmentControls(); renderBrief();
+    });
+
+    document.getElementById('topic-author').addEventListener('change', function (e) {
+      document.getElementById('custom-author-wrap').classList.toggle('hidden', e.target.value !== '__custom__');
+    });
+
+    document.getElementById('topic-category').addEventListener('change', function (e) {
+      document.getElementById('somatic-fields').classList.toggle('hidden', e.target.value !== 'somatic');
+    });
+
+    document.getElementById('btn-add-topic').addEventListener('click', function () {
+      const authSel = document.getElementById('topic-author').value;
+      const customAuth = document.getElementById('topic-custom-author').value.trim();
+      const author = !isPluralMode() ? 'Personal' : (authSel === '__custom__' ? (customAuth || 'System Member') : authSel);
+      if (authSel === '__custom__' && customAuth && !state.customParts.includes(customAuth)) {
+        state.customParts.push(customAuth);
+        populateAuthorDropdown();
+        renderCoConGrid();
+      }
+      const text = document.getElementById('topic-text').value.trim();
+      if (!text) return showToast('Write a topic or question first.');
+      const cat = document.getElementById('topic-category').value;
+      const item = {
+        id: 'sp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        author: author,
+        category: cat,
+        text: text,
+        priority: document.getElementById('topic-priority').value,
+        consent: document.getElementById('topic-consent').value,
+        secondHand: document.getElementById('topic-secondhand').checked,
+        somatic: cat === 'somatic' ? {
+          location: document.getElementById('somatic-location').value.trim(),
+          feel: document.getElementById('somatic-feel').value,
+          trigger: document.getElementById('somatic-trigger').value.trim()
+        } : null,
+        done: false,
+        createdAt: Date.now()
+      };
+      state.topics.unshift(item);
+      document.getElementById('topic-text').value = '';
+      document.getElementById('somatic-location').value = '';
+      document.getElementById('somatic-trigger').value = '';
+      document.getElementById('topic-secondhand').checked = false;
+      saveState();
+      renderTopics();
+      renderBrief();
+      showToast('Added to session queue');
+    });
+
+    document.getElementById('topic-filter').addEventListener('change', renderTopics);
+
+    document.getElementById('btn-add-cocon-part').addEventListener('click', function () {
+      const name = window.prompt('Part name to add to attendance list:');
+      if (name && name.trim()) {
+        if (!state.customParts.includes(name.trim())) state.customParts.push(name.trim());
+        state.cocon[name.trim()] = 'cofront';
+        saveState(); populateAuthorDropdown(); renderCoConGrid();
+      }
+    });
+
+    document.getElementById('chk-brief-meds').addEventListener('change', renderBrief);
+    document.getElementById('chk-brief-unchecked-consent').addEventListener('change', renderBrief);
+
+    document.getElementById('btn-copy-brief').addEventListener('click', function () {
+      const txt = buildBriefText();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function () { showToast('Brief copied to clipboard!'); });
+      } else {
+        showToast('Select and copy from the preview box.');
+      }
+    });
+
+    document.getElementById('btn-silent-mode').addEventListener('click', openSilentModal);
+    document.getElementById('btn-silent-from-brief').addEventListener('click', openSilentModal);
+    document.getElementById('btn-close-silent').addEventListener('click', function () {
+      document.getElementById('silent-modal').classList.add('hidden');
+    });
+
+    document.getElementById('btn-add-aftercare').addEventListener('click', function () {
+      const inp = document.getElementById('aftercare-new-item');
+      const val = inp.value.trim();
+      if (!val) return;
+      state.aftercare.push({ id: 'ac-' + Date.now(), label: val, done: false });
+      inp.value = '';
+      saveState(); renderAftercare();
+    });
+
+    document.getElementById('btn-reset-aftercare').addEventListener('click', function () {
+      state.aftercare.forEach(function (x) { x.done = false; });
+      saveState(); renderAftercare();
+    });
+
+    document.getElementById('session-takeaways').addEventListener('input', function (e) {
+      state.takeaways = e.target.value;
+      saveState();
+    });
+
+    document.getElementById('btn-archive-session').addEventListener('click', function () {
+      const entry = {
+        id: 'arch-' + Date.now(),
+        provider: state.appointment.provider || (state.appointment.type + ' visit'),
+        datetime: state.appointment.datetime || new Date().toLocaleDateString(),
+        archivedAtLabel: new Date().toLocaleDateString(),
+        takeaways: state.takeaways.trim(),
+        brief: buildBriefText()
+      };
+      state.archive.unshift(entry);
+      state.topics = [];
+      state.cocon = {};
+      state.takeaways = '';
+      state.aftercare.forEach(function (x) { x.done = false; });
+      saveState();
+      renderAll();
+      switchTab('archive');
+      showToast('Session archived & queue cleared for next visit');
+    });
+
+    document.getElementById('archive-search').addEventListener('input', renderArchive);
+
+    // Settings & PK controls
+    document.getElementById('btn-toggle-settings').addEventListener('click', function () {
+      const p = document.getElementById('settings-panel');
+      const open = p.classList.toggle('hidden');
+      document.getElementById('btn-toggle-settings').setAttribute('aria-expanded', !open ? 'true' : 'false');
+    });
+    document.getElementById('btn-close-settings').addEventListener('click', function () {
+      document.getElementById('settings-panel').classList.add('hidden');
+      document.getElementById('btn-toggle-settings').setAttribute('aria-expanded', 'false');
+    });
+    document.getElementById('btn-refresh-pk').addEventListener('click', function () { syncPluralKit(true); });
+    document.getElementById('btn-rescan-token').addEventListener('click', function () { syncPluralKit(true); });
+    document.getElementById('btn-save-token').addEventListener('click', function () {
+      const val = document.getElementById('pk-token-input').value.trim();
+      if (!looksLikePkToken(val)) return showToast('Enter a valid PluralKit token');
+      try { localStorage.setItem(PK_TOKEN_KEY, val); } catch (e) {}
+      document.getElementById('pk-token-input').value = '';
+      syncPluralKit(true);
+    });
+    document.getElementById('btn-disconnect-token').addEventListener('click', function () {
+      try { localStorage.removeItem(PK_TOKEN_KEY); } catch (e) {}
+      pkToken = ''; pkTokenSource = ''; pkSystemId = ''; currentFronters = []; allMembers = [];
+      state = loadState();
+      renderFronters(); populateAuthorDropdown(); renderAll();
+      showToast('Disconnected saved token');
+    });
+
+    document.getElementById('btn-export-json').addEventListener('click', function () {
+      const payload = { app: 'frontline_session_prep', version: 1, exportedAt: new Date().toISOString(), data: state };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'frontline-session-prep-' + new Date().toISOString().slice(0, 10) + '.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    document.getElementById('input-import-json').addEventListener('change', function (e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function () {
+        try {
+          const raw = JSON.parse(String(reader.result || '{}'));
+          const data = raw && raw.data ? raw.data : raw;
+          if (!data || !Array.isArray(data.topics)) throw new Error('Invalid');
+          state = Object.assign(defaultState(), data);
+          saveState();
+          renderAll();
+          showToast('Session Prep backup imported');
+        } catch (err) {
+          showToast('Invalid JSON backup file');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('btn-dismiss-toast').addEventListener('click', function () {
+      document.getElementById('sp-toast').classList.add('hidden');
+    });
+
+    // Boot
+    resolveSuiteNavLinks();
+    renderAll();
+    syncPluralKit(false);
+  })();
+</script>

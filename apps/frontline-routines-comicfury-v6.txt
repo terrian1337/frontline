@@ -1,0 +1,1070 @@
+<style type="text/css">
+  #routines-app .rt-pill-active {
+    background-color: rgba(88, 101, 242, 0.2);
+    border-color: rgba(88, 101, 242, 0.65);
+    color: #e0e7ff;
+  }
+  #routines-app .rt-cap-normal {
+    background-color: rgba(52, 211, 153, 0.16);
+    border-color: rgba(52, 211, 153, 0.55);
+    color: #a7f3d0;
+  }
+  #routines-app .rt-cap-low {
+    background-color: rgba(251, 191, 36, 0.16);
+    border-color: rgba(251, 191, 36, 0.55);
+    color: #fde68a;
+  }
+  #routines-app .rt-cap-bare {
+    background-color: rgba(129, 140, 248, 0.2);
+    border-color: rgba(129, 140, 248, 0.55);
+    color: #c7d2fe;
+  }
+</style>
+
+<div id="routines-app" class="min-h-screen bg-[#0d0f14] text-slate-100 antialiased">
+  <div class="max-w-5xl mx-auto px-4 pt-5 pb-24 space-y-5">
+
+    <!-- HEADER -->
+    <div role="banner" class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#252a3a]">
+      <div class="flex items-center gap-3 min-w-0">
+        <div aria-hidden="true" class="w-11 h-11 rounded-xl bg-[#5865f2] flex items-center justify-center text-xl font-bold text-white shadow-md shrink-0"></div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-100 leading-tight">Frontline Routines</h1>
+            <span id="conn-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-[11px] font-medium text-slate-400">
+              <span id="conn-status-dot" class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+              <span id="conn-status-label">Local Mode</span>
+            </span>
+          </div>
+          <p id="rt-subtitle" class="text-xs sm:text-sm text-slate-400 truncate">Low-demand step-by-step checklists, capacity modes &amp; upcoming plans</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button type="button" id="btn-refresh-pk" class="tap-btn px-3 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-medium text-slate-200 inline-flex items-center gap-1.5" title="Sync PluralKit &amp; Handoff">
+          <span aria-hidden="true">↻</span>
+          <span class="hidden sm:inline">Sync</span>
+        </button>
+        <button type="button" id="btn-toggle-settings" aria-expanded="false" class="tap-btn px-3 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-medium text-slate-200 inline-flex items-center gap-1.5">
+          
+          <span class="hidden sm:inline">Settings</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- TOAST FEEDBACK -->
+    <div id="rt-toast" role="status" aria-live="polite" class="hidden fl-card px-4 py-2.5 text-xs font-medium text-emerald-200 border-emerald-500/40 bg-emerald-950/30 flex items-center justify-between gap-2">
+      <span id="rt-toast-text">&nbsp;</span>
+      <button type="button" id="btn-dismiss-toast" class="text-slate-400 hover:text-slate-200 text-xs px-2 py-0.5 rounded bg-[#1c202e]">Dismiss</button>
+    </div>
+
+    <!-- SETTINGS & BACKUP DRAWER -->
+    <section id="settings-panel" class="hidden fl-card">
+      <div class="h-1 w-full bg-[#5865f2]">&nbsp;</div>
+      <div class="p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-100">Sync &amp; Routines Backup</h2>
+            <p id="rt-settings-desc" class="text-xs text-slate-400 mt-0.5">Reads your local energy state and upcoming appointments from this browser. All data stays local.</p>
+          </div>
+          <button type="button" id="btn-close-settings" class="tap-btn px-3 py-1.5 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-medium text-slate-300">Close</button>
+        </div>
+
+        <details id="rt-pk-details" class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 space-y-3">
+          <summary class="text-xs font-semibold uppercase tracking-wider text-slate-400 cursor-pointer select-none">Optional: PluralKit Connection (For Plural Systems)</summary>
+          <div class="pt-2 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs text-slate-400">Connection Status</span>
+            <span id="pk-source-text" class="text-xs text-slate-400">Not connected</span>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="pk-token-input" type="password" autocomplete="off" placeholder="Paste pk;token here (optional)..." class="flex-1 min-w-0 rounded-xl bg-[#151822] border border-[#252a3a] px-3.5 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+            <button type="button" id="btn-save-token" class="tap-btn px-4 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs sm:text-sm font-semibold shrink-0">Connect</button>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button type="button" id="btn-rescan-token" class="tap-btn text-xs font-medium text-indigo-300 hover:text-indigo-200 py-1">Re-scan browser memory for Frontline</button>
+            <button type="button" id="btn-disconnect-token" class="tap-btn hidden text-xs font-medium text-rose-300 hover:text-rose-200 py-1">Disconnect saved token</button>
+          </div>
+          </div>
+        </details>
+
+        <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 space-y-3">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Backup &amp; Restore</p>
+            <p class="text-xs text-slate-400 mt-0.5">Restore starter routines or manage full JSON backups in Frontline Exporter.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+
+            <button type="button" id="btn-reset-samples" class="tap-btn px-3.5 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-indigo-300 ml-auto">Restore Starter Routines</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CURRENTLY FRONTING & CAPACITY MODE BAR -->
+    <section class="fl-card-active p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="fronter-avatars" class="flex items-center -space-x-2 shrink-0">
+            <div class="w-9 h-9 rounded-xl bg-[#5865f2] flex items-center justify-center text-sm font-bold text-white border-2 border-[#151822]"></div>
+          </div>
+          <div class="min-w-0">
+            <p id="rt-bar-eyebrow" class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">Today&#39;s Focus</p>
+            <p id="fronter-names-display" class="text-sm font-bold text-slate-100 truncate">Local Mode</p>
+            <p id="today-orientation" class="text-xs text-slate-400 truncate">&nbsp;</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="text-[11px] text-slate-400 mr-1">Capacity:</span>
+          <button type="button" data-cap="normal" class="cap-btn tap-btn px-3 py-1.5 rounded-xl border border-[#252a3a] bg-[#0d0f14] text-xs font-semibold text-slate-300">Normal</button>
+          <button type="button" data-cap="low" class="cap-btn tap-btn px-3 py-1.5 rounded-xl border border-[#252a3a] bg-[#0d0f14] text-xs font-semibold text-slate-300">Low Battery</button>
+          <button type="button" data-cap="bare" class="cap-btn tap-btn px-3 py-1.5 rounded-xl border border-[#252a3a] bg-[#0d0f14] text-xs font-semibold text-slate-300">Bare Minimum</button>
+        </div>
+      </div>
+
+      <div id="capacity-banner" class="rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-2">
+        <span id="capacity-banner-text">Showing all routines. No overdue badges or streak pressure.</span>
+        <span id="handoff-sync-note" class="text-[11px] text-slate-400">&nbsp;</span>
+      </div>
+    </section>
+
+    <!-- NAVIGATION TABS -->
+    <nav aria-label="Routines Sections" class="grid grid-cols-3 gap-2">
+      <button type="button" data-tab="routines" aria-selected="true" class="tab-btn tap-btn py-2.5 px-3 rounded-xl border border-[#252a3a] bg-[#151822] text-xs sm:text-sm font-semibold text-slate-200 flex items-center justify-center gap-1.5">
+        
+        <span>Routines</span>
+      </button>
+      <button type="button" data-tab="timeline" aria-selected="false" class="tab-btn tap-btn py-2.5 px-3 rounded-xl border border-[#252a3a] bg-[#151822] text-xs sm:text-sm font-semibold text-slate-200 flex items-center justify-center gap-1.5">
+        
+        <span>Today &amp; Week</span>
+      </button>
+      <button type="button" data-tab="finder" aria-selected="false" class="tab-btn tap-btn py-2.5 px-3 rounded-xl border border-[#252a3a] bg-[#151822] text-xs sm:text-sm font-semibold text-slate-200 flex items-center justify-center gap-1.5">
+        
+        <span>Where Things Live</span>
+      </button>
+    </nav>
+
+    <!-- ============================================================ -->
+    <!-- TAB 1: STEP-BY-STEP ROUTINES                                 -->
+    <!-- ============================================================ -->
+    <section id="tab-routines" class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button type="button" data-cat="all" class="cat-filter-btn rt-pill-active tap-btn px-3 py-1.5 rounded-xl border border-[#252a3a] bg-[#151822] text-xs font-semibold text-slate-300">All</button>
+          <button type="button" data-cat="morning" class="cat-filter-btn tap-btn px-3 py-1.5 rounded-xl border border-[#252a3a] bg-[#151822] text-xs font-semibold text-slate-300">Morning</button>
+          <button type="button" data-cat="evening" class="cat-filter-btn tap-btn px-3 py-1.5 rounded-xl border border-[#252a3a] bg-[#151822] text-xs font-semibold text-slate-300">Evening</button>
+          <button type="button" data-cat="weekly" class="cat-filter-btn tap-btn px-3 py-1.5 rounded-xl border border-[#252a3a] bg-[#151822] text-xs font-semibold text-slate-300">Home &amp; Weekly</button>
+        </div>
+        <button type="button" id="btn-toggle-new-routine" class="tap-btn px-3.5 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-semibold">+ New Routine</button>
+      </div>
+
+      <!-- NEW ROUTINE FORM -->
+      <div id="new-routine-panel" class="hidden fl-card p-4 space-y-3 border-indigo-500/40">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-slate-100">Add Amnesia-Safe Routine</h2>
+          <button type="button" id="btn-close-new-routine" class="text-xs text-slate-400 hover:text-slate-200">Cancel</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <input id="nr-title" type="text" placeholder="Routine name (e.g., Laundry Reset)" class="sm:col-span-2 rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+          <select id="nr-cat" class="rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-[#5865f2]">
+            <option value="morning">Morning</option>
+            <option value="evening">Evening</option>
+            <option value="weekly">Home &amp; Weekly</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <input id="nr-where" type="text" placeholder="Where things are kept (e.g., Detergent on top shelf)" class="rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+          <input id="nr-support" type="text" placeholder="Who handles / support (e.g., Self, With Umbra, With Amelia)" class="rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+        </div>
+        <input id="nr-how" type="text" placeholder="How we do it (optional gentle note for incoming fronters)" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="nr-energy" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Energy / Effort Cost</label>
+            <select id="nr-energy" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-[#5865f2]">
+              <option value="low">Low Effort (stays visible in Low Battery)</option>
+              <option value="medium" selected="selected">Medium Effort</option>
+              <option value="high">High Effort (hidden in Low Battery)</option>
+            </select>
+          </div>
+          <div>
+            <label for="nr-timer" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Optional Focus Timer (minutes)</label>
+            <input id="nr-timer" type="number" min="0" max="120" placeholder="e.g. 5, 10, 15 (0 = none)" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+          </div>
+        </div>
+        <div>
+          <label for="nr-steps" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Tiny Steps (one per line)</label>
+          <textarea id="nr-steps" rows="3" placeholder="Grab basket&#10;Toss in clothes&#10;Start cold wash" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]"></textarea>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+            <input id="nr-essential" type="checkbox" class="rounded bg-[#0d0f14] border-[#252a3a] text-[#5865f2]" />
+            <span>Keep visible in Low Battery / Bare Minimum modes</span>
+          </label>
+          <button type="button" id="btn-save-new-routine" class="tap-btn px-4 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-semibold">Save Routine</button>
+        </div>
+      </div>
+
+      <!-- ACTIVE FOCUS / BODY-DOUBLE TIMER BAR -->
+      <div id="rt-timer-bar" role="status" aria-live="polite" class="hidden fl-card p-3.5 border-indigo-500/45 bg-indigo-950/20 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="px-2 py-0.5 rounded-lg bg-[#5865f2]/25 border border-[#5865f2]/50 text-xs font-bold text-indigo-200 tabular-nums" id="rt-timer-clock">00:00</span>
+          <span class="text-xs sm:text-sm font-semibold text-slate-100 truncate" id="rt-timer-title">Focus Timer</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btn-rt-timer-pause" class="tap-btn px-2.5 py-1 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200">Pause</button>
+          <button type="button" id="btn-rt-timer-stop" class="tap-btn px-2.5 py-1 rounded-lg bg-rose-950/40 hover:bg-rose-950/60 border border-rose-500/35 text-xs font-semibold text-rose-200">Stop</button>
+        </div>
+      </div>
+
+      <!-- ROUTINE CARDS CONTAINER -->
+      <div id="routines-list" class="space-y-3">&nbsp;</div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- TAB 2: WHAT'S HAPPENING TODAY & THIS WEEK                    -->
+    <!-- ============================================================ -->
+    <section id="tab-timeline" class="hidden space-y-4">
+      <!-- AUTO-PULLED SESSION PREP APPOINTMENT -->
+      <div id="session-prep-bridge" class="hidden fl-card p-4 border-indigo-500/40 bg-indigo-950/15 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            
+            <p class="text-xs font-bold uppercase tracking-wider text-indigo-300">Synced from Session Prep</p>
+          </div>
+          <a id="link-open-session-prep" href="/FrontlineSessionPrep/" class="tap-btn px-3 py-1.5 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-indigo-200">Open Session Prep →</a>
+        </div>
+        <p id="session-prep-summary" class="text-sm font-semibold text-slate-100">&nbsp;</p>
+        <p id="session-prep-meta" class="text-xs text-slate-400">&nbsp;</p>
+      </div>
+
+      <!-- ADD TIMELINE EVENT -->
+      <div class="fl-card p-4 space-y-3">
+        <h2 class="text-sm font-bold text-slate-100">Add Upcoming Plan, Bill, or Reminder</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+          <input id="ev-title" type="text" placeholder="What's happening?" class="sm:col-span-2 rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+          <input id="ev-date" type="date" class="rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+          <input id="ev-time" type="time" class="rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-[#5865f2]" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <select id="ev-kind" class="rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-[#5865f2]">
+            <option value="plan">Social / Plan</option>
+            <option value="appt">Appointment</option>
+            <option value="bill">Bill / Admin</option>
+            <option value="errand">Errand / Chore</option>
+          </select>
+          <input id="ev-note" type="text" placeholder="Context for whoever fronts (who made it, where, prep)" class="sm:col-span-2 rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+        </div>
+        <div class="flex justify-end">
+          <button type="button" id="btn-add-event" class="tap-btn px-4 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-semibold">Add to Timeline</button>
+        </div>
+      </div>
+
+      <!-- TIMELINE LIST -->
+      <div id="timeline-list" class="space-y-2.5">&nbsp;</div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- TAB 3: WHERE THINGS LIVE (QUICK FINDER)                      -->
+    <!-- ============================================================ -->
+    <section id="tab-finder" class="hidden space-y-4">
+      <div class="fl-card p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-slate-100">Where Things Live</h2>
+            <p class="text-xs text-slate-400">Instant lookup for keys, meds, chargers, comfort items, and routine supplies.</p>
+          </div>
+        </div>
+        <input id="finder-search" type="search" placeholder="Search item or room..." class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 pt-1">
+          <input id="fi-item" type="text" placeholder="Item (e.g., House Keys)" class="sm:col-span-2 rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+          <input id="fi-spot" type="text" placeholder="Exact spot (e.g., Hook by front door)" class="sm:col-span-2 rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+          <button type="button" id="btn-add-finder" class="tap-btn px-3 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-semibold">Add Item</button>
+        </div>
+      </div>
+
+      <div id="finder-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">&nbsp;</div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var PK_TOKEN_KEY = 'frontline_pk_token';
+  var LEGACY_PK_KEY = 'frontline_routines_pk_token_v1';
+  var SHARED_FRONTERS_KEY = 'frontline_live_fronters_v1';
+  var STATE_BASE_KEY = 'frontline_routines_state_v1';
+  var HANDOFF_BASE_KEY = 'frontline_handoff_data_v1';
+  var SESSION_PREP_KEY = 'frontline_session_prep_v1';
+
+  var pkToken = '';
+  var pkSource = 'Not connected';
+  var pkSystemId = '';
+  var currentFronters = [];
+  var currentTab = 'routines';
+  var currentCatFilter = 'all';
+
+  function todayStr() {
+    var d = new Date();
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+
+  function esc(str) {
+    return String(str || '').replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function looksLikePkToken(val) {
+    var v = String(val || '').trim();
+    return v.length >= 32 && v.length <= 128 && /^[A-Za-z0-9+/=_-]+$/.test(v);
+  }
+
+  function showToast(msg) {
+    var box = document.getElementById('rt-toast');
+    var txt = document.getElementById('rt-toast-text');
+    if (!box || !txt) return;
+    txt.textContent = msg;
+    box.classList.remove('hidden');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function () { box.classList.add('hidden'); }, 3200);
+  }
+
+  function getStateKey() {
+    return pkSystemId ? (STATE_BASE_KEY + '_' + pkSystemId) : STATE_BASE_KEY;
+  }
+
+  function starterRoutines() {
+    return [
+      {
+        id: 'rt-morning-basics',
+        title: 'Morning Grounding & Basics',
+        category: 'morning',
+        essential: true,
+        where: 'Water bottle on nightstand · Meds in daily organizer',
+        how: 'Take it slow. Check today\'s date at the top of this page before rushing.',
+        support: 'Self',
+        expanded: true,
+        steps: [
+          { id: 's1', text: 'Drink a few sips of water', done: false, by: '', at: '' },
+          { id: 's2', text: 'Check morning meds in Handoff & Meds', done: false, by: '', at: '' },
+          { id: 's3', text: 'Eat something small (toast, yogurt, or bar)', done: false, by: '', at: '' }
+        ]
+      },
+      {
+        id: 'rt-evening-winddown',
+        title: 'Evening Wind-Down',
+        category: 'evening',
+        essential: true,
+        where: 'Phone charger by bed · Nightlight switch on wall',
+        how: 'If tired or blurry, skip straight to meds and plugging in the phone.',
+        support: 'Self',
+        expanded: false,
+        steps: [
+          { id: 's4', text: 'Evening meds check-in', done: false, by: '', at: '' },
+          { id: 's5', text: 'Plug in phone for tomorrow', done: false, by: '', at: '' },
+          { id: 's6', text: 'Leave a 1-line note in Handoff if needed', done: false, by: '', at: '' }
+        ]
+      },
+      {
+        id: 'rt-home-reset',
+        title: 'Low-Demand Room Reset',
+        category: 'weekly',
+        essential: false,
+        where: 'Laundry hamper in closet · Trash bags under sink',
+        how: 'Only do one tiny step at a time. Skip completely on Low Battery days.',
+        support: 'Shared / Support',
+        expanded: false,
+        steps: [
+          { id: 's7', text: 'Put dishes in the sink', done: false, by: '', at: '' },
+          { id: 's8', text: 'Toss clothes into hamper', done: false, by: '', at: '' },
+          { id: 's9', text: 'Clear a small spot on the desk or bed', done: false, by: '', at: '' }
+        ]
+      }
+    ];
+  }
+
+  function starterFinder() {
+    return [
+      { id: 'fi-1', item: 'Daily Meds Organizer', spot: 'Top shelf / Bathroom counter' },
+      { id: 'fi-2', item: 'Phone Charger', spot: 'Right side of bed' },
+      { id: 'fi-3', item: 'Keys & Wallet', spot: 'By the front door' }
+    ];
+  }
+
+  function defaultState() {
+    return {
+      lastResetDate: todayStr(),
+      capacity: 'normal',
+      routines: starterRoutines(),
+      events: [],
+      finder: starterFinder()
+    };
+  }
+
+  var state = defaultState();
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(getStateKey()) || (pkSystemId ? localStorage.getItem(STATE_BASE_KEY) : null);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          state = {
+            lastResetDate: parsed.lastResetDate || todayStr(),
+            capacity: parsed.capacity || 'normal',
+            routines: Array.isArray(parsed.routines) ? parsed.routines : starterRoutines(),
+            events: Array.isArray(parsed.events) ? parsed.events : [],
+            finder: Array.isArray(parsed.finder) ? parsed.finder : starterFinder()
+          };
+        }
+      }
+    } catch (_) {}
+    performDailyResetIfNeeded();
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(getStateKey(), JSON.stringify(state));
+    } catch (_) {}
+  }
+
+  function performDailyResetIfNeeded() {
+    var today = todayStr();
+    if (state.lastResetDate !== today) {
+      state.routines.forEach(function (r) {
+        if (r.category === 'morning' || r.category === 'evening') {
+          (r.steps || []).forEach(function (st) {
+            st.done = false;
+            st.by = '';
+            st.at = '';
+          });
+        }
+      });
+      state.lastResetDate = today;
+      saveState();
+    }
+  }
+
+  function detectToken() {
+    var keys = [
+      PK_TOKEN_KEY, LEGACY_PK_KEY, 'frontline_social_pk_token_v1', 'pk_token',
+      'frontline_token', 'pluralkit_token', 'fl_token', 'pkToken',
+      'frontlineToken', 'pluralkitToken', 'frontline_handoff_pk_token_v1',
+      'frontline_care_pk_token_v1', 'bunnys_corner_pk_token_v1', 'frontline_littles_pk_token_v1', 'token'
+    ];
+    for (var i = 0; i < keys.length; i++) {
+      try {
+        var v = (localStorage.getItem(keys[i]) || '').trim();
+        if (looksLikePkToken(v)) {
+          pkToken = v;
+          pkSource = keys[i] === PK_TOKEN_KEY ? 'Shared Frontline Token' : ('Synced from ' + keys[i]);
+          if (keys[i] !== PK_TOKEN_KEY) {
+            try { localStorage.setItem(PK_TOKEN_KEY, v); } catch (_) {}
+          }
+          return true;
+        }
+      } catch (_) {}
+    }
+    pkToken = '';
+    pkSource = 'Not connected';
+    return false;
+  }
+
+  function loadSharedFronters() {
+    try {
+      var raw = localStorage.getItem(SHARED_FRONTERS_KEY);
+      if (!raw) return;
+      var parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.members)) currentFronters = parsed.members;
+      else if (Array.isArray(parsed)) currentFronters = parsed;
+    } catch (_) {}
+  }
+
+  function isPluralMode() {
+    var sm = '';
+    try { sm = localStorage.getItem('frontline_suite_mode_v1') || ''; } catch (_) {}
+    return Boolean(pkToken || (currentFronters && currentFronters.length) || sm === 'plural');
+  }
+  function getActiveFronterLabel() {
+    if (currentFronters && currentFronters.length) {
+      return currentFronters.map(function (m) { return m.display_name || m.name || 'Fronting'; }).join(', ');
+    }
+    return isPluralMode() ? 'Local' : '';
+  }
+
+  function updateConnUI() {
+    var dot = document.getElementById('conn-status-dot');
+    var lbl = document.getElementById('conn-status-label');
+    var pill = document.getElementById('conn-status-pill');
+    var src = document.getElementById('pk-source-text');
+    var disc = document.getElementById('btn-disconnect-token');
+    if (pkToken) {
+      if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-[#34d399]';
+      if (lbl) lbl.textContent = 'Frontline Synced';
+      if (pill) pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-950/60 border border-emerald-500/35 text-[11px] font-medium text-emerald-300';
+      if (src) src.textContent = pkSource;
+      if (disc) disc.classList.remove('hidden');
+    } else if (currentFronters.length) {
+      if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-[#34d399]';
+      if (lbl) lbl.textContent = 'Tab Synced';
+      if (src) src.textContent = 'Frontline Tab Bus';
+      if (disc) disc.classList.add('hidden');
+    } else {
+      if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-slate-500';
+      if (lbl) lbl.textContent = 'Local Mode';
+      if (pill) pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-[11px] font-medium text-slate-400';
+      if (src) src.textContent = 'Not connected';
+      if (disc) disc.classList.add('hidden');
+    }
+  }
+
+  function renderFronterBar() {
+    var avWrap = document.getElementById('fronter-avatars');
+    var namesEl = document.getElementById('fronter-names-display');
+    var orientEl = document.getElementById('today-orientation');
+    var now = new Date();
+    if (orientEl) {
+      orientEl.textContent = 'Today is ' + now.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+    }
+    var plural = isPluralMode();
+    var refreshBtn = document.getElementById('btn-refresh-pk');
+    var subtitleEl = document.getElementById('rt-subtitle');
+    var settingsDescEl = document.getElementById('rt-settings-desc');
+    var pkDetailsEl = document.getElementById('rt-pk-details');
+    var eyebrowEl = document.getElementById('rt-bar-eyebrow');
+    var nrHowEl = document.getElementById('nr-how');
+    if (refreshBtn) refreshBtn.classList.toggle('hidden', !plural);
+    if (pkDetailsEl) pkDetailsEl.open = plural;
+    if (subtitleEl) subtitleEl.textContent = plural ? 'Amnesia-safe step-by-step checklists, capacity modes & upcoming plans' : 'Low-demand step-by-step checklists, capacity modes & upcoming plans';
+    if (settingsDescEl) settingsDescEl.textContent = plural ? 'Reads your Frontline token, Handoff Low-Battery state, and Session Prep appointments from this browser. All data stays local.' : 'Reads your local energy state and upcoming appointments from this browser. All data stays local.';
+    if (eyebrowEl) eyebrowEl.textContent = plural ? 'Currently Fronting' : "Today's Focus";
+    if (nrHowEl) nrHowEl.placeholder = plural ? 'How we do it (optional gentle note for incoming fronters)' : 'How to do it (optional gentle reminder for low-energy days)';
+    if (!currentFronters.length) {
+      if (namesEl) namesEl.textContent = pkToken ? 'No active fronter logged' : (plural ? 'Local Mode (Offline)' : 'Ready at your own pace');
+      if (avWrap) avWrap.innerHTML = '<div class="w-9 h-9 rounded-xl bg-[#5865f2] flex items-center justify-center text-sm font-bold text-white border-2 border-[#151822]"></div>';
+      return;
+    }
+    if (namesEl) {
+      namesEl.textContent = currentFronters.map(function (m) { return m.display_name || m.name; }).join(', ');
+    }
+    if (avWrap) {
+      avWrap.innerHTML = currentFronters.slice(0, 4).map(function (m) {
+        var col = m.color ? ('#' + String(m.color).replace(/^#/, '')) : '#5865f2';
+        var initial = esc((m.display_name || m.name || '?').slice(0, 1).toUpperCase());
+        if (m.avatar_url) {
+          return '<img src="' + esc(m.avatar_url) + '" alt="" class="w-9 h-9 rounded-xl object-cover border-2 border-[#151822]" style="background:' + esc(col) + '" />';
+        }
+        return '<div class="w-9 h-9 rounded-xl flex items-center justify-center text-xs font-bold text-white border-2 border-[#151822]" style="background:' + esc(col) + '">' + initial + '</div>';
+      }).join('');
+    }
+  }
+
+  async function fetchPluralKit(showFeedback) {
+    if (!pkToken) return;
+    try {
+      var json = null;
+      if (window.__flEarlyFrontersPromise && !showFeedback) {
+        var p = window.__flEarlyFrontersPromise;
+        window.__flEarlyFrontersPromise = null;
+        json = await p;
+      }
+      if (!json) {
+        var res = await fetch('https://api.pluralkit.me/v2/systems/@me/fronters', {
+          headers: { Authorization: pkToken },
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        json = await res.json();
+      }
+      currentFronters = Array.isArray(json.members) ? json.members : [];
+      try {
+        localStorage.setItem(SHARED_FRONTERS_KEY, JSON.stringify({ members: currentFronters, updatedAt: Date.now() }));
+      } catch (_) {}
+      renderFronterBar();
+      if (showFeedback) showToast('Synced currently fronting');
+    } catch (_) {
+      if (showFeedback) showToast('Could not reach PluralKit right now');
+    }
+  }
+
+  function syncHandoffCapacityHint() {
+    var noteEl = document.getElementById('handoff-sync-note');
+    if (!noteEl) return;
+    try {
+      var raw = localStorage.getItem(pkSystemId ? (HANDOFF_BASE_KEY + '_' + pkSystemId) : HANDOFF_BASE_KEY) || localStorage.getItem(HANDOFF_BASE_KEY);
+      if (!raw) { noteEl.textContent = ''; return; }
+      var h = JSON.parse(raw);
+      var checks = (h && h.bodyChecks) ? h.bodyChecks : {};
+      if (checks.lowbatt || checks.low_batt || h.lowBattery) {
+        noteEl.textContent = 'Low Battery active in Handoff & Meds';
+      } else {
+        noteEl.textContent = '';
+      }
+    } catch (_) {
+      noteEl.textContent = '';
+    }
+  }
+
+  function renderCapacityUI() {
+    var cap = state.capacity || 'normal';
+    var btns = document.querySelectorAll('.cap-btn');
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      var v = b.getAttribute('data-cap');
+      b.classList.remove('rt-cap-normal', 'rt-cap-low', 'rt-cap-bare');
+      if (v === cap) {
+        if (v === 'normal') b.classList.add('rt-cap-normal');
+        else if (v === 'low') b.classList.add('rt-cap-low');
+        else b.classList.add('rt-cap-bare');
+      }
+    }
+    var txt = document.getElementById('capacity-banner-text');
+    if (txt) {
+      if (cap === 'bare') txt.textContent = 'Bare Minimum mode: only survival essentials are shown. Everything else is tucked away safely.';
+      else if (cap === 'low') txt.textContent = 'Low Battery mode: non-essential chores are hidden to keep things calm and low-demand.';
+      else txt.textContent = 'Normal mode: showing all routines. No overdue badges or streak pressure.';
+    }
+  }
+
+  function renderRoutines() {
+    var wrap = document.getElementById('routines-list');
+    if (!wrap) return;
+    var cap = state.capacity || 'normal';
+    var list = (state.routines || []).filter(function (r) {
+      if (currentCatFilter !== 'all' && r.category !== currentCatFilter) return false;
+      var ec = r.energyCost || 'medium';
+      if (cap === 'bare' && !r.essential) return false;
+      if (cap === 'low' && !r.essential && ec !== 'low') return false;
+      return true;
+    });
+
+    if (!list.length) {
+      wrap.innerHTML = '<div class="fl-card p-6 text-center text-xs text-slate-400">No routines match this filter or capacity mode right now.</div>';
+      return;
+    }
+
+    var catIcons = { morning: '', evening: '', weekly: '' };
+    wrap.innerHTML = list.map(function (r) {
+      var steps = Array.isArray(r.steps) ? r.steps : [];
+      var doneCount = steps.filter(function (s) { return s.done; }).length;
+      var pct = steps.length ? Math.round((doneCount / steps.length) * 100) : 0;
+      var icon = catIcons[r.category] || '';
+
+      var stepsHtml = steps.map(function (s, idx) {
+        var meta = s.done && (s.by || s.at)
+          ? '<span class="text-[11px] text-emerald-300/90 ml-auto shrink-0">✓ ' + esc(s.by || 'Done') + (s.at ? (' · ' + esc(s.at)) : '') + '</span>'
+          : '';
+        return '<label class="flex items-center gap-3 rounded-xl bg-[#0d0f14] border ' + (s.done ? 'border-emerald-500/35 bg-emerald-950/15' : 'border-[#252a3a]') + ' px-3 py-2.5 cursor-pointer hover:border-[#5865f2]/60">'
+          + '<input type="checkbox" data-routine-id="' + esc(r.id) + '" data-step-id="' + esc(s.id) + '" class="rt-step-chk rounded bg-[#151822] border-[#252a3a] text-[#34d399]" ' + (s.done ? 'checked' : '') + ' />'
+          + '<span class="text-xs sm:text-sm ' + (s.done ? 'line-through text-slate-400' : 'text-slate-100') + ' flex-1 min-w-0">' + (idx + 1) + '. ' + esc(s.text) + '</span>'
+          + meta
+          + '</label>';
+      }).join('');
+
+      return '<article class="fl-card p-4 space-y-3">'
+        + '<div class="flex flex-wrap items-start justify-between gap-2">'
+        + '<div class="min-w-0 flex-1">'
+        + '<div class="flex items-center gap-2 flex-wrap">'
+        + '<span aria-hidden="true">' + icon + '</span>'
+        + '<h3 class="text-sm sm:text-base font-bold text-slate-100">' + esc(r.title) + '</h3>'
+        + (r.essential ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[10px] font-semibold">Essential</span>' : '')
+        + (r.support && r.support !== 'Self' ? '<span class="px-2 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-400/35 text-indigo-200 text-[10px] font-semibold">' + esc(r.support) + '</span>' : '')
+        + (r.energyCost === 'low' ? '<span class="px-2 py-0.5 rounded-full bg-teal-500/15 border border-teal-500/35 text-teal-200 text-[10px] font-semibold">Low Effort</span>' : (r.energyCost === 'high' ? '<span class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-200 text-[10px] font-semibold">High Effort</span>' : ''))
+        + '</div>'
+        + (r.where ? '<p class="text-xs text-slate-400 mt-1"><span class="text-slate-300 font-medium">Kept:</span> ' + esc(r.where) + '</p>' : '')
+        + (r.how ? '<p class="text-xs text-slate-400 mt-0.5"><span class="text-slate-300 font-medium">Note:</span> ' + esc(r.how) + '</p>' : '')
+        + '</div>'
+        + '<div class="flex items-center gap-2 shrink-0">'
+        + '<span class="text-xs font-semibold text-slate-300">' + doneCount + ' / ' + steps.length + '</span>'
+        + (Number(r.timerMins) > 0 ? '<button type="button" data-start-rt-timer="' + esc(r.id) + '" class="tap-btn px-2.5 py-1 rounded-lg bg-[#5865f2]/20 hover:bg-[#5865f2]/35 border border-[#5865f2]/45 text-xs font-semibold text-indigo-200" title="Start focus timer">⏱ ' + Number(r.timerMins) + 'm</button>' : '')
+        + '<button type="button" data-toggle-rt="' + esc(r.id) + '" class="tap-btn px-2.5 py-1 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs text-slate-300">' + (r.expanded === false ? 'Expand' : 'Collapse') + '</button>'
+        + '<button type="button" data-reset-rt="' + esc(r.id) + '" class="tap-btn px-2.5 py-1 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs text-slate-300" title="Uncheck all steps">Reset</button>'
+        + '<button type="button" data-del-rt="' + esc(r.id) + '" class="tap-btn px-2 py-1 rounded-lg bg-rose-950/30 hover:bg-rose-950/60 border border-rose-500/30 text-xs text-rose-300" title="Delete routine">✕</button>'
+        + '</div>'
+        + '</div>'
+        + '<div class="w-full h-1.5 rounded-full bg-[#0d0f14] overflow-hidden"><div class="h-full bg-[#34d399] transition-all" style="width:' + pct + '%"></div></div>'
+        + (r.expanded === false ? '' : '<div class="space-y-1.5 pt-1">' + stepsHtml + '</div>')
+        + '</article>';
+    }).join('');
+  }
+
+  function renderSessionPrepBridge() {
+    var box = document.getElementById('session-prep-bridge');
+    var sum = document.getElementById('session-prep-summary');
+    var meta = document.getElementById('session-prep-meta');
+    if (!box || !sum || !meta) return;
+    try {
+      var raw = localStorage.getItem(pkSystemId ? (SESSION_PREP_KEY + '_' + pkSystemId) : SESSION_PREP_KEY) || localStorage.getItem(SESSION_PREP_KEY);
+      if (!raw) { box.classList.add('hidden'); return; }
+      var sp = JSON.parse(raw);
+      var appt = sp && sp.appointment;
+      if (!appt || (!appt.date && !appt.provider)) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      sum.textContent = (appt.type ? (appt.type.toUpperCase() + ': ') : '') + (appt.provider || 'Upcoming Session');
+      meta.textContent = [appt.date, appt.time, appt.format].filter(Boolean).join(' · ') || 'Details saved in Session Prep';
+    } catch (_) {
+      box.classList.add('hidden');
+    }
+  }
+
+  function renderTimeline() {
+    renderSessionPrepBridge();
+    var wrap = document.getElementById('timeline-list');
+    if (!wrap) return;
+    var list = (state.events || []).slice().sort(function (a, b) {
+      return String(a.date || '9999-99-99').localeCompare(String(b.date || '9999-99-99'));
+    });
+    if (!list.length) {
+      wrap.innerHTML = '<div class="fl-card p-6 text-center text-xs text-slate-400">No upcoming plans or reminders added yet.</div>';
+      return;
+    }
+    var kindIcons = { plan: '', appt: '', bill: '', errand: '' };
+    var today = todayStr();
+    wrap.innerHTML = list.map(function (ev) {
+      var isToday = ev.date === today;
+      return '<div class="fl-card p-3.5 flex flex-wrap items-center justify-between gap-3 ' + (ev.done ? 'opacity-60' : '') + '">'
+        + '<div class="flex items-start gap-3 min-w-0 flex-1">'
+        + '<input type="checkbox" data-ev-toggle="' + esc(ev.id) + '" class="mt-1 rounded bg-[#0d0f14] border-[#252a3a] text-[#34d399]" ' + (ev.done ? 'checked' : '') + ' />'
+        + '<div class="min-w-0">'
+        + '<div class="flex items-center gap-2 flex-wrap">'
+        + '<span aria-hidden="true">' + (kindIcons[ev.kind] || '') + '</span>'
+        + '<span class="text-sm font-bold ' + (ev.done ? 'line-through text-slate-400' : 'text-slate-100') + '">' + esc(ev.title) + '</span>'
+        + (isToday ? '<span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-200 text-[10px] font-semibold">Today</span>' : '')
+        + '</div>'
+        + '<p class="text-xs text-slate-400 mt-0.5">' + esc([ev.date, ev.time, ev.by ? ('Added by ' + ev.by) : ''].filter(Boolean).join(' · ')) + '</p>'
+        + (ev.note ? '<p class="text-xs text-slate-300 mt-1">' + esc(ev.note) + '</p>' : '')
+        + '</div></div>'
+        + '<button type="button" data-ev-del="' + esc(ev.id) + '" class="tap-btn px-2 py-1 rounded-lg bg-rose-950/30 hover:bg-rose-950/60 border border-rose-500/30 text-xs text-rose-300">✕</button>'
+        + '</div>';
+    }).join('');
+  }
+
+  function renderFinder() {
+    var wrap = document.getElementById('finder-list');
+    if (!wrap) return;
+    var q = ((document.getElementById('finder-search') && document.getElementById('finder-search').value) || '').trim().toLowerCase();
+    var items = (state.finder || []).slice();
+    (state.routines || []).forEach(function (r) {
+      if (r.where) items.push({ id: 'rt-' + r.id, item: r.title + ' supplies', spot: r.where, fromRoutine: true });
+    });
+    if (q) {
+      items = items.filter(function (x) {
+        return (x.item + ' ' + x.spot).toLowerCase().indexOf(q) !== -1;
+      });
+    }
+    if (!items.length) {
+      wrap.innerHTML = '<div class="sm:col-span-2 fl-card p-6 text-center text-xs text-slate-400">No matching items found.</div>';
+      return;
+    }
+    wrap.innerHTML = items.map(function (x) {
+      return '<div class="fl-card p-3.5 flex items-start justify-between gap-2">'
+        + '<div class="min-w-0">'
+        + '<p class="text-sm font-bold text-slate-100 truncate">' + esc(x.item) + '</p>'
+        + '<p class="text-xs text-slate-300 mt-0.5">' + esc(x.spot) + '</p>'
+        + '</div>'
+        + (x.fromRoutine ? '<span class="text-[10px] text-slate-500 shrink-0">Routine</span>' : '<button type="button" data-fi-del="' + esc(x.id) + '" class="tap-btn px-2 py-1 rounded-lg bg-rose-950/30 hover:bg-rose-950/60 border border-rose-500/30 text-xs text-rose-300 shrink-0">✕</button>')
+        + '</div>';
+    }).join('');
+  }
+
+  function switchTab(tab) {
+    currentTab = tab;
+    var tabs = document.querySelectorAll('.tab-btn');
+    for (var i = 0; i < tabs.length; i++) {
+      var isSel = tabs[i].getAttribute('data-tab') === tab;
+      tabs[i].setAttribute('aria-selected', isSel ? 'true' : 'false');
+    }
+    document.getElementById('tab-routines').classList.toggle('hidden', tab !== 'routines');
+    document.getElementById('tab-timeline').classList.toggle('hidden', tab !== 'timeline');
+    document.getElementById('tab-finder').classList.toggle('hidden', tab !== 'finder');
+  }
+
+
+  var rtTimerId = null;
+  var rtTimerRemaining = 0;
+  var rtTimerPaused = false;
+  var rtTimerLabel = '';
+  function updateRtTimerUI() {
+    var bar = document.getElementById('rt-timer-bar');
+    var clk = document.getElementById('rt-timer-clock');
+    var ttl = document.getElementById('rt-timer-title');
+    var pBtn = document.getElementById('btn-rt-timer-pause');
+    if (!bar || !clk || !ttl) return;
+    var mins = Math.floor(rtTimerRemaining / 60);
+    var secs = rtTimerRemaining % 60;
+    clk.textContent = (mins < 10 ? '0' : '') + mins + ':' + (secs < 10 ? '0' : '') + secs;
+    ttl.textContent = rtTimerLabel + (rtTimerPaused ? ' (Paused)' : '');
+    if (pBtn) pBtn.textContent = rtTimerPaused ? 'Resume' : 'Pause';
+  }
+  function startRtTimer(title, mins) {
+    if (rtTimerId) clearInterval(rtTimerId);
+    rtTimerLabel = title || 'Focus Timer';
+    rtTimerRemaining = Math.max(1, Math.round(mins * 60));
+    rtTimerPaused = false;
+    var bar = document.getElementById('rt-timer-bar');
+    if (bar) bar.classList.remove('hidden');
+    updateRtTimerUI();
+    rtTimerId = setInterval(function () {
+      if (rtTimerPaused) return;
+      rtTimerRemaining--;
+      if (rtTimerRemaining <= 0) {
+        clearInterval(rtTimerId);
+        rtTimerId = null;
+        rtTimerRemaining = 0;
+        updateRtTimerUI();
+        showToast('Timer complete: ' + rtTimerLabel);
+        return;
+      }
+      updateRtTimerUI();
+    }, 1000);
+  }
+  document.getElementById('btn-rt-timer-pause')?.addEventListener('click', function () {
+    if (!rtTimerId && rtTimerRemaining <= 0) return;
+    rtTimerPaused = !rtTimerPaused;
+    updateRtTimerUI();
+  });
+  document.getElementById('btn-rt-timer-stop')?.addEventListener('click', function () {
+    if (rtTimerId) { clearInterval(rtTimerId); rtTimerId = null; }
+    rtTimerRemaining = 0;
+    document.getElementById('rt-timer-bar')?.classList.add('hidden');
+  });
+
+  // Event Wiring
+  document.getElementById('btn-dismiss-toast').addEventListener('click', function () {
+    document.getElementById('rt-toast').classList.add('hidden');
+  });
+  document.getElementById('btn-toggle-settings').addEventListener('click', function () {
+    var p = document.getElementById('settings-panel');
+    var open = p.classList.contains('hidden');
+    p.classList.toggle('hidden', !open);
+    this.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  document.getElementById('btn-close-settings').addEventListener('click', function () {
+    document.getElementById('settings-panel').classList.add('hidden');
+    document.getElementById('btn-toggle-settings').setAttribute('aria-expanded', 'false');
+  });
+  document.getElementById('btn-refresh-pk').addEventListener('click', function () {
+    detectToken(); updateConnUI(); fetchPluralKit(true); syncHandoffCapacityHint(); renderSessionPrepBridge();
+  });
+  document.getElementById('btn-rescan-token').addEventListener('click', function () {
+    detectToken(); updateConnUI();
+    if (pkToken) { fetchPluralKit(true); } else { showToast('No Frontline token found in browser memory'); }
+  });
+  document.getElementById('btn-save-token').addEventListener('click', function () {
+    var v = (document.getElementById('pk-token-input').value || '').trim();
+    if (!looksLikePkToken(v)) return showToast('Paste a valid PluralKit token first');
+    try { localStorage.setItem(PK_TOKEN_KEY, v); } catch (_) {}
+    document.getElementById('pk-token-input').value = '';
+    detectToken(); updateConnUI(); fetchPluralKit(true);
+  });
+  document.getElementById('btn-disconnect-token').addEventListener('click', function () {
+    try { localStorage.removeItem(PK_TOKEN_KEY); localStorage.removeItem(LEGACY_PK_KEY); } catch (_) {}
+    pkToken = ''; pkSource = 'Not connected'; currentFronters = [];
+    updateConnUI(); renderFronterBar(); showToast('Disconnected saved token');
+  });
+  (document.getElementById('btn-export-json')||{addEventListener:function(){}}).addEventListener('click', function () {
+    var payload = { app: 'frontline_routines', version: 1, exportedAt: new Date().toISOString(), data: state };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'frontline-routines-backup.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+  (document.getElementById('input-import-json')||{addEventListener:function(){}}).addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var raw = JSON.parse(String(reader.result || '{}'));
+        var data = (raw && raw.data) ? raw.data : raw;
+        if (!Array.isArray(data.routines)) throw new Error('Invalid');
+        state = data;
+        saveState(); renderCapacityUI(); renderRoutines(); renderTimeline(); renderFinder();
+        showToast('Imported routines backup');
+      } catch (_) {
+        showToast('Invalid JSON backup file');
+      }
+    };
+    reader.readAsText(file);
+  });
+  document.getElementById('btn-reset-samples').addEventListener('click', function () {
+    state.routines = starterRoutines();
+    saveState(); renderRoutines(); renderFinder();
+    showToast('Starter routines restored');
+  });
+
+  document.querySelectorAll('.tab-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () { switchTab(btn.getAttribute('data-tab')); });
+  });
+  document.querySelectorAll('.cap-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      state.capacity = btn.getAttribute('data-cap');
+      saveState(); renderCapacityUI(); renderRoutines();
+    });
+  });
+  document.querySelectorAll('.cat-filter-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      currentCatFilter = btn.getAttribute('data-cat');
+      document.querySelectorAll('.cat-filter-btn').forEach(function (b) { b.classList.remove('rt-pill-active'); });
+      btn.classList.add('rt-pill-active');
+      renderRoutines();
+    });
+  });
+
+  document.getElementById('btn-toggle-new-routine').addEventListener('click', function () {
+    document.getElementById('new-routine-panel').classList.toggle('hidden');
+  });
+  document.getElementById('btn-close-new-routine').addEventListener('click', function () {
+    document.getElementById('new-routine-panel').classList.add('hidden');
+  });
+  document.getElementById('btn-save-new-routine').addEventListener('click', function () {
+    var title = (document.getElementById('nr-title').value || '').trim();
+    if (!title) return showToast('Enter a routine name');
+    var lines = (document.getElementById('nr-steps').value || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+    if (!lines.length) lines = ['Complete ' + title];
+    state.routines.unshift({
+      id: 'rt-' + Date.now(),
+      title: title,
+      category: document.getElementById('nr-cat').value,
+      essential: document.getElementById('nr-essential').checked,
+      energyCost: (document.getElementById('nr-energy') && document.getElementById('nr-energy').value) || 'medium',
+      timerMins: Math.max(0, Math.min(120, parseInt((document.getElementById('nr-timer') && document.getElementById('nr-timer').value) || '0', 10) || 0)),
+      where: (document.getElementById('nr-where').value || '').trim(),
+      how: (document.getElementById('nr-how').value || '').trim(),
+      support: (document.getElementById('nr-support').value || '').trim() || 'Self',
+      expanded: true,
+      steps: lines.map(function (t, idx) { return { id: 's-' + Date.now() + '-' + idx, text: t, done: false, by: '', at: '' }; })
+    });
+    document.getElementById('nr-title').value = '';
+    document.getElementById('nr-where').value = '';
+    document.getElementById('nr-how').value = '';
+    document.getElementById('nr-support').value = '';
+    document.getElementById('nr-steps').value = '';
+    document.getElementById('nr-essential').checked = false;
+    if (document.getElementById('nr-energy')) document.getElementById('nr-energy').value = 'medium';
+    if (document.getElementById('nr-timer')) document.getElementById('nr-timer').value = '';
+    document.getElementById('new-routine-panel').classList.add('hidden');
+    saveState(); renderRoutines(); renderFinder();
+    showToast('Routine saved');
+  });
+
+  document.getElementById('routines-list').addEventListener('change', function (e) {
+    var chk = e.target.closest('.rt-step-chk');
+    if (!chk) return;
+    var rid = chk.getAttribute('data-routine-id');
+    var sid = chk.getAttribute('data-step-id');
+    var rt = state.routines.find(function (r) { return r.id === rid; });
+    if (!rt) return;
+    var st = (rt.steps || []).find(function (s) { return s.id === sid; });
+    if (!st) return;
+    st.done = chk.checked;
+    st.by = chk.checked ? getActiveFronterLabel() : '';
+    st.at = chk.checked ? new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
+    saveState(); renderRoutines();
+  });
+
+  document.getElementById('routines-list').addEventListener('click', function (e) {
+    var tmrBtn = e.target.closest('[data-start-rt-timer]');
+    if (tmrBtn) {
+      var rtT = state.routines.find(function (r) { return r.id === tmrBtn.getAttribute('data-start-rt-timer'); });
+      if (rtT && Number(rtT.timerMins) > 0 && typeof startRtTimer === 'function') {
+        startRtTimer(rtT.title, Number(rtT.timerMins));
+      }
+      return;
+    }
+    var tog = e.target.closest('[data-toggle-rt]');
+    if (tog) {
+      var rt = state.routines.find(function (r) { return r.id === tog.getAttribute('data-toggle-rt'); });
+      if (rt) { rt.expanded = rt.expanded === false ? true : false; saveState(); renderRoutines(); }
+      return;
+    }
+    var rst = e.target.closest('[data-reset-rt]');
+    if (rst) {
+      var rt2 = state.routines.find(function (r) { return r.id === rst.getAttribute('data-reset-rt'); });
+      if (rt2) {
+        (rt2.steps || []).forEach(function (s) { s.done = false; s.by = ''; s.at = ''; });
+        saveState(); renderRoutines(); showToast('Routine reset');
+      }
+      return;
+    }
+    var del = e.target.closest('[data-del-rt]');
+    if (del) {
+      var id = del.getAttribute('data-del-rt');
+      state.routines = state.routines.filter(function (r) { return r.id !== id; });
+      saveState(); renderRoutines(); renderFinder();
+    }
+  });
+
+  document.getElementById('btn-add-event').addEventListener('click', function () {
+    var title = (document.getElementById('ev-title').value || '').trim();
+    if (!title) return showToast('Enter what is happening');
+    state.events.push({
+      id: 'ev-' + Date.now(),
+      title: title,
+      date: document.getElementById('ev-date').value || todayStr(),
+      time: document.getElementById('ev-time').value || '',
+      kind: document.getElementById('ev-kind').value,
+      note: (document.getElementById('ev-note').value || '').trim(),
+      by: getActiveFronterLabel(),
+      done: false
+    });
+    document.getElementById('ev-title').value = '';
+    document.getElementById('ev-note').value = '';
+    saveState(); renderTimeline(); showToast('Added to timeline');
+  });
+
+  document.getElementById('timeline-list').addEventListener('change', function (e) {
+    var chk = e.target.closest('[data-ev-toggle]');
+    if (!chk) return;
+    var ev = state.events.find(function (x) { return x.id === chk.getAttribute('data-ev-toggle'); });
+    if (ev) { ev.done = chk.checked; saveState(); renderTimeline(); }
+  });
+  document.getElementById('timeline-list').addEventListener('click', function (e) {
+    var del = e.target.closest('[data-ev-del]');
+    if (!del) return;
+    var id = del.getAttribute('data-ev-del');
+    state.events = state.events.filter(function (x) { return x.id !== id; });
+    saveState(); renderTimeline();
+  });
+
+  document.getElementById('finder-search').addEventListener('input', renderFinder);
+  document.getElementById('btn-add-finder').addEventListener('click', function () {
+    var item = (document.getElementById('fi-item').value || '').trim();
+    var spot = (document.getElementById('fi-spot').value || '').trim();
+    if (!item || !spot) return showToast('Enter both an item and where it lives');
+    state.finder.unshift({ id: 'fi-' + Date.now(), item: item, spot: spot });
+    document.getElementById('fi-item').value = '';
+    document.getElementById('fi-spot').value = '';
+    saveState(); renderFinder(); showToast('Saved location');
+  });
+  document.getElementById('finder-list').addEventListener('click', function (e) {
+    var del = e.target.closest('[data-fi-del]');
+    if (!del) return;
+    var id = del.getAttribute('data-fi-del');
+    state.finder = state.finder.filter(function (x) { return x.id !== id; });
+    saveState(); renderFinder();
+  });
+
+  // Boot
+  detectToken();
+  loadSharedFronters();
+  loadState();
+  updateConnUI();
+  renderFronterBar();
+  syncHandoffCapacityHint();
+  renderCapacityUI();
+  renderRoutines();
+  renderTimeline();
+  renderFinder();
+  if (pkToken) fetchPluralKit(false);
+})();
+</script>

@@ -1,0 +1,2938 @@
+<div class="min-h-screen bg-[#0d0f14] text-slate-100 antialiased">
+  <!-- Main Responsive Container -->
+  <div class="max-w-4xl mx-auto px-4 pt-5 pb-16">
+    <!-- HEADER -->
+    <div role="banner" class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-[#252a3a]">
+      <div class="flex items-center gap-3 min-w-0">
+        <div aria-hidden="true" class="w-11 h-11 rounded-xl bg-[#5865f2] flex items-center justify-center text-xl font-bold text-white shadow-md shrink-0"></div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 id="hf-header-title" class="text-lg sm:text-xl font-bold tracking-tight text-slate-100 leading-tight">Frontline Meds &amp; Notes</h1>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-[11px] font-medium text-slate-400" id="conn-status-pill"><span class="w-1.5 h-1.5 rounded-full bg-slate-500" id="conn-status-dot"></span><span id="conn-status-label">Local Mode</span></span>
+          </div>
+          <p id="hf-header-sub" class="text-xs sm:text-sm text-slate-400 truncate">Daily medications, body check-ins &amp; quick context notes</p>
+        </div>
+      </div>
+      <!-- Header Utility Actions -->
+      <div class="flex items-center gap-2">
+        <button class="tap-btn px-3 py-2.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs sm:text-sm font-medium text-slate-200 flex items-center gap-1.5" id="btn-refresh-pk" title="Refresh Currently Fronting" type="button"><span aria-hidden="true">↻</span> <span class="hidden sm:inline">Sync</span></button>
+        <button aria-expanded="false" aria-label="Settings" title="Settings" class="tap-btn px-3 py-2.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs sm:text-sm font-medium text-slate-200 flex items-center gap-1.5" id="btn-toggle-settings" type="button"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="hidden sm:inline">Settings</span></button>
+      </div>
+    </div>
+
+    <!-- SETTINGS & UNIFIED BACKUP DRAWER -->
+    <section class="hidden mb-6 fl-card" id="settings-panel">
+      <div class="h-1 w-full bg-[#5865f2]">&nbsp;</div>
+      <div class="p-4 sm:p-5 space-y-5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-100">Frontline Sync &amp; Unified Backup</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Reads your Frontline token from browser memory on the same site. All notes, check-ins, and medication logs stay strictly private in your browser.</p>
+          </div>
+          <button class="tap-btn px-3 py-1.5 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-medium text-slate-300" id="btn-close-settings" type="button"><span>Close</span></button>
+        </div>
+
+        <!-- PluralKit Connection Box -->
+        <details id="hf-pk-details" class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5">
+          <summary class="flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none list-none">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Optional: PluralKit System Sync</span>
+            <span class="text-xs text-slate-400" id="pk-source-text">Not connected</span>
+          </summary>
+          <div class="space-y-3 pt-3 mt-3 border-t border-[#252a3a]/70">
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input autocomplete="off" class="flex-1 min-w-0 rounded-xl bg-[#151822] border border-[#252a3a] px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" id="pk-token-input" placeholder="Paste pk;token here (optional)..." type="password" />
+            <button class="tap-btn px-4 py-2.5 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs sm:text-sm font-semibold shrink-0" id="btn-save-token" type="button"><span>Connect</span></button>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button class="tap-btn text-xs font-medium text-[#818cf8] hover:text-indigo-300 py-1" id="btn-rescan-token" type="button"><span>Re-scan browser memory for Frontline</span></button>
+            <button class="tap-btn hidden text-xs font-medium text-[#fda4af] hover:text-rose-200 py-1" id="btn-disconnect-token" type="button"><span>Disconnect saved token</span></button>
+          </div>
+          </div>
+        </details>
+
+        <!-- Daily Body Check-In Targets & Meal Windows -->
+        <details id="hf-checkin-config-details" class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5">
+          <summary class="flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none list-none">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Daily Body Check-In Targets &amp; Meal Windows</span>
+            <span class="text-xs text-slate-400" id="hf-checkin-config-summary">Water, Food, Rest, Self-Care</span>
+          </summary>
+          <div class="space-y-4 pt-3 mt-3 border-t border-[#252a3a]/70">
+            <div class="space-y-3" id="checks-config-multi-list"></div>
+            <div class="pt-3 border-t border-[#252a3a]/70 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-slate-200">Food Meal Time Windows</h3>
+                  <p class="text-[11px] text-slate-400">Set custom windows for meals and snacks.</p>
+                </div>
+                <button class="tap-btn px-2.5 py-1.5 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-emerald-300 shrink-0" id="btn-add-meal-window" type="button">+ Add Window</button>
+              </div>
+              <div class="space-y-2" id="checks-config-meals-list"></div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#252a3a]/70">
+              <button class="tap-btn px-3 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-medium text-slate-300" id="btn-checks-config-reset" type="button">Reset Defaults</button>
+              <button class="tap-btn px-4 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-semibold" id="btn-checks-config-save" type="button">Save Check-In Settings</button>
+            </div>
+          </div>
+        </details>
+
+        <!-- Unified Backup & Restore -->
+        <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 space-y-3">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Backup &amp; Restore All Data</p>
+            <p class="text-xs text-slate-400 mt-0.5">Export or Smart-Merge handoff notes, body check-ins, and medication history in Frontline Exporter.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <a href="/FrontlineExporter/?app=handoff_meds" class="tap-btn px-3.5 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-xs font-semibold text-indigo-100 inline-flex items-center gap-1.5">Backups in Exporter &rarr;</a>
+            <button class="tap-btn px-3.5 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-indigo-300" id="btn-load-sample" type="button"><span>Load Sample Meds</span></button>
+            <button class="tap-btn px-3.5 py-2 rounded-xl bg-[#2b1620] hover:bg-[#3a1d2b] border border-[#5c2635] text-xs font-semibold text-[#fda4af] ml-auto" id="btn-clear-done" type="button"><span>Clear Done Notes</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CURRENTLY FRONTING & TODAY'S SNAPSHOT -->
+    <section aria-label="Currently fronting and today snapshot" class="mb-5 fl-card-active">
+      <div class="h-1 w-full bg-[#34d399]" id="fronter-accent-bar">&nbsp;</div>
+      <div class="p-4 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0 flex-1">
+            <div class="flex items-center -space-x-2 shrink-0" id="fronter-avatars">
+              <div class="w-10 h-10 rounded-xl bg-[#5865f2] flex items-center justify-center text-sm font-bold text-white border-2 border-[#151822]"></div>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2"><span id="hf-banner-label" class="text-[11px] font-semibold uppercase tracking-wider text-[#34d399]">Today&rsquo;s Snapshot</span></div>
+              <p class="text-sm sm:text-base font-bold text-slate-100 truncate" id="fronter-names-display">Local Mode (Offline)</p>
+              <p class="text-xs text-slate-400 truncate" id="today-date-display">&nbsp;</p>
+            </div>
+          </div>
+          <button class="tap-btn px-3.5 py-2.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200 flex items-center gap-1.5 shrink-0" id="btn-copy-summary" type="button"> <span>Copy Summary</span></button>
+        </div>
+
+        <!-- 3-Stat Quick Glance Strip -->
+        <div class="grid grid-cols-3 gap-2.5 pt-2 border-t border-[#252a3a]/80">
+          <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2.5">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Daily Meds</p>
+            <p class="text-base sm:text-lg font-bold text-emerald-300 mt-0.5" id="stat-daily-count">0 / 0</p>
+          </div>
+          <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2.5">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">PRNs Today</p>
+            <p class="text-base sm:text-lg font-bold text-indigo-300 mt-0.5" id="stat-prn-count">0</p>
+          </div>
+          <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2.5">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Last Dose</p>
+            <p class="text-xs sm:text-sm font-bold text-slate-200 mt-1 truncate" id="stat-last-dose">None today</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- UNIFIED 4-TAB NAVIGATION BAR -->
+    <nav aria-label="Handoff and medication views" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6">
+      <button class="tab-btn tap-btn py-3 px-2 rounded-xl text-xs sm:text-sm font-semibold border transition-colors bg-[#5865f2] border-[#5865f2] text-white" data-tab="handoff" type="button"><span id="hf-tab-handoff-lbl">Daily Notes</span></button>
+      <button class="tab-btn tap-btn py-3 px-2 rounded-xl text-xs sm:text-sm font-medium border transition-colors bg-[#151822] hover:bg-[#1c202e] border-[#252a3a] text-slate-300" data-tab="meds" type="button"><span>Today&rsquo;s Meds</span></button>
+      <button class="tab-btn tap-btn py-3 px-2 rounded-xl text-xs sm:text-sm font-medium border transition-colors bg-[#151822] hover:bg-[#1c202e] border-[#252a3a] text-slate-300" data-tab="log" type="button"><span>Dose Log</span></button>
+      <button class="tab-btn tap-btn py-3 px-2 rounded-xl text-xs sm:text-sm font-medium border transition-colors bg-[#151822] hover:bg-[#1c202e] border-[#252a3a] text-slate-300" data-tab="manage" type="button"><span>Edit Meds</span></button>
+    </nav>
+
+    <!-- ============================================================
+         TAB 1: HANDOFF (ANCHOR + BODY CHECK-IN + STICKY NOTES)
+    ============================================================ -->
+    <main class="space-y-6" id="tab-handoff">
+      <!-- "WHAT WE WERE JUST DOING" LIVE ANCHOR CARD -->
+      <section aria-label="Right now context" class="fl-card">
+        <div class="h-1 w-full bg-[#5865f2]">&nbsp;</div>
+        <div class="p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-2">
+              
+              <h2 class="text-sm sm:text-base font-bold text-slate-100">What We Were Just Doing</h2>
+            </div>
+            <span class="text-xs text-slate-400" id="context-meta">Not set yet</span>
+          </div>
+          <!-- View Mode -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3" id="context-view">
+            <div class="min-w-0 flex-1 space-y-1.5"><p class="text-sm sm:text-base text-slate-200 leading-relaxed" id="context-text"><span class="text-slate-500 italic">Leave a quick 1-line anchor here so the next fronter knows where we are and what was happening...</span></p><p class="hidden text-xs text-emerald-300 font-medium" id="context-next-step-view"></p></div>
+            <button class="tap-btn px-4 py-2.5 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs sm:text-sm font-semibold shrink-0 self-start sm:self-center" id="btn-edit-context" type="button"><span>Update</span></button>
+          </div>
+          <!-- Edit Mode -->
+          <div class="hidden space-y-2.5" id="context-edit">
+            <textarea class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2] resize-none" id="context-input" maxlength="280" placeholder="e.g., Working at the desk, water bottle is next to the laptop, laundry finishes at 4:30..." rows="2"></textarea>
+            <input class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" id="context-next-step-input" maxlength="140" placeholder="Smallest next 2-minute step (optional, e.g., Drink 3 sips of water)..." type="text" />
+            <div class="flex items-center justify-end gap-2">
+              <button class="tap-btn px-3.5 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-medium text-slate-300" id="btn-cancel-context" type="button"><span>Cancel</span></button>
+              <button class="tap-btn px-4 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-semibold" id="btn-save-context" type="button"><span>Save Anchor</span></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BODY & BASICS CHECK-IN STRIP (Meds tile links directly to Today's Meds tab!) -->
+      <section aria-label="Daily body check-in">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Today&rsquo;s Body Check-In <span id="hf-checkin-sub" class="text-slate-500 font-normal normal-case">(tap to log • multi &amp; meal windows)</span></h2>
+          <button class="tap-btn text-xs font-medium text-slate-400 hover:text-slate-200 px-2.5 py-1 rounded-lg bg-[#151822] border border-[#252a3a]" id="btn-reset-checks" type="button"><span>Reset Today</span></button>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5" id="body-checks-grid"><!-- Populated by JavaScript --></div>
+      </section>
+
+      <!-- STICKY NOTE COMPOSER -->
+      <section aria-label="Write a handoff note" class="fl-card">
+        <div class="h-1 w-full bg-[#5865f2]" id="composer-top-bar">&nbsp;</div>
+        <div class="p-4 sm:p-5 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="hf-note-heading" class="text-sm sm:text-base font-bold text-slate-100">Drop a Quick Note</h2>
+            <div class="flex flex-wrap items-center gap-1.5" id="category-pills">&nbsp;</div>
+          </div>
+          <textarea class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2] resize-none" id="note-text-input" maxlength="1000" placeholder="Leave a note for the next fronter (tasks, reminders, feelings, boundaries)..." rows="3"></textarea>
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div id="hf-author-wrap" class="flex flex-wrap items-center gap-2 flex-1 min-w-[200px]">
+              <select aria-label="Who is writing this note" class="rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-[#5865f2]" id="author-select">
+                <option value="__manual__">Type a name...</option>
+              </select>
+              <input class="rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" id="author-manual-input" maxlength="40" placeholder="Name or 'Blurry'" type="text" />
+            </div>
+            <div class="flex items-center gap-2">
+              <button aria-pressed="false" class="tap-btn px-3 py-2.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-300 flex items-center gap-1.5" id="btn-pin-new" type="button"><span aria-hidden="true">★</span> <span>Pin</span></button>
+              <button class="tap-btn px-4 py-2.5 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs sm:text-sm font-semibold" id="btn-add-note" type="button"><span>Post Note</span></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FILTER BAR & NOTES GRID -->
+      <section aria-label="Handoff notes" class="space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5" id="filter-bar">&nbsp;</div>
+          <span class="text-xs text-slate-400" id="notes-count-label">0 notes</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5" id="notes-grid">&nbsp;</div>
+      </section>
+    </main>
+
+    <!-- ============================================================
+         TAB 2: TODAY'S MEDS (DAILY + PRN)
+    ============================================================ -->
+    <section aria-label="Today's medications" class="hidden space-y-6" id="tab-meds">
+      <!-- Empty State Banner -->
+      <div class="hidden fl-card p-6 text-center space-y-3" id="empty-meds-banner">
+        <div aria-hidden="true" class="text-3xl"></div>
+        <h2 class="text-base font-bold text-slate-100">No medications set up yet</h2>
+        <p id="hf-empty-meds-desc" class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto leading-relaxed">Add your daily prescriptions and as-needed (PRN) medications once so you can check them off with exact timestamps and never double-dose.</p>
+        <div class="flex flex-wrap justify-center gap-2 pt-1">
+          <button class="tap-btn px-4 py-2.5 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs sm:text-sm font-semibold" id="btn-empty-go-manage" type="button"><span>+ Add Your First Med</span></button>
+          <button class="tap-btn px-4 py-2.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-200 text-xs sm:text-sm font-medium" id="btn-empty-load-sample" type="button"><span>Try Sample List</span></button>
+        </div>
+      </div>
+
+      <!-- DAILY MEDICATIONS SECTION -->
+      <section aria-label="Daily medications" class="space-y-4" id="daily-section">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Daily Medications <span class="text-slate-500 font-normal normal-case">(auto-resets each morning)</span></h2>
+          <button class="tap-btn text-xs font-semibold text-[#818cf8] hover:text-indigo-300 px-2.5 py-1 rounded-lg bg-[#151822] border border-[#252a3a]" id="btn-quick-add-daily" type="button"><span>+ Add Med</span></button>
+        </div>
+        <div class="space-y-4" id="daily-meds-container">&nbsp;</div>
+      </section>
+
+      <!-- AS-NEEDED (PRN) MEDICATIONS SECTION -->
+      <section aria-label="As-needed PRN medications" class="space-y-3" id="prn-section">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">As-Needed (PRN) Medications <span class="text-slate-500 font-normal normal-case">(tracks spacing &amp; daily max)</span></h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <input class="flex-1 rounded-xl bg-[#151822] border border-[#252a3a] px-3.5 py-2.5 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" id="prn-quick-note" maxlength="80" placeholder="Optional note for next PRN dose (e.g., panic, headache, hard switch)..." type="text" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5" id="prn-meds-container">&nbsp;</div>
+      </section>
+    </section>
+
+    <!-- ============================================================
+         TAB 3: DOSE LOG (CHRONOLOGICAL AMNESIA-SAFE HISTORY)
+    ============================================================ -->
+    <section aria-label="Dose history log" class="hidden space-y-4" id="tab-log">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5">
+          <button class="log-filter-btn tap-btn px-3 py-1.5 rounded-xl text-xs font-semibold border bg-[#5865f2] border-[#5865f2] text-white" data-log-filter="today" type="button"><span>Today</span></button>
+          <button class="log-filter-btn tap-btn px-3 py-1.5 rounded-xl text-xs font-semibold border bg-[#151822] hover:bg-[#1c202e] border-[#252a3a] text-slate-300" data-log-filter="all" type="button"><span>Last 14 Days</span></button>
+        </div>
+        <span class="text-xs text-slate-400" id="log-count-label">0 entries</span>
+      </div>
+      <div class="space-y-2.5" id="dose-log-list">&nbsp;</div>
+    </section>
+
+    <!-- ============================================================
+         TAB 4: EDIT MEDS (ADD / EDIT / REMOVE)
+    ============================================================ -->
+    <section aria-label="Manage medications" class="hidden space-y-5" id="tab-manage">
+      <div class="fl-card">
+        <div class="h-1 w-full bg-[#5865f2]">&nbsp;</div>
+        <div class="p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm sm:text-base font-bold text-slate-100" id="form-heading">Add a Medication</h2>
+            <button class="tap-btn hidden px-3 py-1 rounded-lg bg-[#1c202e] border border-[#252a3a] text-xs font-medium text-slate-300" id="btn-cancel-edit" type="button"><span>Cancel Edit</span></button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button class="tap-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border bg-[#5865f2] border-[#5865f2] text-white" id="btn-type-daily" type="button"><span>Daily Medication</span></button>
+            <button class="tap-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-medium border bg-[#0d0f14] hover:bg-[#1c202e] border-[#252a3a] text-slate-300" id="btn-type-prn" type="button"><span>As-Needed (PRN)</span></button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1" for="med-name">Medication Name *</label>
+              <input class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" id="med-name" maxlength="50" placeholder="e.g., Vitamin D, Anxiety PRN..." type="text" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1" for="med-dose">Strength / Pill Count</label>
+              <input class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" id="med-dose" maxlength="50" placeholder="e.g., 25 mg (1 tablet)" type="text" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="daily-fields">
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1" for="med-slot">Time of Day</label>
+              <select class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-[#5865f2]" id="med-slot">
+                <option value="morning">Morning</option>
+                <option value="midday">Midday / Afternoon</option>
+                <option selected="selected" value="bedtime">Bedtime / Evening</option>
+                <option value="anytime">Anytime Daily</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1" for="med-location-daily">Where It&rsquo;s Kept (optional)</label>
+              <input class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" id="med-location-daily" maxlength="40" placeholder="e.g., Desk organizer, Nightstand" type="text" />
+            </div>
+          </div>
+          <div class="hidden grid-cols-1 sm:grid-cols-3 gap-3" id="prn-fields">
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1" for="med-max-daily">Max Doses / Day</label>
+              <input class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-[#5865f2]" id="med-max-daily" max="12" min="1" type="number" value="3" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1" for="med-min-hours">Min Hours Apart</label>
+              <input class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-[#5865f2]" id="med-min-hours" max="24" min="0" step="0.5" type="number" value="4" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1" for="med-location-prn">Where It&rsquo;s Kept</label>
+              <input class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" id="med-location-prn" maxlength="40" placeholder="e.g., Purse, Backpack" type="text" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1" for="med-pills-remaining">Pills / Doses Remaining (optional)</label>
+              <input class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" id="med-pills-remaining" min="0" max="9999" placeholder="e.g., 30" type="number" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1" for="med-refill-at">Refill Alert Threshold (optional)</label>
+              <input class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" id="med-refill-at" min="1" max="999" placeholder="e.g., 7" type="number" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1" for="med-notes">Notes / Directions (optional)</label>
+            <input class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" id="med-notes" maxlength="100" placeholder="e.g., Take with food, For acute anxiety/panic..." type="text" />
+          </div>
+          <div class="flex justify-end pt-1">
+            <button class="tap-btn px-5 py-2.5 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs sm:text-sm font-semibold shadow-sm" id="btn-save-med" type="button"><span>+ Save Medication</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="space-y-2.5">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Your Saved Medications</h3>
+        <div class="space-y-2.5" id="manage-meds-list">&nbsp;</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MEAL TIME WINDOWS CHECK-IN MODAL -->
+  <div aria-labelledby="meal-modal-title" aria-modal="true" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm" id="meal-checkin-modal" role="dialog">
+    <div class="w-full max-w-md rounded-2xl bg-[#151822] border border-[#252a3a] p-5 space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">Food &amp; Meal Windows</p>
+          <h2 class="text-base sm:text-lg font-bold text-slate-100 mt-0.5" id="meal-modal-title">Log a Meal or Snack</h2>
+        </div>
+        <button aria-label="Close" class="w-7 h-7 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] text-slate-300 text-xs font-bold flex items-center justify-center cursor-pointer" id="btn-meal-modal-close" type="button">✕</button>
+      </div>
+      <div class="space-y-2 max-h-[60vh] overflow-y-auto pr-1" id="meal-windows-list"></div>
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#252a3a]">
+        <button class="tap-btn px-3 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-medium text-indigo-300" id="btn-meal-open-config" type="button"><span>&#9881; Edit Meal Windows</span></button>
+        <button class="tap-btn px-4 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-semibold" id="btn-meal-modal-done" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- OVERNIGHT 6-HOUR ROLLOVER CHECK MODAL -->
+  <div aria-labelledby="overnight-modal-title" aria-modal="true" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm" id="overnight-med-modal" role="dialog">
+    <div class="w-full max-w-md rounded-2xl bg-[#151822] border border-amber-500/40 p-5 space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-300">Overnight Check (Midnight &ndash; 6 AM)</p>
+          <h2 class="text-base sm:text-lg font-bold text-slate-100 mt-0.5" id="overnight-modal-title">Yesterday&rsquo;s Meds or Today&rsquo;s?</h2>
+        </div>
+        <button aria-label="Close" class="w-7 h-7 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] text-slate-300 text-xs font-bold flex items-center justify-center cursor-pointer" id="btn-overnight-cancel-x" type="button">✕</button>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed" id="overnight-modal-desc"></p>
+      <div class="space-y-2 pt-1">
+        <button class="tap-btn w-full py-2.5 px-4 rounded-xl bg-amber-600/25 hover:bg-amber-600/35 border border-amber-500/45 text-amber-100 text-xs sm:text-sm font-semibold text-left flex items-center justify-between gap-2" id="btn-overnight-yesterday" type="button">
+          <span id="btn-overnight-yesterday-label">Log for Yesterday</span>
+          <span class="text-[11px] text-amber-300/90 font-normal">Keeps today Due</span>
+        </button>
+        <button class="tap-btn w-full py-2.5 px-4 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs sm:text-sm font-semibold text-left flex items-center justify-between gap-2" id="btn-overnight-today" type="button">
+          <span id="btn-overnight-today-label">Log for Today</span>
+          <span class="text-[11px] text-indigo-100/90 font-normal">Marks today Taken</span>
+        </button>
+        <button class="tap-btn w-full py-2 px-4 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-300 text-xs font-semibold" id="btn-overnight-cancel" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GENTLE TOAST NOTIFICATION -->
+  <div aria-live="polite" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl bg-[#1c202e] border border-[#5865f2]/60 text-slate-100 text-sm font-medium shadow-xl opacity-0 pointer-events-none transition-opacity duration-300" id="toast" role="status">Saved</div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // 1. CONSTANTS & STORAGE KEYS (Preserves both existing stores)
+      // ============================================================
+      const HANDOFF_BASE_KEY = 'frontline_handoff_data_v1';
+      const MEDS_BASE_KEY = 'frontline_meds_data_v1';
+      const PK_TOKEN_KEY = 'frontline_pk_token';
+      const LEGACY_PK_TOKEN_KEY = 'frontline_handoff_pk_token_v1';
+      const SHARED_FRONTERS_KEY = 'frontline_live_fronters_v1';
+      const SUITE_MODE_KEY = 'frontline_suite_mode_v1';
+      function isPluralMode() {
+        try {
+          if (pkToken || (currentFronters && currentFronters.length > 0)) return true;
+          return localStorage.getItem(SUITE_MODE_KEY) === 'plural';
+        } catch (_) { return false; }
+      }
+      const FOURTEEN_DAYS_MS = 14 * 24 * 60 * 60 * 1000;
+      const CONFIRM_TIMEOUT_MS = 6000;
+
+      const CATEGORIES = [
+        { id: 'context', label: 'Context', emoji: '', color: '#5865f2', badgeBg: 'bg-indigo-950/60', border: 'border-indigo-500/35', badgeText: 'text-indigo-200' },
+        { id: 'urgent',  label: 'Urgent',  emoji: '', color: '#f43f5e', badgeBg: 'bg-rose-950/60',   border: 'border-rose-500/35',   badgeText: 'text-rose-200' },
+        { id: 'todo',    label: 'To-Do',   emoji: '☑️', color: '#38bdf8', badgeBg: 'bg-sky-950/60',    border: 'border-sky-500/35',    badgeText: 'text-sky-200' },
+        { id: 'care',    label: 'Care',    emoji: '', color: '#34d399', badgeBg: 'bg-emerald-950/60',border: 'border-emerald-500/35',badgeText: 'text-emerald-200' },
+      ];
+
+      const BODY_CHECKS = [
+        { id: 'water',    label: 'Water',     emoji: '💧', supportsMulti: true },
+        { id: 'food',     label: 'Food',      emoji: '🍽️', isMealWindows: true },
+        { id: 'meds',     label: 'Meds',      emoji: '💊', isMedsLink: true },
+        { id: 'rest',     label: 'Rest',      emoji: '🛌', supportsMulti: true },
+        { id: 'care',     label: 'Self-Care', emoji: '🌿', supportsMulti: true },
+        { id: 'low-batt', label: 'Low Batt',  emoji: '🪫', isToggleAlert: true },
+      ];
+
+      function createDefaultBodyCheckConfig() {
+        return {
+          water: { mode: 'multi', target: 8 },
+          rest:  { mode: 'multi', target: 2 },
+          care:  { mode: 'multi', target: 1 },
+          food: {
+            windows: [
+              { id: 'breakfast', label: 'Breakfast', start: '06:00', end: '11:00', enabled: true },
+              { id: 'lunch',     label: 'Lunch',     start: '11:00', end: '15:30', enabled: true },
+              { id: 'dinner',    label: 'Dinner',    start: '17:00', end: '21:30', enabled: true },
+              { id: 'snack',     label: 'Snack',     start: '00:00', end: '23:59', enabled: true },
+            ],
+          },
+        };
+      }
+
+      const FILTERS = [
+        { id: 'active',  label: 'Active' },
+        { id: 'pinned',  label: '★ Pinned' },
+        { id: 'urgent',  label: 'Urgent' },
+        { id: 'context', label: 'Context' },
+        { id: 'todo',    label: '☑️ To-Do' },
+        { id: 'care',    label: 'Care' },
+        { id: 'done',    label: '✓ Done' },
+      ];
+
+      const TIME_SLOTS = [
+        { id: 'morning', label: 'Morning',            emoji: '', color: '#f59e0b' },
+        { id: 'midday',  label: 'Midday / Afternoon', emoji: '', color: '#38bdf8' },
+        { id: 'bedtime', label: 'Bedtime / Evening',  emoji: '', color: '#818cf8' },
+        { id: 'anytime', label: 'Anytime Daily',      emoji: '', color: '#34d399' },
+      ];
+
+      // ============================================================
+      // 2. APPLICATION STATE
+      // ============================================================
+      let handoff = {
+        currentContext: { text: '', author: '', authorColor: '#5865f2', updatedAt: 0 },
+        bodyChecksDate: getTodayKey(),
+        bodyChecks: {},
+        bodyCheckConfig: createDefaultBodyCheckConfig(),
+        notes: [],
+      };
+
+      let medsState = {
+        meds: [],
+        logs: [],
+      };
+
+      let activeTab = 'handoff';
+      let selectedCategory = 'context';
+      let activeFilter = 'active';
+      let pinNewNote = false;
+      let logFilter = 'today';
+      let formType = 'daily';
+      let editingMedId = null;
+
+      // Auto-expiring 2-tap confirmation guards
+      let pendingDeleteNoteId = null;
+      let pendingDeleteMedId = null;
+      let pendingPrnConfirmId = null;
+      let pendingUndoMedId = null;
+      let confirmResetTimer = null;
+      let pendingOvernightAction = null;
+
+      // Frontline / PluralKit state
+      let pkToken = '';
+      let pkTokenSource = '';
+      let pkSystemId = '';
+      let currentFronters = [];
+      let pkSystemMembers = [];
+
+      // ============================================================
+      // 3. DOM REFERENCES
+      // ============================================================
+      const connStatusPill = document.getElementById('conn-status-pill');
+      const connStatusDot = document.getElementById('conn-status-dot');
+      const connStatusLabel = document.getElementById('conn-status-label');
+      const btnRefreshPk = document.getElementById('btn-refresh-pk');
+      const btnToggleSettings = document.getElementById('btn-toggle-settings');
+      const btnCloseSettings = document.getElementById('btn-close-settings');
+      const settingsPanel = document.getElementById('settings-panel');
+      const pkSourceText = document.getElementById('pk-source-text');
+      const pkTokenInput = document.getElementById('pk-token-input');
+      const btnSaveToken = document.getElementById('btn-save-token');
+      const btnRescanToken = document.getElementById('btn-rescan-token');
+      const btnDisconnectToken = document.getElementById('btn-disconnect-token');
+      const btnExportData = document.getElementById('btn-export-data');
+      const inputImportData = document.getElementById('input-import-data');
+      const btnLoadSample = document.getElementById('btn-load-sample');
+      const btnClearDone = document.getElementById('btn-clear-done');
+
+      const fronterAccentBar = document.getElementById('fronter-accent-bar');
+      const fronterAvatars = document.getElementById('fronter-avatars');
+      const fronterNamesDisplay = document.getElementById('fronter-names-display');
+      const todayDateDisplay = document.getElementById('today-date-display');
+      const btnCopySummary = document.getElementById('btn-copy-summary');
+
+      const statDailyCount = document.getElementById('stat-daily-count');
+      const statPrnCount = document.getElementById('stat-prn-count');
+      const statLastDose = document.getElementById('stat-last-dose');
+
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const tabPanels = {
+        handoff: document.getElementById('tab-handoff'),
+        meds: document.getElementById('tab-meds'),
+        log: document.getElementById('tab-log'),
+        manage: document.getElementById('tab-manage'),
+      };
+
+      // Handoff DOM
+      const contextMeta = document.getElementById('context-meta');
+      const contextText = document.getElementById('context-text');
+      const contextView = document.getElementById('context-view');
+      const contextEdit = document.getElementById('context-edit');
+      const contextInput = document.getElementById('context-input');
+      const btnEditContext = document.getElementById('btn-edit-context');
+      const btnCancelContext = document.getElementById('btn-cancel-context');
+      const btnSaveContext = document.getElementById('btn-save-context');
+
+      const bodyChecksGrid = document.getElementById('body-checks-grid');
+      const btnResetChecks = document.getElementById('btn-reset-checks');
+      const checkinConfigDetails = document.getElementById('hf-checkin-config-details');
+      const mealCheckinModal = document.getElementById('meal-checkin-modal');
+      const mealWindowsList = document.getElementById('meal-windows-list');
+      const btnMealModalClose = document.getElementById('btn-meal-modal-close');
+      const btnMealModalDone = document.getElementById('btn-meal-modal-done');
+      const btnMealOpenConfig = document.getElementById('btn-meal-open-config');
+      const checksConfigMultiList = document.getElementById('checks-config-multi-list');
+      const checksConfigMealsList = document.getElementById('checks-config-meals-list');
+      const btnChecksConfigSave = document.getElementById('btn-checks-config-save');
+      const btnChecksConfigReset = document.getElementById('btn-checks-config-reset');
+      const btnAddMealWindow = document.getElementById('btn-add-meal-window');
+
+      const composerTopBar = document.getElementById('composer-top-bar');
+      const categoryPills = document.getElementById('category-pills');
+      const noteTextInput = document.getElementById('note-text-input');
+      const authorSelect = document.getElementById('author-select');
+      const authorManualInput = document.getElementById('author-manual-input');
+      const btnPinNew = document.getElementById('btn-pin-new');
+      const btnAddNote = document.getElementById('btn-add-note');
+
+      const filterBar = document.getElementById('filter-bar');
+      const notesCountLabel = document.getElementById('notes-count-label');
+      const notesGrid = document.getElementById('notes-grid');
+
+      // Meds DOM
+      const emptyMedsBanner = document.getElementById('empty-meds-banner');
+      const btnEmptyGoManage = document.getElementById('btn-empty-go-manage');
+      const btnEmptyLoadSample = document.getElementById('btn-empty-load-sample');
+      const dailySection = document.getElementById('daily-section');
+      const dailyMedsContainer = document.getElementById('daily-meds-container');
+      const btnQuickAddDaily = document.getElementById('btn-quick-add-daily');
+      const prnSection = document.getElementById('prn-section');
+      const prnQuickNote = document.getElementById('prn-quick-note');
+      const prnMedsContainer = document.getElementById('prn-meds-container');
+
+      const logFilterBtns = document.querySelectorAll('.log-filter-btn');
+      const logCountLabel = document.getElementById('log-count-label');
+      const doseLogList = document.getElementById('dose-log-list');
+
+      const formHeading = document.getElementById('form-heading');
+      const btnCancelEdit = document.getElementById('btn-cancel-edit');
+      const btnTypeDaily = document.getElementById('btn-type-daily');
+      const btnTypePrn = document.getElementById('btn-type-prn');
+      const dailyFields = document.getElementById('daily-fields');
+      const prnFields = document.getElementById('prn-fields');
+      const medNameInput = document.getElementById('med-name');
+      const medDoseInput = document.getElementById('med-dose');
+      const overnightModal = document.getElementById('overnight-med-modal');
+      const overnightModalDesc = document.getElementById('overnight-modal-desc');
+      const btnOvernightYesterday = document.getElementById('btn-overnight-yesterday');
+      const btnOvernightYesterdayLabel = document.getElementById('btn-overnight-yesterday-label');
+      const btnOvernightToday = document.getElementById('btn-overnight-today');
+      const btnOvernightTodayLabel = document.getElementById('btn-overnight-today-label');
+      const btnOvernightCancel = document.getElementById('btn-overnight-cancel');
+      const btnOvernightCancelX = document.getElementById('btn-overnight-cancel-x');
+      const medSlotSelect = document.getElementById('med-slot');
+      const medLocationDailyInput = document.getElementById('med-location-daily');
+      const medMaxDailyInput = document.getElementById('med-max-daily');
+      const medMinHoursInput = document.getElementById('med-min-hours');
+      const medLocationPrnInput = document.getElementById('med-location-prn');
+      const medNotesInput = document.getElementById('med-notes');
+      const btnSaveMed = document.getElementById('btn-save-med');
+      const manageMedsList = document.getElementById('manage-meds-list');
+
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+
+      // ============================================================
+      // 4. UTILITY & STORAGE HELPERS
+      // ============================================================
+      function scopeId(baseKey) {
+        return pkSystemId ? `${baseKey}_${pkSystemId}` : baseKey;
+      }
+
+      function getHandoffKey() {
+        return scopeId(HANDOFF_BASE_KEY);
+      }
+
+      function getMedsKey() {
+        return scopeId(MEDS_BASE_KEY);
+      }
+
+      function getTodayKey() {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function getYesterdayKey() {
+        const d = new Date();
+        d.setDate(d.getDate() - 1);
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function getDateKeyFromTs(ts) {
+        const d = new Date(ts);
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function formatDateKeyLabel(dateKey) {
+        if (!dateKey) return '';
+        const parts = String(dateKey).split('-').map(Number);
+        if (parts.length !== 3) return dateKey;
+        const d = new Date(parts[0], parts[1] - 1, parts[2]);
+        return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.style.opacity = '1';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.style.opacity = '0';
+        }, 2500);
+      }
+
+      function clearPendingConfirms() {
+        pendingDeleteNoteId = null;
+        pendingDeleteMedId = null;
+        pendingPrnConfirmId = null;
+        pendingUndoMedId = null;
+        clearTimeout(confirmResetTimer);
+      }
+
+      function armConfirmTimer() {
+        clearTimeout(confirmResetTimer);
+        confirmResetTimer = setTimeout(() => {
+          pendingDeleteNoteId = null;
+          pendingDeleteMedId = null;
+          pendingPrnConfirmId = null;
+          pendingUndoMedId = null;
+          renderAll();
+        }, CONFIRM_TIMEOUT_MS);
+      }
+
+      function formatClockTime(ts) {
+        if (!ts) return '';
+        return new Date(ts).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      }
+
+      function formatDateShort(ts) {
+        if (!ts) return '';
+        return new Date(ts).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+      }
+
+      function formatTimeAgo(ts) {
+        if (!ts) return '';
+        const diffMins = Math.max(0, Math.floor((Date.now() - ts) / 60000));
+        if (diffMins < 1) return 'just now';
+        if (diffMins < 60) return `${diffMins}m ago`;
+        const h = Math.floor(diffMins / 60);
+        if (h < 24) return `${h}h ago`;
+        return formatDateShort(ts);
+      }
+
+      function formatDurationShort(ms) {
+        const totalMins = Math.max(0, Math.round(ms / 60000));
+        if (totalMins < 60) return `${totalMins}m`;
+        const h = Math.floor(totalMins / 60);
+        const m = totalMins % 60;
+        return m > 0 ? h + 'h ' + m + 'm' : h + 'h';
+      }
+
+      function getInitials(name) {
+        const clean = String(name || '?').trim();
+        if (!clean) return '?';
+        const parts = clean.split(/\s+/);
+        if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+        return clean.slice(0, 2).toUpperCase();
+      }
+
+      function normalizeHexColor(hex, fallback = '#34d399') {
+        if (!hex || typeof hex !== 'string') return fallback;
+        const clean = hex.replace(/^#/, '').trim();
+        return /^[0-9a-fA-F]{6}$/.test(clean) ? '#' + clean : fallback;
+      }
+
+      function getActiveLoggerName() {
+        if (currentFronters.length > 0) {
+          return currentFronters.map((m) => m.display_name || m.name).join(', ');
+        }
+        return 'Self';
+      }
+
+      function getActiveLoggerColor() {
+        if (currentFronters.length > 0 && currentFronters[0].color) {
+          return normalizeHexColor(currentFronters[0].color);
+        }
+        return '#5865f2';
+      }
+
+      function ensureBodyChecksToday() {
+        const today = getTodayKey();
+        if (handoff.bodyChecksDate !== today) {
+          handoff.bodyChecksDate = today;
+          handoff.bodyChecks = {};
+          saveHandoff();
+        }
+      }
+
+      function adoptLegacyScopedStorage() {
+        if (!pkSystemId) return;
+        try {
+          const scopedH = getHandoffKey();
+          if (!localStorage.getItem(scopedH)) {
+            const legacyH = localStorage.getItem(HANDOFF_BASE_KEY);
+            if (legacyH) localStorage.setItem(scopedH, legacyH);
+          }
+          const scopedM = getMedsKey();
+          if (!localStorage.getItem(scopedM)) {
+            const legacyM = localStorage.getItem(MEDS_BASE_KEY);
+            if (legacyM) localStorage.setItem(scopedM, legacyM);
+          }
+        } catch (err) {}
+      }
+
+      function saveHandoff() {
+        try {
+          localStorage.setItem(getHandoffKey(), JSON.stringify(handoff));
+        } catch (err) {}
+      }
+
+      function saveMeds() {
+        try {
+          const cutoff = Date.now() - FOURTEEN_DAYS_MS;
+          medsState.logs = medsState.logs.filter((l) => (l.at || 0) >= cutoff);
+          localStorage.setItem(getMedsKey(), JSON.stringify(medsState));
+        } catch (err) {}
+      }
+
+      function loadAllStorage() {
+        handoff = {
+          currentContext: { text: '', author: '', authorColor: '#5865f2', updatedAt: 0 },
+          bodyChecksDate: getTodayKey(),
+          bodyChecks: {},
+          bodyCheckConfig: createDefaultBodyCheckConfig(),
+          notes: [],
+        };
+        medsState = {
+          meds: [],
+          logs: [],
+        };
+
+        try {
+          const rawH = localStorage.getItem(getHandoffKey()) || (pkSystemId ? localStorage.getItem(HANDOFF_BASE_KEY) : null);
+          if (rawH) {
+            const parsed = JSON.parse(rawH);
+            if (parsed && typeof parsed === 'object') {
+              handoff.currentContext = parsed.currentContext || handoff.currentContext;
+              handoff.bodyChecksDate = parsed.bodyChecksDate || getTodayKey();
+              handoff.bodyChecks = parsed.bodyChecks && typeof parsed.bodyChecks === 'object' ? parsed.bodyChecks : {};
+              handoff.bodyCheckConfig = normalizeBodyCheckConfig(parsed.bodyCheckConfig);
+              handoff.notes = Array.isArray(parsed.notes) ? parsed.notes : [];
+            }
+          }
+        } catch (err) {}
+
+        try {
+          const rawM = localStorage.getItem(getMedsKey()) || (pkSystemId ? localStorage.getItem(MEDS_BASE_KEY) : null);
+          if (rawM) {
+            const parsed = JSON.parse(rawM);
+            if (parsed && typeof parsed === 'object') {
+              medsState.meds = Array.isArray(parsed.meds) ? parsed.meds : [];
+              medsState.logs = Array.isArray(parsed.logs) ? parsed.logs : [];
+            }
+          }
+        } catch (err) {}
+
+        ensureBodyChecksToday();
+      }
+
+      // ============================================================
+      // 5. FRONTLINE / PLURALKIT LIVE SYNC
+      // ============================================================
+      function looksLikePkToken(val) {
+        if (typeof val !== 'string') return false;
+        const trimmed = val.trim();
+        return trimmed.length >= 32 && trimmed.length <= 128 && /^[A-Za-z0-9+/=_-]+$/.test(trimmed);
+      }
+
+      function extractTokenFromValue(raw) {
+        if (!raw || typeof raw !== 'string') return '';
+        const trimmed = raw.trim();
+        if (looksLikePkToken(trimmed)) return trimmed;
+        if (trimmed.startsWith('{')) {
+          try {
+            const obj = JSON.parse(trimmed);
+            const fields = ['token', 'pkToken', 'pk_token', 'pluralkitToken', 'apiToken', 'authToken'];
+            for (const f of fields) {
+              if (looksLikePkToken(obj[f])) return obj[f].trim();
+            }
+          } catch (err) {}
+        }
+        return '';
+      }
+
+      function migrateLegacyPkToken() {
+        try {
+          const shared = localStorage.getItem(PK_TOKEN_KEY);
+          const legacy = localStorage.getItem(LEGACY_PK_TOKEN_KEY);
+          if (!looksLikePkToken(shared) && looksLikePkToken(legacy)) {
+            localStorage.setItem(PK_TOKEN_KEY, legacy.trim());
+            localStorage.removeItem(LEGACY_PK_TOKEN_KEY);
+          } else if (looksLikePkToken(shared) && legacy) {
+            localStorage.removeItem(LEGACY_PK_TOKEN_KEY);
+          }
+        } catch (err) {}
+      }
+
+      function mirrorPkToken(token) {
+        if (!looksLikePkToken(token)) return;
+        try {
+          if (!looksLikePkToken(localStorage.getItem(PK_TOKEN_KEY))) {
+            localStorage.setItem(PK_TOKEN_KEY, token.trim());
+          }
+        } catch (err) {}
+      }
+
+      function detectFrontlineToken() {
+        migrateLegacyPkToken();
+        try {
+          const ownToken = localStorage.getItem(PK_TOKEN_KEY);
+          if (looksLikePkToken(ownToken)) {
+            return { token: ownToken.trim(), source: 'Synced via Frontline (shared token)' };
+          }
+          const priorityKeys = [
+            'frontline_pk_token', 'pk_token', 'frontline_token', 'pluralkit_token',
+            'fl_token', 'pkToken', 'frontlineToken', 'pluralkitToken',
+            'frontline_littles_pk_token_v1', 'frontline_social_pk_token_v1',
+            'frontline_meds_pk_token_v1', 'bunnys_corner_pk_token_v1', 'token',
+          ];
+          for (const key of priorityKeys) {
+            const candidate = extractTokenFromValue(localStorage.getItem(key));
+            if (candidate) {
+              mirrorPkToken(candidate);
+              return { token: candidate, source: `Auto-synced from Frontline (${key})` };
+            }
+          }
+          for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (!key || key.startsWith(HANDOFF_BASE_KEY) || key.startsWith(MEDS_BASE_KEY) || key === SHARED_FRONTERS_KEY) continue;
+            if (/(frontline|pluralkit|pk|token|switch)/i.test(key)) {
+              const candidate = extractTokenFromValue(localStorage.getItem(key));
+              if (candidate) {
+                mirrorPkToken(candidate);
+                return { token: candidate, source: `Auto-synced from browser memory (${key})` };
+              }
+            }
+          }
+        } catch (err) {}
+        return { token: '', source: '' };
+      }
+
+      function normalizeSharedFronterEntry(entry) {
+        if (typeof entry === 'string') {
+          const id = entry.trim();
+          if (!id) return null;
+          const known = pkSystemMembers.find((m) => m.id === id);
+          if (known) {
+            return {
+              id: known.id || id,
+              name: known.name || id,
+              display_name: known.display_name || known.name || id,
+              color: known.color || '',
+              avatar_url: known.avatar_url || '',
+            };
+          }
+          return { id, name: id, display_name: id, color: '', avatar_url: '' };
+        }
+        if (entry && typeof entry === 'object') {
+          const id = String(entry.id || entry.name || '').trim();
+          if (!id && !entry.name && !entry.display_name) return null;
+          return {
+            id,
+            name: entry.name || entry.display_name || id,
+            display_name: entry.display_name || entry.name || id,
+            color: entry.color || '',
+            avatar_url: entry.avatar_url || '',
+          };
+        }
+        return null;
+      }
+
+      function broadcastSharedFronters(list) {
+        try {
+          const arr = Array.isArray(list) ? list : [];
+          const memberDetails = arr.map(normalizeSharedFronterEntry).filter(Boolean);
+          const memberIds = memberDetails.map((m) => m.id).filter(Boolean);
+          const payload = {
+            mode: pkToken ? 'live' : 'demo',
+            systemId: pkSystemId || 'local',
+            members: memberIds,
+            memberDetails,
+            source: 'frontline_handoff',
+            updatedAt: Date.now(),
+          };
+          localStorage.setItem(SHARED_FRONTERS_KEY, JSON.stringify(payload));
+        } catch (err) {}
+      }
+
+      function loadSharedFronters() {
+        try {
+          const raw = localStorage.getItem(SHARED_FRONTERS_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.memberDetails) && parsed.memberDetails.length) {
+            return parsed.memberDetails.map(normalizeSharedFronterEntry).filter(Boolean);
+          }
+          if (parsed && Array.isArray(parsed.members)) {
+            return parsed.members.map(normalizeSharedFronterEntry).filter(Boolean);
+          }
+        } catch (err) {}
+        return null;
+      }
+
+      function populateAuthorDropdown() {
+        const prev = authorSelect.value;
+        authorSelect.innerHTML = '';
+
+        if (currentFronters.length > 0) {
+          const optFront = document.createElement('option');
+          optFront.value = '__fronters__';
+          optFront.textContent = `Fronting: ${getActiveLoggerName()}`;
+          authorSelect.appendChild(optFront);
+        }
+
+        const sorted = [...pkSystemMembers].sort((a, b) =>
+          (a.display_name || a.name || '').localeCompare(b.display_name || b.name || '')
+        );
+        sorted.forEach((m) => {
+          const opt = document.createElement('option');
+          opt.value = `member:${m.id}`;
+          opt.textContent = m.display_name || m.name || m.id;
+          authorSelect.appendChild(opt);
+        });
+
+        const optManual = document.createElement('option');
+        optManual.value = '__manual__';
+        optManual.textContent = 'Type a name...';
+        authorSelect.appendChild(optManual);
+
+        if (prev && [...authorSelect.options].some((o) => o.value === prev)) {
+          authorSelect.value = prev;
+        } else if (currentFronters.length > 0) {
+          authorSelect.value = '__fronters__';
+        } else {
+          authorSelect.value = '__manual__';
+        }
+        authorManualInput.classList.toggle('hidden', authorSelect.value !== '__manual__');
+      }
+
+      function getSelectedNoteAuthor() {
+        const val = authorSelect.value;
+        if (val === '__fronters__' && currentFronters.length > 0) {
+          return { name: getActiveLoggerName(), color: getActiveLoggerColor() };
+        }
+        if (val.startsWith('member:')) {
+          const id = val.slice(7);
+          const m = pkSystemMembers.find((x) => x.id === id);
+          if (m) {
+            return { name: m.display_name || m.name || id, color: normalizeHexColor(m.color) };
+          }
+        }
+        const typed = authorManualInput.value.trim();
+        return { name: typed || getActiveLoggerName(), color: '#5865f2' };
+      }
+
+      function renderFronterBanner() {
+        todayDateDisplay.textContent = new Date().toLocaleDateString(undefined, {
+          weekday: 'long', month: 'long', day: 'numeric',
+        });
+
+        let hasSavedManual = false;
+        try {
+          hasSavedManual = looksLikePkToken(localStorage.getItem(PK_TOKEN_KEY));
+        } catch (err) {}
+        btnDisconnectToken.classList.toggle('hidden', !hasSavedManual);
+
+        const plural = isPluralMode();
+        const pkDet = document.getElementById('hf-pk-details');
+        if (pkDet) pkDet.open = plural;
+        if (btnRefreshPk) btnRefreshPk.classList.toggle('hidden', !plural);
+        const hTitle = document.getElementById('hf-header-title');
+        if (hTitle) hTitle.textContent = plural ? 'Frontline Handoff & Meds' : 'Frontline Meds & Notes';
+        const hSub = document.getElementById('hf-header-sub');
+        if (hSub) hSub.textContent = plural ? 'Pass the baton • Switch notes, body check-ins & amnesia-safe med tracking' : 'Daily medications, body check-ins & quick context notes';
+        const bLbl = document.getElementById('hf-banner-label');
+        if (bLbl) bLbl.textContent = plural ? 'Currently Fronting' : "Today's Snapshot";
+        const tLbl = document.getElementById('hf-tab-handoff-lbl');
+        if (tLbl) tLbl.textContent = plural ? 'Handoff' : 'Daily Notes';
+        const cSub = document.getElementById('hf-checkin-sub');
+        if (cSub) cSub.textContent = plural ? '(tap to log time & fronter)' : '(tap to log time)';
+        const nHead = document.getElementById('hf-note-heading');
+        if (nHead) nHead.textContent = plural ? 'Drop a Handoff Note' : 'Drop a Quick Note';
+        if (noteTextInput) noteTextInput.placeholder = plural ? 'Leave a note for the next fronter (tasks, reminders, feelings, boundaries)...' : 'Leave a reminder, task, or quick note for yourself...';
+        const authWrap = document.getElementById('hf-author-wrap');
+        if (authWrap) authWrap.classList.toggle('hidden', !plural);
+        const emptyMeds = document.getElementById('hf-empty-meds-desc');
+        if (emptyMeds) emptyMeds.textContent = plural
+          ? 'Add your daily prescriptions and as-needed (PRN) medications once. Whoever is fronting can check them off with exact timestamps so nobody double-doses or misses a dose after a switch.'
+          : 'Add your daily prescriptions and as-needed (PRN) medications once so you can check them off with exact timestamps and never double-dose.';
+
+        if (!pkToken && currentFronters.length === 0) {
+          if (connStatusDot) connStatusDot.className = 'w-1.5 h-1.5 rounded-full bg-slate-500';
+          connStatusLabel.textContent = 'Local Mode';
+          connStatusPill.className =
+            'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-[11px] font-medium text-slate-400';
+          pkSourceText.textContent = 'Not connected (offline tracking works great!)';
+          fronterAccentBar.style.backgroundColor = '#5865f2';
+          fronterAvatars.innerHTML =
+            '<div class="w-10 h-10 rounded-xl bg-[#5865f2] flex items-center justify-center text-sm font-bold text-white border-2 border-[#151822]">' + (plural ? '' : '') + '</div>';
+          fronterNamesDisplay.textContent = plural ? 'Local Mode (Offline)' : 'Personal Tracking';
+          return;
+        }
+
+        if (connStatusDot) connStatusDot.className = 'w-1.5 h-1.5 rounded-full bg-[#34d399]';
+        connStatusLabel.textContent = pkToken ? 'Frontline Synced' : 'Suite Synced';
+        connStatusPill.className =
+          'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-950/60 border border-emerald-500/35 text-[11px] font-medium text-emerald-300';
+        pkSourceText.textContent = pkTokenSource || 'Synced via Frontline Suite';
+
+        if (!currentFronters.length) {
+          fronterAccentBar.style.backgroundColor = '#5865f2';
+          fronterAvatars.innerHTML =
+            '<div class="w-10 h-10 rounded-xl bg-[#1c202e] border border-[#252a3a] flex items-center justify-center text-sm font-bold text-slate-400"> - </div>';
+          fronterNamesDisplay.textContent = 'Switched Out';
+          return;
+        }
+
+        fronterAccentBar.style.backgroundColor = normalizeHexColor(currentFronters[0].color);
+        fronterAvatars.innerHTML = '';
+        currentFronters.slice(0, 4).forEach((m) => {
+          const name = m.display_name || m.name || '?';
+          const initials = getInitials(name);
+          const el = document.createElement('div');
+          el.className =
+            'w-10 h-10 rounded-xl bg-[#5865f2] flex items-center justify-center text-xs font-bold text-white border-2 border-[#151822] overflow-hidden shrink-0';
+          if (m.avatar_url) {
+            const img = document.createElement('img');
+            img.src = m.avatar_url;
+            img.alt = name;
+            img.className = 'w-full h-full object-cover';
+            img.addEventListener('error', () => {
+              el.textContent = initials;
+            });
+            el.appendChild(img);
+          } else {
+            el.textContent = initials;
+          }
+          fronterAvatars.appendChild(el);
+        });
+        fronterNamesDisplay.textContent = currentFronters.map((m) => m.display_name || m.name).join(', ');
+      }
+
+      async function fetchPluralKitData(showFeedback = false) {
+        if (!pkToken) {
+          const shared = loadSharedFronters();
+          if (shared) currentFronters = shared;
+          renderFronterBanner();
+          populateAuthorDropdown();
+          return;
+        }
+
+        try {
+          const [sysRes, frontRes, memRes] = await Promise.all([
+            fetch('https://api.pluralkit.me/v2/systems/@me', { headers: { Authorization: pkToken }, cache: 'no-store' }).catch(() => null),
+            fetch('https://api.pluralkit.me/v2/systems/@me/fronters', { headers: { Authorization: pkToken }, cache: 'no-store' }),
+            fetch('https://api.pluralkit.me/v2/systems/@me/members', { headers: { Authorization: pkToken }, cache: 'no-store' }).catch(() => null),
+          ]);
+
+          if (sysRes && sysRes.ok) {
+            const sysJson = await sysRes.json();
+            if (sysJson && sysJson.id && sysJson.id !== pkSystemId) {
+              pkSystemId = String(sysJson.id);
+              adoptLegacyScopedStorage();
+              loadAllStorage();
+              renderAll();
+            }
+          }
+
+          if (frontRes.status === 204) {
+            currentFronters = [];
+          } else if (frontRes.ok) {
+            const json = await frontRes.json();
+            currentFronters = Array.isArray(json.members) ? json.members : [];
+          } else {
+            throw new Error(`HTTP ${frontRes.status}`);
+          }
+
+          broadcastSharedFronters(currentFronters);
+
+          if (memRes && memRes.ok) {
+            const list = await memRes.json();
+            if (Array.isArray(list)) pkSystemMembers = list;
+          }
+
+          renderFronterBanner();
+          populateAuthorDropdown();
+          if (showFeedback) showToast('Synced with Frontline / PluralKit');
+        } catch (err) {
+          const shared = loadSharedFronters();
+          if (shared) currentFronters = shared;
+          renderFronterBanner();
+          populateAuthorDropdown();
+          if (showFeedback) showToast('Could not reach PluralKit right now');
+        }
+      }
+
+      function initFrontlineSync(notifyMissing = false) {
+        const found = detectFrontlineToken();
+        pkToken = found.token;
+        pkTokenSource = found.source;
+        const shared = loadSharedFronters();
+        if (shared) currentFronters = shared;
+        renderFronterBanner();
+        populateAuthorDropdown();
+        if (pkToken) {
+          fetchPluralKitData(false);
+        } else if (notifyMissing) {
+          showToast('No Frontline token found in browser memory');
+        }
+      }
+
+      // ============================================================
+      // 6. MEDS LOGIC (WITH AMNESIA-SAFE GUARDS)
+      // ============================================================
+      const OVERNIGHT_CHECK_HOURS = 6;
+
+      function getLogsForMedOnDate(medId, dateKey) {
+        return medsState.logs
+          .filter((l) => l.medId === medId && l.dateKey === dateKey)
+          .sort((a, b) => b.at - a.at);
+      }
+
+      function getTodayLogsForMed(medId) {
+        return getLogsForMedOnDate(medId, getTodayKey());
+      }
+
+      function isWithinOvernightWindow() {
+        return new Date().getHours() < OVERNIGHT_CHECK_HOURS;
+      }
+
+      function needsOvernightPromptForMed(med) {
+        if (!med || med.type !== 'daily') return false;
+        if (!isWithinOvernightWindow()) return false;
+        if (getTodayLogsForMed(med.id).length > 0) return false;
+        return getLogsForMedOnDate(med.id, getYesterdayKey()).length === 0;
+      }
+
+      function commitDailyMedLogs(medsList, targetDateKey, isForYesterday) {
+        const now = Date.now();
+        const by = getActiveLoggerName();
+        let count = 0;
+        medsList.forEach((m) => {
+          if (getLogsForMedOnDate(m.id, targetDateKey).length === 0) {
+            medsState.logs.unshift({
+              id: 'log_' + now + '_' + count + '_' + Math.random().toString(36).slice(2, 5),
+              medId: m.id,
+              medName: m.name,
+              medDose: m.dose || '',
+              type: 'daily',
+              dateKey: targetDateKey,
+              at: now,
+              by,
+              note: isForYesterday ? 'Logged overnight for ' + formatDateKeyLabel(targetDateKey) : '',
+            });
+            if (typeof m.pillsRemaining === 'number' && m.pillsRemaining > 0) m.pillsRemaining = Math.max(0, m.pillsRemaining - 1);
+            count++;
+          }
+        });
+        saveMeds();
+        renderAll();
+        if (count > 0) {
+          const dayLbl = isForYesterday ? ' for ' + formatDateKeyLabel(targetDateKey) : '';
+          const what = count === 1 ? medsList[0].name : (count + ' meds');
+          showToast(`Logged ${what}${dayLbl} at ${formatClockTime(now)}`);
+        } else {
+          showToast('Already logged for ' + formatDateKeyLabel(targetDateKey));
+        }
+      }
+
+      function closeOvernightModal() {
+        pendingOvernightAction = null;
+        if (overnightModal) {
+          overnightModal.classList.add('hidden');
+          overnightModal.classList.remove('flex');
+        }
+      }
+
+      function openOvernightModal(medsList, slotLabel) {
+        if (!overnightModal) {
+          commitDailyMedLogs(medsList, getTodayKey(), false);
+          return;
+        }
+        const todayKey = getTodayKey();
+        const yesterdayKey = getYesterdayKey();
+        const yLbl = formatDateKeyLabel(yesterdayKey);
+        const tLbl = formatDateKeyLabel(todayKey);
+        const nowStr = formatClockTime(Date.now());
+        const whatText = medsList.length === 1
+          ? `<strong>${escapeHtml(medsList[0].name)}</strong> wasn&rsquo;t logged yesterday (${escapeHtml(yLbl)}).`
+          : `Some ${escapeHtml((slotLabel || '').toLowerCase())} meds weren&rsquo;t logged yesterday (${escapeHtml(yLbl)}).`;
+
+        if (overnightModalDesc) {
+          overnightModalDesc.innerHTML =
+            `It&rsquo;s <strong>${escapeHtml(nowStr)}</strong> (within 6 hours of midnight) and ${whatText} Are you taking this for yesterday or today?`;
+        }
+        if (btnOvernightYesterdayLabel) btnOvernightYesterdayLabel.textContent = `Log for Yesterday (${yLbl})`;
+        if (btnOvernightTodayLabel) btnOvernightTodayLabel.textContent = `Log for Today (${tLbl})`;
+
+        pendingOvernightAction = { medsList, todayKey, yesterdayKey };
+        overnightModal.classList.remove('hidden');
+        overnightModal.classList.add('flex');
+      }
+
+      if (btnOvernightYesterday) {
+        btnOvernightYesterday.addEventListener('click', () => {
+          if (!pendingOvernightAction) return closeOvernightModal();
+          const { medsList, yesterdayKey } = pendingOvernightAction;
+          closeOvernightModal();
+          commitDailyMedLogs(medsList, yesterdayKey, true);
+        });
+      }
+      if (btnOvernightToday) {
+        btnOvernightToday.addEventListener('click', () => {
+          if (!pendingOvernightAction) return closeOvernightModal();
+          const { medsList, todayKey } = pendingOvernightAction;
+          closeOvernightModal();
+          commitDailyMedLogs(medsList, todayKey, false);
+        });
+      }
+      if (btnOvernightCancel) btnOvernightCancel.addEventListener('click', closeOvernightModal);
+      if (btnOvernightCancelX) btnOvernightCancelX.addEventListener('click', closeOvernightModal);
+      if (overnightModal) {
+        overnightModal.addEventListener('click', (e) => {
+          if (e.target === overnightModal) closeOvernightModal();
+        });
+      }
+
+      function getMostRecentLogForMed(medId) {
+        const matches = medsState.logs.filter((l) => l.medId === medId).sort((a, b) => b.at - a.at);
+        return matches[0] || null;
+      }
+
+      function logDailyMed(med) {
+        const existing = getTodayLogsForMed(med.id);
+        if (existing.length > 0) {
+          if (pendingUndoMedId === med.id) {
+            medsState.logs = medsState.logs.filter((l) => !(l.medId === med.id && l.dateKey === getTodayKey()));
+            if (typeof med.pillsRemaining === 'number') med.pillsRemaining = med.pillsRemaining + 1;
+            clearPendingConfirms();
+            saveMeds();
+            renderAll();
+            showToast(`Marked ${med.name} as not taken`);
+          } else {
+            clearPendingConfirms();
+            pendingUndoMedId = med.id;
+            armConfirmTimer();
+            renderAll();
+            showToast(`Already taken at ${formatClockTime(existing[0].at)} - tap Undo again to clear`);
+          }
+          return;
+        }
+
+        clearPendingConfirms();
+        if (needsOvernightPromptForMed(med)) {
+          openOvernightModal([med], '');
+          return;
+        }
+        commitDailyMedLogs([med], getTodayKey(), false);
+      }
+
+      function logPrnDose(med) {
+        const todayLogs = getTodayLogsForMed(med.id);
+        const lastLog = getMostRecentLogForMed(med.id);
+        const maxDaily = Number(med.maxDaily) || 3;
+        const minHours = Number(med.minHours) || 0;
+        const msSinceLast = lastLog ? Date.now() - lastLog.at : Infinity;
+        const inCooldown = minHours > 0 && msSinceLast < minHours * 3600000;
+        const atMax = todayLogs.length >= maxDaily;
+
+        if ((inCooldown || atMax) && pendingPrnConfirmId !== med.id) {
+          clearPendingConfirms();
+          pendingPrnConfirmId = med.id;
+          armConfirmTimer();
+          renderAll();
+          if (atMax) {
+            showToast('Already at ' + todayLogs.length + '/' + maxDaily + ' today - tap again only if sure');
+          } else {
+            const waitLeft = formatDurationShort(minHours * 3600000 - msSinceLast);
+            showToast('Taken ' + formatDurationShort(msSinceLast) + ' ago (' + waitLeft + ' left) - tap again if sure');
+          }
+          return;
+        }
+
+        clearPendingConfirms();
+        const note = prnQuickNote.value.trim();
+        medsState.logs.unshift({
+          id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          medId: med.id,
+          medName: med.name,
+          medDose: med.dose || '',
+          type: 'prn',
+          dateKey: getTodayKey(),
+          at: Date.now(),
+          by: getActiveLoggerName(),
+          note,
+        });
+        if (typeof med.pillsRemaining === 'number' && med.pillsRemaining > 0) med.pillsRemaining = Math.max(0, med.pillsRemaining - 1);
+        prnQuickNote.value = '';
+        saveMeds();
+        renderAll();
+        showToast(`Logged PRN: ${med.name} at ${formatClockTime(Date.now())}`);
+      }
+
+      // ============================================================
+      // 7. RENDERING FUNCTIONS - STATS & HANDOFF TAB
+      // ============================================================
+      function renderStats() {
+        const today = getTodayKey();
+        const dailyMeds = medsState.meds.filter((m) => m.type === 'daily');
+        const dailyTaken = dailyMeds.filter((m) => getTodayLogsForMed(m.id).length > 0).length;
+        const todayLogs = medsState.logs.filter((l) => l.dateKey === today).sort((a, b) => b.at - a.at);
+        const prnsToday = todayLogs.filter((l) => l.type === 'prn').length;
+
+        statDailyCount.textContent = `${dailyTaken} / ${dailyMeds.length}`;
+        statDailyCount.className =
+          dailyMeds.length > 0 && dailyTaken === dailyMeds.length
+            ? 'text-base sm:text-lg font-bold text-emerald-300 mt-0.5'
+            : 'text-base sm:text-lg font-bold text-slate-100 mt-0.5';
+
+        statPrnCount.textContent = String(prnsToday);
+        statLastDose.textContent =
+          todayLogs.length > 0
+            ? `${todayLogs[0].medName} • ${formatClockTime(todayLogs[0].at)}`
+            : 'None today';
+      }
+
+      function renderContextCard() {
+        const ctx = handoff.currentContext || {};
+        const nextStepEl = document.getElementById('context-next-step-view');
+        if (nextStepEl) {
+          if (ctx.nextStep) {
+            nextStepEl.textContent = 'Smallest next step: ' + ctx.nextStep;
+            nextStepEl.classList.remove('hidden');
+          } else {
+            nextStepEl.textContent = '';
+            nextStepEl.classList.add('hidden');
+          }
+        }
+        if (ctx.text) {
+          contextText.textContent = ctx.text;
+          contextMeta.textContent = (ctx.author || 'Self') + ' • ' + formatClockTime(ctx.updatedAt) + ' (' + formatTimeAgo(ctx.updatedAt) + ')';
+          contextText.className = 'text-sm sm:text-base text-slate-100 leading-relaxed whitespace-pre-wrap break-words';
+        } else {
+          contextText.innerHTML =
+            (isPluralMode() ? '<span class="text-slate-500 italic">Leave a quick 1-line anchor here so the next fronter knows where we are and what was happening...</span>' : '<span class="text-slate-500 italic">Jot down a quick 1-line anchor for what you are doing right now...</span>');
+          contextMeta.textContent = 'Not set yet';
+        }
+      }
+
+      function normalizeBodyCheckConfig(raw) {
+        const def = createDefaultBodyCheckConfig();
+        if (!raw || typeof raw !== 'object') return def;
+        ['water', 'rest', 'care'].forEach((id) => {
+          const item = raw[id];
+          if (item && typeof item === 'object') {
+            def[id] = {
+              mode: item.mode === 'once' ? 'once' : 'multi',
+              target: Math.max(0, Math.min(99, parseInt(item.target, 10) || 0)),
+            };
+          }
+        });
+        if (raw.food && Array.isArray(raw.food.windows) && raw.food.windows.length > 0) {
+          def.food.windows = raw.food.windows
+            .filter((w) => w && typeof w === 'object')
+            .slice(0, 10)
+            .map((w, idx) => ({
+              id: String(w.id || ('meal_' + idx)).replace(/[^a-zA-Z0-9_-]/g, '') || ('meal_' + idx),
+              label: String(w.label || ('Meal ' + (idx + 1))).trim().slice(0, 28) || ('Meal ' + (idx + 1)),
+              start: /^\d{2}:\d{2}$/.test(String(w.start || '')) ? String(w.start) : '00:00',
+              end: /^\d{2}:\d{2}$/.test(String(w.end || '')) ? String(w.end) : '23:59',
+              enabled: w.enabled !== false,
+            }));
+          if (def.food.windows.length === 0) def.food.windows = createDefaultBodyCheckConfig().food.windows;
+        }
+        return def;
+      }
+
+      function getBodyCheckConfig() {
+        handoff.bodyCheckConfig = normalizeBodyCheckConfig(handoff.bodyCheckConfig);
+        return handoff.bodyCheckConfig;
+      }
+
+      function parseMinutesFromHHMM(hhmm) {
+        const m = /^(\d{2}):(\d{2})$/.exec(String(hhmm || ''));
+        if (!m) return 0;
+        return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+      }
+
+      function formatHHMM(hhmm) {
+        const mins = parseMinutesFromHHMM(hhmm);
+        const h24 = Math.floor(mins / 60) % 24;
+        const mm = mins % 60;
+        const ampm = h24 >= 12 ? 'PM' : 'AM';
+        const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+        return h12 + ':' + String(mm).padStart(2, '0') + ' ' + ampm;
+      }
+
+      function isTimeInWindow(nowMins, startHHMM, endHHMM) {
+        const s = parseMinutesFromHHMM(startHHMM);
+        const e = parseMinutesFromHHMM(endHHMM);
+        if (s <= e) return nowMins >= s && nowMins <= e;
+        return nowMins >= s || nowMins <= e; // overnight window
+      }
+
+      function getNowMinutes() {
+        const d = new Date();
+        return d.getHours() * 60 + d.getMinutes();
+      }
+
+      function getMultiCheckEntries(id) {
+        const raw = handoff.bodyChecks ? handoff.bodyChecks[id] : null;
+        if (Array.isArray(raw)) return raw.filter((r) => r && r.at);
+        if (raw && typeof raw === 'object' && raw.at) return [raw];
+        return [];
+      }
+
+      function getMealWindowRecords() {
+        const raw = handoff.bodyChecks ? handoff.bodyChecks.food : null;
+        if (!raw || typeof raw !== 'object') return {};
+        if (raw.at && !Array.isArray(raw)) {
+          // Legacy single-object food record -> map to first enabled window
+          const wins = getBodyCheckConfig().food.windows;
+          const firstId = (wins[0] && wins[0].id) || 'breakfast';
+          return { [firstId]: raw };
+        }
+        if (Array.isArray(raw)) return {};
+        return raw;
+      }
+
+      function renderMealCheckinModal() {
+        if (!mealWindowsList) return;
+        ensureBodyChecksToday();
+        const cfg = getBodyCheckConfig();
+        const wins = cfg.food.windows.filter((w) => w.enabled);
+        const recs = getMealWindowRecords();
+        const nowMins = getNowMinutes();
+        mealWindowsList.innerHTML = '';
+
+        if (wins.length === 0) {
+          mealWindowsList.innerHTML = '<p class="text-xs text-slate-400">No meal windows enabled. Click Edit Meal Windows below to add one.</p>';
+          return;
+        }
+
+        wins.forEach((w) => {
+          const rec = recs[w.id];
+          const isDone = Boolean(rec && rec.at);
+          const isActive = isTimeInWindow(nowMins, w.start, w.end);
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = [
+            'tap-btn w-full rounded-xl p-3 border text-left flex items-center justify-between gap-3 transition-colors',
+            isDone
+              ? 'bg-emerald-950/45 border-emerald-500/45 text-emerald-100'
+              : isActive
+                ? 'bg-indigo-950/40 hover:bg-indigo-950/60 border-[#5865f2]/60 text-slate-100'
+                : 'bg-[#0d0f14] hover:bg-[#1c202e] border-[#252a3a] text-slate-200',
+          ].join(' ');
+
+          const windowTimeText = (w.start === '00:00' && w.end === '23:59')
+            ? 'Anytime'
+            : `${formatHHMM(w.start)} – ${formatHHMM(w.end)}`;
+
+          row.innerHTML =
+            '<div class="min-w-0">' +
+              '<div class="flex items-center gap-2 flex-wrap">' +
+                '<span class="text-sm font-bold">' + escapeHtml(w.label) + '</span>' +
+                (isActive && !isDone ? '<span class="px-1.5 py-0.5 rounded-md bg-[#5865f2]/25 border border-[#5865f2]/45 text-[10px] font-semibold text-indigo-200">Active window</span>' : '') +
+              '</div>' +
+              '<p class="text-[11px] ' + (isDone ? 'text-emerald-300/90' : 'text-slate-400') + ' mt-0.5">' +
+                (isDone ? ('Logged ' + formatClockTime(rec.at) + ' • ' + escapeHtml(rec.by || 'Self')) : escapeHtml(windowTimeText)) +
+              '</p>' +
+            '</div>' +
+            '<span class="shrink-0 px-2.5 py-1 rounded-lg text-xs font-bold ' + (isDone ? 'bg-emerald-500/20 text-emerald-300' : 'bg-[#1c202e] text-slate-300') + '">' +
+              (isDone ? '✓ Done' : 'Log') +
+            '</span>';
+
+          row.addEventListener('click', () => {
+            ensureBodyChecksToday();
+            const cur = Object.assign({}, getMealWindowRecords());
+            if (cur[w.id] && cur[w.id].at) {
+              delete cur[w.id];
+              showToast(`Cleared ${w.label}`);
+            } else {
+              cur[w.id] = { at: Date.now(), by: getActiveLoggerName() };
+              showToast(`Logged ${w.label} at ${formatClockTime(Date.now())}`);
+            }
+            handoff.bodyChecks.food = cur;
+            saveHandoff();
+            renderBodyChecks();
+            renderMealCheckinModal();
+          });
+
+          mealWindowsList.appendChild(row);
+        });
+      }
+
+      function openMealCheckinModal() {
+        if (!mealCheckinModal) return;
+        renderMealCheckinModal();
+        mealCheckinModal.classList.remove('hidden');
+        mealCheckinModal.classList.add('flex');
+      }
+
+      function closeMealCheckinModal() {
+        if (!mealCheckinModal) return;
+        mealCheckinModal.classList.add('hidden');
+        mealCheckinModal.classList.remove('flex');
+      }
+
+      let draftCheckConfig = null;
+
+      function renderChecksConfigModal() {
+        if (!checksConfigMultiList || !checksConfigMealsList || !draftCheckConfig) return;
+        checksConfigMultiList.innerHTML = '';
+        const multiItems = [
+          { id: 'water', label: 'Water / Hydration' },
+          { id: 'rest',  label: 'Rest / Breaks' },
+          { id: 'care',  label: 'Self-Care Check-Ins' },
+        ];
+        multiItems.forEach((m) => {
+          const itemCfg = draftCheckConfig[m.id] || { mode: 'multi', target: 1 };
+          const wrap = document.createElement('div');
+          wrap.className = 'rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3 flex flex-wrap items-center justify-between gap-2.5';
+          wrap.innerHTML =
+            '<div class="min-w-0">' +
+              '<p class="text-xs font-bold text-slate-100">' + escapeHtml(m.label) + '</p>' +
+              '<p class="text-[11px] text-slate-400">Once a day or multiple taps per day (0 = unlimited)</p>' +
+            '</div>' +
+            '<div class="flex items-center gap-2">' +
+              '<select data-cfg-mode="' + m.id + '" class="rounded-lg bg-[#151822] border border-[#252a3a] px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]">' +
+                '<option value="multi"' + (itemCfg.mode === 'multi' ? ' selected' : '') + '>Multiple / day</option>' +
+                '<option value="once"' + (itemCfg.mode === 'once' ? ' selected' : '') + '>Once / day</option>' +
+              '</select>' +
+              '<input data-cfg-target="' + m.id + '" type="number" min="0" max="99" value="' + itemCfg.target + '" class="w-16 rounded-lg bg-[#151822] border border-[#252a3a] px-2 py-1.5 text-xs text-slate-100 text-center focus:outline-none focus:border-[#5865f2]' + (itemCfg.mode === 'once' ? ' opacity-40 pointer-events-none' : '') + '" title="Daily target (0 for unlimited)" />' +
+            '</div>';
+
+          const modeSel = wrap.querySelector('[data-cfg-mode]');
+          const targetInp = wrap.querySelector('[data-cfg-target]');
+          modeSel.addEventListener('change', () => {
+            draftCheckConfig[m.id].mode = modeSel.value;
+            targetInp.classList.toggle('opacity-40', modeSel.value === 'once');
+            targetInp.classList.toggle('pointer-events-none', modeSel.value === 'once');
+          });
+          targetInp.addEventListener('input', () => {
+            draftCheckConfig[m.id].target = Math.max(0, Math.min(99, parseInt(targetInp.value, 10) || 0));
+          });
+          checksConfigMultiList.appendChild(wrap);
+        });
+
+        checksConfigMealsList.innerHTML = '';
+        draftCheckConfig.food.windows.forEach((w, idx) => {
+          const row = document.createElement('div');
+          row.className = 'rounded-xl bg-[#0d0f14] border border-[#252a3a] p-2.5 flex flex-wrap items-center gap-2';
+          row.innerHTML =
+            '<input type="checkbox" ' + (w.enabled ? 'checked' : '') + ' data-meal-enabled="' + idx + '" class="rounded bg-[#151822] border-[#252a3a] text-[#5865f2] focus:ring-0" title="Enable window" />' +
+            '<input type="text" maxlength="28" value="' + escapeHtml(w.label) + '" data-meal-label="' + idx + '" placeholder="Meal name" class="flex-1 min-w-[95px] rounded-lg bg-[#151822] border border-[#252a3a] px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]" />' +
+            '<input type="time" value="' + escapeHtml(w.start) + '" data-meal-start="' + idx + '" class="rounded-lg bg-[#151822] border border-[#252a3a] px-2 py-1 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]" />' +
+            '<span class="text-xs text-slate-500">–</span>' +
+            '<input type="time" value="' + escapeHtml(w.end) + '" data-meal-end="' + idx + '" class="rounded-lg bg-[#151822] border border-[#252a3a] px-2 py-1 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]" />' +
+            (draftCheckConfig.food.windows.length > 1
+              ? '<button type="button" data-meal-del="' + idx + '" class="px-2 py-1 rounded-lg bg-rose-950/50 hover:bg-rose-900/70 border border-rose-500/30 text-rose-200 text-xs font-bold" title="Remove window">✕</button>'
+              : '');
+
+          row.querySelector('[data-meal-enabled]').addEventListener('change', (e) => { w.enabled = e.target.checked; });
+          row.querySelector('[data-meal-label]').addEventListener('input', (e) => { w.label = e.target.value; });
+          row.querySelector('[data-meal-start]').addEventListener('change', (e) => { w.start = e.target.value || '00:00'; });
+          row.querySelector('[data-meal-end]').addEventListener('change', (e) => { w.end = e.target.value || '23:59'; });
+          const delBtn = row.querySelector('[data-meal-del]');
+          if (delBtn) {
+            delBtn.addEventListener('click', () => {
+              draftCheckConfig.food.windows.splice(idx, 1);
+              renderChecksConfigModal();
+            });
+          }
+          checksConfigMealsList.appendChild(row);
+        });
+      }
+
+      function openChecksConfigModal() {
+        draftCheckConfig = JSON.parse(JSON.stringify(getBodyCheckConfig()));
+        renderChecksConfigModal();
+        if (settingsPanel) {
+          settingsPanel.classList.remove('hidden');
+          if (btnToggleSettings) btnToggleSettings.setAttribute('aria-expanded', 'true');
+        }
+        if (checkinConfigDetails) {
+          checkinConfigDetails.open = true;
+          try { checkinConfigDetails.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (_) {}
+        }
+      }
+
+      function renderBodyChecks() {
+        ensureBodyChecksToday();
+        bodyChecksGrid.innerHTML = '';
+        const cfg = getBodyCheckConfig();
+
+        const dailyMeds = medsState.meds.filter((m) => m.type === 'daily');
+        const dailyTaken = dailyMeds.filter((m) => getTodayLogsForMed(m.id).length > 0).length;
+        const todayPrns = medsState.logs.filter((l) => l.dateKey === getTodayKey() && l.type === 'prn').length;
+
+        BODY_CHECKS.forEach((item) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+
+          // Special live-synced Meds tile that reflects Today's Meds and opens the Meds tab
+          if (item.isMedsLink) {
+            const allDone = dailyMeds.length > 0 && dailyTaken === dailyMeds.length;
+            const hasActivity = dailyTaken > 0 || todayPrns > 0;
+            btn.className = [
+              'tap-btn rounded-xl p-3 border text-left flex flex-col justify-between gap-1.5 min-h-[82px]',
+              allDone
+                ? 'bg-emerald-950/45 border-emerald-500/45 text-emerald-100'
+                : hasActivity
+                  ? 'bg-indigo-950/45 border-[#5865f2]/55 text-indigo-100'
+                  : 'bg-[#151822] hover:bg-[#1c202e] border-[#252a3a] text-slate-300',
+            ].join(' ');
+
+            let subLine = 'Tap to open';
+            if (dailyMeds.length > 0) {
+              subLine = allDone
+                ? `✓ All ${dailyMeds.length} taken`
+                : dailyTaken + '/' + dailyMeds.length + ' daily';
+              if (todayPrns > 0) subLine += ' • ' + todayPrns + ' PRN';
+            } else if (todayPrns > 0) {
+              subLine = `${todayPrns} PRN today`;
+            }
+
+            const badgeColor = allDone ? 'text-emerald-300' : 'text-indigo-300';
+            const subColor = allDone ? 'text-emerald-300/90' : 'text-slate-400';
+
+            btn.innerHTML =
+              '<span class="flex items-center justify-between gap-1 w-full">' +
+                '<span class="text-lg leading-none" aria-hidden="true">' + item.emoji + '</span>' +
+                '<span class="text-[10px] font-bold uppercase tracking-wider ' + badgeColor + '">' + (allDone ? 'Done' : 'Open →') + '</span>' +
+              '</span>' +
+              '<span class="block">' +
+                '<span class="block text-xs font-bold leading-tight">' + escapeHtml(item.label) + '</span>' +
+                '<span class="block text-[11px] ' + subColor + ' truncate mt-0.5">' + escapeHtml(subLine) + '</span>' +
+              '</span>';
+
+            btn.addEventListener('click', () => {
+              switchTab('meds');
+            });
+            bodyChecksGrid.appendChild(btn);
+            return;
+          }
+
+          // Configurable Meal Time Windows card (Food)
+          if (item.isMealWindows) {
+            const wins = cfg.food.windows.filter((w) => w.enabled);
+            const recs = getMealWindowRecords();
+            const loggedWins = wins.filter((w) => recs[w.id] && recs[w.id].at);
+            const allMealsDone = wins.length > 0 && loggedWins.length === wins.length;
+            const someMealsDone = loggedWins.length > 0;
+            const nowMins = getNowMinutes();
+            const activeWin = wins.find((w) => isTimeInWindow(nowMins, w.start, w.end) && !(recs[w.id] && recs[w.id].at))
+              || wins.find((w) => isTimeInWindow(nowMins, w.start, w.end));
+
+            btn.className = [
+              'tap-btn rounded-xl p-3 border text-left flex flex-col justify-between gap-1.5 min-h-[82px]',
+              allMealsDone
+                ? 'bg-emerald-950/45 border-emerald-500/45 text-emerald-100'
+                : someMealsDone
+                  ? 'bg-sky-950/40 border-sky-500/45 text-sky-100'
+                  : 'bg-[#151822] hover:bg-[#1c202e] border-[#252a3a] text-slate-300',
+            ].join(' ');
+
+            const badgeText = wins.length > 0 ? (loggedWins.length + '/' + wins.length) : '0';
+            const badgeColor = allMealsDone ? 'text-emerald-300' : (someMealsDone ? 'text-sky-300' : 'text-slate-400');
+            let subLine = 'Tap for meals';
+            if (activeWin && !(recs[activeWin.id] && recs[activeWin.id].at)) {
+              subLine = activeWin.label + ' window';
+            } else if (loggedWins.length > 0) {
+              const lastMeal = loggedWins.slice().sort((a, b) => recs[b.id].at - recs[a.id].at)[0];
+              subLine = lastMeal.label + ' • ' + formatClockTime(recs[lastMeal.id].at);
+            }
+            const subColor = allMealsDone ? 'text-emerald-300/90' : (someMealsDone ? 'text-sky-300/90' : 'text-slate-400');
+
+            btn.innerHTML =
+              '<span class="flex items-center justify-between gap-1 w-full">' +
+                '<span class="text-lg leading-none" aria-hidden="true">' + item.emoji + '</span>' +
+                '<span class="text-[11px] font-bold ' + badgeColor + '">' + (allMealsDone ? '✓ ' : '') + escapeHtml(badgeText) + '</span>' +
+              '</span>' +
+              '<span class="block">' +
+                '<span class="block text-xs font-bold leading-tight">' + escapeHtml(item.label) + '</span>' +
+                '<span class="block text-[11px] ' + subColor + ' truncate mt-0.5">' + escapeHtml(subLine) + '</span>' +
+              '</span>';
+
+            btn.addEventListener('click', () => {
+              openMealCheckinModal();
+            });
+            bodyChecksGrid.appendChild(btn);
+            return;
+          }
+
+          // Multi-instance configurable cards (Water, Rest, Self-Care)
+          const itemCfg = item.supportsMulti ? (cfg[item.id] || { mode: 'multi', target: 1 }) : { mode: 'once', target: 1 };
+          if (item.supportsMulti && itemCfg.mode === 'multi') {
+            const entries = getMultiCheckEntries(item.id);
+            const count = entries.length;
+            const target = itemCfg.target || 0;
+            const goalMet = target > 0 && count >= target;
+            const hasAny = count > 0;
+            const lastEntry = hasAny ? entries[entries.length - 1] : null;
+
+            btn.className = [
+              'tap-btn relative rounded-xl p-3 border text-left flex flex-col justify-between gap-1.5 min-h-[82px]',
+              goalMet
+                ? 'bg-emerald-950/45 border-emerald-500/45 text-emerald-100'
+                : hasAny
+                  ? 'bg-sky-950/40 border-sky-500/45 text-sky-100'
+                  : 'bg-[#151822] hover:bg-[#1c202e] border-[#252a3a] text-slate-300',
+            ].join(' ');
+
+            const countLabel = target > 0 ? `${count}/${target}` : `${count}×`;
+            const badgeColor = goalMet ? 'text-emerald-300' : (hasAny ? 'text-sky-300' : 'text-slate-500');
+            const subText = lastEntry
+              ? `${formatClockTime(lastEntry.at)} • ${lastEntry.by || 'Self'}`
+              : (target > 0 ? `Tap to log (0/${target})` : 'Tap to +1');
+            const subColorClass = goalMet ? 'text-emerald-300/90' : (hasAny ? 'text-sky-300/90' : 'text-slate-500');
+
+            btn.innerHTML =
+              '<span class="flex items-center justify-between gap-1 w-full">' +
+                '<span class="text-lg leading-none" aria-hidden="true">' + item.emoji + '</span>' +
+                '<span class="flex items-center gap-1">' +
+                  (hasAny ? '<span data-undo-check="' + item.id + '" role="button" tabindex="0" title="Undo last ' + escapeHtml(item.label) + '" class="px-1.5 py-0.5 rounded bg-black/30 hover:bg-black/50 text-[10px] font-bold text-slate-300">-1</span>' : '') +
+                  '<span class="text-[11px] font-bold ' + badgeColor + '">' + (goalMet ? '✓ ' : '') + escapeHtml(countLabel) + '</span>' +
+                '</span>' +
+              '</span>' +
+              '<span class="block">' +
+                '<span class="block text-xs font-bold leading-tight">' + escapeHtml(item.label) + '</span>' +
+                '<span class="block text-[11px] ' + subColorClass + ' truncate mt-0.5">' + escapeHtml(subText) + '</span>' +
+              '</span>';
+
+            const undoEl = btn.querySelector('[data-undo-check]');
+            if (undoEl) {
+              undoEl.addEventListener('click', (e) => {
+                e.stopPropagation();
+                ensureBodyChecksToday();
+                const list = getMultiCheckEntries(item.id);
+                if (list.length > 0) {
+                  list.pop();
+                  if (list.length === 0) delete handoff.bodyChecks[item.id];
+                  else handoff.bodyChecks[item.id] = list;
+                  saveHandoff();
+                  renderBodyChecks();
+                  showToast(`Removed last ${item.label} (${list.length}${target > 0 ? '/' + target : '×'})`);
+                }
+              });
+            }
+
+            btn.addEventListener('click', () => {
+              ensureBodyChecksToday();
+              const list = getMultiCheckEntries(item.id);
+              const now = Date.now();
+              list.push({ at: now, by: getActiveLoggerName() });
+              handoff.bodyChecks[item.id] = list;
+              saveHandoff();
+              renderBodyChecks();
+              showToast(`Logged ${item.label} (${list.length}${target > 0 ? '/' + target : '×'}) at ${formatClockTime(now)}`);
+            });
+
+            bodyChecksGrid.appendChild(btn);
+            return;
+          }
+
+          // Single toggle mode (Low Batt or configured Once/day)
+          const entries = getMultiCheckEntries(item.id);
+          const record = entries[entries.length - 1] || null;
+          const isChecked = Boolean(record && record.at);
+          const isAlert = Boolean(item.isToggleAlert && isChecked);
+
+          btn.className = [
+            'tap-btn rounded-xl p-3 border text-left flex flex-col justify-between gap-1.5 min-h-[82px]',
+            isAlert
+              ? 'bg-amber-950/50 border-amber-500/45 text-amber-100'
+              : isChecked
+                ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-100'
+                : 'bg-[#151822] hover:bg-[#1c202e] border-[#252a3a] text-slate-300',
+          ].join(' ');
+
+          const subText = isChecked
+            ? `${formatClockTime(record.at)} • ${record.by || 'Self'}`
+            : 'Tap to log';
+
+          const checkBadgeHtml = isChecked
+            ? '<span class="text-[11px] font-bold ' + (isAlert ? 'text-amber-300' : 'text-emerald-300') + '">' + (isAlert ? 'ON' : '✓') + '</span>'
+            : '';
+          const subColorClass = isChecked ? (isAlert ? 'text-amber-300/90' : 'text-emerald-300/90') : 'text-slate-500';
+
+          btn.innerHTML =
+            '<span class="flex items-center justify-between gap-1 w-full">' +
+              '<span class="text-lg leading-none" aria-hidden="true">' + item.emoji + '</span>' +
+              checkBadgeHtml +
+            '</span>' +
+            '<span class="block">' +
+              '<span class="block text-xs font-bold leading-tight">' + escapeHtml(item.label) + '</span>' +
+              '<span class="block text-[11px] ' + subColorClass + ' truncate mt-0.5">' + escapeHtml(subText) + '</span>' +
+            '</span>';
+
+          btn.addEventListener('click', () => {
+            ensureBodyChecksToday();
+            if (getMultiCheckEntries(item.id).length > 0) {
+              delete handoff.bodyChecks[item.id];
+              showToast(`Cleared ${item.label}`);
+            } else {
+              handoff.bodyChecks[item.id] = [{ at: Date.now(), by: getActiveLoggerName() }];
+              showToast(`Logged ${item.label} at ${formatClockTime(Date.now())}`);
+            }
+            saveHandoff();
+            renderBodyChecks();
+          });
+
+          bodyChecksGrid.appendChild(btn);
+        });
+      }
+
+      function renderCategoryPills() {
+        categoryPills.innerHTML = '';
+        const activeCat = CATEGORIES.find((c) => c.id === selectedCategory) || CATEGORIES[0];
+        composerTopBar.style.backgroundColor = activeCat.color;
+
+        CATEGORIES.forEach((cat) => {
+          const isSelected = cat.id === selectedCategory;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = [
+            'tap-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors',
+            isSelected
+              ? `${cat.badgeBg} ${cat.border} ${cat.badgeText}`
+              : 'bg-[#0d0f14] hover:bg-[#1c202e] border-[#252a3a] text-slate-400',
+          ].join(' ');
+          btn.innerHTML = '<span aria-hidden="true">' + cat.emoji + '</span> <span>' + cat.label + '</span>';
+          btn.addEventListener('click', () => {
+            selectedCategory = cat.id;
+            renderCategoryPills();
+          });
+          categoryPills.appendChild(btn);
+        });
+      }
+
+      function renderFilterBar() {
+        filterBar.innerHTML = '';
+        FILTERS.forEach((f) => {
+          const isActive = f.id === activeFilter;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = isActive
+            ? 'tap-btn px-3 py-1.5 rounded-xl text-xs font-semibold border bg-[#5865f2] border-[#5865f2] text-white'
+            : 'tap-btn px-3 py-1.5 rounded-xl text-xs font-semibold border bg-[#151822] hover:bg-[#1c202e] border-[#252a3a] text-slate-300';
+          btn.innerHTML = `<span>${f.label}</span>`;
+          btn.addEventListener('click', () => {
+            activeFilter = f.id;
+            renderFilterBar();
+            renderNotesGrid();
+          });
+          filterBar.appendChild(btn);
+        });
+      }
+
+      function renderNotesGrid() {
+        let filtered = [...handoff.notes];
+        if (activeFilter === 'active') {
+          filtered = filtered.filter((n) => !n.done);
+        } else if (activeFilter === 'done') {
+          filtered = filtered.filter((n) => n.done);
+        } else if (activeFilter === 'pinned') {
+          filtered = filtered.filter((n) => n.pinned && !n.done);
+        } else {
+          filtered = filtered.filter((n) => n.category === activeFilter && !n.done);
+        }
+
+        // Pinned notes float to the top, then newest first
+        filtered.sort((a, b) => {
+          if (Boolean(b.pinned) !== Boolean(a.pinned)) return b.pinned ? 1 : -1;
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        });
+
+        notesCountLabel.textContent = `${filtered.length} ${filtered.length === 1 ? 'note' : 'notes'}`;
+        notesGrid.innerHTML = '';
+
+        if (filtered.length === 0) {
+          notesGrid.innerHTML = `
+            <div class="col-span-1 sm:col-span-2 fl-card p-8 text-center">
+              <p class="text-sm font-semibold text-slate-300 mb-1">No notes in this view</p>
+              <p class="text-xs text-slate-500">${isPluralMode() ? 'Drop a sticky note above so the next fronter knows what’s going on.' : 'Post a quick note above to keep track of reminders or context.'}</p>
+            </div>
+          `;
+          return;
+        }
+
+        filtered.forEach((note) => {
+          const cat = CATEGORIES.find((c) => c.id === note.category) || CATEGORIES[0];
+          const isConfirmDel = pendingDeleteNoteId === note.id;
+          const noteDoneClass = note.done ? 'line-through text-slate-400' : '';
+          const authorDotColor = normalizeHexColor(note.authorColor, '#5865f2');
+
+          const card = document.createElement('article');
+          card.className = `fl-card flex flex-col ${note.done ? 'opacity-70' : ''}`;
+          card.innerHTML = `
+            <div class="h-1 w-full" style="background-color: ${cat.color};"></div>
+            <div class="p-4 flex flex-col flex-1 justify-between gap-3">
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border ${cat.badgeBg} ${cat.border} ${cat.badgeText}">
+                    <span aria-hidden="true">${cat.emoji}</span>
+                    <span>${cat.label}</span>
+                  </span>
+                  <div class="flex items-center gap-1">
+                    <button type="button" data-action="pin" title="${note.pinned ? 'Unpin' : 'Pin'}"
+                            class="tap-btn px-2 py-1 rounded-lg text-xs border ${note.pinned ? 'bg-amber-950/60 border-amber-500/45 text-amber-300' : 'bg-[#1c202e] hover:bg-[#252a3a] border-[#252a3a] text-slate-400'}">
+                      <span>★</span>
+                    </button>
+                    <button type="button" data-action="done" title="${note.done ? 'Reopen' : 'Mark done'}"
+                            class="tap-btn px-2 py-1 rounded-lg text-xs font-semibold border ${note.done ? 'bg-emerald-950/60 border-emerald-500/45 text-emerald-300' : 'bg-[#1c202e] hover:bg-[#252a3a] border-[#252a3a] text-slate-300'}">
+                      <span>${note.done ? '✓ Done' : 'Done'}</span>
+                    </button>
+                    <button type="button" data-action="delete"
+                            class="tap-btn px-2 py-1 rounded-lg text-xs font-semibold border ${isConfirmDel ? 'bg-rose-600 border-rose-500 text-white' : 'bg-[#2b1620] hover:bg-[#3a1d2b] border-[#5c2635] text-[#fda4af]'}">
+                      <span>${isConfirmDel ? 'Sure?' : '✕'}</span>
+                    </button>
+                  </div>
+                </div>
+                <p class="text-sm text-slate-100 leading-relaxed whitespace-pre-wrap break-words ${noteDoneClass}">${escapeHtml(note.text)}</p>
+              </div>
+              <div class="pt-2 border-t border-[#252a3a]/80 flex items-center justify-between gap-2 text-[11px] text-slate-400">
+                <span class="flex items-center gap-1.5 min-w-0">
+                  <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${authorDotColor};"></span>
+                  <span class="font-semibold text-slate-300 truncate">${escapeHtml(note.author || 'Self')}</span>
+                </span>
+                <span class="shrink-0">${escapeHtml(formatClockTime(note.createdAt))} • ${escapeHtml(formatTimeAgo(note.createdAt))}</span>
+              </div>
+            </div>
+          `;
+
+          card.querySelector('[data-action="pin"]').addEventListener('click', () => {
+            note.pinned = !note.pinned;
+            saveHandoff();
+            renderNotesGrid();
+          });
+
+          card.querySelector('[data-action="done"]').addEventListener('click', () => {
+            note.done = !note.done;
+            saveHandoff();
+            renderNotesGrid();
+            showToast(note.done ? 'Marked note done' : 'Reopened note');
+          });
+
+          card.querySelector('[data-action="delete"]').addEventListener('click', () => {
+            if (pendingDeleteNoteId === note.id) {
+              handoff.notes = handoff.notes.filter((x) => x.id !== note.id);
+              clearPendingConfirms();
+              saveHandoff();
+              renderNotesGrid();
+              showToast('Deleted note');
+            } else {
+              clearPendingConfirms();
+              pendingDeleteNoteId = note.id;
+              armConfirmTimer();
+              renderNotesGrid();
+            }
+          });
+
+          notesGrid.appendChild(card);
+        });
+      }
+
+      // ============================================================
+      // 8. RENDERING FUNCTIONS - MEDS, LOG & MANAGE TABS
+      // ============================================================
+      function renderMedsTab() {
+        const dailyMeds = medsState.meds.filter((m) => m.type === 'daily');
+        const prnMeds = medsState.meds.filter((m) => m.type === 'prn');
+        const isEmpty = medsState.meds.length === 0;
+
+        emptyMedsBanner.classList.toggle('hidden', !isEmpty);
+        dailySection.classList.toggle('hidden', dailyMeds.length === 0);
+        prnSection.classList.toggle('hidden', prnMeds.length === 0);
+
+        // Daily Meds grouped by slot
+        dailyMedsContainer.innerHTML = '';
+        TIME_SLOTS.forEach((slot) => {
+          const medsInSlot = dailyMeds.filter((m) => (m.slot || 'anytime') === slot.id);
+          if (!medsInSlot.length) return;
+
+          const allTaken = medsInSlot.every((m) => getTodayLogsForMed(m.id).length > 0);
+          const group = document.createElement('div');
+          group.className = 'space-y-2.5';
+
+          const headerRow = document.createElement('div');
+          headerRow.className = 'flex items-center justify-between gap-2';
+          headerRow.innerHTML = `
+            <span class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+              <span aria-hidden="true">${slot.emoji}</span>
+              <span>${slot.label}</span>
+            </span>
+          `;
+
+          if (!allTaken && medsInSlot.length > 1) {
+            const takeAllBtn = document.createElement('button');
+            takeAllBtn.type = 'button';
+            takeAllBtn.className =
+              'tap-btn px-3 py-1 rounded-lg bg-[#5865f2]/20 hover:bg-[#5865f2]/35 border border-[#5865f2]/40 text-[11px] font-semibold text-indigo-200';
+            takeAllBtn.innerHTML = `<span>✓ Mark All ${slot.label.split(' ')[0]} Taken</span>`;
+            takeAllBtn.addEventListener('click', () => {
+              clearPendingConfirms();
+              const dueMeds = medsInSlot.filter((m) => getTodayLogsForMed(m.id).length === 0);
+              if (dueMeds.some((m) => needsOvernightPromptForMed(m))) {
+                openOvernightModal(dueMeds, slot.label.split(' ')[0]);
+                return;
+              }
+              commitDailyMedLogs(dueMeds, getTodayKey(), false);
+            });
+            headerRow.appendChild(takeAllBtn);
+          }
+
+          group.appendChild(headerRow);
+
+          const grid = document.createElement('div');
+          grid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+
+          medsInSlot.forEach((med) => {
+            const todayLogs = getTodayLogsForMed(med.id);
+            const isTaken = todayLogs.length > 0;
+            const takenLog = todayLogs[0];
+            const isConfirmingUndo = pendingUndoMedId === med.id;
+            const needsOvernight = !isTaken && needsOvernightPromptForMed(med);
+            const takenMetaText = isTaken ? escapeHtml(formatClockTime(takenLog.at)) + (takenLog.by ? ' • by ' + escapeHtml(takenLog.by) : '') : '';
+
+            const card = document.createElement('div');
+            card.className = isTaken ? 'fl-card-active flex flex-col' : 'fl-card flex flex-col';
+            card.innerHTML = `
+              <div class="h-1 w-full" style="background-color: ${isTaken ? '#34d399' : slot.color};"></div>
+              <div class="p-4 flex flex-col flex-1 justify-between gap-3">
+                <div>
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <p class="text-sm sm:text-base font-bold text-slate-100 truncate">${escapeHtml(med.name)}</p>
+                      ${med.dose ? `<p class="text-xs text-slate-300 mt-0.5">${escapeHtml(med.dose)}</p>` : ''}
+                      ${typeof med.pillsRemaining === 'number' ? `<p class="text-[11px] mt-0.5 ${med.pillsRemaining <= (Number(med.refillAlertAt) || 7) ? 'text-amber-300 font-semibold' : 'text-slate-400'}">${med.pillsRemaining <= (Number(med.refillAlertAt) || 7) ? 'Refill soon: ' : ''}${med.pillsRemaining} left</p>` : ''}
+                    </div>
+                    <span class="px-2 py-0.5 rounded-lg text-[11px] font-semibold border shrink-0 ${isTaken ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-300' : (needsOvernight ? 'bg-amber-950/60 border-amber-500/40 text-amber-300' : 'bg-[#1c202e] border-[#252a3a] text-slate-400')}">
+                      ${isTaken ? '✓ Taken' : (needsOvernight ? 'Unlogged yesterday' : 'Due')}
+                    </span>
+                  </div>
+                  ${med.location || med.notes ? `
+                    <p class="text-[11px] text-slate-400 mt-2 leading-relaxed">
+                      ${med.location ? `${escapeHtml(med.location)}` : ''}${med.location && med.notes ? ' • ' : ''}${med.notes ? escapeHtml(med.notes) : ''}
+                    </p>
+                  ` : ''}
+                </div>
+                <div class="pt-2 border-t border-[#252a3a]/80 flex items-center justify-between gap-2">
+                  ${isTaken ? `
+                    <span class="text-xs text-emerald-300/90 font-medium truncate">
+                      ${takenMetaText}</span>
+                    <button type="button" data-action="toggle"
+                            class="tap-btn px-3 py-1.5 rounded-lg text-xs font-semibold border shrink-0 ${isConfirmingUndo ? 'bg-rose-600 border-rose-500 text-white' : 'bg-[#1c202e] hover:bg-[#252a3a] border-[#252a3a] text-slate-300'}">
+                      <span>${isConfirmingUndo ? 'Tap again to undo' : 'Undo'}</span>
+                    </button>
+                  ` : `
+                    <button type="button" data-action="toggle"
+                            class="tap-btn w-full py-2.5 px-4 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs sm:text-sm font-semibold">
+                      <span>✓ Mark Taken Now</span>
+                    </button>
+                  `}
+                </div>
+              </div>
+            `;
+
+            card.querySelector('[data-action="toggle"]').addEventListener('click', () => {
+              logDailyMed(med);
+            });
+            grid.appendChild(card);
+          });
+
+          group.appendChild(grid);
+          dailyMedsContainer.appendChild(group);
+        });
+
+        // PRN Meds
+        prnMedsContainer.innerHTML = '';
+        prnMeds.forEach((med) => {
+          const todayLogs = getTodayLogsForMed(med.id);
+          const lastLog = getMostRecentLogForMed(med.id);
+          const maxDaily = Number(med.maxDaily) || 3;
+          const minHours = Number(med.minHours) || 0;
+          const msSinceLast = lastLog ? Date.now() - lastLog.at : Infinity;
+          const inCooldown = minHours > 0 && msSinceLast < minHours * 3600000;
+          const atMax = todayLogs.length >= maxDaily;
+          const isConfirming = pendingPrnConfirmId === med.id;
+
+          let topColor = '#5865f2';
+          let statusBadge = `<span class="px-2 py-0.5 rounded-lg text-[11px] font-semibold border bg-emerald-950/50 border-emerald-500/35 text-emerald-300">Ready</span>`;
+          let statusLine = lastLog
+            ? 'Last taken ' + formatDurationShort(msSinceLast) + ' ago (' + formatClockTime(lastLog.at) + ' by ' + (lastLog.by || 'Self') + ')'
+            : 'No doses logged recently';
+
+          if (atMax) {
+            topColor = '#f43f5e';
+            statusBadge = `<span class="px-2 py-0.5 rounded-lg text-[11px] font-semibold border bg-rose-950/60 border-rose-500/40 text-rose-300">Max Reached</span>`;
+          } else if (inCooldown) {
+            topColor = '#f59e0b';
+            const left = formatDurationShort(minHours * 3600000 - msSinceLast);
+            statusBadge = `<span class="px-2 py-0.5 rounded-lg text-[11px] font-semibold border bg-amber-950/60 border-amber-500/40 text-amber-300">Wait ${left}</span>`;
+          }
+
+          let pipsHtml = '';
+          for (let i = 0; i < Math.min(maxDaily, 10); i++) {
+            const filled = i < todayLogs.length;
+            pipsHtml += `<span class="h-1.5 flex-1 rounded-full ${filled ? (atMax ? 'bg-rose-400' : 'bg-[#5865f2]') : 'bg-[#252a3a]'}"></span>`;
+          }
+
+          const card = document.createElement('div');
+          card.className = 'fl-card flex flex-col';
+          card.innerHTML = `
+            <div class="h-1 w-full" style="background-color: ${topColor};"></div>
+            <div class="p-4 flex flex-col flex-1 justify-between gap-3.5">
+              <div>
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <p class="text-sm sm:text-base font-bold text-slate-100 truncate">${escapeHtml(med.name)}</p>
+                    ${med.dose ? `<p class="text-xs text-slate-300 mt-0.5">${escapeHtml(med.dose)}</p>` : ''}
+                  </div>
+                  ${statusBadge}
+                </div>
+                <div class="mt-3 space-y-1">
+                  <div class="flex items-center justify-between text-[11px] text-slate-400">
+                    <span>Today: <strong class="text-slate-200">${todayLogs.length} / ${maxDaily}</strong></span>
+                    <span>${minHours > 0 ? `Space ${minHours}h apart` : 'As needed'}</span>
+                  </div>
+                  <div class="flex items-center gap-1">${pipsHtml}</div>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-2.5 leading-relaxed">${escapeHtml(statusLine)}</p>
+                ${med.location || med.notes ? `
+                  <p class="text-[11px] text-slate-500 mt-1">
+                    ${med.location ? `${escapeHtml(med.location)}` : ''}${med.location && med.notes ? ' • ' : ''}${med.notes ? escapeHtml(med.notes) : ''}
+                  </p>
+                ` : ''}
+              </div>
+              <button type="button" data-action="log-prn"
+                      class="tap-btn w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold border ${isConfirming ? 'bg-amber-600 border-amber-500 text-white' : (atMax || inCooldown ? 'bg-[#1c202e] hover:bg-[#252a3a] border-amber-500/40 text-amber-200' : 'bg-[#5865f2] hover:bg-[#6875f5] border-[#5865f2] text-white')}">
+                <span>${isConfirming ? 'Tap again to confirm dose' : '+ Log PRN Dose Now'}</span>
+              </button>
+            </div>
+          `;
+
+          card.querySelector('[data-action="log-prn"]').addEventListener('click', () => {
+            logPrnDose(med);
+          });
+          prnMedsContainer.appendChild(card);
+        });
+      }
+
+      function renderLogTab() {
+        const today = getTodayKey();
+        const filtered = medsState.logs
+          .filter((l) => (logFilter === 'today' ? l.dateKey === today : true))
+          .sort((a, b) => b.at - a.at);
+
+        logCountLabel.textContent = `${filtered.length} ${filtered.length === 1 ? 'entry' : 'entries'}`;
+        doseLogList.innerHTML = '';
+
+        if (filtered.length === 0) {
+          doseLogList.innerHTML = `
+            <div class="fl-card p-8 text-center">
+              <p class="text-sm font-semibold text-slate-300 mb-1">No doses logged yet</p>
+              <p class="text-xs text-slate-500">Checked-off daily meds and PRN doses will appear here with exact timestamps and who logged them.</p>
+            </div>
+          `;
+          return;
+        }
+
+        filtered.forEach((entry) => {
+          const isPrn = entry.type === 'prn';
+          const row = document.createElement('div');
+          row.className = 'fl-card p-3.5 flex items-center justify-between gap-3';
+          const typeBadgeClass = isPrn ? 'bg-[#5865f2]/20 text-indigo-300' : 'bg-emerald-500/15 text-emerald-300';
+          const typeBadgeLabel = isPrn ? 'PRN' : 'Daily';
+          const logDateStr = escapeHtml(formatDateShort(entry.at));
+          const logTimeStr = escapeHtml(formatClockTime(entry.at));
+          const isBackdated = entry.dateKey && getDateKeyFromTs(entry.at) !== entry.dateKey;
+          const backdatedBadge = isBackdated ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">For ${escapeHtml(formatDateKeyLabel(entry.dateKey))}</span>` : '';
+          row.innerHTML = `
+            <div class="flex items-start gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-xl ${isPrn ? 'bg-indigo-950/80 border-indigo-500/40 text-indigo-300' : 'bg-emerald-950/60 border-emerald-500/35 text-emerald-300'} border flex items-center justify-center text-base shrink-0">
+                ${isPrn ? '' : '✓'}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-sm font-bold text-slate-100">${escapeHtml(entry.medName)}</span>
+                  ${entry.medDose ? `<span class="text-xs text-slate-400">${escapeHtml(entry.medDose)}</span>` : ''}
+                  <span class="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded ${typeBadgeClass}">${typeBadgeLabel}</span>
+                  ${backdatedBadge}
+                </div>
+                <p class="text-xs text-slate-400 mt-0.5">
+                  ${logDateStr} at <strong class="text-slate-200">${logTimeStr}</strong> • logged by <strong class="text-slate-200">${escapeHtml(entry.by || 'Self')}</strong></p>
+                ${entry.note ? `<p class="text-xs text-indigo-200/90 mt-1">“${escapeHtml(entry.note)}”</p>` : ''}
+              </div>
+            </div>
+            <button type="button" data-action="remove-log"
+                    class="tap-btn px-2.5 py-1.5 rounded-lg bg-[#2b1620] hover:bg-[#3a1d2b] border border-[#5c2635] text-xs font-semibold text-[#fda4af] shrink-0">
+              <span>Remove</span>
+            </button>
+          `;
+          row.querySelector('[data-action="remove-log"]').addEventListener('click', () => {
+            medsState.logs = medsState.logs.filter((x) => x.id !== entry.id);
+            saveMeds();
+            renderAll();
+            showToast('Removed log entry');
+          });
+          doseLogList.appendChild(row);
+        });
+      }
+
+      function renderManageList() {
+        manageMedsList.innerHTML = '';
+        if (medsState.meds.length === 0) {
+          manageMedsList.innerHTML =
+            '<div class="fl-card p-6 text-center text-xs text-slate-500">No saved medications yet. Add one using the form above.</div>';
+          return;
+        }
+
+        medsState.meds.forEach((med) => {
+          const isPrn = med.type === 'prn';
+          const isConfirmingDel = pendingDeleteMedId === med.id;
+          const slotObj = TIME_SLOTS.find((s) => s.id === med.slot) || TIME_SLOTS[3];
+          const medBadgeText = isPrn ? ('PRN • max ' + (med.maxDaily || 3) + '/day') : (slotObj.emoji + ' ' + slotObj.label);
+
+          const row = document.createElement('div');
+          row.className = 'fl-card p-3.5 flex flex-wrap items-center justify-between gap-3';
+          row.innerHTML = `
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-sm font-bold text-slate-100">${escapeHtml(med.name)}</span>
+                ${med.dose ? `<span class="text-xs text-slate-400">${escapeHtml(med.dose)}</span>` : ''}
+                <span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-md ${isPrn ? 'bg-[#5865f2]/20 text-indigo-300' : 'bg-emerald-500/15 text-emerald-300'}">
+                  ${escapeHtml(medBadgeText)}</span>
+              </div>
+              ${med.location || med.notes ? `
+                <p class="text-xs text-slate-400 mt-1">
+                  ${med.location ? `${escapeHtml(med.location)}` : ''}${med.location && med.notes ? ' • ' : ''}${med.notes ? escapeHtml(med.notes) : ''}
+                </p>
+              ` : ''}
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-action="edit"
+                      class="tap-btn px-3 py-1.5 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200">
+                <span>Edit</span>
+              </button>
+              <button type="button" data-action="delete"
+                      class="tap-btn px-3 py-1.5 rounded-lg text-xs font-semibold border ${isConfirmingDel ? 'bg-rose-600 border-rose-500 text-white' : 'bg-[#2b1620] hover:bg-[#3a1d2b] border-[#5c2635] text-[#fda4af]'}">
+                <span>${isConfirmingDel ? 'Tap again' : 'Delete'}</span>
+              </button>
+            </div>
+          `;
+
+          row.querySelector('[data-action="edit"]').addEventListener('click', () => {
+            startEditingMed(med);
+          });
+
+          row.querySelector('[data-action="delete"]').addEventListener('click', () => {
+            if (pendingDeleteMedId === med.id) {
+              medsState.meds = medsState.meds.filter((x) => x.id !== med.id);
+              clearPendingConfirms();
+              if (editingMedId === med.id) resetMedForm();
+              saveMeds();
+              renderAll();
+              showToast(`Deleted ${med.name}`);
+            } else {
+              clearPendingConfirms();
+              pendingDeleteMedId = med.id;
+              armConfirmTimer();
+              renderManageList();
+            }
+          });
+
+          manageMedsList.appendChild(row);
+        });
+      }
+
+      function renderAll() {
+        renderStats();
+        renderContextCard();
+        renderBodyChecks();
+        renderCategoryPills();
+        renderFilterBar();
+        renderNotesGrid();
+        renderMedsTab();
+        renderLogTab();
+        renderManageList();
+      }
+
+      // ============================================================
+      // 9. FORM, TAB & COPY HELPERS
+      // ============================================================
+      function switchTab(target) {
+        activeTab = target;
+        Object.entries(tabPanels).forEach(([key, panel]) => {
+          panel.classList.toggle('hidden', key !== target);
+        });
+        tabBtns.forEach((btn) => {
+          const isActive = btn.dataset.tab === target;
+          btn.className = isActive
+            ? 'tab-btn tap-btn py-3 px-2 rounded-xl text-xs sm:text-sm font-semibold border transition-colors bg-[#5865f2] border-[#5865f2] text-white'
+            : 'tab-btn tap-btn py-3 px-2 rounded-xl text-xs sm:text-sm font-medium border transition-colors bg-[#151822] hover:bg-[#1c202e] border-[#252a3a] text-slate-300';
+        });
+      }
+
+      function setFormType(type) {
+        formType = type;
+        const isDaily = type === 'daily';
+        dailyFields.classList.toggle('hidden', !isDaily);
+        dailyFields.classList.toggle('grid', isDaily);
+        prnFields.classList.toggle('hidden', isDaily);
+        prnFields.classList.toggle('grid', !isDaily);
+
+        btnTypeDaily.className = isDaily
+          ? 'tap-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border bg-[#5865f2] border-[#5865f2] text-white'
+          : 'tap-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-medium border bg-[#0d0f14] hover:bg-[#1c202e] border-[#252a3a] text-slate-300';
+
+        btnTypePrn.className = !isDaily
+          ? 'tap-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border bg-[#5865f2] border-[#5865f2] text-white'
+          : 'tap-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-medium border bg-[#0d0f14] hover:bg-[#1c202e] border-[#252a3a] text-slate-300';
+      }
+
+      function resetMedForm() {
+        editingMedId = null;
+        formHeading.textContent = 'Add a Medication';
+        btnSaveMed.innerHTML = '<span>+ Save Medication</span>';
+        btnCancelEdit.classList.add('hidden');
+        medNameInput.value = '';
+        medDoseInput.value = '';
+        medSlotSelect.value = 'bedtime';
+        medLocationDailyInput.value = '';
+        medMaxDailyInput.value = '3';
+        medMinHoursInput.value = '4';
+        medLocationPrnInput.value = '';
+        medNotesInput.value = '';
+        const prEl = document.getElementById('med-pills-remaining'); if (prEl) prEl.value = '';
+        const raEl = document.getElementById('med-refill-at'); if (raEl) raEl.value = '';
+        setFormType('daily');
+      }
+
+      function startEditingMed(med) {
+        editingMedId = med.id;
+        formHeading.textContent = `Edit ${med.name}`;
+        btnSaveMed.innerHTML = '<span>Save Changes</span>';
+        btnCancelEdit.classList.remove('hidden');
+        setFormType(med.type === 'prn' ? 'prn' : 'daily');
+        medNameInput.value = med.name || '';
+        medDoseInput.value = med.dose || '';
+        medSlotSelect.value = med.slot || 'bedtime';
+        medLocationDailyInput.value = med.location || '';
+        medLocationPrnInput.value = med.location || '';
+        medMaxDailyInput.value = String(med.maxDaily || 3);
+        medMinHoursInput.value = String(med.minHours != null ? med.minHours : 4);
+        medNotesInput.value = med.notes || '';
+        const prEl = document.getElementById('med-pills-remaining'); if (prEl) prEl.value = (med.pillsRemaining !== null && med.pillsRemaining !== undefined) ? String(med.pillsRemaining) : '';
+        const raEl = document.getElementById('med-refill-at'); if (raEl) raEl.value = (med.refillAlertAt !== null && med.refillAlertAt !== undefined) ? String(med.refillAlertAt) : '';
+        switchTab('manage');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function loadSampleMeds() {
+        const samples = [
+          { id: 'med_sample_1', type: 'daily', name: 'Morning Vitamin', dose: '1 capsule', slot: 'morning', location: 'Kitchen counter', notes: 'Take with water' },
+          { id: 'med_sample_2', type: 'daily', name: 'Bedtime Prescription', dose: '1 tablet', slot: 'bedtime', location: 'Nightstand', notes: 'Take before sleep' },
+          { id: 'med_sample_3', type: 'prn', name: 'Anxiety PRN', dose: '1 tablet as needed', maxDaily: 3, minHours: 4, location: 'Purse / bag', notes: 'For acute anxiety or overwhelm' },
+        ];
+        medsState.meds = [...medsState.meds, ...samples.filter((s) => !medsState.meds.some((m) => m.id === s.id))];
+        saveMeds();
+        renderAll();
+        showToast('Loaded sample medications (edit or delete anytime)');
+      }
+
+      function copyUnifiedSummary() {
+        const today = getTodayKey();
+        const plural = isPluralMode();
+        const lines = [`${plural ? 'Frontline Handoff & Meds' : 'Frontline Meds & Notes'} (${todayDateDisplay.textContent})`];
+        if (plural) lines.push(`Fronting: ${getActiveLoggerName()}`);
+        if (handoff.currentContext && handoff.currentContext.text) {
+          lines.push(`Right now: ${handoff.currentContext.text}`);
+        }
+
+        const cfgSum = getBodyCheckConfig();
+        const checkSummaryParts = [];
+        ['water', 'rest', 'care'].forEach((cid) => {
+          const item = BODY_CHECKS.find((b) => b.id === cid);
+          const entries = getMultiCheckEntries(cid);
+          const cCfg = cfgSum[cid] || { mode: 'multi', target: 1 };
+          if (entries.length > 0) {
+            const last = entries[entries.length - 1];
+            const cnt = cCfg.mode === 'multi' ? (cCfg.target > 0 ? `${entries.length}/${cCfg.target}` : `${entries.length}x`) : '✓';
+            checkSummaryParts.push(`${item.label}: ${cnt} (last ${formatClockTime(last.at)})`);
+          }
+        });
+        const mealRecs = getMealWindowRecords();
+        const mealParts = cfgSum.food.windows.filter((w) => w.enabled && mealRecs[w.id] && mealRecs[w.id].at)
+          .map((w) => `${w.label} (${formatClockTime(mealRecs[w.id].at)})`);
+        if (mealParts.length > 0) checkSummaryParts.push(`Food: ${mealParts.join(', ')}`);
+        if (getMultiCheckEntries('low-batt').length > 0) checkSummaryParts.push('Low Batt: ON');
+        if (checkSummaryParts.length > 0) {
+          lines.push('');
+          lines.push('Body Check-In: ' + checkSummaryParts.join(' | '));
+        }
+
+        const todayLogs = medsState.logs.filter((l) => l.dateKey === today).sort((a, b) => a.at - b.at);
+        lines.push('');
+        lines.push('Meds Today:');
+        if (todayLogs.length === 0) {
+          lines.push('- None logged yet');
+        } else {
+          todayLogs.forEach((l) => {
+            lines.push(
+              '- ' + formatClockTime(l.at) + ': ' + l.medName +
+              (l.medDose ? ' (' + l.medDose + ')' : '') +
+              ' [' + String(l.type || 'daily').toUpperCase() + '] by ' + (l.by || 'Self') +
+              (l.note ? ' ("' + l.note + '")' : '')
+            );
+          });
+        }
+
+        const activeNotes = handoff.notes.filter((n) => !n.done).slice(0, 6);
+        if (activeNotes.length > 0) {
+          lines.push('');
+          lines.push('Active Handoff Notes:');
+          activeNotes.forEach((n) => {
+            lines.push(`- [${n.category.toUpperCase()}] ${n.text} ( -  ${n.author || 'Self'})`);
+          });
+        }
+
+        const text = lines.join('\n');
+        const fallbackCopy = () => {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('Copied handoff & med summary');
+          } catch (err) {
+            showToast('Could not copy automatically');
+          }
+        };
+
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text)
+            .then(() => showToast('Copied handoff & med summary'))
+            .catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      }
+
+      // ============================================================
+      // 10. EVENT LISTENERS
+      // ============================================================
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Context Anchor Controls
+      btnEditContext.addEventListener('click', () => {
+        contextInput.value = (handoff.currentContext && handoff.currentContext.text) || '';
+        const nsi = document.getElementById('context-next-step-input');
+        if (nsi) nsi.value = (handoff.currentContext && handoff.currentContext.nextStep) || '';
+        contextView.classList.add('hidden');
+        contextEdit.classList.remove('hidden');
+        contextInput.focus();
+      });
+
+      btnCancelContext.addEventListener('click', () => {
+        contextEdit.classList.add('hidden');
+        contextView.classList.remove('hidden');
+      });
+
+      btnSaveContext.addEventListener('click', () => {
+        const nsiSave = document.getElementById('context-next-step-input');
+        handoff.currentContext = {
+          text: contextInput.value.trim(),
+          nextStep: nsiSave ? nsiSave.value.trim() : '',
+          author: getActiveLoggerName(),
+          authorColor: getActiveLoggerColor(),
+          updatedAt: Date.now(),
+        };
+        saveHandoff();
+        contextEdit.classList.add('hidden');
+        contextView.classList.remove('hidden');
+        renderContextCard();
+        showToast('Saved current anchor');
+      });
+
+      if (btnMealModalClose) btnMealModalClose.addEventListener('click', closeMealCheckinModal);
+      if (btnMealModalDone) btnMealModalDone.addEventListener('click', closeMealCheckinModal);
+      if (btnMealOpenConfig) btnMealOpenConfig.addEventListener('click', () => { closeMealCheckinModal(); openChecksConfigModal(); });
+      if (mealCheckinModal) mealCheckinModal.addEventListener('click', (e) => { if (e.target === mealCheckinModal) closeMealCheckinModal(); });
+      if (checkinConfigDetails) checkinConfigDetails.addEventListener('toggle', () => {
+        if (checkinConfigDetails.open) {
+          draftCheckConfig = JSON.parse(JSON.stringify(getBodyCheckConfig()));
+          renderChecksConfigModal();
+        }
+      });
+      if (btnAddMealWindow) btnAddMealWindow.addEventListener('click', () => {
+        if (!draftCheckConfig) draftCheckConfig = JSON.parse(JSON.stringify(getBodyCheckConfig()));
+        if (draftCheckConfig.food.windows.length >= 10) return showToast('Maximum 10 meal windows');
+        draftCheckConfig.food.windows.push({
+          id: 'meal_' + Date.now().toString(36),
+          label: 'Snack ' + (draftCheckConfig.food.windows.length + 1),
+          start: '14:00',
+          end: '16:00',
+          enabled: true,
+        });
+        renderChecksConfigModal();
+      });
+      if (btnChecksConfigReset) btnChecksConfigReset.addEventListener('click', () => {
+        draftCheckConfig = createDefaultBodyCheckConfig();
+        renderChecksConfigModal();
+        showToast('Reset to default targets & meal windows (click Save to apply)');
+      });
+      if (btnChecksConfigSave) btnChecksConfigSave.addEventListener('click', () => {
+        if (!draftCheckConfig) draftCheckConfig = JSON.parse(JSON.stringify(getBodyCheckConfig()));
+        handoff.bodyCheckConfig = normalizeBodyCheckConfig(draftCheckConfig);
+        saveHandoff();
+        renderBodyChecks();
+        showToast('Body check-in settings saved');
+      });
+
+      btnResetChecks.addEventListener('click', () => {
+        handoff.bodyChecksDate = getTodayKey();
+        handoff.bodyChecks = {};
+        saveHandoff();
+        renderBodyChecks();
+        showToast('Reset today’s body check-ins');
+      });
+
+      // Sticky Note Composer Controls
+      authorSelect.addEventListener('change', () => {
+        authorManualInput.classList.toggle('hidden', authorSelect.value !== '__manual__');
+      });
+
+      btnPinNew.addEventListener('click', () => {
+        pinNewNote = !pinNewNote;
+        btnPinNew.setAttribute('aria-pressed', String(pinNewNote));
+        btnPinNew.className = pinNewNote
+          ? 'tap-btn px-3 py-2.5 rounded-xl bg-amber-950/60 border border-amber-500/45 text-xs font-semibold text-amber-300 flex items-center gap-1.5'
+          : 'tap-btn px-3 py-2.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-300 flex items-center gap-1.5';
+      });
+
+      btnAddNote.addEventListener('click', () => {
+        const text = noteTextInput.value.trim();
+        if (!text) {
+          showToast('Write a quick note first');
+          noteTextInput.focus();
+          return;
+        }
+        const author = getSelectedNoteAuthor();
+        handoff.notes.unshift({
+          id: 'note_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          text,
+          category: selectedCategory,
+          author: author.name,
+          authorColor: author.color,
+          pinned: pinNewNote,
+          done: false,
+          createdAt: Date.now(),
+        });
+        noteTextInput.value = '';
+        if (pinNewNote) btnPinNew.click();
+        saveHandoff();
+        renderNotesGrid();
+        showToast('Posted handoff note');
+      });
+
+      // Meds Form & Shortcuts
+      btnEmptyGoManage.addEventListener('click', () => switchTab('manage'));
+      btnQuickAddDaily.addEventListener('click', () => switchTab('manage'));
+      btnEmptyLoadSample.addEventListener('click', loadSampleMeds);
+      btnLoadSample.addEventListener('click', loadSampleMeds);
+      btnTypeDaily.addEventListener('click', () => setFormType('daily'));
+      btnTypePrn.addEventListener('click', () => setFormType('prn'));
+      btnCancelEdit.addEventListener('click', resetMedForm);
+
+      btnSaveMed.addEventListener('click', () => {
+        const name = medNameInput.value.trim();
+        if (!name) {
+          showToast('Enter a medication name first');
+          medNameInput.focus();
+          return;
+        }
+        const isPrn = formType === 'prn';
+        const medData = {
+          id: editingMedId || 'med_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          type: isPrn ? 'prn' : 'daily',
+          name,
+          dose: medDoseInput.value.trim(),
+          slot: isPrn ? '' : medSlotSelect.value,
+          location: (isPrn ? medLocationPrnInput.value : medLocationDailyInput.value).trim(),
+          maxDaily: isPrn ? Math.max(1, parseInt(medMaxDailyInput.value, 10) || 3) : 1,
+          minHours: isPrn ? Math.max(0, parseFloat(medMinHoursInput.value) || 0) : 0,
+          notes: medNotesInput.value.trim(),
+          pillsRemaining: (() => { const v = document.getElementById('med-pills-remaining')?.value; return (v !== '' && v !== undefined && !isNaN(Number(v))) ? Math.max(0, parseInt(v, 10)) : null; })(),
+          refillAlertAt: (() => { const v = document.getElementById('med-refill-at')?.value; return (v !== '' && v !== undefined && !isNaN(Number(v))) ? Math.max(1, parseInt(v, 10)) : 7; })(),
+        };
+
+        if (editingMedId) {
+          medsState.meds = medsState.meds.map((m) => (m.id === editingMedId ? medData : m));
+          showToast(`Updated ${name}`);
+        } else {
+          medsState.meds.push(medData);
+          showToast(`Added ${name}`);
+        }
+
+        saveMeds();
+        resetMedForm();
+        renderAll();
+      });
+
+      logFilterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          logFilter = btn.dataset.logFilter;
+          logFilterBtns.forEach((b) => {
+            const active = b.dataset.logFilter === logFilter;
+            b.className = active
+              ? 'log-filter-btn tap-btn px-3 py-1.5 rounded-xl text-xs font-semibold border bg-[#5865f2] border-[#5865f2] text-white'
+              : 'log-filter-btn tap-btn px-3 py-1.5 rounded-xl text-xs font-semibold border bg-[#151822] hover:bg-[#1c202e] border-[#252a3a] text-slate-300';
+          });
+          renderLogTab();
+        });
+      });
+
+      // Settings & Backup Controls
+      btnToggleSettings.addEventListener('click', () => {
+        const hidden = settingsPanel.classList.toggle('hidden');
+        btnToggleSettings.setAttribute('aria-expanded', String(!hidden));
+        if (!hidden) {
+          draftCheckConfig = JSON.parse(JSON.stringify(getBodyCheckConfig()));
+          renderChecksConfigModal();
+        }
+      });
+
+      btnCloseSettings.addEventListener('click', () => {
+        settingsPanel.classList.add('hidden');
+        btnToggleSettings.setAttribute('aria-expanded', 'false');
+      });
+
+      btnRefreshPk.addEventListener('click', () => {
+        if (!pkToken) initFrontlineSync(true);
+        else fetchPluralKitData(true);
+      });
+
+      btnSaveToken.addEventListener('click', () => {
+        const val = pkTokenInput.value.trim();
+        if (!looksLikePkToken(val)) {
+          showToast('Paste a valid PluralKit token first');
+          return;
+        }
+        try {
+          localStorage.setItem(PK_TOKEN_KEY, val);
+          localStorage.removeItem(LEGACY_PK_TOKEN_KEY);
+        } catch (err) {}
+        pkTokenInput.value = '';
+        pkToken = val;
+        pkTokenSource = 'Synced via Frontline (shared token)';
+        fetchPluralKitData(true);
+      });
+
+      btnRescanToken.addEventListener('click', () => {
+        initFrontlineSync(true);
+        if (pkToken) showToast('Connected via Frontline browser memory');
+      });
+
+      btnDisconnectToken.addEventListener('click', () => {
+        try {
+          localStorage.removeItem(PK_TOKEN_KEY);
+          localStorage.removeItem(LEGACY_PK_TOKEN_KEY);
+          localStorage.removeItem(SHARED_FRONTERS_KEY);
+        } catch (err) {}
+        pkToken = '';
+        pkTokenSource = '';
+        pkSystemId = '';
+        currentFronters = [];
+        pkSystemMembers = [];
+        loadAllStorage();
+        renderAll();
+        initFrontlineSync(false);
+        showToast('Disconnected saved token');
+      });
+
+      btnCopySummary.addEventListener('click', copyUnifiedSummary);
+
+      btnClearDone.addEventListener('click', () => {
+        const before = handoff.notes.length;
+        handoff.notes = handoff.notes.filter((n) => !n.done);
+        const removed = before - handoff.notes.length;
+        saveHandoff();
+        renderNotesGrid();
+        showToast(removed > 0 ? 'Cleared ' + removed + ' completed note' + (removed === 1 ? '' : 's') : 'No completed notes to clear');
+      });
+
+      if (btnExportData) btnExportData.addEventListener('click', () => {
+        try {
+          const bundle = {
+            app: 'frontline_handoff',
+            version: 2,
+            exportedAt: new Date().toISOString(),
+            data: {
+              handoff,
+              meds: medsState,
+            },
+          };
+          const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `frontline-handoff-meds-backup-${getTodayKey()}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Exported unified backup');
+        } catch (err) {
+          showToast('Could not export backup');
+        }
+      });
+
+      if (inputImportData) inputImportData.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON');
+            const payload = parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
+            let importedAny = false;
+
+            if (payload.handoff && typeof payload.handoff === 'object') {
+              handoff.currentContext = payload.handoff.currentContext || handoff.currentContext;
+              handoff.bodyChecksDate = payload.handoff.bodyChecksDate || getTodayKey();
+              handoff.bodyChecks = payload.handoff.bodyChecks && typeof payload.handoff.bodyChecks === 'object' ? payload.handoff.bodyChecks : {};
+              if (payload.handoff.bodyCheckConfig) handoff.bodyCheckConfig = normalizeBodyCheckConfig(payload.handoff.bodyCheckConfig);
+              handoff.notes = Array.isArray(payload.handoff.notes) ? payload.handoff.notes : [];
+              importedAny = true;
+            } else if (Array.isArray(payload.notes)) {
+              handoff.currentContext = payload.currentContext || handoff.currentContext;
+              handoff.bodyChecksDate = payload.bodyChecksDate || getTodayKey();
+              handoff.bodyChecks = payload.bodyChecks && typeof payload.bodyChecks === 'object' ? payload.bodyChecks : {};
+              if (payload.bodyCheckConfig) handoff.bodyCheckConfig = normalizeBodyCheckConfig(payload.bodyCheckConfig);
+              handoff.notes = payload.notes;
+              importedAny = true;
+            }
+
+            if (payload.meds && typeof payload.meds === 'object' && Array.isArray(payload.meds.meds)) {
+              medsState.meds = payload.meds.meds;
+              medsState.logs = Array.isArray(payload.meds.logs) ? payload.meds.logs : [];
+              importedAny = true;
+            } else if (Array.isArray(payload.meds) && Array.isArray(payload.logs)) {
+              medsState.meds = payload.meds;
+              medsState.logs = payload.logs;
+              importedAny = true;
+            }
+
+            if (!importedAny) throw new Error('Unrecognized backup format');
+            clearPendingConfirms();
+            ensureBodyChecksToday();
+            saveHandoff();
+            saveMeds();
+            renderAll();
+            showToast('Imported backup successfully');
+          } catch (err) {
+            showToast('Not a valid Frontline Handoff or Meds backup file');
+          }
+          inputImportData.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      function syncSharedStateFromOtherTab() {
+        const prevToken = pkToken;
+        const found = detectFrontlineToken();
+        pkToken = found.token;
+        pkTokenSource = found.source;
+        const shared = loadSharedFronters();
+        if (Array.isArray(shared)) {
+          currentFronters = shared;
+        }
+        renderFronterBanner();
+        populateAuthorDropdown();
+        if (pkToken && pkToken !== prevToken) {
+          fetchPluralKitData(false);
+        }
+      }
+
+      // Cross-tab sync for Frontline token, shared fronters, handoff notes, and meds
+      window.addEventListener('storage', (e) => {
+        if (!e.key || e.key === getHandoffKey() || e.key === getMedsKey()) {
+          loadAllStorage();
+          renderAll();
+        }
+        if (e.key === SHARED_FRONTERS_KEY) {
+          const shared = loadSharedFronters();
+          currentFronters = shared || [];
+          renderFronterBanner();
+          populateAuthorDropdown();
+          if (pkToken) {
+            try {
+              const parsed = e.newValue ? JSON.parse(e.newValue) : null;
+              if (!parsed || parsed.mode !== 'demo') fetchPluralKitData(false);
+            } catch (err) {}
+          }
+          return;
+        }
+        if (!e.key || /(frontline|pluralkit|pk|token|switch)/i.test(e.key)) {
+          if (
+            e.key !== SHARED_FRONTERS_KEY &&
+            !(e.key && (e.key.startsWith(HANDOFF_BASE_KEY) || e.key.startsWith(MEDS_BASE_KEY)))
+          ) {
+            initFrontlineSync(false);
+          }
+        }
+      });
+
+      window.addEventListener('focus', () => {
+        syncSharedStateFromOtherTab();
+        if (pkToken) fetchPluralKitData(false);
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          syncSharedStateFromOtherTab();
+          if (pkToken) fetchPluralKitData(false);
+        }
+      });
+
+      // Visibility-aware PluralKit polling every 30 seconds
+      setInterval(() => {
+        if (!document.hidden && pkToken) {
+          fetchPluralKitData(false);
+        }
+      }, 30000);
+
+      // Keep timestamps, PRN cooldowns, and midnight rollover fresh every minute
+      setInterval(() => {
+        ensureBodyChecksToday();
+        renderFronterBanner();
+        renderStats();
+        if (activeTab === 'handoff') {
+          renderContextCard();
+          renderBodyChecks();
+          renderNotesGrid();
+        } else if (activeTab === 'meds') {
+          renderMedsTab();
+        } else if (activeTab === 'log') {
+          renderLogTab();
+        }
+      }, 60000);
+
+      // ============================================================
+      // 11. INITIALIZE
+      // ============================================================
+      loadAllStorage();
+      renderAll();
+      initFrontlineSync(false);
+    })();
+  </script>
+</div>

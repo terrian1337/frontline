@@ -1,0 +1,777 @@
+<style type="text/css">
+:root {
+      color-scheme: light;
+      --bg: #f4ecdc;
+      --ink: #2a2118;
+      --muted: #6f6254;
+      --line: #d9ccb4;
+      --paper: #fbf3e0;
+      --accent: #c2410c;
+      --accent-2: #1f6f6b;
+      --serif: "Fraunces", Georgia, "Times New Roman", serif;
+      --sans: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #16120e;
+        --ink: #f1e7d6;
+        --muted: #b6a991;
+        --line: #3a3025;
+        --paper: #211a13;
+        --accent: #fb923c;
+        --accent-2: #5eead4;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #16120e;
+      --ink: #f1e7d6;
+      --muted: #b6a991;
+      --line: #3a3025;
+      --paper: #211a13;
+      --accent: #fb923c;
+      --accent-2: #5eead4;
+    }
+    * { box-sizing: border-box; }
+    #fronting-board-app {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.55;
+    }
+    button, input { font: inherit; }
+    a { color: var(--accent); }
+    :focus-visible { outline: 3px solid var(--accent-2); outline-offset: 3px; }
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid var(--ink);
+    }
+    .back-link { font-weight: 700; text-decoration: none; border-bottom: 2px solid transparent; }
+    .back-link:hover { border-bottom-color: currentColor; }
+    .theme-button, .icon-button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .theme-button { text-decoration: underline; }
+    .fb-header { max-width: 760px; padding: 1.75rem 0 1.25rem; }
+    .kicker {
+      margin: 0 0 .5rem;
+      color: var(--accent);
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    h1, h2, h3 {
+      margin-top: 0;
+      font-family: var(--serif);
+      line-height: 1.08;
+    }
+    h1, .fb-title { margin-bottom: .6rem; font-size: clamp(1.85rem, 4.5vw, 2.75rem); font-weight: 700; letter-spacing: -0.02em; }
+    .lede { margin: 0; color: var(--muted); font-family: var(--serif); font-size: clamp(1.05rem, 2vw, 1.35rem); }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    .toolbar h2 { margin: 0; font-size: 1.45rem; }
+    .toolbar-actions { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+    .primary-button {
+      min-height: 44px;
+      border: 0;
+      border-radius: 999px;
+      padding: .65rem 1rem;
+      background: var(--ink);
+      color: var(--bg);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .secondary-button {
+      min-height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: .5rem .95rem;
+      background: var(--bg);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: .88rem;
+      cursor: pointer;
+    }
+    .secondary-button:hover { border-color: var(--ink); }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+    .system-card, .setup-panel {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: 0 10px 24px rgba(42, 33, 24, .08);
+    }
+    .system-card { min-width: 0; overflow: hidden; }
+    .system-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 1.1rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .system-heading h3 { margin: 0; font-size: 1.35rem; }
+    .system-heading a { font-size: .82rem; font-weight: 700; }
+    .system-badge {
+      font-size: .75rem;
+      font-weight: 700;
+      padding: .2rem .55rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      color: var(--accent-2);
+      white-space: nowrap;
+    }
+    .front-frame {
+      display: block;
+      width: 100%;
+      height: 700px;
+      border: 0;
+      background: transparent;
+    }
+    .live-#fronting-board-app {
+      padding: 1.25rem 1.1rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: .85rem;
+      min-height: 260px;
+    }
+    .live-subhead {
+      font-size: .78rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0;
+      font-weight: 700;
+    }
+    .fronter-row {
+      display: flex;
+      align-items: center;
+      gap: .85rem;
+      padding: .85rem;
+      border-radius: 12px;
+      background: rgba(127, 127, 127, .12);
+      border: 1px solid var(--line);
+    }
+    .fronter-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      object-fit: cover;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    .fronter-name { font-weight: 700; font-size: 1.05rem; }
+    .fronter-meta { color: var(--muted); font-size: .82rem; }
+    .live-footer { color: var(--muted); font-size: .82rem; margin-top: auto; }
+    .empty-state {
+      grid-column: 1 / -1;
+      min-height: 230px;
+      display: grid;
+      place-items: center;
+      border: 1px dashed var(--line);
+      border-radius: 10px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .empty-state strong { display: block; color: var(--ink); font-family: var(--serif); font-size: 1.35rem; }
+    .setup-panel { margin-bottom: 1rem; padding: 1.1rem; }
+    .setup-panel[hidden] { display: none; }
+    .setup-grid {
+      display: grid;
+      grid-template-columns: 180px minmax(0, 1fr) auto;
+      gap: .75rem;
+      align-items: end;
+    }
+    .field { display: flex; flex-direction: column; gap: .3rem; }
+    .field label { font-size: .82rem; font-weight: 700; }
+    .field input {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--bg);
+      color: var(--ink);
+      padding: .65rem .75rem;
+    }
+    .backup-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .6rem;
+      margin-top: .85rem;
+      padding-top: .85rem;
+      border-top: 1px solid var(--line);
+    }
+    .backup-bar .save-status {
+      margin: 0 0 0 auto;
+      color: var(--muted);
+      font-size: .85rem;
+    }
+    .entry-list { display: grid; gap: .55rem; margin-top: 1rem; }
+    .entry-row {
+      display: grid;
+      grid-template-columns: minmax(120px, 180px) minmax(0, 1fr) auto;
+      align-items: center;
+      gap: .75rem;
+      padding-top: .55rem;
+      border-top: 1px solid var(--line);
+    }
+    .entry-row strong { font-family: var(--serif); }
+    .entry-row a { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .78rem; }
+    .fb-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 2.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .85rem;
+    }
+    .icon-button { min-width: 44px; min-height: 44px; color: #b42318; font-size: 1.2rem; }
+    @media (max-width: 760px) {
+      .wrap { padding: 1rem .75rem 3rem; }
+      .fb-header { padding: 2rem 0 1.25rem; }
+      .board { grid-template-columns: 1fr; }
+      .setup-grid { grid-template-columns: 1fr; }
+      .entry-row { grid-template-columns: 1fr auto; }
+      .entry-row a { grid-column: 1 / -1; grid-row: 2; }
+      .front-frame { height: 760px; }
+      .backup-bar .save-status { margin-left: 0; width: 100%; }
+    }
+
+    #fronting-board-app [hidden] { display: none !important; }
+</style>
+<div id="fronting-board-app">
+<div class="wrap">
+<nav aria-label="Page navigation" class="topbar"><a class="back-link" href="/Frontline/">&larr; Back to Frontline</a></nav>
+<div role="banner" class="fb-header">
+<p class="kicker">Plural fronting links</p>
+<h1 class="fb-title">Fronting Board</h1>
+<p class="lede">Keep each system&#39;s live Frontline viewer link together in one place.</p>
+</div>
+<div>
+<div class="toolbar">
+<h2>Who is fronting</h2>
+<div class="toolbar-actions">
+<button class="secondary-button" id="refreshBoard" type="button">Refresh</button>
+<button aria-controls="setup" aria-expanded="false" class="primary-button" id="toggleSetup" type="button">Edit links</button>
+</div>
+</div>
+<section aria-label="Fronting link setup" class="setup-panel" hidden="" id="setup">
+<form class="setup-grid" id="entryForm">
+<div class="field"><label for="systemName">System name</label> <input id="systemName" maxlength="80" name="name" placeholder="e.g. Tessa's system" required="" /></div>
+<div class="field"><label for="viewerUrl">Frontline viewer link</label> <input id="viewerUrl" name="url" placeholder="https://frontline.cfw.me/frontline/?view=SYSTEMID" required="" type="url" /></div>
+<button class="primary-button" type="submit">Add system</button></form>
+<div class="backup-bar"><button class="secondary-button" id="exportBtn" type="button">Export JSON</button><button class="secondary-button" id="importBtn" type="button">Import JSON</button><input accept="application/json,.json" hidden="" id="importFile" type="file" />
+<p aria-live="polite" class="save-status" id="saveStatus">&nbsp;</p>
+</div>
+<div aria-live="polite" class="entry-list" id="entryList">&nbsp;</div>
+</section>
+<section aria-live="polite" class="board" id="board">&nbsp;</section>
+</div>
+<div role="contentinfo" class="fb-footer"><span>Real systems use live Frontline viewer links or your browser&#39;s connected PluralKit token; the demo is built in.</span></div>
+</div>
+</div>
+<script>
+(function () {
+      try {
+        var savedTheme = localStorage.getItem('frontline_theme');
+        if (savedTheme === 'light' || savedTheme === 'dark') {
+          document.documentElement.dataset.theme = savedTheme;
+        }
+      } catch (e) {}
+    })();
+</script>
+<script>
+const STORAGE_KEY = "fronting_board_entries_v2";
+    const LEGACY_STORAGE_KEY = "fronting_board_entries";
+    const THEME_STORAGE_KEY = "frontline_theme";
+    const PK_TOKEN_KEY = "frontline_pk_token";
+    const SHARED_FRONTERS_KEY = "frontline_live_fronters_v1";
+    const PK_API_BASE = "https://api.pluralkit.me/v2";
+    const BACKUP_APP_ID = "frontline_fronting_board";
+    const BACKUP_VERSION = 1;
+    const DEMO_SYSTEM = {
+      id: "demos",
+      name: "Stardust Collective",
+      demo: true
+    };
+    const DEFAULT_ENTRIES = [DEMO_SYSTEM];
+    const board = document.getElementById("board");
+    const setup = document.getElementById("setup");
+    const toggleSetup = document.getElementById("toggleSetup");
+    const refreshBoardBtn = document.getElementById("refreshBoard");
+    const entryForm = document.getElementById("entryForm");
+    const entryList = document.getElementById("entryList");
+    const exportBtn = document.getElementById("exportBtn");
+    const importBtn = document.getElementById("importBtn");
+    const importFile = document.getElementById("importFile");
+
+    let liveSystemState = {
+      loading: false,
+      error: "",
+      system: null,
+      membersById: {},
+      fronters: [],
+      timestamp: null,
+      source: ""
+    };
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+      })[char]);
+    }
+    const COOKIE_NAME = "fronting_board_v3";
+    const NAME_PREFIX = "fronting_board_v3:";
+    const readers = {
+      local: () => localStorage.getItem(COOKIE_NAME),
+      cookie: () => {
+        const m = document.cookie.match(new RegExp("(?:^|; )" + COOKIE_NAME + "=([^;]*)"));
+        return m ? decodeURIComponent(m[1]) : null;
+      },
+      name: () => window.name.startsWith(NAME_PREFIX) ? window.name.slice(NAME_PREFIX.length) : null
+    };
+    function loadSnapshot() {
+      let best = null;
+      for (const read of Object.values(readers)) {
+        try {
+          const snap = JSON.parse(read());
+          if (snap && Array.isArray(snap.entries) && (!best || snap.t > best.t)) best = snap;
+        } catch (_) {}
+      }
+      return best;
+    }
+    function saveSnapshot(entries) {
+      const raw = JSON.stringify({ t: Date.now(), entries });
+      let ok = 0;
+      try { localStorage.setItem(COOKIE_NAME, raw); ok++; } catch (_) {}
+      try {
+        document.cookie = COOKIE_NAME + "=" + encodeURIComponent(raw) +
+          "; max-age=31536000; path=/; SameSite=Lax";
+        if (readers.cookie()) ok++;
+      } catch (_) {}
+      try { window.name = NAME_PREFIX + raw; ok++; } catch (_) {}
+      return ok;
+    }
+    function sanitizeEntriesList(rawList) {
+      if (!Array.isArray(rawList)) return [];
+      const merged = [];
+      for (const entry of rawList) {
+        if (!entry || typeof entry !== "object") continue;
+        if (entry.demo || entry.id === "demos" || entry.url === "https://robotgirlfriend.cfw.me/frontline/?view=demos") {
+          if (!merged.some(existing => existing.demo)) {
+            merged.push({ ...DEMO_SYSTEM });
+          }
+          continue;
+        }
+        const name = String(entry.name || "").trim().slice(0, 80);
+        const url = validViewerUrl(String(entry.url || "").trim());
+        if (!name || !url) continue;
+        if (!merged.some(existing => existing.url === url)) {
+          merged.push({
+            id: String(entry.id || (Date.now() + "-" + Math.random().toString(36).slice(2, 8))),
+            name,
+            url
+          });
+        }
+      }
+      return merged;
+    }
+    function loadEntries() {
+      const snap = loadSnapshot();
+      if (snap) {
+        const list = snap.entries.filter(entry => entry && (entry.demo || entry.url));
+        saveSnapshot(list);
+        return list;
+      }
+      try {
+        let savedV2 = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        let savedLegacy = JSON.parse(localStorage.getItem(LEGACY_STORAGE_KEY));
+        let saved = [];
+        if (Array.isArray(savedV2)) saved = saved.concat(savedV2);
+        if (Array.isArray(savedLegacy)) saved = saved.concat(savedLegacy);
+        if (saved.length) {
+          const merged = sanitizeEntriesList(saved);
+          if (merged.length) {
+            saveEntries(merged);
+            localStorage.removeItem(LEGACY_STORAGE_KEY);
+            return merged;
+          }
+        }
+      } catch (_) {}
+      const defaults = DEFAULT_ENTRIES.map(entry => ({ ...entry }));
+      saveEntries(defaults);
+      return defaults;
+    }
+    function saveEntries(entries) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(entries)); } catch (_) {}
+      const ok = saveSnapshot(entries);
+      const status = document.getElementById("saveStatus");
+      if (status) status.textContent = ok
+        ? "Saved " + entries.length + " system" + (entries.length === 1 ? "" : "s") + " in this browser."
+        : "This browser is blocking saving, so changes will be lost on reload.";
+    }
+    function validViewerUrl(value) {
+      try {
+        const url = new URL(value);
+        if (!/^https?:$/.test(url.protocol)) return null;
+        if (!url.searchParams.get("view")) return null;
+        return url.toString();
+      } catch (_) {
+        return null;
+      }
+    }
+    function formatRelativeSince(iso) {
+      if (!iso) return "";
+      const ms = Date.now() - new Date(iso).getTime();
+      if (!Number.isFinite(ms) || ms < 0) return "";
+      const mins = Math.floor(ms / 60000);
+      if (mins < 1) return "Since just now";
+      if (mins < 60) return "Since " + mins + "m ago";
+      const hrs = Math.floor(mins / 60);
+      const rem = mins % 60;
+      if (hrs < 24) return "Since " + hrs + "h " + rem + "m ago";
+      const days = Math.floor(hrs / 24);
+      return "Since " + days + "d " + (hrs % 24) + "h ago";
+    }
+    function getInitials(name) {
+      return String(name || "?").trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase() || "?";
+    }
+    function safeColor(hex) {
+      const cleaned = String(hex || "").replace(/^#/, "").trim();
+      return /^[0-9a-fA-F]{6}$/.test(cleaned) ? "#" + cleaned : "#5865f2";
+    }
+    async function refreshSharedLiveSystem() {
+      let token = "";
+      try { token = (localStorage.getItem(PK_TOKEN_KEY) || "").trim(); } catch (_) {}
+      let broadcast = null;
+      try {
+        const raw = localStorage.getItem(SHARED_FRONTERS_KEY);
+        if (raw) broadcast = JSON.parse(raw);
+      } catch (_) {}
+
+      if (!token) {
+        if (broadcast && Array.isArray(broadcast.members) && broadcast.members.length > 0) {
+          liveSystemState = {
+            loading: false,
+            error: "",
+            system: { id: broadcast.systemId || "local", name: broadcast.mode === "demo" ? "Local Frontline Session (Demo)" : "Local Frontline Session" },
+            membersById: {},
+            fronters: broadcast.members.map(id => ({ id, name: id })),
+            timestamp: broadcast.timestamp || null,
+            source: "Frontline tab sync"
+          };
+        } else {
+          liveSystemState = { loading: false, error: "", system: null, membersById: {}, fronters: [], timestamp: null, source: "" };
+        }
+        renderBoard();
+        return;
+      }
+
+      liveSystemState.loading = true;
+      liveSystemState.error = "";
+      renderBoard();
+
+      const headers = { Authorization: token };
+      try {
+        const [sysRes, memRes, frontRes] = await Promise.all([
+          fetch(PK_API_BASE + "/systems/@me", { headers }),
+          fetch(PK_API_BASE + "/systems/@me/members", { headers }),
+          fetch(PK_API_BASE + "/systems/@me/fronters", { headers })
+        ]);
+        if (!sysRes.ok) throw new Error("PluralKit returned HTTP " + sysRes.status);
+        const sys = await sysRes.json();
+        const members = memRes.ok ? await memRes.json() : [];
+        const frontData = frontRes.ok ? await frontRes.json() : null;
+        const membersById = {};
+        if (Array.isArray(members)) {
+          for (const m of members) {
+            if (m && m.id) membersById[m.id] = m;
+          }
+        }
+        let fronters = [];
+        let timestamp = null;
+        if (frontData && Array.isArray(frontData.members)) {
+          fronters = frontData.members.map(m => (typeof m === "string" ? (membersById[m] || { id: m, name: m }) : (membersById[m.id] || m)));
+          timestamp = frontData.timestamp || null;
+        } else if (broadcast && broadcast.mode === "live" && Array.isArray(broadcast.members)) {
+          fronters = broadcast.members.map(id => membersById[id] || { id, name: id });
+          timestamp = broadcast.timestamp || null;
+        }
+        liveSystemState = {
+          loading: false,
+          error: "",
+          system: sys,
+          membersById,
+          fronters,
+          timestamp,
+          source: "PluralKit token"
+        };
+      } catch (err) {
+        if (broadcast && Array.isArray(broadcast.members) && broadcast.members.length > 0) {
+          liveSystemState = {
+            loading: false,
+            error: "",
+            system: { id: broadcast.systemId || "local", name: "Connected System (Cached)" },
+            membersById: {},
+            fronters: broadcast.members.map(id => ({ id, name: id })),
+            timestamp: broadcast.timestamp || null,
+            source: "Frontline tab sync"
+          };
+        } else {
+          liveSystemState = {
+            loading: false,
+            error: err && err.message ? err.message : "Could not load live fronters.",
+            system: { id: "", name: "Connected System" },
+            membersById: {},
+            fronters: [],
+            timestamp: null,
+            source: "PluralKit token"
+          };
+        }
+      }
+      renderBoard();
+    }
+
+    let entries = loadEntries();
+    document.getElementById("saveStatus").textContent = saveSnapshot(entries)
+      ? "Saved " + entries.length + " system" + (entries.length === 1 ? "" : "s") + " in this browser."
+      : "This browser is blocking saving, so changes will be lost on reload.";
+
+    function renderLiveSystemCard() {
+      if (!liveSystemState.system && !liveSystemState.loading) return "";
+      const sysName = (liveSystemState.system && liveSystemState.system.name) || "Your System";
+      const sysId = liveSystemState.system && liveSystemState.system.id ? " (" + liveSystemState.system.id + ")" : "";
+      let bodyHtml = "";
+      if (liveSystemState.loading && !liveSystemState.system) {
+        bodyHtml = `<p class="live-subhead">Syncing live fronters...</p>`;
+      } else if (liveSystemState.error) {
+        bodyHtml = `<p class="live-subhead">Sync issue</p><p>${escapeHtml(liveSystemState.error)}</p>`;
+      } else if (!liveSystemState.fronters.length) {
+        bodyHtml = `<p class="live-subhead">Currently fronting</p><p style="color:var(--muted);margin:0;">Switched out / no active fronters logged.</p>`;
+      } else {
+        const rows = liveSystemState.fronters.map(m => {
+          const displayName = m.display_name || m.name || m.id || "Unknown";
+          const pronouns = m.pronouns ? `<div class="fronter-meta">${escapeHtml(m.pronouns)}</div>` : "";
+          const color = safeColor(m.color);
+          const avatar = m.avatar_url
+            ? `<img class="fronter-avatar" src="${escapeHtml(m.avatar_url)}" alt="" />`
+            : `<div class="fronter-avatar" style="background:${color}">${escapeHtml(getInitials(displayName))}</div>`;
+          return `
+            <div class="fronter-row">
+              ${avatar}
+              <div>
+                <div class="fronter-name">${escapeHtml(displayName)}</div>
+                ${pronouns}
+              </div>
+            </div>
+          `;
+        }).join("");
+        const since = formatRelativeSince(liveSystemState.timestamp);
+        bodyHtml = `
+          <p class="live-subhead">Currently fronting</p>
+          ${rows}
+          ${since ? `<div class="live-footer">${escapeHtml(since)}</div>` : ""}
+        `;
+      }
+      return `
+        <article class="system-card" aria-label="Live connected system">
+          <div class="system-heading">
+            <h3>${escapeHtml(sysName + sysId)}</h3>
+            <span class="system-badge">${escapeHtml(liveSystemState.source || "Synced")}</span>
+          </div>
+          <div class="live-body" role="status">
+            ${bodyHtml}
+          </div>
+        </article>
+      `;
+    }
+
+    function renderEntryList() {
+      entryList.innerHTML = entries.map(entry => `
+        <div class="entry-row">
+          <strong>${escapeHtml(entry.name)}</strong>
+          ${entry.demo ? '<span>Built-in demo system</span>' : `<a href="${escapeHtml(entry.url)}" target="_blank" rel="noopener">${escapeHtml(entry.url)}</a>`}
+          <button class="icon-button" type="button" data-remove="${escapeHtml(entry.id)}" aria-label="Remove ${escapeHtml(entry.name)}">&times;</button>
+        </div>
+      `).join("") || '<p>No systems have been added yet.</p>';
+    }
+    function renderBoard() {
+      const liveCard = renderLiveSystemCard();
+      const cardsHtml = entries.map(entry => entry.demo ? `
+        <article class="system-card">
+          <div class="system-heading">
+            <h3>${escapeHtml(entry.name)}</h3>
+            <span>Built-in demo</span>
+          </div>
+          <div class="front-frame" role="status" aria-label="Currently fronting for ${escapeHtml(entry.name)}">
+            <div style="height:100%;padding:32px 20px;font-family:var(--serif)">
+              <h2 style="font-size:13px;letter-spacing:.1em;text-transform:uppercase;opacity:.65;margin:0 0 16px">Currently fronting</h2>
+              <div style="display:flex;flex-direction:column;gap:12px">
+                <div style="display:flex;align-items:center;gap:14px;padding:14px;border-radius:18px;background:rgba(127,127,127,.13)">
+                  <div style="width:64px;height:64px;border-radius:16px;background:#818cf8;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700">AS</div>
+                  <div><div style="font-family:var(--sans);font-weight:700;font-size:18px">Astra &#10022;</div><div style="font-family:var(--sans);opacity:.7;font-size:13px">she/they</div></div>
+                </div>
+                <div style="display:flex;align-items:center;gap:14px;padding:14px;border-radius:18px;background:rgba(127,127,127,.13)">
+                  <div style="width:64px;height:64px;border-radius:16px;background:#f59e0b;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700">MI</div>
+                  <div><div style="font-family:var(--sans);font-weight:700;font-size:18px">Milo</div><div style="font-family:var(--sans);opacity:.7;font-size:13px">he/they</div></div>
+                </div>
+              </div>
+              <p style="opacity:.6;font-size:13px;margin-top:16px">Since 1h 24m ago</p>
+            </div>
+          </div>
+        </article>
+      ` : `
+        <article class="system-card">
+          <div class="system-heading">
+            <h3>${escapeHtml(entry.name)}</h3>
+            <a href="${escapeHtml(entry.url)}" target="_blank" rel="noopener">Open full viewer &#8599;</a>
+          </div>
+          <iframe class="front-frame" src="${escapeHtml(entry.url)}"
+            title="Who is fronting for the ${escapeHtml(entry.name)} system" loading="lazy"></iframe>
+        </article>
+      `).join("");
+
+      board.innerHTML = (liveCard + cardsHtml) || `
+        <div class="empty-state">
+          <div><strong>No fronting links yet</strong><p>Choose Edit links to add a system.</p></div>
+        </div>
+      `;
+      renderEntryList();
+    }
+    toggleSetup.addEventListener("click", () => {
+      const willOpen = setup.hidden;
+      setup.hidden = !willOpen;
+      toggleSetup.setAttribute("aria-expanded", String(willOpen));
+      toggleSetup.textContent = willOpen ? "Close setup" : "Edit links";
+      if (willOpen) document.getElementById("systemName").focus();
+    });
+    if (refreshBoardBtn) {
+      refreshBoardBtn.addEventListener("click", () => {
+        refreshSharedLiveSystem();
+      });
+    }
+    entryForm.addEventListener("submit", event => {
+      event.preventDefault();
+      const form = new FormData(entryForm);
+      const name = String(form.get("name") || "").trim();
+      const url = validViewerUrl(String(form.get("url") || "").trim());
+      const viewerInput = document.getElementById("viewerUrl");
+      if (!name || !url) {
+        viewerInput.setCustomValidity("Enter a valid Frontline viewer link containing ?view=SYSTEMID.");
+        viewerInput.reportValidity();
+        return;
+      }
+      if (entries.some(entry => entry.url && entry.url === url)) {
+        viewerInput.setCustomValidity("That system viewer link is already on the board.");
+        viewerInput.reportValidity();
+        return;
+      }
+      viewerInput.setCustomValidity("");
+      entries.push({
+        id: Date.now() + "-" + Math.random().toString(36).slice(2, 8),
+        name,
+        url
+      });
+      saveEntries(entries);
+      entryForm.reset();
+      renderBoard();
+      document.getElementById("systemName").focus();
+    });
+    document.getElementById("viewerUrl").addEventListener("input", event => {
+      event.currentTarget.setCustomValidity("");
+    });
+    entryList.addEventListener("click", event => {
+      const button = event.target.closest("[data-remove]");
+      if (!button) return;
+      entries = entries.filter(entry => entry.id !== button.dataset.remove);
+      saveEntries(entries);
+      try { localStorage.removeItem(LEGACY_STORAGE_KEY); } catch (_) {}
+      renderBoard();
+    });
+    exportBtn.addEventListener("click", () => {
+      const payload = {
+        app: BACKUP_APP_ID,
+        version: BACKUP_VERSION,
+        exportedAt: new Date().toISOString(),
+        data: { entries }
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "fronting-board-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    });
+    importBtn.addEventListener("click", () => {
+      importFile.value = "";
+      importFile.click();
+    });
+    importFile.addEventListener("change", async event => {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const status = document.getElementById("saveStatus");
+      try {
+        const parsed = JSON.parse(await file.text());
+        const rawEntries = parsed && parsed.data && Array.isArray(parsed.data.entries)
+          ? parsed.data.entries
+          : (Array.isArray(parsed && parsed.entries) ? parsed.entries : (Array.isArray(parsed) ? parsed : null));
+        if (!rawEntries) {
+          if (status) status.textContent = "Invalid backup file format.";
+          return;
+        }
+        entries = sanitizeEntriesList(rawEntries);
+        saveEntries(entries);
+        renderBoard();
+        if (status) status.textContent = "Imported " + entries.length + " system" + (entries.length === 1 ? "" : "s") + ".";
+      } catch (_) {
+        if (status) status.textContent = "Could not read backup JSON file.";
+      }
+    });
+    window.addEventListener("storage", event => {
+      if (event.key === STORAGE_KEY || event.key === COOKIE_NAME) {
+        entries = loadEntries();
+        renderBoard();
+      } else if (event.key === PK_TOKEN_KEY || event.key === SHARED_FRONTERS_KEY) {
+        refreshSharedLiveSystem();
+      } else if (event.key === THEME_STORAGE_KEY && (event.newValue === "light" || event.newValue === "dark")) {
+        document.documentElement.dataset.theme = event.newValue;
+      }
+    });
+
+    renderBoard();
+    refreshSharedLiveSystem();
+</script>

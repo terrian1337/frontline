@@ -1,0 +1,135 @@
+<div id="why-frontline-app" class="min-h-screen bg-[#0d0f14] text-slate-100 antialiased">
+  <div class="max-w-3xl mx-auto px-4 pt-6 pb-20 space-y-6">
+
+    <!-- INTRO -->
+    <header class="fl-card p-5 sm:p-7 space-y-4">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <img src="data:image/png;base64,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" alt="Frontline candle and notebook emblem" width="48" height="48" class="w-12 h-12 rounded-xl object-contain shrink-0" />
+          <div class="space-y-1 min-w-0">
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-100">Why Frontline Exists</h1>
+            <p class="text-xs text-slate-400">An overview of how this site works and why it was built this way.</p>
+          </div>
+        </div>
+        <button id="btn-why-copy-link" type="button" class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200">Copy Link</button>
+      </div>
+
+      <p class="text-sm sm:text-base text-slate-200 leading-relaxed">
+        Most apps want your email address, log what you click, and break your streak the moment you miss a day. Frontline is meant to be the opposite: a small, free set of encrypted tools that lives in your browser and does not punish you for having a rough week.
+      </p>
+
+      <div class="flex flex-wrap items-center gap-2.5 pt-1">
+        <a href="/FrontlineSocial/?onboarding=1" class="tap-btn px-4 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs sm:text-sm font-bold no-underline">Set Up Your Profile &rarr;</a>
+        <a href="/FrontlineSocial/?demo=1" class="tap-btn px-4 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-emerald-300 text-xs sm:text-sm font-semibold no-underline">Look Around in Demo Mode</a>
+      </div>
+
+      <div class="pt-3 border-t border-[#252a3a]/70 flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
+        <span>Or open a tool directly:</span>
+        <a href="/FrontlineRoutines/" class="px-2.5 py-1 rounded-lg bg-[#0d0f14] border border-[#252a3a] text-slate-200 hover:border-[#5865f2] no-underline">Routines</a>
+        <a href="/FrontlineNightstand/" class="px-2.5 py-1 rounded-lg bg-[#0d0f14] border border-[#252a3a] text-slate-200 hover:border-[#5865f2] no-underline">Nightstand</a>
+        <a href="/FrontlineGrounding/" class="px-2.5 py-1 rounded-lg bg-[#0d0f14] border border-[#252a3a] text-slate-200 hover:border-[#5865f2] no-underline">Grounding</a>
+        <a href="/CareCard/" class="px-2.5 py-1 rounded-lg bg-[#0d0f14] border border-[#252a3a] text-slate-200 hover:border-[#5865f2] no-underline">Care Card</a>
+      </div>
+    </header>
+
+    <!-- CORE IDEAS (EDITORIAL FLOW, NO SAAS BENTO BOXES) -->
+    <section class="fl-card p-5 sm:p-6 space-y-5">
+      <div class="border-l-2 border-[#5865f2] pl-4 space-y-1.5">
+        <h2 class="text-sm sm:text-base font-bold text-slate-100">No accounts, no central database</h2>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          There is no sign-up form, no password reset email, and no analytics tracker watching what you write. Your notes and settings stay inside your own browser storage, and any live circle or direct message you join is encrypted (AES-256-GCM) on your device before it ever hits the relay.
+        </p>
+      </div>
+
+      <div class="border-l-2 border-emerald-500/60 pl-4 space-y-1.5">
+        <h2 class="text-sm sm:text-base font-bold text-slate-100">Starts in Everyday Mode</h2>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          By default, Frontline opens with general-purpose tools for studying, group chats, routines, and late-night brain fog. Plural and system-specific pages stay hidden unless you decide to turn them on.
+        </p>
+      </div>
+
+      <div class="border-l-2 border-amber-500/60 pl-4 space-y-1.5">
+        <h2 class="text-sm sm:text-base font-bold text-slate-100">Built for bad memory days</h2>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          Nothing here tracks streaks or guilts you for skipping a day. Routines gives you resettable checklists and a <em>Where Things Live</em> note for lost keys or meds, Handoff &amp; Meds clears daily checkboxes each morning, and Nightstand stays dim for 3 a.m. thoughts.
+        </p>
+      </div>
+
+      <div class="border-l-2 border-rose-500/60 pl-4 space-y-1.5">
+        <h2 class="text-sm sm:text-base font-bold text-slate-100">Quick ways to step away or hide</h2>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          Press Esc twice on any page to trigger Quick Exit, open Take a Breather from the left menu when you need a pause, or put sensitive profiles behind Gatekeeper&rsquo;s passcode mask.
+        </p>
+      </div>
+    </section>
+
+    <!-- WHAT IS IN THE SUITE -->
+    <section class="fl-card p-5 sm:p-6 space-y-4">
+      <h2 class="text-base font-bold text-slate-100">What is in here</h2>
+      <ul class="space-y-2.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
+        <li><span class="font-semibold text-indigo-300">Social &amp; Chat:</span> Private circles in Frontline Social, 1-on-1 DMs in Messenger, topic rooms in Channels, and 24-hour check-ins in Moments.</li>
+        <li><span class="font-semibold text-emerald-300">Offline Daily Tools:</span> Grounding, Quiet Corner, Routines, Nightstand, Session Prep, and Patterns all work offline whenever you need them.</li>
+        <li><span class="font-semibold text-amber-300">Backups &amp; Self-Hosting:</span> Export your data as JSON in Exporter, pair two devices with a QR code, or grab the static files in Self-Host &amp; Download to run your own copy.</li>
+      </ul>
+
+      <details class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 text-xs">
+        <summary class="cursor-pointer select-none font-semibold text-slate-200 flex items-center justify-between gap-2">
+          <span>Plural / System Mode &amp; Backline</span>
+          <span class="text-[11px] text-indigo-300 font-normal">Show details</span>
+        </summary>
+        <div class="mt-2.5 pt-2.5 border-t border-[#252a3a]/70 text-slate-300 space-y-2 leading-relaxed">
+          <p>Switching to Plural / System Mode during setup (or in Menu &rarr; Settings &amp; Sync) turns on PluralKit sync, the Fronting Board, Headspace, Little&rsquo;s Safe Corner, per-alter Singlet Mode, and a Sequestered Journal.</p>
+          <p>Frontline also pairs with Backline, a separate offline companion for organizing therapy prep, pacing, and care summaries without sending social feeds or tokens anywhere.</p>
+        </div>
+      </details>
+
+      <div class="pt-3 border-t border-[#252a3a]/70 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <span class="text-slate-400">Setup takes about 30 seconds, or you can test everything in Demo Mode first.</span>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <a href="/FrontlineSocial/?demo=1" class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-emerald-300 font-semibold no-underline">Try Demo Mode</a>
+          <a href="/FrontlineSocial/?onboarding=1" class="tap-btn px-3.5 py-1.5 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white font-bold no-underline">Start Onboarding &rarr;</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER / BOUNDARIES -->
+    <footer class="text-[11px] text-slate-400 text-center space-y-1.5 pt-2">
+      <p>Frontline is a personal and community tool for adults and older teens (13+). It is not medical care, therapy, or an emergency service.</p>
+      <p class="flex flex-wrap items-center justify-center gap-3">
+        <a href="/FrontlineHelp/" class="text-indigo-300 hover:underline">Full Documentation</a>
+        <span>&middot;</span>
+        <a href="/FrontlineLegal/" class="text-indigo-300 hover:underline">Privacy &amp; Terms</a>
+        <span>&middot;</span>
+        <a href="/FrontlineHost/" class="text-indigo-300 hover:underline">Self-Host &amp; Download</a>
+      </p>
+    </footer>
+
+  </div>
+</div>
+<script>
+(function () {
+  var btn = document.getElementById('btn-why-copy-link');
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    var url = window.location.origin + window.location.pathname;
+    var done = function () {
+      var prev = btn.textContent;
+      btn.textContent = 'Link Copied!';
+      setTimeout(function () { btn.textContent = prev; }, 2000);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done).catch(done);
+    } else {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = url;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (_) {}
+      done();
+    }
+  });
+})();
+</script>

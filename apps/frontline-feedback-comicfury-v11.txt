@@ -1,0 +1,1327 @@
+<div id="frontline-feedback-app" class="min-h-screen bg-[#0d0f14] text-slate-100 antialiased">
+  <div class="max-w-5xl mx-auto px-3 sm:px-4 pt-5 pb-20 space-y-5">
+
+    <!-- HEADER -->
+    <header class="fl-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div aria-hidden="true" class="w-11 h-11 rounded-xl bg-[#5865f2] flex items-center justify-center text-white shadow-md shrink-0"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="min-w-0">
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-100 truncate">Beta Bug Report &amp; Feedback</h1>
+          <p class="text-xs text-slate-400">Private reporting - zero data is gathered without your permission.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <span id="fb-inbox-config-pill" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-950/60 border border-emerald-500/35 text-emerald-300 shrink-0">Opt-In Only</span>
+      </div>
+    </header>
+
+    <!-- ==================== TAB 1: SUBMIT REPORT ==================== -->
+    <section id="fb-panel-submit" role="tabpanel" class="space-y-4">
+      <!-- PRIVACY PROMISE BANNER -->
+      <div class="rounded-2xl bg-[#151822] border border-emerald-500/30 p-3.5 sm:p-4 text-xs text-slate-300 leading-relaxed flex items-start gap-3">
+        <div>
+          <strong class="text-emerald-300">Consent-First Diagnostics:</strong> Frontline never reads your browser info, network status, or app data automatically. Every diagnostic option below is <strong>off by default</strong>, and you can inspect or edit the full report before copying or sending it.
+        </div>
+      </div>
+
+      <!-- REPORT FORM -->
+      <form id="fb-form" class="fl-card p-4 sm:p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="fb-app" class="block text-xs font-semibold text-slate-300 mb-1">Which app or page?</label>
+            <select id="fb-app" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-[#5865f2]">
+              <option value="Frontline Social">Frontline Social</option>
+              <option value="Frontline Messenger">Frontline Messenger (DMs / Calls)</option>
+              <option value="Frontline Channels">Frontline Channels</option>
+              <option value="Frontline Moments">Frontline Moments (Stories / Gallery)</option>
+              <option value="Fronting Board / Manager">Fronting Board / Manager</option>
+              <option value="Frontline Handoff">Frontline Handoff &amp; Meds</option>
+              <option value="Frontline Routines / Nightstand">Frontline Routines / Nightstand</option>
+              <option value="Frontline Gatekeeper">Frontline Gatekeeper</option>
+              <option value="Frontline Journal &amp; Polls">Frontline Journal &amp; Polls</option>
+              <option value="Frontline Exporter">Frontline Exporter</option>
+              <option value="Frontline Stash">Frontline Stash</option>
+              <option value="Frontline Server Peer">Frontline Server Peer</option>
+              <option value="Backline">Backline (Provider Companion)</option>
+              <option value="Site Navigation / Layout">Site Navigation / Layout</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label for="fb-type" class="block text-xs font-semibold text-slate-300 mb-1">Report Type</label>
+            <select id="fb-type" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-[#5865f2]">
+              <option value="Bug / Something Broken">Bug / Something Broken</option>
+              <option value="Call / P2P Connection Issue">Call / P2P Connection Issue</option>
+              <option value="Sync / Passport Issue">Sync / Passport Issue</option>
+              <option value="UI / Accessibility Issue">UI / Accessibility Issue</option>
+              <option value="Feature Suggestion">Feature Suggestion</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="fb-summary" class="block text-xs font-semibold text-slate-300 mb-1">Short Summary <span class="text-rose-400">*</span></label>
+          <input id="fb-summary" type="text" required="required" placeholder="e.g. Video call shows ICE Failed on home Wi-Fi" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+        </div>
+
+        <div>
+          <label for="fb-steps" class="block text-xs font-semibold text-slate-300 mb-1">What happened &amp; steps to reproduce</label>
+          <textarea id="fb-steps" rows="4" placeholder="1. Opened...&#10;2. Clicked...&#10;3. Expected X, but saw Y..." class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]"></textarea>
+        </div>
+
+        <div>
+          <label for="fb-contact" class="block text-xs font-semibold text-slate-300 mb-1">Your name / handle (optional)</label>
+          <input id="fb-contact" type="text" placeholder="Leave blank to stay anonymous" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+        </div>
+
+        <!-- OPT-IN PERMISSION DIAGNOSTICS -->
+        <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Optional Diagnostics (Permission Required)</h2>
+            <span class="text-[10px] text-slate-500">Never includes tokens, DMs, or profiles</span>
+          </div>
+
+          <label class="flex items-start gap-2.5 text-xs text-slate-300 cursor-pointer select-none">
+            <input id="fb-opt-device" type="checkbox" class="mt-0.5 rounded bg-[#151822] border-[#252a3a] text-[#5865f2]" />
+            <span><strong>May we include basic device &amp; browser info?</strong> <span class="text-slate-400">(Browser, OS, screen width, and site domain)</span></span>
+          </label>
+
+          <label class="flex items-start gap-2.5 text-xs text-slate-300 cursor-pointer select-none">
+            <input id="fb-opt-caps" type="checkbox" class="mt-0.5 rounded bg-[#151822] border-[#252a3a] text-[#5865f2]" />
+            <span><strong>May we check browser feature availability?</strong> <span class="text-slate-400">(HTTPS, Web Crypto, IndexedDB, WebRTC, and whether a custom TURN URL is set - never reads your credentials)</span></span>
+          </label>
+
+          <div id="fb-diag-preview-wrap" class="hidden pt-2 border-t border-[#252a3a]/80">
+            <p class="text-[11px] font-semibold text-indigo-300 mb-1">Gathered Diagnostics (you can edit or uncheck above to remove):</p>
+            <pre id="fb-diag-preview" class="text-[11px] text-slate-300 bg-[#151822] border border-[#252a3a] rounded-lg p-2.5 overflow-x-auto whitespace-pre-wrap font-mono"></pre>
+          </div>
+        </div>
+
+        <!-- ACTIONS -->
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button id="fb-btn-send-inbox" type="submit" class="tap-btn px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow-sm">Submit Report</button>
+          <button id="fb-btn-copy" type="button" class="tap-btn px-4 py-2.5 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs sm:text-sm font-bold shadow-sm">Copy Bug Report</button>
+          <button id="fb-btn-download" type="button" class="tap-btn px-3.5 py-2.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-200 text-xs sm:text-sm font-semibold">Download .txt</button>
+          <button id="fb-btn-external" type="button" class="hidden tap-btn px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold">Send Report</button>
+          <button id="fb-btn-email" type="button" class="hidden tap-btn px-3.5 py-2.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-200 text-xs sm:text-sm font-semibold">Open in Email</button>
+        </div>
+        <p id="fb-send-status" class="hidden text-xs font-medium text-emerald-300"></p>
+      </form>
+
+      <!-- LIVE REPORT PREVIEW -->
+      <section class="fl-card p-4 sm:p-5 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Report Preview</h2>
+          <span class="text-[11px] text-slate-500">Nothing is sent anywhere unless you copy or click Send</span>
+        </div>
+        <textarea id="fb-output-preview" rows="8" readonly="readonly" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2.5 text-[11px] sm:text-xs text-slate-300 font-mono focus:outline-none"></textarea>
+      </section>
+    </section>
+
+    <!-- DISCREET BOTTOM OWNER & AUDITOR ACCESS -->
+    <div id="fb-admin-footer" class="pt-3 border-t border-[#252a3a]/70 flex flex-wrap items-center justify-between gap-2">
+      <nav id="fb-admin-nav" aria-label="Feedback &amp; Inbox Sections" class="hidden flex-wrap items-center gap-2" role="tablist">
+        <button type="button" role="tab" aria-selected="true" data-fb-tab="submit" class="fb-tab-btn tap-btn px-3.5 py-2 rounded-xl bg-[#5865f2] border border-[#5865f2] text-xs font-semibold text-white">Submit Report</button>
+        <button type="button" role="tab" aria-selected="false" data-fb-tab="inbox" class="fb-tab-btn tap-btn px-3.5 py-2 rounded-xl bg-[#1c202e] border border-[#252a3a] text-xs font-semibold text-slate-300 inline-flex items-center gap-1.5">
+          <span>Master Inbox</span>
+          <span id="fb-inbox-count-badge" class="hidden px-1.5 py-0.5 rounded-full bg-indigo-500/25 border border-indigo-400/40 text-indigo-200 text-[10px] font-bold leading-none">0</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-fb-tab="audit" class="fb-tab-btn tap-btn px-3.5 py-2 rounded-xl bg-[#1c202e] border border-[#252a3a] text-xs font-semibold text-slate-300">Audit &amp; Keys</button>
+      </nav>
+      <button type="button" id="fb-btn-toggle-admin" class="tap-btn ml-auto px-3 py-1.5 rounded-xl bg-[#151822] hover:bg-[#1c202e] border border-[#252a3a] text-[11px] font-semibold text-slate-400 hover:text-slate-200">Owner &amp; Auditor Access</button>
+    </div>
+
+    <!-- ==================== TAB 2: MASTER INBOX ==================== -->
+    <section id="fb-panel-inbox" role="tabpanel" class="hidden space-y-4">
+      <!-- LOCKED STATE -->
+      <div id="fb-inbox-lock-card" class="fl-card p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-100">Encrypted Master Bug Inbox</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Unlock as the <strong>Owner</strong> (full triage) or with a delegated <strong>Auditor Invite</strong> (read-only).</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#1c202e] border border-[#252a3a] text-slate-300">Locked</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Owner Unlock -->
+          <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 space-y-2.5">
+            <div class="text-xs font-bold text-indigo-300">Owner Unlock</div>
+            <p class="text-[11px] text-slate-400">Enter your local Owner Inbox passphrase. If you have not created a keypair yet, go to <strong>Audit &amp; Keys</strong>.</p>
+            <input id="fb-owner-unlock-pass" type="password" autocomplete="current-password" placeholder="Owner inbox passphrase..." class="w-full rounded-xl bg-[#151822] border border-[#252a3a] px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+            <button id="fb-btn-owner-unlock" type="button" class="tap-btn w-full py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-semibold">Unlock Owner Inbox</button>
+          </div>
+
+          <!-- Auditor Unlock -->
+          <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 space-y-2.5">
+            <div class="text-xs font-bold text-emerald-300">Auditor Access (Read-Only)</div>
+            <p class="text-[11px] text-slate-400">Paste an <code class="text-indigo-300">FLAUD1...</code> invite code (or load a <code class="text-indigo-300">.json</code> invite) and enter its passphrase.</p>
+            <textarea id="fb-auditor-code-input" rows="2" placeholder="Paste FLAUD1... invite code..." class="w-full rounded-xl bg-[#151822] border border-[#252a3a] px-3 py-1.5 text-[11px] font-mono text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500"></textarea>
+            <div class="flex gap-2">
+              <input id="fb-auditor-pass-input" type="password" autocomplete="off" placeholder="Auditor passphrase..." class="flex-1 min-w-0 rounded-xl bg-[#151822] border border-[#252a3a] px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+              <label class="tap-btn px-2.5 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-[11px] font-semibold text-slate-300 cursor-pointer shrink-0">File<input id="fb-auditor-file-input" type="file" accept=".json,.txt" class="hidden" /></label>
+            </div>
+            <button id="fb-btn-auditor-unlock" type="button" class="tap-btn w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">Unlock Read-Only Audit</button>
+          </div>
+        </div>
+        <p id="fb-unlock-err" class="hidden text-xs text-rose-300 font-medium"></p>
+      </div>
+
+      <!-- UNLOCKED INBOX WORKSPACE -->
+      <div id="fb-inbox-workspace" class="hidden space-y-4">
+        <div class="fl-card p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="fb-session-role-pill" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-500/20 border border-indigo-400/40 text-indigo-200">Owner</span>
+              <span id="fb-inbox-sync-pill" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#1c202e] border border-[#252a3a] text-slate-300">Relay: Idle</span>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button id="fb-btn-sync-inbox" type="button" class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-emerald-300">Sync Server Peer</button>
+              <button id="fb-btn-export-redacted" type="button" class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-indigo-300">Export Redacted Audit</button>
+              <button id="fb-btn-lock-inbox" type="button" class="tap-btn px-3 py-1.5 rounded-xl bg-rose-950/50 hover:bg-rose-900/70 border border-rose-500/35 text-xs font-semibold text-rose-200">Lock</button>
+            </div>
+          </div>
+
+          <!-- FILTERS -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-[#252a3a]/70">
+            <input id="fb-filter-search" type="search" placeholder="Search summary, steps, contact..." class="rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+            <select id="fb-filter-status" class="rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs text-slate-200">
+              <option value="all">All Statuses</option>
+              <option value="open">Open</option>
+              <option value="in_progress">In Progress</option>
+              <option value="fixed">Fixed</option>
+              <option value="ignored">Ignored</option>
+            </select>
+            <select id="fb-filter-app" class="rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs text-slate-200">
+              <option value="all">All Apps</option>
+              <option value="Frontline Social">Frontline Social</option>
+              <option value="Frontline Messenger">Frontline Messenger</option>
+              <option value="Frontline Channels">Frontline Channels</option>
+              <option value="Frontline Moments">Frontline Moments</option>
+              <option value="Frontline Gatekeeper">Frontline Gatekeeper</option>
+              <option value="Frontline Journal &amp; Polls">Frontline Journal &amp; Polls</option>
+              <option value="Frontline Exporter">Frontline Exporter</option>
+              <option value="Frontline Stash">Frontline Stash</option>
+              <option value="Frontline Server Peer">Frontline Server Peer</option>
+              <option value="Backline">Backline</option>
+              <option value="Site Navigation / Layout">Site Navigation / Layout</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="fb-inbox-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: AUDIT & KEYS ==================== -->
+    <section id="fb-panel-audit" role="tabpanel" class="hidden space-y-4">
+      <!-- KEYPAIR SETUP / MANAGEMENT -->
+      <div class="fl-card p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-100">Owner Keypair &amp; Drop-Box Config</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Reports are encrypted with your <strong>ECDH P-256</strong> public key. Only your passphrase-locked private key can read them.</p>
+          </div>
+          <span id="fb-key-status-pill" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#1c202e] border border-[#252a3a] text-slate-300">Not Configured</span>
+        </div>
+
+        <!-- Create Keypair (when none exists) -->
+        <div id="fb-setup-key-box" class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 space-y-2.5">
+          <div class="text-xs font-bold text-slate-100">First-Time Setup: Generate Owner Inbox Keypair</div>
+          <p class="text-[11px] text-slate-400">Choose a strong passphrase (8+ chars). Your private key is encrypted in this browser and never leaves it.</p>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="fb-setup-pass" type="password" autocomplete="new-password" placeholder="Owner passphrase (8+ chars)..." class="flex-1 rounded-xl bg-[#151822] border border-[#252a3a] px-3 py-2 text-xs text-slate-100" />
+            <input id="fb-setup-pass2" type="password" autocomplete="new-password" placeholder="Confirm passphrase..." class="flex-1 rounded-xl bg-[#151822] border border-[#252a3a] px-3 py-2 text-xs text-slate-100" />
+            <button id="fb-btn-gen-keypair" type="button" class="tap-btn px-4 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-semibold shrink-0">Generate Keypair</button>
+          </div>
+        </div>
+
+        <!-- Active Key Config & Backup -->
+        <div id="fb-manage-key-box" class="hidden space-y-3">
+          <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-emerald-300">Public Key Config (Embed in FrontlineFeedback &amp; Server Peer)</span>
+              <span id="fb-inbox-id-label" class="text-[11px] font-mono text-indigo-300"></span>
+            </div>
+            <p class="text-[11px] text-slate-400">Paste this into <code class="text-indigo-300">OWNER_INBOX_PUBLIC_JWK</code> in this page so all testers encrypt reports to you, and into <strong>Frontline Server Peer</strong> to catch reports while you're offline.</p>
+            <div class="flex flex-wrap gap-2">
+              <button id="fb-btn-copy-pub-cfg" type="button" class="tap-btn px-3 py-1.5 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-semibold">Copy Public Key Config</button>
+              <button id="fb-btn-copy-pub-json" type="button" class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-emerald-300">Copy Server Peer Key JSON</button>
+              <button id="fb-btn-backup-inbox" type="button" class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-indigo-300">Backup Encrypted Inbox (.flinbox)</button>
+              <label class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200 cursor-pointer">Restore .flinbox<input id="fb-restore-inbox-input" type="file" accept=".flinbox,.json" class="hidden" /></label>
+              <button id="fb-btn-rotate-key" type="button" class="tap-btn px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-xs font-semibold text-amber-200">Rotate Keypair</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DELEGATED AUDITOR ACCESS (OWNER ONLY WHEN UNLOCKED) -->
+      <div class="fl-card p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-100">Delegated Read-Only Auditor Access</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Grant someone temporary read-only audit access without sharing your Owner passphrase. Rotate your keypair anytime to revoke future access.</p>
+          </div>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#1c202e] border border-[#252a3a] text-slate-300">Owner Unlocked Required</span>
+        </div>
+
+        <div id="fb-auditor-gen-locked-note" class="text-xs text-amber-300/90">Unlock the <strong>Master Inbox</strong> as Owner first to generate an Auditor Invite.</div>
+
+        <div id="fb-auditor-gen-controls" class="hidden space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="fb-new-auditor-label" type="text" placeholder="Auditor label (e.g. Alex QA)" class="rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs text-slate-100" />
+            <input id="fb-new-auditor-pass" type="password" autocomplete="new-password" placeholder="One-time passphrase (6+ chars)" class="rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs text-slate-100" />
+            <button id="fb-btn-create-auditor" type="button" class="tap-btn px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">Generate Auditor Invite</button>
+          </div>
+          <div id="fb-auditor-invite-out-wrap" class="hidden rounded-xl bg-[#0d0f14] border border-emerald-500/35 p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-emerald-300">Auditor Invite Ready</span>
+              <div class="flex gap-2">
+                <button id="fb-btn-copy-auditor-code" type="button" class="tap-btn px-2.5 py-1 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-[11px] font-semibold text-indigo-300">Copy FLAUD1 Code</button>
+                <button id="fb-btn-dl-auditor-file" type="button" class="tap-btn px-2.5 py-1 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-[11px] font-semibold text-slate-200">Download .json</button>
+              </div>
+            </div>
+            <textarea id="fb-auditor-invite-out" rows="2" readonly="readonly" class="w-full rounded-lg bg-[#151822] border border-[#252a3a] px-2.5 py-1.5 text-[11px] font-mono text-slate-300 select-all"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRIAGE & ACCESS AUDIT LOG -->
+      <div class="fl-card p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-100">Inbox Audit Log</h2>
+            <p class="text-xs text-slate-400">Tracks triage changes, auditor invites, key rotations, and audit exports.</p>
+          </div>
+          <span id="fb-audit-log-count" class="text-[11px] text-slate-400">0 entries</span>
+        </div>
+        <div id="fb-audit-log-list" class="space-y-1.5 max-h-72 overflow-y-auto pr-1 text-xs text-slate-400">Unlock Master Inbox to view audit log.</div>
+      </div>
+    </section>
+
+    <div id="fb-toast" role="status" aria-live="polite" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-[#1c202e] border border-[#5865f2]/60 text-xs font-semibold text-slate-100 shadow-xl"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ==================== OPTIONAL OWNER INBOX CONFIG ====================
+  // Paste your Public Key JWK here (generated in Audit & Keys -> Copy Public Key Config)
+  // so every tester's browser can encrypt bug reports directly to your Master Inbox.
+  const OWNER_INBOX_PUBLIC_JWK = {"kty":"EC","crv":"P-256","x":"WucgWBNAIY-pp-Z5eMYJjGMnjnSVAn2Bq1BN-YYCCZ4","y":"ndFvo_oikPibzUt5upg6ZV-g0Va-Dk9s_KvXjF_rbrE"};
+  const DEFAULT_RELAY = 'wss://broker.emqx.io:8084/mqtt';
+  const RELAY_BASE_KEY = 'frontline_social_relay_base_v1';
+  const OWNER_VAULT_KEY = 'frontline_bug_inbox_owner_v1';
+  const PENDING_QUEUE_KEY = 'frontline_bug_pending_v1';
+  const SEEN_IDS_KEY = 'frontline_bug_inbox_seen_v1';
+  const LOCAL_PUB_KEY = 'frontline_bug_inbox_pub_v1';
+  const SESSION_UNLOCK_KEY = 'frontline_bug_inbox_session_v1';
+  const PBKDF2_ITERS = 150000;
+
+  // Optional external fallbacks (leave blank to use Encrypted Owner Inbox + Copy/Download)
+  const EXTERNAL_REPORT_URL = '';
+  const CONTACT_EMAIL = '';
+  // =====================================================================
+
+  let gatheredDevice = '';
+  let gatheredCaps = '';
+  let sessionMode = 'locked'; // 'locked' | 'owner' | 'auditor'
+  let sessionRoleLabel = '';
+  let sessionOwnerKey = null;
+  let sessionOwnerSalt = '';
+  let sessionPrivKey = null;
+  let sessionPubJwk = null;
+  let sessionInboxTopic = '';
+  let ownerArchive = null; // { pubJwk, privJwk, reports: [], auditLog: [], rotatedKeys: [] }
+  let auditorReports = [];
+  let inboxMqttClient = null;
+  let inboxConnected = false;
+  let lastAuditorInvitePayload = '';
+
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('fb-toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.add('hidden'), 3200);
+  }
+
+  function b64uFromBytes(bytes) {
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function bytesFromB64u(str) {
+    const pad = str.length % 4 === 0 ? '' : '='.repeat(4 - (str.length % 4));
+    const bin = atob(String(str || '').replace(/-/g, '+').replace(/_/g, '/') + pad);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function getRelayBase() {
+    try {
+      const s = (localStorage.getItem(RELAY_BASE_KEY) || '').trim().replace(/\/+$/, '');
+      if (/^wss:\/\/\S+$/.test(s)) return s;
+    } catch (_) {}
+    return DEFAULT_RELAY;
+  }
+
+  function getActivePublicJwk() {
+    if (OWNER_INBOX_PUBLIC_JWK && OWNER_INBOX_PUBLIC_JWK.x && OWNER_INBOX_PUBLIC_JWK.y) {
+      return OWNER_INBOX_PUBLIC_JWK;
+    }
+    try {
+      const raw = JSON.parse(localStorage.getItem(LOCAL_PUB_KEY) || 'null');
+      if (raw && raw.x && raw.y) return raw;
+    } catch (_) {}
+    return null;
+  }
+
+  async function deriveInboxTopic(pubJwk) {
+    const canon = JSON.stringify({ crv: pubJwk.crv || 'P-256', kty: pubJwk.kty || 'EC', x: pubJwk.x, y: pubJwk.y });
+    const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canon)));
+    let hex = '';
+    for (let i = 0; i < 8; i++) hex += hash[i].toString(16).padStart(2, '0');
+    return 'flbug-' + hex;
+  }
+
+  async function deriveWrapKey(passphrase, saltBytes) {
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(passphrase), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: saltBytes, iterations: PBKDF2_ITERS, hash: 'SHA-256' },
+      base,
+      { name: 'AES-GCM', length: 256 },
+      true,
+      ['encrypt', 'decrypt']
+    );
+  }
+
+  async function encryptWithAesKey(obj, aesKey) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const pt = new TextEncoder().encode(JSON.stringify(obj));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aesKey, pt));
+    return { iv: b64uFromBytes(iv), ct: b64uFromBytes(ct) };
+  }
+
+  async function decryptWithAesKey(env, aesKey) {
+    const pt = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: bytesFromB64u(env.iv) },
+      aesKey,
+      bytesFromB64u(env.ct)
+    );
+    return JSON.parse(new TextDecoder().decode(new Uint8Array(pt)));
+  }
+
+  async function encryptReportForOwner(reportObj, pubJwk) {
+    const eph = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']);
+    const ownerPub = await crypto.subtle.importKey('jwk', pubJwk, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+    const aesKey = await crypto.subtle.deriveKey(
+      { name: 'ECDH', public: ownerPub },
+      eph.privateKey,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['encrypt']
+    );
+    const epk = await crypto.subtle.exportKey('jwk', eph.publicKey);
+    const enc = await encryptWithAesKey(reportObj, aesKey);
+    return {
+      v: 1,
+      id: reportObj.id,
+      epk: { kty: epk.kty, crv: epk.crv, x: epk.x, y: epk.y },
+      iv: enc.iv,
+      ct: enc.ct,
+      ts: reportObj.createdAt
+    };
+  }
+
+  async function decryptReportEnvelope(pkt, privKey) {
+    if (!pkt || !pkt.epk || !pkt.iv || !pkt.ct) return null;
+    const ephPub = await crypto.subtle.importKey('jwk', pkt.epk, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+    const aesKey = await crypto.subtle.deriveKey(
+      { name: 'ECDH', public: ephPub },
+      privKey,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['decrypt']
+    );
+    return decryptWithAesKey(pkt, aesKey);
+  }
+
+  function loadMqttLib() {
+    return new Promise((resolve) => {
+      if (typeof mqtt !== 'undefined') return resolve(true);
+      const s = document.createElement('script');
+      s.src = 'https://unpkg.com/mqtt/dist/mqtt.min.js';
+      s.onload = () => resolve(typeof mqtt !== 'undefined');
+      s.onerror = () => resolve(false);
+      document.head.appendChild(s);
+    });
+  }
+
+  // ==================== TAB NAVIGATION ====================
+  function setAdminNavVisible(show) {
+    const nav = document.getElementById('fb-admin-nav');
+    const toggleBtn = document.getElementById('fb-btn-toggle-admin');
+    if (nav) {
+      nav.classList.toggle('hidden', !show);
+      nav.classList.toggle('flex', Boolean(show));
+    }
+    if (toggleBtn) {
+      toggleBtn.textContent = show ? 'Hide Owner & Auditor Access' : 'Owner & Auditor Access';
+    }
+  }
+  function switchFbTab(tabName) {
+    if (tabName !== 'submit') setAdminNavVisible(true);
+    document.querySelectorAll('.fb-tab-btn').forEach((btn) => {
+      const active = btn.dataset.fbTab === tabName;
+      btn.setAttribute('aria-selected', String(active));
+      btn.className = active
+        ? 'fb-tab-btn tap-btn px-3.5 py-2 rounded-xl bg-[#5865f2] border border-[#5865f2] text-xs font-semibold text-white inline-flex items-center gap-1.5'
+        : 'fb-tab-btn tap-btn px-3.5 py-2 rounded-xl bg-[#1c202e] border border-[#252a3a] text-xs font-semibold text-slate-300 inline-flex items-center gap-1.5';
+    });
+    ['submit', 'inbox', 'audit'].forEach((t) => {
+      const panel = document.getElementById('fb-panel-' + t);
+      if (panel) panel.classList.toggle('hidden', t !== tabName);
+    });
+    if (tabName !== 'submit') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+  document.querySelectorAll('.fb-tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => switchFbTab(btn.dataset.fbTab));
+  });
+  document.getElementById('fb-btn-toggle-admin')?.addEventListener('click', () => {
+    const nav = document.getElementById('fb-admin-nav');
+    const isHidden = !nav || nav.classList.contains('hidden');
+    if (isHidden) {
+      setAdminNavVisible(true);
+      switchFbTab('inbox');
+    } else {
+      setAdminNavVisible(false);
+      switchFbTab('submit');
+    }
+  });
+  try {
+    if (new URLSearchParams(window.location.search).get('admin') === '1') {
+      setAdminNavVisible(true);
+      switchFbTab('inbox');
+    }
+  } catch (_) {}
+
+  // ==================== SUBMIT REPORT FORM ====================
+  function gatherDeviceInfoOnlyIfPermitted() {
+    if (!document.getElementById('fb-opt-device')?.checked) { gatheredDevice = ''; return; }
+    gatheredDevice = [
+      'Domain: ' + (window.location.hostname || 'local'),
+      'Viewport: ' + (window.innerWidth || 0) + 'x' + (window.innerHeight || 0),
+      'User-Agent: ' + (navigator.userAgent || 'Unknown')
+    ].join('\n');
+  }
+
+  function gatherCapabilitiesOnlyIfPermitted() {
+    if (!document.getElementById('fb-opt-caps')?.checked) { gatheredCaps = ''; return; }
+    let hasCustomTurn = false;
+    try {
+      const turn = JSON.parse(localStorage.getItem('frontline_messenger_turn_v1') || 'null');
+      hasCustomTurn = Boolean(turn && turn.url);
+    } catch (_) {}
+    gatheredCaps = [
+      'HTTPS: ' + (window.location.protocol === 'https:' ? 'Yes' : 'No'),
+      'Web Crypto: ' + (Boolean(window.crypto && window.crypto.subtle) ? 'Yes' : 'No'),
+      'IndexedDB: ' + (typeof indexedDB !== 'undefined' ? 'Yes' : 'No'),
+      'WebRTC: ' + (typeof RTCPeerConnection !== 'undefined' ? 'Yes' : 'No'),
+      'Custom TURN Configured: ' + (hasCustomTurn ? 'Yes' : 'No')
+    ].join('\n');
+  }
+
+  function buildReportText() {
+    const app = document.getElementById('fb-app')?.value || 'Frontline';
+    const type = document.getElementById('fb-type')?.value || 'Bug';
+    const summary = (document.getElementById('fb-summary')?.value || '').trim();
+    const steps = (document.getElementById('fb-steps')?.value || '').trim();
+    const contact = (document.getElementById('fb-contact')?.value || '').trim();
+
+    const parts = [
+      '### Frontline Beta Report',
+      '**App:** ' + app,
+      '**Type:** ' + type,
+      '**Summary:** ' + (summary || '(none)'),
+      contact ? ('**From:** ' + contact) : '',
+      '',
+      '**Details / Steps:**',
+      steps || '(none provided)'
+    ].filter((x) => x !== '');
+
+    const diagBlocks = [];
+    if (gatheredDevice) diagBlocks.push(gatheredDevice);
+    if (gatheredCaps) diagBlocks.push(gatheredCaps);
+
+    const diagWrap = document.getElementById('fb-diag-preview-wrap');
+    const diagEl = document.getElementById('fb-diag-preview');
+    if (diagBlocks.length) {
+      const diagText = diagBlocks.join('\n');
+      if (diagEl) diagEl.textContent = diagText;
+      diagWrap?.classList.remove('hidden');
+      parts.push('', '**Opt-In Diagnostics:**', '```', diagText, '```');
+    } else {
+      if (diagEl) diagEl.textContent = '';
+      diagWrap?.classList.add('hidden');
+    }
+
+    const out = parts.join('\n');
+    const preview = document.getElementById('fb-output-preview');
+    if (preview) preview.value = out;
+    return out;
+  }
+
+  function syncSendInboxButton() {
+    const btn = document.getElementById('fb-btn-send-inbox');
+    if (btn) btn.classList.remove('hidden');
+  }
+
+  async function copyReportToClipboard(toastMsg) {
+    const text = buildReportText();
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(toastMsg || 'Bug report copied to clipboard!');
+    } catch (_) {
+      const prev = document.getElementById('fb-output-preview');
+      if (prev) { prev.select(); document.execCommand('copy'); }
+      showToast(toastMsg || 'Bug report copied!');
+    }
+  }
+
+  document.getElementById('fb-opt-device')?.addEventListener('change', () => { gatherDeviceInfoOnlyIfPermitted(); buildReportText(); });
+  document.getElementById('fb-opt-caps')?.addEventListener('change', () => { gatherCapabilitiesOnlyIfPermitted(); buildReportText(); });
+  ['fb-app', 'fb-type', 'fb-summary', 'fb-steps', 'fb-contact'].forEach((id) => {
+    document.getElementById(id)?.addEventListener('input', buildReportText);
+    document.getElementById(id)?.addEventListener('change', buildReportText);
+  });
+
+  document.getElementById('fb-btn-copy')?.addEventListener('click', () => {
+    copyReportToClipboard('Bug report copied to clipboard!');
+  });
+
+  document.getElementById('fb-btn-download')?.addEventListener('click', () => {
+    const text = buildReportText();
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'frontline-bug-report-' + new Date().toISOString().slice(0, 10) + '.txt';
+    a.click();
+    showToast('Downloaded bug report .txt');
+  });
+
+  document.getElementById('fb-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const pub = getActivePublicJwk();
+    const statusEl = document.getElementById('fb-send-status');
+    const summary = (document.getElementById('fb-summary')?.value || '').trim();
+    if (!pub) {
+      await copyReportToClipboard('Copied report (Owner Inbox key is not embedded yet).');
+      if (statusEl) {
+        statusEl.classList.remove('hidden');
+        statusEl.className = 'text-xs font-medium text-amber-300';
+        statusEl.textContent = 'Owner Inbox public key is not embedded yet, so your report was copied to clipboard. You can paste it or click Download .txt.';
+      }
+      return;
+    }
+    if (!summary) {
+      document.getElementById('fb-summary')?.focus();
+      return showToast('Please enter a short summary first.');
+    }
+    if (!window.crypto || !window.crypto.subtle) return showToast('Web Crypto requires HTTPS.');
+    if (statusEl) { statusEl.classList.remove('hidden'); statusEl.className = 'text-xs font-medium text-amber-300'; statusEl.textContent = 'Encrypting report in browser and connecting to relay...'; }
+    try {
+      const reportObj = {
+        id: 'rep-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+        app: document.getElementById('fb-app')?.value || 'Frontline',
+        type: document.getElementById('fb-type')?.value || 'Bug',
+        summary,
+        steps: (document.getElementById('fb-steps')?.value || '').trim(),
+        contact: (document.getElementById('fb-contact')?.value || '').trim(),
+        diagnostics: [gatheredDevice, gatheredCaps].filter(Boolean).join('\n'),
+        createdAt: Date.now()
+      };
+      const pkt = await encryptReportForOwner(reportObj, pub);
+      try {
+        const q = JSON.parse(localStorage.getItem(PENDING_QUEUE_KEY) || '[]');
+        const arr = Array.isArray(q) ? q : [];
+        arr.push(pkt);
+        while (arr.length > 50) arr.shift();
+        localStorage.setItem(PENDING_QUEUE_KEY, JSON.stringify(arr));
+      } catch (_) {}
+      const topic = await deriveInboxTopic(pub);
+      const ok = await loadMqttLib();
+      if (!ok) throw new Error('Could not load relay client.');
+      await new Promise((resolve, reject) => {
+        const client = mqtt.connect(getRelayBase(), { clean: true, connectTimeout: 8000, reconnectPeriod: 0 });
+        const timer = setTimeout(() => { try { client.end(true); } catch (_) {} reject(new Error('Relay connection timed out.')); }, 9000);
+        client.on('connect', () => {
+          const payloadStr = JSON.stringify(pkt);
+          client.publish(topic + '/drop', payloadStr, { qos: 0, retain: false }, () => {
+            client.publish(topic + '/drop/' + reportObj.id, payloadStr, { qos: 0, retain: true }, (err) => {
+              clearTimeout(timer);
+              setTimeout(() => { try { client.end(true); } catch (_) {} }, 250);
+              if (err) reject(err); else resolve(true);
+            });
+          });
+        });
+        client.on('error', (err) => { clearTimeout(timer); try { client.end(true); } catch (_) {} reject(err); });
+      });
+      if (statusEl) {
+        statusEl.className = 'text-xs font-medium text-emerald-300';
+        statusEl.textContent = 'Encrypted report sent (' + reportObj.id + '). Only the Owner (or authorized Auditors) can decrypt it.';
+      }
+      showToast('Encrypted bug report sent to Owner Inbox!');
+    } catch (err) {
+      if (statusEl) {
+        statusEl.className = 'text-xs font-medium text-rose-300';
+        statusEl.textContent = (err && err.message ? err.message : 'Could not send right now.') + ' You can still use Copy Bug Report or Download .txt.';
+      }
+    }
+  });
+
+  if (EXTERNAL_REPORT_URL) {
+    const btn = document.getElementById('fb-btn-external');
+    btn?.classList.remove('hidden');
+    btn?.addEventListener('click', () => {
+      const text = buildReportText();
+      const summary = (document.getElementById('fb-summary')?.value || '').trim() || 'Frontline Beta Bug Report';
+      const sep = EXTERNAL_REPORT_URL.includes('?') ? '&' : '?';
+      window.open(EXTERNAL_REPORT_URL + sep + 'title=' + encodeURIComponent(summary) + '&body=' + encodeURIComponent(text), '_blank', 'noopener,noreferrer');
+    });
+  }
+
+  if (CONTACT_EMAIL) {
+    const btn = document.getElementById('fb-btn-email');
+    btn?.classList.remove('hidden');
+    btn?.addEventListener('click', () => {
+      const text = buildReportText();
+      const summary = (document.getElementById('fb-summary')?.value || '').trim() || 'Frontline Beta Bug Report';
+      window.location.href = 'mailto:' + encodeURIComponent(CONTACT_EMAIL) + '?subject=' + encodeURIComponent('[Frontline Beta] ' + summary) + '&body=' + encodeURIComponent(text);
+    });
+  }
+
+  // ==================== OWNER ARCHIVE & AUDIT LOG ====================
+  async function saveOwnerArchive() {
+    if (sessionMode !== 'owner' || !sessionOwnerKey || !sessionOwnerSalt || !ownerArchive) return;
+    const enc = await encryptWithAesKey(ownerArchive, sessionOwnerKey);
+    const env = { v: 1, salt: sessionOwnerSalt, iv: enc.iv, ct: enc.ct, pubJwk: ownerArchive.pubJwk, updatedAt: Date.now() };
+    localStorage.setItem(OWNER_VAULT_KEY, JSON.stringify(env));
+  }
+
+  function appendAuditLog(action, targetId, detail) {
+    if (sessionMode !== 'owner' || !ownerArchive) return;
+    if (!Array.isArray(ownerArchive.auditLog)) ownerArchive.auditLog = [];
+    ownerArchive.auditLog.unshift({
+      id: 'aud-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+      at: Date.now(),
+      actor: sessionRoleLabel || 'Owner',
+      action,
+      targetId: targetId || '',
+      detail: detail || ''
+    });
+    if (ownerArchive.auditLog.length > 500) ownerArchive.auditLog = ownerArchive.auditLog.slice(0, 500);
+  }
+
+  function getActiveReportsList() {
+    return sessionMode === 'owner' ? (ownerArchive?.reports || []) : auditorReports;
+  }
+
+  async function tryDecryptIncomingPacket(pkt) {
+    if (!pkt || !pkt.id) return false;
+    const list = getActiveReportsList();
+    if (list.some((r) => r.id === pkt.id)) return false;
+    const keysToTry = [sessionPrivKey];
+    if (sessionMode === 'owner' && Array.isArray(ownerArchive?.rotatedKeys)) {
+      for (const rk of ownerArchive.rotatedKeys) {
+        if (rk && rk.privJwk) {
+          try {
+            keysToTry.push(await crypto.subtle.importKey('jwk', rk.privJwk, { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveKey']));
+          } catch (_) {}
+        }
+      }
+    }
+    let dec = null;
+    for (const k of keysToTry) {
+      if (!k) continue;
+      try { dec = await decryptReportEnvelope(pkt, k); if (dec) break; } catch (_) {}
+    }
+    if (!dec || !dec.id) return false;
+    const rec = {
+      id: dec.id,
+      app: dec.app || 'Frontline',
+      type: dec.type || 'Bug',
+      summary: dec.summary || '(no summary)',
+      steps: dec.steps || '',
+      contact: dec.contact || '',
+      diagnostics: dec.diagnostics || '',
+      createdAt: Number(dec.createdAt) || Date.now(),
+      status: 'open',
+      ownerNote: ''
+    };
+    list.unshift(rec);
+    list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    try {
+      const seen = JSON.parse(localStorage.getItem(SEEN_IDS_KEY) || '[]');
+      const arr = Array.isArray(seen) ? seen : [];
+      if (!arr.includes(pkt.id)) {
+        arr.push(pkt.id);
+        while (arr.length > 300) arr.shift();
+        localStorage.setItem(SEEN_IDS_KEY, JSON.stringify(arr));
+      }
+    } catch (_) {}
+    if (sessionMode === 'owner') await saveOwnerArchive();
+    renderInboxList();
+    return true;
+  }
+
+  window.addEventListener('fl-bug-inbox-packet', (ev) => {
+    if (sessionMode !== 'locked' && ev && ev.detail) {
+      drainLocalPendingReports();
+    }
+  });
+
+  async function drainLocalPendingReports() {
+    if (sessionMode === 'locked') return;
+    let arr = [];
+    try {
+      const parsed = JSON.parse(localStorage.getItem(PENDING_QUEUE_KEY) || '[]');
+      if (Array.isArray(parsed)) arr = parsed;
+    } catch (_) { arr = []; }
+    if (!arr.length) return;
+    const remaining = [];
+    let added = 0;
+    for (const pkt of arr) {
+      let ok = false;
+      try { ok = await tryDecryptIncomingPacket(pkt); } catch (_) { ok = false; }
+      if (ok) added++;
+      else remaining.push(pkt);
+    }
+    try {
+      if (remaining.length) localStorage.setItem(PENDING_QUEUE_KEY, JSON.stringify(remaining));
+      else localStorage.removeItem(PENDING_QUEUE_KEY);
+    } catch (_) {}
+    if (added > 0) showToast('Loaded ' + added + ' pending local bug report(s)');
+  }
+
+  async function connectInboxMqtt() {
+    if (!sessionPubJwk || sessionMode === 'locked') return;
+    const pill = document.getElementById('fb-inbox-sync-pill');
+    if (pill) pill.textContent = 'Relay: Connecting...';
+    const ok = await loadMqttLib();
+    if (!ok) { if (pill) pill.textContent = 'Relay: Offline'; return; }
+    sessionInboxTopic = await deriveInboxTopic(sessionPubJwk);
+    if (inboxMqttClient) { try { inboxMqttClient.end(true); } catch (_) {} inboxMqttClient = null; }
+    const client = mqtt.connect(getRelayBase(), { clean: true, reconnectPeriod: 4000, connectTimeout: 8000 });
+    inboxMqttClient = client;
+    client.on('connect', () => {
+      inboxConnected = true;
+      if (pill) { pill.textContent = 'Relay: Live'; pill.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-950/60 border border-emerald-500/40 text-emerald-300'; }
+      client.subscribe([sessionInboxTopic + '/drop', sessionInboxTopic + '/drop/#', sessionInboxTopic + '/sync_res'], { qos: 0 });
+      requestCatcherSync();
+    });
+    client.on('message', async (_topic, buf) => {
+      try {
+        const msg = JSON.parse(new TextDecoder().decode(buf));
+        if (msg && msg.type === 'bug_batch' && Array.isArray(msg.packets)) {
+          let added = 0;
+          for (const pkt of msg.packets) {
+            if (await tryDecryptIncomingPacket(pkt)) added++;
+          }
+          if (added > 0) showToast('Synced ' + added + ' queued bug report(s) from Server Peer');
+        } else if (msg && msg.v === 1 && msg.epk && msg.ct) {
+          if (await tryDecryptIncomingPacket(msg)) showToast('New encrypted bug report received');
+        }
+      } catch (_) {}
+    });
+    client.on('close', () => {
+      inboxConnected = false;
+      if (pill && sessionMode !== 'locked') { pill.textContent = 'Relay: Reconnecting...'; pill.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#1c202e] border border-[#252a3a] text-amber-300'; }
+    });
+  }
+
+  function requestCatcherSync() {
+    if (!inboxMqttClient || !inboxConnected || !sessionInboxTopic) return;
+    const have = getActiveReportsList().map((r) => r.id);
+    inboxMqttClient.publish(sessionInboxTopic + '/sync_req', JSON.stringify({ type: 'bug_sync_req', have, at: Date.now() }), { qos: 0, retain: false });
+  }
+
+  function renderInboxList() {
+    const listEl = document.getElementById('fb-inbox-list');
+    const badge = document.getElementById('fb-inbox-count-badge');
+    const reports = getActiveReportsList();
+    const openCount = reports.filter((r) => (r.status || 'open') === 'open').length;
+    if (badge) {
+      badge.textContent = String(openCount);
+      badge.classList.toggle('hidden', sessionMode === 'locked' || openCount === 0);
+    }
+    if (!listEl) return;
+
+    const q = (document.getElementById('fb-filter-search')?.value || '').trim().toLowerCase();
+    const stFilter = document.getElementById('fb-filter-status')?.value || 'all';
+    const appFilter = document.getElementById('fb-filter-app')?.value || 'all';
+
+    const filtered = reports.filter((r) => {
+      if (stFilter !== 'all' && (r.status || 'open') !== stFilter) return false;
+      if (appFilter !== 'all' && r.app !== appFilter) return false;
+      if (q) {
+        const hay = [r.summary, r.steps, r.contact, r.app, r.type, r.ownerNote].join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (!filtered.length) {
+      listEl.innerHTML = '<div class="fl-card p-6 text-center text-xs text-slate-400">No matching bug reports yet.</div>';
+      return;
+    }
+
+    const statusBadgeClass = {
+      open: 'bg-amber-500/15 border-amber-500/35 text-amber-200',
+      in_progress: 'bg-indigo-500/20 border-indigo-400/40 text-indigo-200',
+      fixed: 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300',
+      ignored: 'bg-[#1c202e] border-[#252a3a] text-slate-400'
+    };
+    const statusText = { open: 'Open', in_progress: 'In Progress', fixed: 'Fixed', ignored: 'Ignored' };
+    const isOwner = sessionMode === 'owner';
+
+    listEl.innerHTML = filtered.map((r) => {
+      const st = r.status || 'open';
+      const dt = new Date(r.createdAt || Date.now()).toLocaleString();
+      return '<article class="fl-card p-4 space-y-2.5">'
+        + '<div class="flex flex-wrap items-start justify-between gap-2">'
+        + '<div class="space-y-0.5 min-w-0">'
+        + '<div class="flex items-center gap-2 flex-wrap">'
+        + '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ' + (statusBadgeClass[st] || statusBadgeClass.open) + '">' + esc(statusText[st] || 'Open') + '</span>'
+        + '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#1c202e] border border-[#252a3a] text-slate-300">' + esc(r.app) + '</span>'
+        + '<span class="text-[11px] text-slate-400">' + esc(r.type) + '</span>'
+        + '</div>'
+        + '<h3 class="text-sm font-bold text-slate-100">' + esc(r.summary) + '</h3>'
+        + '<div class="text-[11px] text-slate-400">' + esc(dt) + (r.contact ? (' • From: <strong class="text-slate-200">' + esc(r.contact) + '</strong>') : ' • Anonymous') + '</div>'
+        + '</div>'
+        + (isOwner
+          ? '<div class="flex items-center gap-1.5 shrink-0">'
+            + '<select data-rep-status="' + esc(r.id) + '" class="rounded-lg bg-[#0d0f14] border border-[#252a3a] px-2 py-1 text-[11px] text-slate-200">'
+            + '<option value="open"' + (st === 'open' ? ' selected' : '') + '>Open</option>'
+            + '<option value="in_progress"' + (st === 'in_progress' ? ' selected' : '') + '>In Progress</option>'
+            + '<option value="fixed"' + (st === 'fixed' ? ' selected' : '') + '>Fixed</option>'
+            + '<option value="ignored"' + (st === 'ignored' ? ' selected' : '') + '>Ignored</option>'
+            + '</select>'
+            + '<button type="button" data-rep-del="' + esc(r.id) + '" class="px-2 py-1 rounded-lg bg-rose-950/50 hover:bg-rose-900/70 border border-rose-500/35 text-[11px] font-semibold text-rose-200">Delete</button>'
+            + '</div>'
+          : '')
+        + '</div>'
+        + (r.steps ? '<pre class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-2.5 text-[11px] text-slate-300 whitespace-pre-wrap font-sans">' + esc(r.steps) + '</pre>' : '')
+        + (r.diagnostics ? '<details class="text-[11px]"><summary class="cursor-pointer text-indigo-300 font-semibold">Opt-In Diagnostics</summary><pre class="mt-1.5 rounded-xl bg-[#0d0f14] border border-[#252a3a] p-2.5 text-[11px] text-slate-300 font-mono whitespace-pre-wrap">' + esc(r.diagnostics) + '</pre></details>' : '')
+        + (isOwner
+          ? '<div class="flex gap-2 pt-1"><input type="text" data-rep-note-inp="' + esc(r.id) + '" value="' + esc(r.ownerNote || '') + '" placeholder="Internal triage note..." class="flex-1 rounded-lg bg-[#0d0f14] border border-[#252a3a] px-2.5 py-1 text-[11px] text-slate-200" /><button type="button" data-rep-note-save="' + esc(r.id) + '" class="px-2.5 py-1 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-[11px] font-semibold text-slate-200">Save Note</button></div>'
+          : (r.ownerNote ? '<div class="text-[11px] text-indigo-200"><strong>Owner Note:</strong> ' + esc(r.ownerNote) + '</div>' : ''))
+        + '</article>';
+    }).join('');
+
+    if (isOwner) {
+      listEl.querySelectorAll('[data-rep-status]').forEach((sel) => {
+        sel.addEventListener('change', async () => {
+          const rep = ownerArchive.reports.find((x) => x.id === sel.dataset.repStatus);
+          if (!rep) return;
+          const prev = rep.status || 'open';
+          rep.status = sel.value;
+          appendAuditLog('triage_status', rep.id, prev + ' -> ' + rep.status + ' (' + rep.summary.slice(0, 40) + ')');
+          await saveOwnerArchive();
+          renderInboxList();
+          renderAuditLog();
+          showToast('Updated status to ' + (statusText[rep.status] || rep.status));
+        });
+      });
+      listEl.querySelectorAll('[data-rep-note-save]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.repNoteSave;
+          const inp = listEl.querySelector('[data-rep-note-inp="' + id + '"]');
+          const rep = ownerArchive.reports.find((x) => x.id === id);
+          if (!rep || !inp) return;
+          rep.ownerNote = inp.value.trim();
+          appendAuditLog('triage_note', rep.id, 'Updated triage note');
+          await saveOwnerArchive();
+          renderAuditLog();
+          showToast('Saved triage note');
+        });
+      });
+      listEl.querySelectorAll('[data-rep-del]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.repDel;
+          const idx = ownerArchive.reports.findIndex((x) => x.id === id);
+          if (idx === -1) return;
+          const removed = ownerArchive.reports.splice(idx, 1)[0];
+          if (inboxMqttClient && inboxConnected && sessionInboxTopic) {
+            try { inboxMqttClient.publish(sessionInboxTopic + '/drop/' + id, '', { qos: 0, retain: true }); } catch (_) {}
+          }
+          appendAuditLog('report_deleted', id, 'Deleted report: ' + (removed.summary || '').slice(0, 40));
+          await saveOwnerArchive();
+          renderInboxList();
+          renderAuditLog();
+          showToast('Deleted report');
+        });
+      });
+    }
+  }
+
+  function renderAuditLog() {
+    const listEl = document.getElementById('fb-audit-log-list');
+    const cntEl = document.getElementById('fb-audit-log-count');
+    if (!listEl) return;
+    if (sessionMode !== 'owner' || !ownerArchive) {
+      if (cntEl) cntEl.textContent = sessionMode === 'auditor' ? 'Owner-only' : 'Locked';
+      listEl.textContent = sessionMode === 'auditor'
+        ? 'Audit log is visible to the Owner. You can export a Redacted Audit Snapshot from Master Inbox.'
+        : 'Unlock Master Inbox as Owner to view the audit log.';
+      return;
+    }
+    const entries = ownerArchive.auditLog || [];
+    if (cntEl) cntEl.textContent = entries.length + ' entr' + (entries.length === 1 ? 'y' : 'ies');
+    if (!entries.length) {
+      listEl.innerHTML = '<div class="text-xs text-slate-400">No audit entries recorded yet.</div>';
+      return;
+    }
+    listEl.innerHTML = entries.map((e) =>
+      '<div class="rounded-lg bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-[11px] flex flex-wrap items-center justify-between gap-2">'
+      + '<div><strong class="text-indigo-300">' + esc(e.action) + '</strong> <span class="text-slate-200">' + esc(e.detail) + '</span></div>'
+      + '<span class="text-[10px] text-slate-500">' + esc(new Date(e.at).toLocaleString()) + '</span>'
+      + '</div>'
+    ).join('');
+  }
+
+  async function syncKeyManagementUI() {
+    const pub = getActivePublicJwk();
+    const hasOwnerVault = Boolean(localStorage.getItem(OWNER_VAULT_KEY));
+    const pill = document.getElementById('fb-key-status-pill');
+    const setupBox = document.getElementById('fb-setup-key-box');
+    const manageBox = document.getElementById('fb-manage-key-box');
+    const idLbl = document.getElementById('fb-inbox-id-label');
+    if (setupBox) setupBox.classList.toggle('hidden', hasOwnerVault);
+    if (manageBox) manageBox.classList.toggle('hidden', !hasOwnerVault && !pub);
+    if (pill) {
+      pill.textContent = hasOwnerVault ? 'Owner Key Saved' : (pub ? 'Public Key Embedded' : 'Not Configured');
+      pill.className = (hasOwnerVault || pub)
+        ? 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-950/60 border border-emerald-500/40 text-emerald-300'
+        : 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#1c202e] border border-[#252a3a] text-slate-300';
+    }
+    if (idLbl && pub) {
+      try { idLbl.textContent = 'Topic: ' + await deriveInboxTopic(pub); } catch (_) {}
+    }
+    const isOwner = sessionMode === 'owner';
+    document.getElementById('fb-auditor-gen-locked-note')?.classList.toggle('hidden', isOwner);
+    document.getElementById('fb-auditor-gen-controls')?.classList.toggle('hidden', !isOwner);
+    syncSendInboxButton();
+  }
+
+  function showUnlockedInboxUI(role, label) {
+    sessionMode = role;
+    sessionRoleLabel = label;
+    document.getElementById('fb-inbox-lock-card')?.classList.add('hidden');
+    document.getElementById('fb-inbox-workspace')?.classList.remove('hidden');
+    const rolePill = document.getElementById('fb-session-role-pill');
+    if (rolePill) {
+      rolePill.textContent = role === 'owner' ? 'Owner (Full Triage)' : ('Auditor: ' + label + ' (Read-Only)');
+      rolePill.className = role === 'owner'
+        ? 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-500/20 border border-indigo-400/40 text-indigo-200'
+        : 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 border border-emerald-500/35 text-emerald-300';
+    }
+    renderInboxList();
+    renderAuditLog();
+    syncKeyManagementUI();
+    drainLocalPendingReports();
+    connectInboxMqtt();
+  }
+
+  function lockInboxUI() {
+    sessionMode = 'locked';
+    sessionRoleLabel = '';
+    sessionOwnerKey = null;
+    sessionOwnerSalt = '';
+    sessionPrivKey = null;
+    sessionPubJwk = null;
+    ownerArchive = null;
+    auditorReports = [];
+    if (inboxMqttClient) { try { inboxMqttClient.end(true); } catch (_) {} inboxMqttClient = null; }
+    inboxConnected = false;
+    try { sessionStorage.removeItem(SESSION_UNLOCK_KEY); } catch (_) {}
+    document.getElementById('fb-inbox-workspace')?.classList.add('hidden');
+    document.getElementById('fb-inbox-lock-card')?.classList.remove('hidden');
+    renderInboxList();
+    renderAuditLog();
+    syncKeyManagementUI();
+  }
+
+  // Generate Owner Keypair
+  document.getElementById('fb-btn-gen-keypair')?.addEventListener('click', async () => {
+    const p1 = document.getElementById('fb-setup-pass')?.value || '';
+    const p2 = document.getElementById('fb-setup-pass2')?.value || '';
+    if (p1.length < 8) return showToast('Owner passphrase must be at least 8 characters.');
+    if (p1 !== p2) return showToast('Passphrases do not match.');
+    const kp = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']);
+    const pubJwk = await crypto.subtle.exportKey('jwk', kp.publicKey);
+    const privJwk = await crypto.subtle.exportKey('jwk', kp.privateKey);
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const aesKey = await deriveWrapKey(p1, salt);
+    sessionOwnerKey = aesKey;
+    sessionOwnerSalt = b64uFromBytes(salt);
+    sessionPrivKey = kp.privateKey;
+    sessionPubJwk = { kty: pubJwk.kty, crv: pubJwk.crv, x: pubJwk.x, y: pubJwk.y };
+    ownerArchive = { pubJwk: sessionPubJwk, privJwk, reports: [], auditLog: [], rotatedKeys: [] };
+    sessionMode = 'owner';
+    sessionRoleLabel = 'Owner';
+    appendAuditLog('keypair_created', '', 'Generated Owner ECDH P-256 Inbox Keypair');
+    localStorage.setItem(LOCAL_PUB_KEY, JSON.stringify(sessionPubJwk));
+    await saveOwnerArchive();
+    showUnlockedInboxUI('owner', 'Owner');
+    showToast('Owner Inbox keypair generated & unlocked!');
+  });
+
+  // Unlock Owner Inbox
+  document.getElementById('fb-btn-owner-unlock')?.addEventListener('click', async () => {
+    const errEl = document.getElementById('fb-unlock-err');
+    const pass = document.getElementById('fb-owner-unlock-pass')?.value || '';
+    if (errEl) errEl.classList.add('hidden');
+    const raw = localStorage.getItem(OWNER_VAULT_KEY);
+    if (!raw) {
+      if (errEl) { errEl.textContent = 'No Owner keypair found in this browser. Create one in Audit & Keys or restore a .flinbox backup.'; errEl.classList.remove('hidden'); }
+      return;
+    }
+    try {
+      const env = JSON.parse(raw);
+      const aesKey = await deriveWrapKey(pass, bytesFromB64u(env.salt));
+      const data = await decryptWithAesKey(env, aesKey);
+      sessionOwnerKey = aesKey;
+      sessionOwnerSalt = env.salt;
+      ownerArchive = data;
+      sessionPubJwk = data.pubJwk;
+      sessionPrivKey = await crypto.subtle.importKey('jwk', data.privJwk, { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveKey']);
+      localStorage.setItem(LOCAL_PUB_KEY, JSON.stringify(sessionPubJwk));
+      const jwk = await crypto.subtle.exportKey('jwk', aesKey);
+      sessionStorage.setItem(SESSION_UNLOCK_KEY, JSON.stringify({ role: 'owner', jwk }));
+      document.getElementById('fb-owner-unlock-pass').value = '';
+      showUnlockedInboxUI('owner', 'Owner');
+      showToast('Owner Master Inbox unlocked');
+    } catch (_) {
+      if (errEl) { errEl.textContent = 'Incorrect Owner passphrase.'; errEl.classList.remove('hidden'); }
+    }
+  });
+
+  // Unlock Read-Only Auditor
+  document.getElementById('fb-auditor-file-input')?.addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => { const ta = document.getElementById('fb-auditor-code-input'); if (ta) ta.value = String(r.result || '').trim(); };
+    r.readAsText(f);
+    e.target.value = '';
+  });
+
+  document.getElementById('fb-btn-auditor-unlock')?.addEventListener('click', async () => {
+    const errEl = document.getElementById('fb-unlock-err');
+    if (errEl) errEl.classList.add('hidden');
+    const raw = (document.getElementById('fb-auditor-code-input')?.value || '').trim();
+    const pass = document.getElementById('fb-auditor-pass-input')?.value || '';
+    try {
+      const parsed = raw.startsWith('FLAUD1.')
+        ? JSON.parse(new TextDecoder().decode(bytesFromB64u(raw.slice(7).trim())))
+        : JSON.parse(raw);
+      if (!parsed || parsed.app !== 'frontline_bug_auditor_v1' || !parsed.salt || !parsed.iv || !parsed.ct) {
+        throw new Error('Invalid Auditor Invite code.');
+      }
+      const aesKey = await deriveWrapKey(pass, bytesFromB64u(parsed.salt));
+      const inner = await decryptWithAesKey(parsed, aesKey);
+      sessionPrivKey = await crypto.subtle.importKey('jwk', inner.privJwk, { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveKey']);
+      sessionPubJwk = inner.pubJwk;
+      auditorReports = [];
+      showUnlockedInboxUI('auditor', inner.label || 'Auditor');
+      showToast('Unlocked Read-Only Audit session');
+    } catch (_) {
+      if (errEl) { errEl.textContent = 'Invalid Auditor Invite or wrong passphrase.'; errEl.classList.remove('hidden'); }
+    }
+  });
+
+  // Create Auditor Invite
+  document.getElementById('fb-btn-create-auditor')?.addEventListener('click', async () => {
+    if (sessionMode !== 'owner' || !ownerArchive) return;
+    const label = (document.getElementById('fb-new-auditor-label')?.value || '').trim() || 'Auditor';
+    const pass = document.getElementById('fb-new-auditor-pass')?.value || '';
+    if (pass.length < 6) return showToast('Auditor passphrase must be at least 6 characters.');
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const aesKey = await deriveWrapKey(pass, salt);
+    const enc = await encryptWithAesKey({
+      role: 'auditor',
+      label,
+      grantedAt: Date.now(),
+      pubJwk: ownerArchive.pubJwk,
+      privJwk: ownerArchive.privJwk
+    }, aesKey);
+    const pkg = { app: 'frontline_bug_auditor_v1', v: 1, label, salt: b64uFromBytes(salt), iv: enc.iv, ct: enc.ct };
+    const code = 'FLAUD1.' + b64uFromBytes(new TextEncoder().encode(JSON.stringify(pkg)));
+    lastAuditorInvitePayload = code;
+    const outWrap = document.getElementById('fb-auditor-invite-out-wrap');
+    const outEl = document.getElementById('fb-auditor-invite-out');
+    if (outEl) outEl.value = code;
+    outWrap?.classList.remove('hidden');
+    appendAuditLog('auditor_invited', '', 'Granted read-only invite for "' + label + '"');
+    await saveOwnerArchive();
+    renderAuditLog();
+    showToast('Generated Auditor Invite for ' + label);
+  });
+
+  document.getElementById('fb-btn-copy-auditor-code')?.addEventListener('click', async () => {
+    if (!lastAuditorInvitePayload) return;
+    await navigator.clipboard.writeText(lastAuditorInvitePayload);
+    showToast('Copied FLAUD1 invite code');
+  });
+
+  document.getElementById('fb-btn-dl-auditor-file')?.addEventListener('click', () => {
+    if (!lastAuditorInvitePayload) return;
+    const blob = new Blob([lastAuditorInvitePayload], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'frontline-auditor-invite-' + new Date().toISOString().slice(0, 10) + '.txt';
+    a.click();
+  });
+
+  // Rotate Keypair
+  document.getElementById('fb-btn-rotate-key')?.addEventListener('click', async () => {
+    if (sessionMode !== 'owner' || !ownerArchive) return showToast('Unlock Master Inbox as Owner first.');
+    if (!(await window.__flDialog.confirm('Rotate Inbox Keypair? Past auditor invites will no longer decrypt new reports, and you should update OWNER_INBOX_PUBLIC_JWK + Server Peer.', { title: 'Rotate Keypair', confirmLabel: 'Rotate', danger: true }))) return;
+    if (!Array.isArray(ownerArchive.rotatedKeys)) ownerArchive.rotatedKeys = [];
+    ownerArchive.rotatedKeys.push({ pubJwk: ownerArchive.pubJwk, privJwk: ownerArchive.privJwk, retiredAt: Date.now() });
+    const kp = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']);
+    const pubJwk = await crypto.subtle.exportKey('jwk', kp.publicKey);
+    const privJwk = await crypto.subtle.exportKey('jwk', kp.privateKey);
+    sessionPrivKey = kp.privateKey;
+    sessionPubJwk = { kty: pubJwk.kty, crv: pubJwk.crv, x: pubJwk.x, y: pubJwk.y };
+    ownerArchive.pubJwk = sessionPubJwk;
+    ownerArchive.privJwk = privJwk;
+    localStorage.setItem(LOCAL_PUB_KEY, JSON.stringify(sessionPubJwk));
+    appendAuditLog('key_rotated', '', 'Rotated Inbox ECDH Keypair (revoked prior auditor invites for future reports)');
+    await saveOwnerArchive();
+    await syncKeyManagementUI();
+    renderAuditLog();
+    connectInboxMqtt();
+    showToast('Inbox Keypair rotated. Copy updated Public Key Config');
+  });
+
+  // Copy Public Key Config & Backup/Restore
+  document.getElementById('fb-btn-copy-pub-cfg')?.addEventListener('click', async () => {
+    const pub = getActivePublicJwk();
+    if (!pub) return;
+    await navigator.clipboard.writeText('const OWNER_INBOX_PUBLIC_JWK = ' + JSON.stringify(pub) + ';');
+    showToast('Copied OWNER_INBOX_PUBLIC_JWK line');
+  });
+  document.getElementById('fb-btn-copy-pub-json')?.addEventListener('click', async () => {
+    const pub = getActivePublicJwk();
+    if (!pub) return;
+    await navigator.clipboard.writeText(JSON.stringify(pub));
+    showToast('Copied Server Peer Public Key JSON');
+  });
+  document.getElementById('fb-btn-backup-inbox')?.addEventListener('click', () => {
+    const raw = localStorage.getItem(OWNER_VAULT_KEY);
+    if (!raw) return showToast('No Owner Inbox saved yet.');
+    const blob = new Blob([raw], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'frontline-bug-inbox-' + new Date().toISOString().slice(0, 10) + '.flinbox';
+    a.click();
+    showToast('Downloaded encrypted .flinbox backup');
+  });
+  document.getElementById('fb-restore-inbox-input')?.addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const parsed = JSON.parse(String(r.result || ''));
+        if (!parsed || !parsed.salt || !parsed.iv || !parsed.ct) throw new Error('Invalid');
+        localStorage.setItem(OWNER_VAULT_KEY, JSON.stringify(parsed));
+        if (parsed.pubJwk) localStorage.setItem(LOCAL_PUB_KEY, JSON.stringify(parsed.pubJwk));
+        syncKeyManagementUI();
+        showToast('Restored encrypted inbox. Unlock in Master Inbox');
+      } catch (_) {
+        showToast('Invalid .flinbox file');
+      }
+    };
+    r.readAsText(f);
+    e.target.value = '';
+  });
+
+  // Export Redacted Audit Snapshot
+  document.getElementById('fb-btn-export-redacted')?.addEventListener('click', async () => {
+    const reports = getActiveReportsList().map((r) => ({
+      id: r.id,
+      app: r.app,
+      type: r.type,
+      status: r.status || 'open',
+      summary: r.summary,
+      steps: r.steps,
+      contact: r.contact ? '[REDACTED]' : '',
+      diagnostics: r.diagnostics || '',
+      ownerNote: r.ownerNote || '',
+      createdAt: r.createdAt
+    }));
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      mode: 'redacted_audit',
+      reportCount: reports.length,
+      reports,
+      auditLog: sessionMode === 'owner' ? (ownerArchive?.auditLog || []) : []
+    };
+    if (sessionMode === 'owner') {
+      appendAuditLog('audit_exported', '', 'Exported redacted audit snapshot (' + reports.length + ' reports)');
+      await saveOwnerArchive();
+      renderAuditLog();
+    }
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'frontline-bug-audit-redacted-' + new Date().toISOString().slice(0, 10) + '.json';
+    a.click();
+    showToast('Exported redacted audit snapshot');
+  });
+
+  document.getElementById('fb-btn-lock-inbox')?.addEventListener('click', lockInboxUI);
+  document.getElementById('fb-btn-sync-inbox')?.addEventListener('click', () => {
+    requestCatcherSync();
+    showToast('Requested queued reports from Server Peer...');
+  });
+  ['fb-filter-search', 'fb-filter-status', 'fb-filter-app'].forEach((id) => {
+    document.getElementById(id)?.addEventListener('input', renderInboxList);
+    document.getElementById(id)?.addEventListener('change', renderInboxList);
+  });
+
+  // Auto-restore Owner session in same tab if unlocked
+  (async function boot() {
+    buildReportText();
+    await syncKeyManagementUI();
+    try {
+      const sRaw = JSON.parse(sessionStorage.getItem(SESSION_UNLOCK_KEY) || 'null');
+      const vRaw = JSON.parse(localStorage.getItem(OWNER_VAULT_KEY) || 'null');
+      if (sRaw && sRaw.role === 'owner' && sRaw.jwk && vRaw) {
+        const aesKey = await crypto.subtle.importKey('jwk', sRaw.jwk, { name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
+        const data = await decryptWithAesKey(vRaw, aesKey);
+        sessionOwnerKey = aesKey;
+        sessionOwnerSalt = vRaw.salt;
+        ownerArchive = data;
+        sessionPubJwk = data.pubJwk;
+        sessionPrivKey = await crypto.subtle.importKey('jwk', data.privJwk, { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveKey']);
+        showUnlockedInboxUI('owner', 'Owner');
+      }
+    } catch (_) {}
+  })();
+})();
+</script>

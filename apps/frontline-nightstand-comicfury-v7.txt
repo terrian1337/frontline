@@ -1,0 +1,986 @@
+<style type="text/css">
+  #nightstand-app .ns-pill-active {
+    background-color: rgba(88, 101, 242, 0.22);
+    border-color: rgba(88, 101, 242, 0.65);
+    color: #e0e7ff;
+  }
+  #nightstand-app .ns-mood-active {
+    background-color: rgba(52, 211, 153, 0.16);
+    border-color: rgba(52, 211, 153, 0.55);
+    color: #a7f3d0;
+  }
+  #ns-dim-overlay {
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+  }
+</style>
+
+<div id="nightstand-app" class="min-h-screen bg-[#0d0f14] text-slate-100 antialiased relative">
+  <!-- Extra Night Dimmer Overlay -->
+  <div id="ns-dim-overlay" class="fixed inset-0 bg-black/60 opacity-0 z-40">&nbsp;</div>
+
+  <div class="relative z-10 max-w-5xl mx-auto px-4 pt-5 pb-24 space-y-5">
+
+    <!-- HEADER -->
+    <div role="banner" class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#252a3a]">
+      <div class="flex items-center gap-3 min-w-0">
+        <img src="data:image/png;base64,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" alt="Frontline candle mascot tumbling sleepily" class="w-11 sm:w-12 h-auto shrink-0 select-none pointer-events-none" />
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-100 leading-tight">Frontline Nightstand</h1>
+            <span id="conn-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-[11px] font-medium text-slate-400">
+              <span id="conn-status-dot" class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+              <span id="conn-status-label">Local Mode</span>
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400 truncate">Nighttime orientation, wind-down checklist, sleep log &amp; dream catcher</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button type="button" id="btn-extra-dim" aria-pressed="false" class="tap-btn px-3 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-medium text-slate-200 inline-flex items-center gap-1.5" title="Dim screen for nighttime">
+          
+          <span id="dim-btn-label">Dim</span>
+        </button>
+        <button type="button" id="btn-refresh-pk" class="tap-btn px-3 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-medium text-slate-200 inline-flex items-center gap-1.5" title="Sync PluralKit &amp; Meds">
+          <span aria-hidden="true">↻</span>
+          <span class="hidden sm:inline">Sync</span>
+        </button>
+        <button type="button" id="btn-toggle-settings" aria-label="Settings" title="Settings" aria-expanded="false" class="tap-btn px-3 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-medium text-slate-200 inline-flex items-center gap-1.5">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span class="hidden sm:inline">Settings</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- TOAST FEEDBACK -->
+    <div id="ns-toast" role="status" aria-live="polite" class="hidden fl-card px-4 py-2.5 text-xs font-medium text-emerald-200 border-emerald-500/40 bg-emerald-950/30 flex items-center justify-between gap-2">
+      <span id="ns-toast-text">&nbsp;</span>
+      <button type="button" id="btn-dismiss-toast" class="text-slate-400 hover:text-slate-200 text-xs px-2 py-0.5 rounded bg-[#1c202e]">Dismiss</button>
+    </div>
+
+    <!-- SETTINGS & BACKUP DRAWER -->
+    <section id="settings-panel" class="hidden fl-card">
+      <div class="h-1 w-full bg-[#5865f2]">&nbsp;</div>
+      <div class="p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-100">Sync &amp; Nightstand Backup</h2>
+            <p id="ns-settings-desc" class="text-xs text-slate-400 mt-0.5">Reads evening doses from this browser. All logs stay strictly local.</p>
+          </div>
+          <button type="button" id="btn-close-settings" class="tap-btn px-3 py-1.5 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-medium text-slate-300">Close</button>
+        </div>
+
+        <details id="ns-pk-details" class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 space-y-3">
+          <summary class="text-xs font-semibold uppercase tracking-wider text-slate-400 cursor-pointer select-none">Optional: PluralKit System Sync (For Plural Systems)</summary>
+          <div class="pt-2 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs text-slate-400">Connection Status</span>
+            <span id="pk-source-text" class="text-xs text-slate-400">Not connected</span>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="pk-token-input" type="password" autocomplete="off" placeholder="Paste pk;token here (optional)..." class="flex-1 min-w-0 rounded-xl bg-[#151822] border border-[#252a3a] px-3.5 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+            <button type="button" id="btn-save-token" class="tap-btn px-4 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs sm:text-sm font-semibold shrink-0">Connect</button>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button type="button" id="btn-rescan-token" class="tap-btn text-xs font-medium text-indigo-300 hover:text-indigo-200 py-1">Re-scan browser memory for Frontline</button>
+            <button type="button" id="btn-disconnect-token" class="tap-btn hidden text-xs font-medium text-rose-300 hover:text-rose-200 py-1">Disconnect saved token</button>
+          </div>
+          </div>
+        </details>
+
+        <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 space-y-3">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Backup &amp; Restore</p>
+            <p class="text-xs text-slate-400 mt-0.5">Exports your safety anchor, wind-down steps, sleep logs, and dream/fragment notes as JSON. Never includes your PluralKit token.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+
+            <button type="button" id="btn-reset-samples" class="tap-btn px-3.5 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-indigo-300 ml-auto">Restore Default Wind-Down</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ORIENTATION & SAFETY ANCHOR CARD -->
+    <section class="fl-card-active p-4 sm:p-5 space-y-3.5">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="space-y-1 min-w-0">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">Orientation &amp; Grounding</p>
+          <div class="flex items-baseline gap-2.5 flex-wrap">
+            <span id="ns-clock" class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-100">--:--</span>
+            <span id="ns-date-full" class="text-sm sm:text-base font-medium text-indigo-200">&nbsp;</span>
+          </div>
+        </div>
+
+        <div id="ns-quick-links" class="hidden flex items-center gap-2 flex-wrap">
+          <a href="/FrontlineGrounding/" class="tap-btn px-3 py-1.5 rounded-xl bg-teal-950/50 hover:bg-teal-900/60 border border-teal-500/35 text-xs font-semibold text-teal-200 inline-flex items-center gap-1.5">
+            
+            <span>Grounding</span>
+          </a>
+          <a href="/BunnysCorner/" class="tap-btn px-3 py-1.5 rounded-xl bg-indigo-950/50 hover:bg-indigo-900/60 border border-indigo-500/35 text-xs font-semibold text-indigo-200 inline-flex items-center gap-1.5">
+            
+            <span>Quiet Corner</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Safety Anchor Banner -->
+      <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <p id="ns-anchor-display" class="text-sm text-slate-200 leading-relaxed">&nbsp;</p>
+          <button type="button" id="btn-edit-anchor" class="tap-btn px-2.5 py-1 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-[11px] font-medium text-slate-300 shrink-0">Edit</button>
+        </div>
+        <div id="ns-anchor-editor" class="hidden space-y-2 pt-1">
+          <textarea id="ns-anchor-input" rows="2" class="w-full rounded-xl bg-[#151822] border border-[#252a3a] px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]"></textarea>
+          <div class="flex justify-end gap-2">
+            <button type="button" id="btn-cancel-anchor" class="tap-btn px-3 py-1.5 rounded-lg bg-[#1c202e] border border-[#252a3a] text-xs text-slate-300">Cancel</button>
+            <button type="button" id="btn-save-anchor" class="tap-btn px-3 py-1.5 rounded-lg bg-[#5865f2] hover:bg-[#6875f5] text-xs font-semibold text-white">Save Anchor</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Currently Fronting Strip (hidden in Solo/Neurotypical mode) -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div id="ns-fronter-strip" class="hidden flex items-center gap-2.5 min-w-0">
+          <div id="fronter-avatars" class="flex items-center -space-x-2 shrink-0">
+            <div class="w-8 h-8 rounded-xl bg-[#5865f2] flex items-center justify-center text-xs font-bold text-white border-2 border-[#151822]"></div>
+          </div>
+          <div class="min-w-0">
+            <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Currently Fronting</p>
+            <p id="fronter-names-display" class="text-xs sm:text-sm font-bold text-slate-100 truncate">Local Mode</p>
+          </div>
+        </div>
+        <p id="ns-last-sleep-badge" class="text-[11px] text-slate-400">No sleep log yet today</p>
+      </div>
+    </section>
+
+    <!-- NAVIGATION TABS -->
+    <nav aria-label="Nightstand sections" class="grid grid-cols-3 gap-2">
+      <button type="button" class="tab-btn tap-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition-colors" data-tab="winddown" aria-selected="true">Wind-Down</button>
+      <button type="button" class="tab-btn tap-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-medium border bg-[#151822] border-[#252a3a] text-slate-300 transition-colors" data-tab="sleep" aria-selected="false">Wake &amp; Sleep</button>
+      <button type="button" class="tab-btn tap-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-medium border bg-[#151822] border-[#252a3a] text-slate-300 transition-colors" data-tab="dreams" aria-selected="false">Dreams &amp; Notes</button>
+    </nav>
+
+    <!-- ============================================================ -->
+    <!-- TAB 1: NIGHT & WIND-DOWN                                     -->
+    <!-- ============================================================ -->
+    <section id="tab-winddown" class="space-y-4">
+      <!-- Meds Bridge Card (shown when Handoff & Meds or PluralKit is active) -->
+      <div id="ns-meds-bridge-card" class="hidden fl-card p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="space-y-0.5 min-w-0">
+          <p id="ns-meds-bridge-title" class="text-[11px] font-semibold uppercase tracking-wider text-indigo-300">Evening Meds Check</p>
+          <p id="ns-meds-bridge-text" class="text-xs sm:text-sm text-slate-200">Checking local medication logs...</p>
+        </div>
+        <a id="ns-meds-bridge-link" href="/FrontlineHandoff/" class="tap-btn px-3 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200 shrink-0">Open Meds &amp; Notes</a>
+      </div>
+
+      <!-- Wind-Down Checklist -->
+      <div class="fl-card p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-100">Bedtime Wind-Down</h2>
+            <p class="text-xs text-slate-400">Low-demand steps before sleep. Resets gently each day.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="ns-winddown-progress" class="text-xs font-semibold text-emerald-300">0 / 0</span>
+            <button type="button" id="btn-log-bedtime" class="tap-btn px-3 py-1.5 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-xs font-semibold text-white">Going to Sleep</button>
+          </div>
+        </div>
+
+        <div id="ns-winddown-list" class="space-y-2">&nbsp;</div>
+
+        <!-- Add Wind-Down Step -->
+        <div class="pt-3 border-t border-[#252a3a] flex flex-col sm:flex-row gap-2">
+          <input id="ns-new-step-input" type="text" placeholder="Add a gentle wind-down step (e.g., Plug in headphones, fill water)..." class="flex-1 min-w-0 rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+          <button type="button" id="btn-add-step" class="tap-btn px-4 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200 shrink-0">+ Add Step</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- TAB 2: WAKE & SLEEP LOG                                      -->
+    <!-- ============================================================ -->
+    <section id="tab-sleep" class="hidden space-y-4">
+      <div class="fl-card p-4 sm:p-5 space-y-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-100">Wake-Up Check-In</h2>
+          <p class="text-xs text-slate-400">Tap how waking up feels right now. No streak penalties - just gentle tracking.</p>
+        </div>
+
+        <div class="flex flex-wrap gap-2" id="ns-wake-moods">
+          <button type="button" class="ns-mood-btn tap-btn px-3 py-2 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-xs font-medium text-slate-200" data-mood="Rested">Rested</button>
+          <button type="button" id="ns-mood-blurry-btn" class="ns-mood-btn tap-btn px-3 py-2 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-xs font-medium text-slate-200" data-mood="Groggy / Brain Fog">Groggy / Brain Fog</button>
+          <button type="button" class="ns-mood-btn tap-btn px-3 py-2 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-xs font-medium text-slate-200" data-mood="Startled / Nightmare">Startled / Nightmare</button>
+          <button type="button" id="ns-mood-pain-btn" class="ns-mood-btn tap-btn px-3 py-2 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-xs font-medium text-slate-200" data-mood="Sore / In Pain">Sore / In Pain</button>
+          <button type="button" class="ns-mood-btn tap-btn px-3 py-2 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-xs font-medium text-slate-200" data-mood="Heavy / Low Batt">Heavy / Low Batt</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="ns-sleep-hours" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Approx. Hours Slept (optional)</label>
+            <input id="ns-sleep-hours" type="text" placeholder="e.g. 6.5 hrs, woke up twice" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+          </div>
+          <div id="ns-wake-who-wrap" class="hidden">
+            <label for="ns-wake-who" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Who Woke Up (auto-fills fronter)</label>
+            <input id="ns-wake-who" type="text" placeholder="e.g. Tessa, Blurry / Unsure" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+          </div>
+        </div>
+
+        <div>
+          <label for="ns-wake-note" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Quick Note (optional)</label>
+          <textarea id="ns-wake-note" rows="2" placeholder="Anything helpful to remember for today..." class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]"></textarea>
+        </div>
+
+        <div class="flex justify-end">
+          <button type="button" id="btn-save-sleep-log" class="tap-btn px-4 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-xs sm:text-sm font-semibold text-white">Save Wake-Up Log</button>
+        </div>
+      </div>
+
+      <div class="fl-card p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-slate-100">Recent Sleep &amp; Wake Logs</h3>
+          <span id="ns-sleep-count" class="text-xs text-slate-400">0 entries</span>
+        </div>
+        <div id="ns-sleep-history" class="space-y-2">&nbsp;</div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- TAB 3: DREAMS & FRAGMENTS                                    -->
+    <!-- ============================================================ -->
+    <section id="tab-dreams" class="hidden space-y-4">
+      <div class="fl-card p-4 sm:p-5 space-y-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-100">Dream &amp; Fragment Catcher</h2>
+          <p class="text-xs text-slate-400">Jot down dreams, middle-of-the-night thoughts, or somatic fragments before they fade.</p>
+        </div>
+
+        <div class="flex flex-wrap gap-2" id="ns-dream-tags">
+          <button type="button" class="ns-dtag-btn ns-pill-active tap-btn px-3 py-1.5 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-xs font-medium text-slate-200" data-tag="Dream">Dream</button>
+          <button type="button" class="ns-dtag-btn tap-btn px-3 py-1.5 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-xs font-medium text-slate-200" data-tag="Fragment">Fragment</button>
+          <button type="button" class="ns-dtag-btn tap-btn px-3 py-1.5 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-xs font-medium text-slate-200" data-tag="Nightmare">Nightmare</button>
+          <button type="button" class="ns-dtag-btn tap-btn px-3 py-1.5 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-xs font-medium text-slate-200" data-tag="Somatic">Somatic</button>
+          <button type="button" class="ns-dtag-btn tap-btn px-3 py-1.5 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-xs font-medium text-slate-200" data-tag="Reassurance">Reassurance</button>
+        </div>
+
+        <textarea id="ns-dream-text" rows="3" placeholder="Write whatever comes to mind - even just a few words..." class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2.5 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]"></textarea>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label id="ns-dream-blurry-wrap" class="hidden inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+            <input id="ns-dream-blurry" type="checkbox" class="rounded bg-[#0d0f14] border-[#252a3a]" />
+            <span>Mark author as Blurry / Unsure</span>
+          </label>
+          <button type="button" id="btn-save-dream" class="tap-btn px-4 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-xs sm:text-sm font-semibold text-white">Save Note</button>
+        </div>
+      </div>
+
+      <div class="fl-card p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-slate-100">Saved Dreams &amp; Fragments</h3>
+          <span id="ns-dream-count" class="text-xs text-slate-400">0 notes</span>
+        </div>
+        <div id="ns-dream-list" class="space-y-2.5">&nbsp;</div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var PK_TOKEN_KEY = 'frontline_pk_token';
+  var LEGACY_PK_KEY = 'frontline_social_pk_token_v1';
+  var SHARED_FRONTERS_KEY = 'frontline_live_fronters_v1';
+  var MEDS_BASE_KEY = 'frontline_meds_data_v1';
+  var NIGHTSTAND_BASE_KEY = 'frontline_nightstand_data_v1';
+
+  var DEFAULT_ANCHOR = 'You are safe right now. Today is a new day, and it is okay to rest.';
+  var DEFAULT_STEPS = [
+    { id: 'ws-1', text: 'Evening meds & water bottle by the bed', doneDate: '', doneBy: '' },
+    { id: 'ws-2', text: 'Phone on charger & notifications silenced', doneDate: '', doneBy: '' },
+    { id: 'ws-3', text: 'Lights dimmed & comfort item nearby', doneDate: '', doneBy: '' },
+    { id: 'ws-4', text: 'Quick check: doors locked & tomorrow’s alarm set', doneDate: '', doneBy: '' }
+  ];
+
+  var pkToken = '';
+  var pkSource = '';
+  var pkSystemId = '';
+  var currentFronters = [];
+  var isDimmed = false;
+  var selectedWakeMood = 'Rested';
+  var selectedDreamTag = 'Dream';
+  var toastTimer = null;
+
+  function todayStr() {
+    var d = new Date();
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+
+  function esc(str) {
+    return String(str || '').replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function getStorageKey(base) {
+    return pkSystemId ? (base + '_pk_' + pkSystemId) : base;
+  }
+
+  function defaultState() {
+    return {
+      anchor: DEFAULT_ANCHOR,
+      windDownSteps: DEFAULT_STEPS.map(function (s) { return Object.assign({}, s); }),
+      sleepLogs: [],
+      dreams: []
+    };
+  }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(getStorageKey(NIGHTSTAND_BASE_KEY)) || localStorage.getItem(NIGHTSTAND_BASE_KEY);
+      if (!raw) return defaultState();
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return defaultState();
+      return {
+        anchor: typeof parsed.anchor === 'string' && parsed.anchor.trim() ? parsed.anchor : DEFAULT_ANCHOR,
+        windDownSteps: Array.isArray(parsed.windDownSteps) ? parsed.windDownSteps : DEFAULT_STEPS.map(function (s) { return Object.assign({}, s); }),
+        sleepLogs: Array.isArray(parsed.sleepLogs) ? parsed.sleepLogs : [],
+        dreams: Array.isArray(parsed.dreams) ? parsed.dreams : []
+      };
+    } catch (_) {
+      return defaultState();
+    }
+  }
+
+  var state = loadState();
+
+  function saveState() {
+    try {
+      localStorage.setItem(getStorageKey(NIGHTSTAND_BASE_KEY), JSON.stringify(state));
+    } catch (_) {
+      showToast('Could not save to browser storage');
+    }
+  }
+
+  function showToast(msg) {
+    var box = document.getElementById('ns-toast');
+    var txt = document.getElementById('ns-toast-text');
+    if (!box || !txt) return;
+    txt.textContent = msg;
+    box.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { box.classList.add('hidden'); }, 3000);
+  }
+
+  function activeFronterLabel() {
+    if (currentFronters && currentFronters.length) {
+      return currentFronters.map(function (m) { return m.display_name || m.name || 'Member'; }).join(', ');
+    }
+    return 'Local / Solo';
+  }
+
+  function updateClock() {
+    var now = new Date();
+    var clockEl = document.getElementById('ns-clock');
+    var dateEl = document.getElementById('ns-date-full');
+    if (clockEl) {
+      clockEl.textContent = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    }
+    if (dateEl) {
+      dateEl.textContent = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    }
+  }
+
+  function renderAnchor() {
+    var disp = document.getElementById('ns-anchor-display');
+    if (disp) disp.textContent = state.anchor || DEFAULT_ANCHOR;
+  }
+
+  function renderFronters() {
+    var pillDot = document.getElementById('conn-status-dot');
+    var pillLabel = document.getElementById('conn-status-label');
+    var srcText = document.getElementById('pk-source-text');
+    var disBtn = document.getElementById('btn-disconnect-token');
+    var avatarsEl = document.getElementById('fronter-avatars');
+    var namesEl = document.getElementById('fronter-names-display');
+    var whoInput = document.getElementById('ns-wake-who');
+
+    if (pkToken) {
+      if (pillDot) pillDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+      if (pillLabel) pillLabel.textContent = 'Frontline Synced';
+      if (srcText) srcText.textContent = pkSource || 'Connected';
+      if (disBtn) disBtn.classList.remove('hidden');
+    } else {
+      if (pillDot) pillDot.className = 'w-1.5 h-1.5 rounded-full bg-slate-500';
+      if (pillLabel) pillLabel.textContent = 'Local Mode';
+      if (srcText) srcText.textContent = 'Not connected';
+      if (disBtn) disBtn.classList.add('hidden');
+    }
+
+    if (currentFronters && currentFronters.length) {
+      if (namesEl) namesEl.textContent = activeFronterLabel();
+      if (whoInput && !whoInput.value.trim()) whoInput.value = activeFronterLabel();
+      if (avatarsEl) {
+        avatarsEl.innerHTML = currentFronters.slice(0, 4).map(function (m) {
+          var nm = esc(m.display_name || m.name || '?');
+          var init = esc((m.display_name || m.name || '?').slice(0, 1).toUpperCase());
+          var col = (m.color && /^[0-9a-fA-F]{6}$/.test(m.color)) ? ('#' + m.color) : '#5865f2';
+          if (m.avatar_url) {
+            return '<img src="' + esc(m.avatar_url) + '" alt="' + nm + '" class="w-8 h-8 rounded-xl object-cover border-2 border-[#151822]" style="background:' + col + '" />';
+          }
+          return '<div class="w-8 h-8 rounded-xl flex items-center justify-center text-xs font-bold text-white border-2 border-[#151822]" style="background:' + col + '">' + init + '</div>';
+        }).join('');
+      }
+    } else {
+      if (namesEl) namesEl.textContent = pkToken ? 'No active fronters' : 'Solo Mode';
+      if (avatarsEl) {
+        avatarsEl.innerHTML = '<div class="w-8 h-8 rounded-xl bg-[#5865f2] flex items-center justify-center text-xs font-bold text-white border-2 border-[#151822]"></div>';
+      }
+    }
+
+    var suiteMode = '';
+    try { suiteMode = localStorage.getItem('frontline_suite_mode_v1') || ''; } catch (_) {}
+    var isPluralActive = Boolean(pkToken || (currentFronters && currentFronters.length) || suiteMode === 'plural');
+    var refreshBtn = document.getElementById('btn-refresh-pk');
+    var pkDetails = document.getElementById('ns-pk-details');
+    var settingsDesc = document.getElementById('ns-settings-desc');
+    var medsTitle = document.getElementById('ns-meds-bridge-title');
+    var medsLink = document.getElementById('ns-meds-bridge-link');
+    if (refreshBtn) refreshBtn.classList.toggle('hidden', !isPluralActive);
+    if (pkDetails) pkDetails.open = isPluralActive;
+    if (settingsDesc) settingsDesc.textContent = isPluralActive ? 'Reads your Frontline token and Handoff & Meds evening doses from this browser. All logs stay strictly local.' : 'Reads evening doses from Meds & Daily Notes in this browser. All logs stay strictly local.';
+    if (medsTitle) medsTitle.textContent = isPluralActive ? 'Evening Meds Check (from Handoff & Meds)' : 'Evening Meds Check';
+    if (medsLink) medsLink.textContent = isPluralActive ? 'Open Handoff & Meds' : 'Open Meds & Notes';
+    var fStrip = document.getElementById('ns-fronter-strip');
+    var qLinks = document.getElementById('ns-quick-links');
+    var whoWrap = document.getElementById('ns-wake-who-wrap');
+    var blurryWrap = document.getElementById('ns-dream-blurry-wrap');
+    var blurryBtn = document.getElementById('ns-mood-blurry-btn');
+    var painBtn = document.getElementById('ns-mood-pain-btn');
+    if (fStrip) fStrip.classList.toggle('hidden', !isPluralActive);
+    if (qLinks) qLinks.classList.toggle('hidden', !isPluralActive);
+    if (whoWrap) whoWrap.classList.toggle('hidden', !isPluralActive);
+    if (blurryWrap) blurryWrap.classList.toggle('hidden', !isPluralActive);
+    if (blurryBtn) {
+      blurryBtn.setAttribute('data-mood', isPluralActive ? 'Blurry / Dissociated' : 'Groggy / Brain Fog');
+      blurryBtn.textContent = isPluralActive ? 'Blurry / Dissociated' : 'Groggy / Brain Fog';
+    }
+    if (painBtn) {
+      painBtn.setAttribute('data-mood', isPluralActive ? 'Somatic Pain' : 'Sore / In Pain');
+      painBtn.textContent = isPluralActive ? 'Somatic Pain' : 'Sore / In Pain';
+    }
+  }
+
+  function renderMedsBridge() {
+    var card = document.getElementById('ns-meds-bridge-card');
+    var el = document.getElementById('ns-meds-bridge-text');
+    if (!el) return;
+    try {
+      var raw = localStorage.getItem(getStorageKey(MEDS_BASE_KEY)) || localStorage.getItem(MEDS_BASE_KEY);
+      if (card) card.classList.toggle('hidden', !raw && !pkToken);
+      if (!raw) {
+        el.textContent = 'No medication schedule found in Handoff & Meds yet.';
+        return;
+      }
+      var data = JSON.parse(raw);
+      var today = todayStr();
+      var logs = Array.isArray(data.logs) ? data.logs.filter(function (l) {
+        return l && String(l.takenAt || l.timestamp || '').slice(0, 10) === today;
+      }) : [];
+      var meds = Array.isArray(data.meds) ? data.meds : [];
+      if (!meds.length && !logs.length) {
+        el.textContent = 'Handoff & Meds connected - no doses logged yet today.';
+      } else {
+        el.textContent = logs.length + ' dose' + (logs.length === 1 ? '' : 's') + ' logged today across ' + meds.length + ' tracked medication' + (meds.length === 1 ? '' : 's') + '.';
+      }
+    } catch (_) {
+      el.textContent = 'Unable to read Handoff & Meds summary.';
+    }
+  }
+
+  function renderWindDown() {
+    var listEl = document.getElementById('ns-winddown-list');
+    var progEl = document.getElementById('ns-winddown-progress');
+    if (!listEl) return;
+    var today = todayStr();
+    var steps = state.windDownSteps || [];
+    var doneCount = 0;
+
+    if (!steps.length) {
+      listEl.innerHTML = '<p class="text-xs text-slate-400 py-2">No wind-down steps yet. Add one below.</p>';
+      if (progEl) progEl.textContent = '0 / 0';
+      return;
+    }
+
+    listEl.innerHTML = steps.map(function (s) {
+      var isDone = s.doneDate === today;
+      if (isDone) doneCount++;
+      return '<div class="flex items-center justify-between gap-2 rounded-xl bg-[#0d0f14] border ' + (isDone ? 'border-emerald-500/40 bg-emerald-950/15' : 'border-[#252a3a]') + ' px-3.5 py-2.5">' +
+        '<button type="button" data-toggle-step="' + esc(s.id) + '" class="flex items-center gap-3 min-w-0 flex-1 text-left">' +
+          '<span class="w-5 h-5 rounded-md border flex items-center justify-center text-xs shrink-0 ' + (isDone ? 'bg-emerald-500 border-emerald-400 text-slate-950 font-bold' : 'border-[#384057] text-transparent') + '">✓</span>' +
+          '<span class="min-w-0 flex-1">' +
+            '<span class="block text-xs sm:text-sm ' + (isDone ? 'line-through text-slate-400' : 'text-slate-100') + '">' + esc(s.text) + '</span>' +
+            (isDone && s.doneBy ? '<span class="block text-[10px] text-emerald-300/80 mt-0.5">Checked by ' + esc(s.doneBy) + '</span>' : '') +
+          '</span>' +
+        '</button>' +
+        '<button type="button" data-del-step="' + esc(s.id) + '" class="text-slate-500 hover:text-rose-300 text-xs px-1.5 py-1" title="Remove step">✕</button>' +
+      '</div>';
+    }).join('');
+
+    if (progEl) progEl.textContent = doneCount + ' / ' + steps.length;
+  }
+
+  function renderSleepHistory() {
+    var listEl = document.getElementById('ns-sleep-history');
+    var cntEl = document.getElementById('ns-sleep-count');
+    var badgeEl = document.getElementById('ns-last-sleep-badge');
+    var logs = state.sleepLogs || [];
+
+    if (cntEl) cntEl.textContent = logs.length + ' entr' + (logs.length === 1 ? 'y' : 'ies');
+    if (badgeEl) {
+      if (logs.length) {
+        var latest = logs[0];
+        badgeEl.textContent = (latest.type === 'bedtime' ? 'Bedtime: ' : 'Wake: ') + latest.label;
+      } else {
+        badgeEl.textContent = 'No sleep log yet today';
+      }
+    }
+    if (!listEl) return;
+    if (!logs.length) {
+      listEl.innerHTML = '<p class="text-xs text-slate-400 py-2">No sleep or wake-up logs yet.</p>';
+      return;
+    }
+
+    listEl.innerHTML = logs.slice(0, 30).map(function (entry) {
+      return '<div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3 flex items-start justify-between gap-3">' +
+        '<div class="space-y-1 min-w-0">' +
+          '<div class="flex items-center gap-2 flex-wrap">' +
+            '<span class="text-xs font-bold text-slate-100">' + esc(entry.label) + '</span>' +
+            (entry.hours ? '<span class="px-2 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-[10px] text-indigo-200">' + esc(entry.hours) + '</span>' : '') +
+            '<span class="text-[11px] text-slate-400">by ' + esc(entry.who || 'Local') + '</span>' +
+          '</div>' +
+          (entry.note ? '<p class="text-xs text-slate-300 leading-relaxed">' + esc(entry.note) + '</p>' : '') +
+          '<p class="text-[10px] text-slate-500">' + esc(entry.displayTime || '') + '</p>' +
+        '</div>' +
+        '<button type="button" data-del-sleep="' + esc(entry.id) + '" class="text-slate-500 hover:text-rose-300 text-xs px-1.5 py-0.5 shrink-0" title="Delete entry">✕</button>' +
+      '</div>';
+    }).join('');
+  }
+
+  function renderDreams() {
+    var listEl = document.getElementById('ns-dream-list');
+    var cntEl = document.getElementById('ns-dream-count');
+    var items = state.dreams || [];
+    if (cntEl) cntEl.textContent = items.length + ' note' + (items.length === 1 ? '' : 's');
+    if (!listEl) return;
+
+    if (!items.length) {
+      listEl.innerHTML = '<p class="text-xs text-slate-400 py-2">No dreams or fragments saved yet.</p>';
+      return;
+    }
+
+    listEl.innerHTML = items.slice(0, 40).map(function (d) {
+      return '<div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 space-y-2">' +
+        '<div class="flex items-center justify-between gap-2 flex-wrap">' +
+          '<div class="flex items-center gap-2 flex-wrap">' +
+            '<span class="px-2 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-400/35 text-[10px] font-semibold text-indigo-200">' + esc(d.tag || 'Dream') + '</span>' +
+            '<span class="text-xs font-semibold text-slate-200">' + esc(d.who || 'Unsure') + '</span>' +
+            '<span class="text-[10px] text-slate-500">' + esc(d.displayTime || '') + '</span>' +
+          '</div>' +
+          '<div class="flex items-center gap-1.5">' +
+            '<button type="button" data-copy-dream="' + esc(d.id) + '" class="tap-btn px-2 py-1 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-[10px] font-medium text-slate-300">Copy</button>' +
+            '<button type="button" data-del-dream="' + esc(d.id) + '" class="text-slate-500 hover:text-rose-300 text-xs px-1.5 py-0.5" title="Delete note">✕</button>' +
+          '</div>' +
+        '</div>' +
+        '<p class="text-xs sm:text-sm text-slate-200 whitespace-pre-wrap leading-relaxed">' + esc(d.text) + '</p>' +
+      '</div>';
+    }).join('');
+  }
+
+  function looksLikePkToken(val) {
+    var v = String(val || '').trim();
+    return v.length >= 32 && v.length <= 128 && /^[A-Za-z0-9+/=_-]+$/.test(v);
+  }
+
+  function scanForToken() {
+    var keys = [
+      PK_TOKEN_KEY, LEGACY_PK_KEY, 'pk_token', 'frontline_token',
+      'pluralkit_token', 'fl_token', 'pkToken', 'frontlineToken',
+      'pluralkitToken', 'frontline_handoff_pk_token_v1',
+      'frontline_care_pk_token_v1', 'bunnys_corner_pk_token_v1',
+      'frontline_littles_pk_token_v1', 'token'
+    ];
+    for (var i = 0; i < keys.length; i++) {
+      try {
+        var v = (localStorage.getItem(keys[i]) || '').trim();
+        if (looksLikePkToken(v)) {
+          pkToken = v;
+          pkSource = keys[i] === PK_TOKEN_KEY ? 'Shared Frontline Token' : ('Synced from ' + keys[i]);
+          if (keys[i] !== PK_TOKEN_KEY) {
+            try { localStorage.setItem(PK_TOKEN_KEY, v); } catch (_) {}
+          }
+          return true;
+        }
+      } catch (_) {}
+    }
+    pkToken = '';
+    pkSource = '';
+    return false;
+  }
+
+  function loadSharedFronters() {
+    try {
+      var raw = localStorage.getItem(SHARED_FRONTERS_KEY);
+      if (!raw) return;
+      var parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) currentFronters = parsed;
+      else if (parsed && Array.isArray(parsed.members)) currentFronters = parsed.members;
+    } catch (_) {}
+  }
+
+  async function fetchPluralKit(notify) {
+    if (!pkToken) {
+      loadSharedFronters();
+      renderFronters();
+      return;
+    }
+    try {
+      var frontData = null;
+      if (window.__flEarlyFrontersPromise && !notify) {
+        var early = window.__flEarlyFrontersPromise;
+        window.__flEarlyFrontersPromise = null;
+        frontData = await early;
+      }
+      if (!frontData) {
+        var res = await fetch('https://api.pluralkit.me/v2/systems/@me/fronters', {
+          headers: { Authorization: pkToken },
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        frontData = await res.json();
+      }
+      currentFronters = Array.isArray(frontData.members) ? frontData.members : [];
+      if (!pkSystemId) {
+        var sysRes = await fetch('https://api.pluralkit.me/v2/systems/@me', { headers: { Authorization: pkToken } });
+        if (sysRes.ok) {
+          var sys = await sysRes.json();
+          if (sys && sys.id) {
+            pkSystemId = sys.id;
+            state = loadState();
+            renderAll();
+          }
+        }
+      }
+      renderFronters();
+      if (notify) showToast('Synced with PluralKit');
+    } catch (_) {
+      loadSharedFronters();
+      renderFronters();
+      if (notify) showToast('Could not reach PluralKit right now');
+    }
+  }
+
+  function renderAll() {
+    renderAnchor();
+    renderFronters();
+    renderMedsBridge();
+    renderWindDown();
+    renderSleepHistory();
+    renderDreams();
+  }
+
+  // Event Listeners
+  document.querySelectorAll('#nightstand-app .tab-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var target = btn.getAttribute('data-tab');
+      document.querySelectorAll('#nightstand-app .tab-btn').forEach(function (b) {
+        var active = b.getAttribute('data-tab') === target;
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+        b.className = active
+          ? 'tab-btn tap-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition-colors'
+          : 'tab-btn tap-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-medium border bg-[#151822] border-[#252a3a] text-slate-300 transition-colors';
+      });
+      ['winddown', 'sleep', 'dreams'].forEach(function (id) {
+        var sec = document.getElementById('tab-' + id);
+        if (sec) sec.classList.toggle('hidden', id !== target);
+      });
+    });
+  });
+
+  document.getElementById('btn-extra-dim').addEventListener('click', function () {
+    isDimmed = !isDimmed;
+    var ov = document.getElementById('ns-dim-overlay');
+    var lbl = document.getElementById('dim-btn-label');
+    this.setAttribute('aria-pressed', isDimmed ? 'true' : 'false');
+    if (ov) ov.style.opacity = isDimmed ? '1' : '0';
+    if (lbl) lbl.textContent = isDimmed ? 'Brighter' : 'Dim';
+  });
+
+  document.getElementById('btn-dismiss-toast').addEventListener('click', function () {
+    document.getElementById('ns-toast').classList.add('hidden');
+  });
+
+  document.getElementById('btn-toggle-settings').addEventListener('click', function () {
+    var panel = document.getElementById('settings-panel');
+    var open = panel.classList.toggle('hidden');
+    this.setAttribute('aria-expanded', !open ? 'true' : 'false');
+  });
+
+  document.getElementById('btn-close-settings').addEventListener('click', function () {
+    document.getElementById('settings-panel').classList.add('hidden');
+    document.getElementById('btn-toggle-settings').setAttribute('aria-expanded', 'false');
+  });
+
+  document.getElementById('btn-refresh-pk').addEventListener('click', function () {
+    scanForToken();
+    fetchPluralKit(true);
+    renderMedsBridge();
+  });
+
+  document.getElementById('btn-save-token').addEventListener('click', function () {
+    var val = (document.getElementById('pk-token-input').value || '').trim();
+    if (!looksLikePkToken(val)) return showToast('Paste a valid PluralKit token first');
+    try { localStorage.setItem(PK_TOKEN_KEY, val); } catch (_) {}
+    document.getElementById('pk-token-input').value = '';
+    pkToken = val;
+    pkSource = 'Saved in Nightstand';
+    fetchPluralKit(true);
+  });
+
+  document.getElementById('btn-rescan-token').addEventListener('click', function () {
+    if (scanForToken()) fetchPluralKit(true);
+    else showToast('No Frontline token found in browser memory');
+  });
+
+  document.getElementById('btn-disconnect-token').addEventListener('click', function () {
+    try { localStorage.removeItem(PK_TOKEN_KEY); localStorage.removeItem(LEGACY_PK_KEY); } catch (_) {}
+    pkToken = ''; pkSource = ''; pkSystemId = ''; currentFronters = [];
+    renderFronters();
+    showToast('Disconnected saved token');
+  });
+
+  // Safety Anchor Editor
+  document.getElementById('btn-edit-anchor').addEventListener('click', function () {
+    document.getElementById('ns-anchor-input').value = state.anchor || DEFAULT_ANCHOR;
+    document.getElementById('ns-anchor-editor').classList.remove('hidden');
+  });
+  document.getElementById('btn-cancel-anchor').addEventListener('click', function () {
+    document.getElementById('ns-anchor-editor').classList.add('hidden');
+  });
+  document.getElementById('btn-save-anchor').addEventListener('click', function () {
+    var val = (document.getElementById('ns-anchor-input').value || '').trim();
+    state.anchor = val || DEFAULT_ANCHOR;
+    saveState();
+    renderAnchor();
+    document.getElementById('ns-anchor-editor').classList.add('hidden');
+    showToast('Safety anchor updated');
+  });
+
+  // Wind-Down Steps
+  document.getElementById('ns-winddown-list').addEventListener('click', function (e) {
+    var tog = e.target.closest('[data-toggle-step]');
+    if (tog) {
+      var id = tog.getAttribute('data-toggle-step');
+      var today = todayStr();
+      var step = (state.windDownSteps || []).find(function (s) { return s.id === id; });
+      if (step) {
+        if (step.doneDate === today) {
+          step.doneDate = '';
+          step.doneBy = '';
+        } else {
+          step.doneDate = today;
+          step.doneBy = activeFronterLabel();
+        }
+        saveState();
+        renderWindDown();
+      }
+      return;
+    }
+    var del = e.target.closest('[data-del-step]');
+    if (del) {
+      var delId = del.getAttribute('data-del-step');
+      state.windDownSteps = (state.windDownSteps || []).filter(function (s) { return s.id !== delId; });
+      saveState();
+      renderWindDown();
+    }
+  });
+
+  document.getElementById('btn-add-step').addEventListener('click', function () {
+    var inp = document.getElementById('ns-new-step-input');
+    var txt = (inp.value || '').trim();
+    if (!txt) return;
+    state.windDownSteps.push({ id: 'ws-' + Date.now(), text: txt, doneDate: '', doneBy: '' });
+    inp.value = '';
+    saveState();
+    renderWindDown();
+    showToast('Added wind-down step');
+  });
+
+  document.getElementById('btn-log-bedtime').addEventListener('click', function () {
+    var now = new Date();
+    state.sleepLogs.unshift({
+      id: 'sl-' + Date.now(),
+      type: 'bedtime',
+      label: 'Lights Out',
+      hours: '',
+      who: activeFronterLabel(),
+      note: 'Heading to sleep',
+      displayTime: now.toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+    });
+    if (state.sleepLogs.length > 100) state.sleepLogs = state.sleepLogs.slice(0, 100);
+    saveState();
+    renderSleepHistory();
+    showToast('Bedtime logged - rest well');
+  });
+
+  // Wake-Up Moods & Sleep Log
+  document.getElementById('ns-wake-moods').addEventListener('click', function (e) {
+    var btn = e.target.closest('.ns-mood-btn');
+    if (!btn) return;
+    selectedWakeMood = btn.getAttribute('data-mood') || 'Rested';
+    document.querySelectorAll('.ns-mood-btn').forEach(function (b) {
+      b.classList.toggle('ns-mood-active', b === btn);
+    });
+  });
+
+  document.getElementById('btn-save-sleep-log').addEventListener('click', function () {
+    var hours = (document.getElementById('ns-sleep-hours').value || '').trim();
+    var who = (document.getElementById('ns-wake-who').value || '').trim() || activeFronterLabel();
+    var note = (document.getElementById('ns-wake-note').value || '').trim();
+    var now = new Date();
+    state.sleepLogs.unshift({
+      id: 'sl-' + Date.now(),
+      type: 'wake',
+      label: selectedWakeMood,
+      hours: hours,
+      who: who,
+      note: note,
+      displayTime: now.toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+    });
+    if (state.sleepLogs.length > 100) state.sleepLogs = state.sleepLogs.slice(0, 100);
+    document.getElementById('ns-sleep-hours').value = '';
+    document.getElementById('ns-wake-note').value = '';
+    saveState();
+    renderSleepHistory();
+    showToast('Wake-up check-in saved');
+  });
+
+  document.getElementById('ns-sleep-history').addEventListener('click', function (e) {
+    var del = e.target.closest('[data-del-sleep]');
+    if (!del) return;
+    var id = del.getAttribute('data-del-sleep');
+    state.sleepLogs = (state.sleepLogs || []).filter(function (x) { return x.id !== id; });
+    saveState();
+    renderSleepHistory();
+  });
+
+  // Dreams & Fragments
+  document.getElementById('ns-dream-tags').addEventListener('click', function (e) {
+    var btn = e.target.closest('.ns-dtag-btn');
+    if (!btn) return;
+    selectedDreamTag = btn.getAttribute('data-tag') || 'Dream';
+    document.querySelectorAll('.ns-dtag-btn').forEach(function (b) {
+      b.classList.toggle('ns-pill-active', b === btn);
+    });
+  });
+
+  document.getElementById('btn-save-dream').addEventListener('click', function () {
+    var ta = document.getElementById('ns-dream-text');
+    var txt = (ta.value || '').trim();
+    if (!txt) return showToast('Write a quick note first');
+    var blurry = document.getElementById('ns-dream-blurry').checked;
+    var now = new Date();
+    state.dreams.unshift({
+      id: 'dr-' + Date.now(),
+      tag: selectedDreamTag,
+      who: blurry ? 'Blurry / Unsure' : activeFronterLabel(),
+      text: txt,
+      displayTime: now.toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+    });
+    if (state.dreams.length > 150) state.dreams = state.dreams.slice(0, 150);
+    ta.value = '';
+    saveState();
+    renderDreams();
+    showToast('Note saved');
+  });
+
+  document.getElementById('ns-dream-list').addEventListener('click', function (e) {
+    var copyBtn = e.target.closest('[data-copy-dream]');
+    if (copyBtn) {
+      var id = copyBtn.getAttribute('data-copy-dream');
+      var item = (state.dreams || []).find(function (x) { return x.id === id; });
+      if (item && navigator.clipboard) {
+        var formatted = '[' + item.tag + ' - ' + item.who + ' (' + item.displayTime + ')]\n' + item.text;
+        navigator.clipboard.writeText(formatted).then(function () { showToast('Copied note for Handoff or Session Prep'); });
+      }
+      return;
+    }
+    var del = e.target.closest('[data-del-dream]');
+    if (del) {
+      var delId = del.getAttribute('data-del-dream');
+      state.dreams = (state.dreams || []).filter(function (x) { return x.id !== delId; });
+      saveState();
+      renderDreams();
+    }
+  });
+
+  // Backup & Restore
+  (document.getElementById('btn-export-json')||{addEventListener:function(){}}).addEventListener('click', function () {
+    var payload = { app: 'frontline_nightstand', version: 1, exportedAt: new Date().toISOString(), data: state };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'frontline-nightstand-' + todayStr() + '.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  (document.getElementById('input-import-json')||{addEventListener:function(){}}).addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var parsed = JSON.parse(String(reader.result || '{}'));
+        var data = (parsed && parsed.data && typeof parsed.data === 'object') ? parsed.data : parsed;
+        if (!data || (!Array.isArray(data.windDownSteps) && !Array.isArray(data.sleepLogs) && !Array.isArray(data.dreams))) {
+          throw new Error('Invalid format');
+        }
+        state = {
+          anchor: typeof data.anchor === 'string' && data.anchor.trim() ? data.anchor : DEFAULT_ANCHOR,
+          windDownSteps: Array.isArray(data.windDownSteps) ? data.windDownSteps : DEFAULT_STEPS.map(function (s) { return Object.assign({}, s); }),
+          sleepLogs: Array.isArray(data.sleepLogs) ? data.sleepLogs : [],
+          dreams: Array.isArray(data.dreams) ? data.dreams : []
+        };
+        saveState();
+        renderAll();
+        showToast('Imported Nightstand backup');
+      } catch (_) {
+        showToast('Invalid Nightstand JSON file');
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById('btn-reset-samples').addEventListener('click', function () {
+    state.windDownSteps = DEFAULT_STEPS.map(function (s) { return Object.assign({}, s); });
+    saveState();
+    renderWindDown();
+    showToast('Restored default wind-down steps');
+  });
+
+  // Boot
+  updateClock();
+  setInterval(updateClock, 15000);
+  scanForToken();
+  loadSharedFronters();
+  renderAll();
+  fetchPluralKit(false);
+})();
+</script>

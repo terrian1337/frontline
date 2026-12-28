@@ -1,0 +1,1114 @@
+<div id="frontline-server-app" class="min-h-screen bg-[#0d0f14] text-slate-100 antialiased">
+  <div class="max-w-5xl mx-auto px-4 pt-6 pb-20 space-y-6">
+
+    <!-- HEADER -->
+    <header class="pb-4 border-b border-[#252a3a] flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div aria-hidden="true" class="w-11 h-11 rounded-xl bg-[#5865f2] flex items-center justify-center text-xl font-bold text-white shadow-md shrink-0">&#9889;</div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-100">Frontline Circle Server Peer</h1>
+          <p class="text-xs sm:text-sm text-slate-300">High-priority archive node for Circle Originators &amp; Trusted Admins &mdash; stores full encrypted history locally in IndexedDB</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="srv-status-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1c202e] border border-[#252a3a] text-xs font-semibold text-slate-300">
+          <span id="srv-status-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+          <span id="srv-status-text">Idle</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- PERMISSION & TRUST NOTICE -->
+    <section class="fl-card border-indigo-500/35 bg-indigo-950/15 p-4 sm:p-5 space-y-2">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <h2 class="text-sm font-bold text-indigo-200">Originator &amp; Trusted Admin Authorization</h2>
+        <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200">Zero-Delay Priority Sync</span>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Only a circle&#39;s <strong>Originator</strong> or an <strong>Admin marked as Trusted</strong> can set up and authorize a Server Peer. This node holds all un-deleted posts, replies, and directory entries for its connected circles and answers <code class="text-indigo-200">sync_request</code> pings immediately (0 ms delay) with Flood-Shield-safe batching.
+      </p>
+    </section>
+
+    <!-- KEEP-AWAKE & POWER CONTROLS (ALL OPT-IN / OFF BY DEFAULT) -->
+    <section class="fl-card p-4 sm:p-5 space-y-3">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div>
+          <h2 class="text-sm font-bold text-slate-100">Keep-Awake Controls (Optional)</h2>
+          <p class="text-[11px] text-slate-400">Both options start <strong>OFF</strong> by default. Only enable what your device needs.</p>
+        </div>
+        <span id="srv-awake-summary" class="text-[11px] font-semibold text-slate-400">All keep-awake options off</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- Keep Screen On Toggle -->
+        <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 flex items-start justify-between gap-3">
+          <div class="space-y-1">
+            <div class="text-xs font-semibold text-slate-100">Keep Screen On (Wake Lock)</div>
+            <p class="text-[11px] text-slate-400 leading-relaxed">Prevents the screen from dimming/sleeping. Leave <strong>Off</strong> on a desktop where you set OS display-off without computer sleep.</p>
+            <p id="srv-wakelock-status" class="text-[11px] text-slate-400 font-medium">Status: Off</p>
+          </div>
+          <button id="btn-toggle-wakelock" type="button" aria-pressed="false" class="tap-btn px-3.5 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200 shrink-0">Off</button>
+        </div>
+
+        <!-- Background Tab Keep-Alive Toggle -->
+        <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 flex items-start justify-between gap-3">
+          <div class="space-y-1">
+            <div class="text-xs font-semibold text-slate-100">Background Tab Keep-Alive</div>
+            <p class="text-[11px] text-slate-400 leading-relaxed">Uses a silent, zero-volume audio pulse + Web Lock so the browser does not throttle or sleep this tab in the background.</p>
+            <p id="srv-keepalive-status" class="text-[11px] text-slate-400 font-medium">Status: Off</p>
+          </div>
+          <button id="btn-toggle-keepalive" type="button" aria-pressed="false" class="tap-btn px-3.5 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200 shrink-0">Off</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONNECT CIRCLE / PASTE SERVER CONFIG -->
+    <section class="fl-card p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-slate-100">Connected Circles &amp; Config</h2>
+          <p class="text-xs text-slate-400">Auto-detects circles on this browser where you are Originator or Trusted Admin, or paste a Server Peer Config JSON from Frontline Social.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-srv-selftest" type="button" class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200" title="Verify IndexedDB, WebCrypto, and MQTT relay connectivity">Quick Self-Test</button>
+          <button id="btn-srv-scan-local" type="button" class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-indigo-300">Scan This Browser</button>
+          <button id="btn-srv-connect-all" type="button" class="tap-btn px-3.5 py-1.5 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-semibold">Start Server Peer</button>
+          <button id="btn-srv-stop-all" type="button" class="hidden tap-btn px-3.5 py-1.5 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 border border-rose-500/40 text-rose-200 text-xs font-semibold">Stop</button>
+        </div>
+      </div>
+
+      <!-- Paste Server Config -->
+      <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 space-y-2">
+        <label for="srv-cfg-paste" class="block text-xs font-semibold text-slate-200">Add Circle via Server Peer Config JSON</label>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <textarea id="srv-cfg-paste" rows="2" placeholder='Paste JSON from Frontline Social -> Moderation -> "Generate & Copy Server Config"...' class="flex-1 rounded-xl bg-[#151822] border border-[#252a3a] px-3 py-2 text-xs text-slate-100 font-mono placeholder-slate-500 focus:outline-none focus:border-[#5865f2]"></textarea>
+          <button id="btn-srv-add-cfg" type="button" class="tap-btn px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shrink-0 self-start sm:self-stretch">Add Circle</button>
+        </div>
+      </div>
+
+      <!-- Connected Circles List -->
+      <div id="srv-circles-list" class="space-y-2.5">
+        <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-4 text-center text-xs text-slate-400">No authorized circles loaded yet. Click <strong>Scan This Browser</strong> or paste a Server Config JSON above.</div>
+      </div>
+    </section>
+
+    <!-- ZERO-KNOWLEDGE BUG INBOX CATCHER -->
+    <section class="fl-card p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-slate-100">Zero-Knowledge Bug Inbox Catcher (Optional)</h2>
+          <p class="text-xs text-slate-400">Queues encrypted bug reports from <strong>Frontline Feedback</strong> while your Master Inbox is closed. Cannot decrypt any reports.</p>
+        </div>
+        <span id="srv-bug-status-pill" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#1c202e] border border-[#252a3a] text-slate-300">Off</span>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input id="srv-bug-pub-input" type="text" placeholder='Paste Public Key JSON from Feedback -> Audit &amp; Keys...' class="flex-1 rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs text-slate-100 font-mono placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+        <button id="btn-srv-bug-autodetect" type="button" class="tap-btn px-3 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-indigo-300 shrink-0">Auto-Detect</button>
+        <button id="btn-srv-bug-save" type="button" class="tap-btn px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shrink-0">Enable Catcher</button>
+        <button id="btn-srv-bug-disable" type="button" class="hidden tap-btn px-3 py-2 rounded-xl bg-rose-950/50 hover:bg-rose-900/70 border border-rose-500/35 text-xs font-semibold text-rose-200 shrink-0">Disable</button>
+      </div>
+      <div class="text-[11px] text-slate-400 flex flex-wrap items-center justify-between gap-2">
+        <span id="srv-bug-topic-label" class="font-mono">Not configured</span>
+        <span id="srv-bug-count-label">Queued encrypted reports: 0</span>
+      </div>
+    </section>
+
+    <!-- HARDCODED WINDOWS .BAT & HEADLESS NODE.JS DOWNLOAD -->
+    <section class="fl-card p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-slate-100">Run 24/7 Without a Browser Tab (Headless Script Download)</h2>
+          <p class="text-xs text-slate-400">Download a ready-to-run Windows <code class="text-indigo-200">.bat</code> launcher (bundles the Node.js script and your current circle config) or download the standalone <code class="text-indigo-200">.js</code> script for macOS/Linux.</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button id="btn-dl-bat" type="button" class="tap-btn px-4 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-semibold">Download Windows Batch (.bat)</button>
+        <button id="btn-dl-js" type="button" class="tap-btn px-4 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-200 text-xs font-semibold">Download Node.js Script (.js)</button>
+        <button id="btn-dl-cfg" type="button" class="tap-btn px-4 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-indigo-300 text-xs font-semibold">Download Config (.json)</button>
+      </div>
+      <div class="rounded-xl bg-amber-500/10 border border-amber-500/30 p-3 text-[11px] text-amber-200 space-y-1 leading-relaxed">
+        <p><strong>What to expect with the .bat download:</strong></p>
+        <ul class="list-disc pl-4 space-y-0.5">
+          <li><strong>Windows only &amp; Node.js required:</strong> The <code class="text-amber-100">.bat</code> file runs on Windows 10/11, checks for <strong>Node.js 18+</strong> (and automatically installs it via <code class="text-amber-100">winget</code> if missing), extracts <code class="text-amber-100">frontline-server-peer.js</code> + <code class="text-amber-100">frontline-server-config.json</code>, and automatically installs <code class="text-amber-100">mqtt</code> before launching.</li>
+          <li><strong>Browser/SmartScreen warning:</strong> Chrome, Edge, and Windows SmartScreen may ask you to confirm keeping/running a <code class="text-amber-100">.bat</code> file. If your browser blocks <code class="text-amber-100">.bat</code> downloads, download the <code class="text-amber-100">.js</code> and <code class="text-amber-100">.json</code> files instead and run <code class="text-amber-100">node frontline-server-peer.js</code>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ARCHIVE BACKUP & LIVE LOG -->
+    <section class="fl-card p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-bold text-slate-100">Archive Activity &amp; Backup</h2>
+        <div class="flex gap-2">
+          <button id="btn-srv-export-db" type="button" class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-emerald-300">Export IndexedDB Archive (.json)</button>
+          <button id="btn-srv-clear-log" type="button" class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-300">Clear Log</button>
+        </div>
+      </div>
+      <div id="srv-activity-log" class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3 h-52 overflow-y-auto font-mono text-[11px] text-slate-300 space-y-1">
+        <div class="text-slate-500">Ready. Click &ldquo;Scan This Browser&rdquo; or paste a Server Config JSON to begin.</div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    const DEFAULT_RELAY = 'wss://broker.emqx.io:8084/mqtt';
+    const FALLBACK_RELAYS = [
+      'wss://broker.emqx.io:8084/mqtt',
+      'wss://broker.hivemq.com:8884/mqtt',
+      'wss://test.mosquitto.org:8081/mqtt'
+    ];
+    function getRelayCandidates(preferred) {
+      const out = [];
+      const p = String(preferred || '').trim().replace(/\/+$/, '');
+      if (p && p.startsWith('wss://')) out.push(p);
+      try {
+        const ls = (localStorage.getItem(RELAY_BASE_KEY) || '').trim().replace(/\/+$/, '');
+        if (ls && ls.startsWith('wss://') && !out.includes(ls)) out.push(ls);
+      } catch (_) {}
+      for (const r of FALLBACK_RELAYS) {
+        if (!out.includes(r)) out.push(r);
+      }
+      return out;
+    }
+    const RELAY_BASE_KEY = 'frontline_social_relay_base_v1';
+    const DB_NAME = 'frontline_server_peer_db_v1';
+    const DB_VERSION = 2;
+    const HARDCODED_NODE_JS_B64 = "IyEvdXNyL2Jpbi9lbnYgbm9kZQondXNlIHN0cmljdCc7Cgpjb25zdCBmcyA9IHJlcXVpcmUoJ2ZzJyk7CmNvbnN0IHBhdGggPSByZXF1aXJlKCdwYXRoJyk7CmNvbnN0IGNyeXB0byA9IHJlcXVpcmUoJ2NyeXB0bycpOwpsZXQgbXF0dDsKdHJ5IHsKICBtcXR0ID0gcmVxdWlyZSgnbXF0dCcpOwp9IGNhdGNoIChlcnIpIHsKICBjb25zb2xlLmVycm9yKCdbRnJvbnRsaW5lIFNlcnZlciBQZWVyXSBNaXNzaW5nIHJlcXVpcmVkICJtcXR0IiBwYWNrYWdlLicpOwogIGNvbnNvbGUuZXJyb3IoJ1J1biB0aGlzIGNvbW1hbmQgaW4gdGhpcyBmb2xkZXIgZmlyc3Q6ICBucG0gaW5zdGFsbCBtcXR0Jyk7CiAgcHJvY2Vzcy5leGl0KDEpOwp9Cgpjb25zdCBDT05GSUdfUEFUSCA9IHBhdGguam9pbihfX2Rpcm5hbWUsICdmcm9udGxpbmUtc2VydmVyLWNvbmZpZy5qc29uJyk7CmNvbnN0IERCX1BBVEggPSBwYXRoLmpvaW4oX19kaXJuYW1lLCAnZnJvbnRsaW5lLXNlcnZlci1kYi5qc29uJyk7CgpmdW5jdGlvbiBsb2FkSnNvbihmaWxlUGF0aCwgZmFsbGJhY2spIHsKICB0cnkgewogICAgaWYgKCFmcy5leGlzdHNTeW5jKGZpbGVQYXRoKSkgcmV0dXJuIGZhbGxiYWNrOwogICAgcmV0dXJuIEpTT04ucGFyc2UoZnMucmVhZEZpbGVTeW5jKGZpbGVQYXRoLCAndXRmOCcpKTsKICB9IGNhdGNoIChlcnIpIHsKICAgIGNvbnNvbGUuZXJyb3IoJ1tEQi9Db25maWddIEZhaWxlZCB0byByZWFkJywgZmlsZVBhdGgsIGVyci5tZXNzYWdlKTsKICAgIHJldHVybiBmYWxsYmFjazsKICB9Cn0KCmZ1bmN0aW9uIHNhdmVEYihkYikgewogIHRyeSB7CiAgICBjb25zdCB0bXAgPSBEQl9QQVRIICsgJy50bXAnOwogICAgZnMud3JpdGVGaWxlU3luYyh0bXAsIEpTT04uc3RyaW5naWZ5KGRiLCBudWxsLCAyKSwgJ3V0ZjgnKTsKICAgIGZzLnJlbmFtZVN5bmModG1wLCBEQl9QQVRIKTsKICB9IGNhdGNoIChlcnIpIHsKICAgIGNvbnNvbGUuZXJyb3IoJ1tEQl0gU2F2ZSBlcnJvcjonLCBlcnIubWVzc2FnZSk7CiAgfQp9CgpmdW5jdGlvbiB0b0I2NHUoYnVmKSB7CiAgcmV0dXJuIEJ1ZmZlci5mcm9tKGJ1ZikudG9TdHJpbmcoJ2Jhc2U2NCcpLnJlcGxhY2UoL1wrL2csICctJykucmVwbGFjZSgvXC8vZywgJ18nKS5yZXBsYWNlKC89KyQvLCAnJyk7Cn0KCmZ1bmN0aW9uIGZyb21CNjR1KHN0cikgewogIGNvbnN0IHMgPSBTdHJpbmcoc3RyKS5yZXBsYWNlKC8tL2csICcrJykucmVwbGFjZSgvXy9nLCAnLycpOwogIGNvbnN0IHBhZCA9IHMubGVuZ3RoICUgNCA9PT0gMCA/ICcnIDogJz0nLnJlcGVhdCg0IC0gKHMubGVuZ3RoICUgNCkpOwogIHJldHVybiBCdWZmZXIuZnJvbShzICsgcGFkLCAnYmFzZTY0Jyk7Cn0KCmZ1bmN0aW9uIGRlcml2ZVJvb21DcnlwdG8oc2VjcmV0KSB7CiAgY29uc3QgdGggPSBjcnlwdG8uY3JlYXRlSGFzaCgnc2hhMjU2JykudXBkYXRlKCdmbC1zb2NpYWwtdG9waWMtdjE6JyArIHNlY3JldCwgJ3V0ZjgnKS5kaWdlc3QoKTsKICBjb25zdCB0b3BpYyA9ICdmbHMtJyArIHRoLnN1YmFycmF5KDAsIDE2KS50b1N0cmluZygnaGV4Jyk7CiAgY29uc3Qga2V5ID0gY3J5cHRvLmNyZWF0ZUhhc2goJ3NoYTI1NicpLnVwZGF0ZSgnZmwtc29jaWFsLWFlcy12MTonICsgc2VjcmV0LCAndXRmOCcpLmRpZ2VzdCgpOwogIHJldHVybiB7IHRvcGljLCBrZXkgfTsKfQoKZnVuY3Rpb24gZW5jcnlwdEVudmVsb3BlKG9iaiwga2V5KSB7CiAgY29uc3QgaXYgPSBjcnlwdG8ucmFuZG9tQnl0ZXMoMTIpOwogIGNvbnN0IGNpcGhlciA9IGNyeXB0by5jcmVhdGVDaXBoZXJpdignYWVzLTI1Ni1nY20nLCBrZXksIGl2KTsKICBjb25zdCBwdCA9IEJ1ZmZlci5mcm9tKEpTT04uc3RyaW5naWZ5KG9iaiksICd1dGY4Jyk7CiAgY29uc3QgY3QgPSBCdWZmZXIuY29uY2F0KFtjaXBoZXIudXBkYXRlKHB0KSwgY2lwaGVyLmZpbmFsKCldKTsKICBjb25zdCB0YWcgPSBjaXBoZXIuZ2V0QXV0aFRhZygpOwogIHJldHVybiAnRkxFMS4nICsgdG9CNjR1KEJ1ZmZlci5jb25jYXQoW2l2LCBjdCwgdGFnXSkpOwp9CgpmdW5jdGlvbiBkZWNyeXB0RW52ZWxvcGUodGV4dCwga2V5KSB7CiAgY29uc3QgcyA9IFN0cmluZyh0ZXh0IHx8ICcnKS50cmltKCk7CiAgaWYgKCFzLnN0YXJ0c1dpdGgoJ0ZMRTEuJykpIHJldHVybiBudWxsOwogIGNvbnN0IHJhdyA9IGZyb21CNjR1KHMuc2xpY2UoNSkpOwogIGlmIChyYXcubGVuZ3RoIDwgMjgpIHJldHVybiBudWxsOwogIGNvbnN0IGl2ID0gcmF3LnN1YmFycmF5KDAsIDEyKTsKICBjb25zdCB0YWcgPSByYXcuc3ViYXJyYXkocmF3Lmxlbmd0aCAtIDE2KTsKICBjb25zdCBjdCA9IHJhdy5zdWJhcnJheSgxMiwgcmF3Lmxlbmd0aCAtIDE2KTsKICBjb25zdCBkZWNpcGhlciA9IGNyeXB0by5jcmVhdGVEZWNpcGhlcml2KCdhZXMtMjU2LWdjbScsIGtleSwgaXYpOwogIGRlY2lwaGVyLnNldEF1dGhUYWcodGFnKTsKICBjb25zdCBwdCA9IEJ1ZmZlci5jb25jYXQoW2RlY2lwaGVyLnVwZGF0ZShjdCksIGRlY2lwaGVyLmZpbmFsKCldKTsKICByZXR1cm4gSlNPTi5wYXJzZShwdC50b1N0cmluZygndXRmOCcpKTsKfQoKY29uc3QgcmF3Q2ZnID0gbG9hZEpzb24oQ09ORklHX1BBVEgsIG51bGwpOwppZiAoIXJhd0NmZykgewogIGNvbnNvbGUuZXJyb3IoJ01pc3NpbmcgZnJvbnRsaW5lLXNlcnZlci1jb25maWcuanNvbiBpbicsIF9fZGlybmFtZSk7CiAgcHJvY2Vzcy5leGl0KDEpOwp9Cgpjb25zdCBjaXJjbGVzQ2ZnID0gQXJyYXkuaXNBcnJheShyYXdDZmcuY2lyY2xlcykgPyByYXdDZmcuY2lyY2xlcyA6IChyYXdDZmcuY2lyY2xlU2VjcmV0ID8gW3Jhd0NmZ10gOiBbXSk7CmlmICghY2lyY2xlc0NmZy5sZW5ndGggJiYgIXJhd0NmZy5idWdJbmJveFB1YmxpY0p3aykgewogIGNvbnNvbGUuZXJyb3IoJ05vIGNpcmNsZVNlY3JldCBvciBidWdJbmJveFB1YmxpY0p3ayBmb3VuZCBpbiBmcm9udGxpbmUtc2VydmVyLWNvbmZpZy5qc29uLicpOwogIHByb2Nlc3MuZXhpdCgxKTsKfQoKY29uc3QgZGIgPSBsb2FkSnNvbihEQl9QQVRILCB7IGNpcmNsZXM6IHt9IH0pOwppZiAoIWRiLmNpcmNsZXMgfHwgdHlwZW9mIGRiLmNpcmNsZXMgIT09ICdvYmplY3QnKSBkYi5jaXJjbGVzID0ge307Cgpjb25zdCBhY3RpdmVSb29tcyA9IG5ldyBNYXAoKTsKCmZ1bmN0aW9uIGVuc3VyZUNpcmNsZVN0b3JlKHRvcGljLCBtZXRhKSB7CiAgaWYgKCFkYi5jaXJjbGVzW3RvcGljXSkgewogICAgZGIuY2lyY2xlc1t0b3BpY10gPSB7CiAgICAgIGNpcmNsZU5hbWU6IG1ldGEuY2lyY2xlTmFtZSB8fCAnQ2lyY2xlJywKICAgICAgcG9zdHM6IHt9LAogICAgICBkZWxldGVkSWRzOiBbXSwKICAgICAgZGlyZWN0b3J5OiB7fSwKICAgICAgZ292ZXJuYW5jZTogeyBvd25lcklkOiAnJywgcm9sZXM6IHt9LCBzZXJ2ZXJQZWVyczoge30sIGRlbGV0ZWRQcm9maWxlczoge30sIGtpY2tlZE1lbWJlcnM6IHt9LCB1cGRhdGVkQXQ6IDAgfQogICAgfTsKICB9CiAgY29uc3QgYyA9IGRiLmNpcmNsZXNbdG9waWNdOwogIGlmICghYy5wb3N0cykgYy5wb3N0cyA9IHt9OwogIGlmICghQXJyYXkuaXNBcnJheShjLmRlbGV0ZWRJZHMpKSBjLmRlbGV0ZWRJZHMgPSBbXTsKICBpZiAoIWMuZGlyZWN0b3J5KSBjLmRpcmVjdG9yeSA9IHt9OwogIGlmICghYy5nb3Zlcm5hbmNlKSBjLmdvdmVybmFuY2UgPSB7IG93bmVySWQ6ICcnLCByb2xlczoge30sIHNlcnZlclBlZXJzOiB7fSwgZGVsZXRlZFByb2ZpbGVzOiB7fSwga2lja2VkTWVtYmVyczoge30sIHVwZGF0ZWRBdDogMCB9OwogIHJldHVybiBjOwp9CgpmdW5jdGlvbiBpc0F1dGhvcml6ZWRPbkNpcmNsZShjU3RvcmUsIHBlZXJJZCwgYWN0b3JJZCkgewogIGNvbnN0IGdvdiA9IGNTdG9yZS5nb3Zlcm5hbmNlIHx8IHt9OwogIGlmICghZ292Lm93bmVySWQpIHJldHVybiB0cnVlOyAvLyBVbmNsYWltZWQgY2lyY2xlIGFsbG93cyBib290c3RyYXAKICBpZiAocGVlcklkICYmIGdvdi5zZXJ2ZXJQZWVycyAmJiBnb3Yuc2VydmVyUGVlcnNbcGVlcklkXSkgcmV0dXJuIHRydWU7CiAgaWYgKGFjdG9ySWQgJiYgYWN0b3JJZCA9PT0gZ292Lm93bmVySWQpIHJldHVybiB0cnVlOwogIGlmIChhY3RvcklkICYmIGdvdi5yb2xlcyAmJiBnb3Yucm9sZXNbYWN0b3JJZF0gJiYgZ292LnJvbGVzW2FjdG9ySWRdLnJvbGUgPT09ICdhZG1pbicgJiYgZ292LnJvbGVzW2FjdG9ySWRdLnRydXN0ZWQgPT09IHRydWUpIHJldHVybiB0cnVlOwogIHJldHVybiBmYWxzZTsKfQoKZnVuY3Rpb24gbWVyZ2VQb3N0KGNTdG9yZSwgcG9zdCkgewogIGlmICghcG9zdCB8fCAhcG9zdC5pZCkgcmV0dXJuIGZhbHNlOwogIGlmIChjU3RvcmUuZGVsZXRlZElkcy5pbmNsdWRlcyhwb3N0LmlkKSkgcmV0dXJuIGZhbHNlOwogIGNvbnN0IGV4aXN0aW5nID0gY1N0b3JlLnBvc3RzW3Bvc3QuaWRdOwogIGlmICghZXhpc3RpbmcgfHwgKE51bWJlcihwb3N0LnVwZGF0ZWRBdCkgfHwgMCkgPj0gKE51bWJlcihleGlzdGluZy51cGRhdGVkQXQpIHx8IDApKSB7CiAgICBjU3RvcmUucG9zdHNbcG9zdC5pZF0gPSBwb3N0OwogICAgcmV0dXJuIHRydWU7CiAgfQogIHJldHVybiBmYWxzZTsKfQoKZnVuY3Rpb24gc2xlZXAobXMpIHsKICByZXR1cm4gbmV3IFByb21pc2UoKHIpID0+IHNldFRpbWVvdXQociwgbXMpKTsKfQoKZm9yIChjb25zdCBpdGVtIG9mIGNpcmNsZXNDZmcpIHsKICBpZiAoIWl0ZW0gfHwgIWl0ZW0uY2lyY2xlU2VjcmV0KSBjb250aW51ZTsKICBjb25zdCB7IHRvcGljLCBrZXkgfSA9IGRlcml2ZVJvb21DcnlwdG8oaXRlbS5jaXJjbGVTZWNyZXQpOwogIGNvbnN0IHJlbGF5QmFzZSA9IChpdGVtLnJlbGF5QmFzZSB8fCAnd3NzOi8vYnJva2VyLmVtcXguaW86ODA4NC9tcXR0JykucmVwbGFjZSgvXC8rJC8sICcnKTsKICBjb25zdCBwZWVySWQgPSBpdGVtLnNlcnZlclBlZXJJZCB8fCAoJ3Nydi0nICsgY3J5cHRvLnJhbmRvbUJ5dGVzKDQpLnRvU3RyaW5nKCdoZXgnKSk7CiAgY29uc3QgY1N0b3JlID0gZW5zdXJlQ2lyY2xlU3RvcmUodG9waWMsIGl0ZW0pOwogIGNvbnN0IGNsaWVudElkID0gJ2Zsc3J2XycgKyBwZWVySWQgKyAnXycgKyBNYXRoLnJhbmRvbSgpLnRvU3RyaW5nKDM2KS5zbGljZSgyLCA2KTsKCiAgY29uc29sZS5sb2coYFske2NTdG9yZS5jaXJjbGVOYW1lfV0gQ29ubmVjdGluZyB0byAke3JlbGF5QmFzZX0gKHRvcGljOiAke3RvcGljfSwgcGVlcklkOiAke3BlZXJJZH0pYCk7CiAgY29uc3QgY2xpZW50ID0gbXF0dC5jb25uZWN0KHJlbGF5QmFzZSwgeyBjbGVhbjogdHJ1ZSwgcmVjb25uZWN0UGVyaW9kOiA0MDAwLCBjb25uZWN0VGltZW91dDogMTAwMDAgfSk7CiAgY29uc3Qgcm9vbVN0YXRlID0gewogICAgdG9waWMsCiAgICBrZXksCiAgICBwZWVySWQsCiAgICBhdXRob3JpemVkQnk6IGl0ZW0uYXV0aG9yaXplZEJ5IHx8ICcnLAogICAgY2xpZW50SWQsCiAgICBjbGllbnQsCiAgICBjU3RvcmUsCiAgICBsYXN0UmVwbHlBdDogMCwKICAgIGRpcnR5OiBmYWxzZQogIH07CiAgYWN0aXZlUm9vbXMuc2V0KHRvcGljLCByb29tU3RhdGUpOwoKICBjbGllbnQub24oJ2Nvbm5lY3QnLCAoKSA9PiB7CiAgICBjb25zb2xlLmxvZyhgWyR7Y1N0b3JlLmNpcmNsZU5hbWV9XSBDb25uZWN0ZWQgYW5kIGxpc3RlbmluZyB3aXRoIGhpZ2ggcHJpb3JpdHkuYCk7CiAgICBjbGllbnQuc3Vic2NyaWJlKFtgJHt0b3BpY30vZXZgLCBgJHt0b3BpY30vcC8jYCwgYCR7dG9waWN9L21ldGEvcm9sZXNgLCBgJHt0b3BpY30vZGlyLyNgXSwgeyBxb3M6IDAgfSk7CiAgfSk7CgogIGNsaWVudC5vbignbWVzc2FnZScsIGFzeW5jIChtc2dUb3BpYywgcGF5bG9hZEJ1ZikgPT4gewogICAgbGV0IGVudiA9IG51bGw7CiAgICB0cnkgewogICAgICBlbnYgPSBkZWNyeXB0RW52ZWxvcGUocGF5bG9hZEJ1Zi50b1N0cmluZygndXRmOCcpLCBrZXkpOwogICAgfSBjYXRjaCAoXykgewogICAgICByZXR1cm47CiAgICB9CiAgICBpZiAoIWVudiB8fCBlbnYuZnJvbSA9PT0gY2xpZW50SWQpIHJldHVybjsKCiAgICBpZiAoZW52LnR5cGUgPT09ICdzeW5jX3JvbGVzJyAmJiBlbnYuZ292ZXJuYW5jZSkgewogICAgICBjb25zdCBpbmMgPSBlbnYuZ292ZXJuYW5jZTsKICAgICAgY29uc3QgY3VyID0gY1N0b3JlLmdvdmVybmFuY2U7CiAgICAgIGlmICghY3VyLm93bmVySWQgfHwgKGVudi5hY3RvcklkID09PSBjdXIub3duZXJJZCAmJiAoaW5jLnVwZGF0ZWRBdCB8fCAwKSA+PSAoY3VyLnVwZGF0ZWRBdCB8fCAwKSkpIHsKICAgICAgICBjU3RvcmUuZ292ZXJuYW5jZSA9IGluYzsKICAgICAgICByb29tU3RhdGUuZGlydHkgPSB0cnVlOwogICAgICB9CiAgICAgIHJldHVybjsKICAgIH0KCiAgICBpZiAoZW52LnR5cGUgPT09ICdzZXJ2ZXJfcGVlcl91cGRhdGUnICYmIGVudi5wZWVySWQpIHsKICAgICAgY29uc3QgZ292ID0gY1N0b3JlLmdvdmVybmFuY2U7CiAgICAgIGlmIChlbnYuYWN0b3JJZCA9PT0gZ292Lm93bmVySWQgfHwgKGdvdi5yb2xlcyAmJiBnb3Yucm9sZXNbZW52LmFjdG9ySWRdICYmIGdvdi5yb2xlc1tlbnYuYWN0b3JJZF0ucm9sZSA9PT0gJ2FkbWluJyAmJiBnb3Yucm9sZXNbZW52LmFjdG9ySWRdLnRydXN0ZWQpKSB7CiAgICAgICAgaWYgKCFnb3Yuc2VydmVyUGVlcnMpIGdvdi5zZXJ2ZXJQZWVycyA9IHt9OwogICAgICAgIGlmIChlbnYuYWN0aW9uID09PSAncmVtb3ZlJykgZGVsZXRlIGdvdi5zZXJ2ZXJQZWVyc1tlbnYucGVlcklkXTsKICAgICAgICBlbHNlIGdvdi5zZXJ2ZXJQZWVyc1tlbnYucGVlcklkXSA9IHsgaWQ6IGVudi5wZWVySWQsIGxhYmVsOiBlbnYubGFiZWwgfHwgJ1NlcnZlciBQZWVyJywgYWRkZWRCeTogZW52LmFjdG9ySWQsIGFkZGVkQXQ6IGVudi51cGRhdGVkQXQgfHwgRGF0ZS5ub3coKSB9OwogICAgICAgIHJvb21TdGF0ZS5kaXJ0eSA9IHRydWU7CiAgICAgIH0KICAgICAgcmV0dXJuOwogICAgfQoKICAgIGlmIChlbnYudHlwZSA9PT0gJ3Vwc2VydF9wb3N0JyAmJiBlbnYucG9zdCkgewogICAgICBpZiAobWVyZ2VQb3N0KGNTdG9yZSwgZW52LnBvc3QpKSByb29tU3RhdGUuZGlydHkgPSB0cnVlOwogICAgICByZXR1cm47CiAgICB9CgogICAgaWYgKGVudi50eXBlID09PSAnZGVsX3Bvc3QnICYmIGVudi5wb3N0SWQpIHsKICAgICAgaWYgKCFjU3RvcmUuZGVsZXRlZElkcy5pbmNsdWRlcyhlbnYucG9zdElkKSkgY1N0b3JlLmRlbGV0ZWRJZHMucHVzaChlbnYucG9zdElkKTsKICAgICAgaWYgKGNTdG9yZS5wb3N0c1tlbnYucG9zdElkXSkgewogICAgICAgIGRlbGV0ZSBjU3RvcmUucG9zdHNbZW52LnBvc3RJZF07CiAgICAgICAgcm9vbVN0YXRlLmRpcnR5ID0gdHJ1ZTsKICAgICAgfQogICAgICByZXR1cm47CiAgICB9CgogICAgaWYgKGVudi50eXBlID09PSAnaGlzdG9yeV9iYXRjaCcgJiYgQXJyYXkuaXNBcnJheShlbnYucG9zdHMpKSB7CiAgICAgIGxldCBhZGRlZCA9IDA7CiAgICAgIGZvciAoY29uc3QgcCBvZiBlbnYucG9zdHMpIHsKICAgICAgICBpZiAobWVyZ2VQb3N0KGNTdG9yZSwgcCkpIGFkZGVkKys7CiAgICAgIH0KICAgICAgaWYgKGFkZGVkID4gMCkgcm9vbVN0YXRlLmRpcnR5ID0gdHJ1ZTsKICAgICAgcmV0dXJuOwogICAgfQoKICAgIGlmIChlbnYudHlwZSA9PT0gJ2Rpcl9zeW5jJyAmJiBlbnYuZGlyZWN0b3J5ICYmIHR5cGVvZiBlbnYuZGlyZWN0b3J5ID09PSAnb2JqZWN0JykgewogICAgICBPYmplY3QuYXNzaWduKGNTdG9yZS5kaXJlY3RvcnksIGVudi5kaXJlY3RvcnkpOwogICAgICByb29tU3RhdGUuZGlydHkgPSB0cnVlOwogICAgICByZXR1cm47CiAgICB9CgogICAgaWYgKGVudi50eXBlID09PSAnc3luY19yZXF1ZXN0JykgewogICAgICBpZiAoIWlzQXV0aG9yaXplZE9uQ2lyY2xlKGNTdG9yZSwgcGVlcklkLCBpdGVtLmF1dGhvcml6ZWRCeSkpIHsKICAgICAgICBjb25zb2xlLmxvZyhgWyR7Y1N0b3JlLmNpcmNsZU5hbWV9XSBJZ25vcmVkIHN5bmNfcmVxdWVzdDogJHtwZWVySWR9IGlzIG5vdCBhdXRob3JpemVkIGluIGNpcmNsZSBnb3Zlcm5hbmNlLmApOwogICAgICAgIHJldHVybjsKICAgICAgfQogICAgICBjb25zdCBub3cgPSBEYXRlLm5vdygpOwogICAgICBpZiAobm93IC0gcm9vbVN0YXRlLmxhc3RSZXBseUF0IDwgMTUwMCkgcmV0dXJuOwogICAgICByb29tU3RhdGUubGFzdFJlcGx5QXQgPSBub3c7CgogICAgICBjb25zdCBoYXZlID0gZW52LmhhdmUgJiYgdHlwZW9mIGVudi5oYXZlID09PSAnb2JqZWN0JyA/IGVudi5oYXZlIDoge307CiAgICAgIGNvbnN0IGFsbFBvc3RzID0gT2JqZWN0LnZhbHVlcyhjU3RvcmUucG9zdHMpLnNvcnQoKGEsIGIpID0+IChiLmNyZWF0ZWRBdCB8fCAwKSAtIChhLmNyZWF0ZWRBdCB8fCAwKSk7CiAgICAgIGNvbnN0IG1pc3NpbmcgPSBhbGxQb3N0cy5maWx0ZXIoKHApID0+IHsKICAgICAgICBjb25zdCBpbmZvID0gaGF2ZVtwLmlkXTsKICAgICAgICBpZiAoIUFycmF5LmlzQXJyYXkoaW5mbykpIHJldHVybiB0cnVlOwogICAgICAgIGNvbnN0IGxpa2VzID0gcC5saWtlcyB8fCAwOwogICAgICAgIGNvbnN0IHJlcExlbiA9IEFycmF5LmlzQXJyYXkocC5yZXBsaWVzKSA/IHAucmVwbGllcy5sZW5ndGggOiAwOwogICAgICAgIGNvbnN0IHVwZCA9IHAudXBkYXRlZEF0IHx8IDA7CiAgICAgICAgY29uc3QgcGluID0gcC5waW5uZWQgPyAxIDogMDsKICAgICAgICByZXR1cm4gbGlrZXMgIT09IChpbmZvWzBdIHx8IDApIHx8IHJlcExlbiA+IChpbmZvWzFdIHx8IDApIHx8IHVwZCA+IChpbmZvWzJdIHx8IDApIHx8IHBpbiAhPT0gKGluZm9bM10gfHwgMCk7CiAgICAgIH0pOwoKICAgICAgY29uc29sZS5sb2coYFske2NTdG9yZS5jaXJjbGVOYW1lfV0gUHJpb3JpdHkgcmVwbHkgdG8gc3luY19yZXF1ZXN0OiBzZW5kaW5nICR7bWlzc2luZy5sZW5ndGh9IHBvc3RzLmApOwogICAgICBjb25zdCBkaXJQYXlsb2FkID0gZW5jcnlwdEVudmVsb3BlKHsKICAgICAgICBtaWQ6ICdtLScgKyBEYXRlLm5vdygpICsgJy0nICsgTWF0aC5yYW5kb20oKS50b1N0cmluZygzNikuc2xpY2UoMiwgNyksCiAgICAgICAgZnJvbTogY2xpZW50SWQsCiAgICAgICAgYWN0b3JJZDogcGVlcklkLAogICAgICAgIGFjdG9ySGFuZGxlOiAnQHNlcnZlci1wZWVyJywKICAgICAgICBhdDogRGF0ZS5ub3coKSwKICAgICAgICB0eXBlOiAnZGlyX3N5bmMnLAogICAgICAgIGRpcmVjdG9yeTogY1N0b3JlLmRpcmVjdG9yeSwKICAgICAgICBkZWxldGVkUHJvZmlsZXM6IGNTdG9yZS5nb3Zlcm5hbmNlLmRlbGV0ZWRQcm9maWxlcyB8fCB7fQogICAgICB9LCBrZXkpOwogICAgICBjbGllbnQucHVibGlzaChgJHt0b3BpY30vZXZgLCBkaXJQYXlsb2FkLCB7IHFvczogMCwgcmV0YWluOiBmYWxzZSB9KTsKCiAgICAgIGZvciAobGV0IGkgPSAwOyBpIDwgbWlzc2luZy5sZW5ndGg7IGkgKz0gOCkgewogICAgICAgIGNvbnN0IGJhdGNoID0gbWlzc2luZy5zbGljZShpLCBpICsgOCk7CiAgICAgICAgY29uc3QgYmF0Y2hQYXlsb2FkID0gZW5jcnlwdEVudmVsb3BlKHsKICAgICAgICAgIG1pZDogJ20tJyArIERhdGUubm93KCkgKyAnLScgKyBNYXRoLnJhbmRvbSgpLnRvU3RyaW5nKDM2KS5zbGljZSgyLCA3KSwKICAgICAgICAgIGZyb206IGNsaWVudElkLAogICAgICAgICAgYWN0b3JJZDogcGVlcklkLAogICAgICAgICAgYWN0b3JIYW5kbGU6ICdAc2VydmVyLXBlZXInLAogICAgICAgICAgYXQ6IERhdGUubm93KCksCiAgICAgICAgICB0eXBlOiAnaGlzdG9yeV9iYXRjaCcsCiAgICAgICAgICBwb3N0czogYmF0Y2gsCiAgICAgICAgICBkZWxldGVkSWRzOiBpID09PSAwID8gY1N0b3JlLmRlbGV0ZWRJZHMuc2xpY2UoLTEwMDApIDogW10sCiAgICAgICAgICBkaXJlY3Rvcnk6IGkgPT09IDAgPyBjU3RvcmUuZGlyZWN0b3J5IDogdW5kZWZpbmVkLAogICAgICAgICAgZGVsZXRlZFByb2ZpbGVzOiBpID09PSAwID8gKGNTdG9yZS5nb3Zlcm5hbmNlLmRlbGV0ZWRQcm9maWxlcyB8fCB7fSkgOiB1bmRlZmluZWQKICAgICAgICB9LCBrZXkpOwogICAgICAgIGNsaWVudC5wdWJsaXNoKGAke3RvcGljfS9ldmAsIGJhdGNoUGF5bG9hZCwgeyBxb3M6IDAsIHJldGFpbjogZmFsc2UgfSk7CiAgICAgICAgYXdhaXQgc2xlZXAoMTIwKTsKICAgICAgfQogICAgfQogIH0pOwp9CgpzZXRJbnRlcnZhbCgoKSA9PiB7CiAgbGV0IGFueURpcnR5ID0gZmFsc2U7CiAgZm9yIChjb25zdCByIG9mIGFjdGl2ZVJvb21zLnZhbHVlcygpKSB7CiAgICBpZiAoci5kaXJ0eSkgewogICAgICByLmRpcnR5ID0gZmFsc2U7CiAgICAgIGFueURpcnR5ID0gdHJ1ZTsKICAgIH0KICB9CiAgaWYgKGFueURpcnR5KSBzYXZlRGIoZGIpOwp9LCA1MDAwKTsKCnByb2Nlc3Mub24oJ1NJR0lOVCcsICgpID0+IHsKICBzYXZlRGIoZGIpOwogIHByb2Nlc3MuZXhpdCgwKTsKfSk7CgoKLy8gPT09PT09PT09PT09PT09PT09PT0gWkVSTy1LTk9XTEVER0UgQlVHIElOQk9YIENBVENIRVIgPT09PT09PT09PT09PT09PT09PT0KaWYgKHJhd0NmZy5idWdJbmJveFB1YmxpY0p3ayAmJiByYXdDZmcuYnVnSW5ib3hQdWJsaWNKd2sueCAmJiByYXdDZmcuYnVnSW5ib3hQdWJsaWNKd2sueSkgewogIGNvbnN0IHB1YiA9IHJhd0NmZy5idWdJbmJveFB1YmxpY0p3azsKICBjb25zdCBjYW5vbiA9IEpTT04uc3RyaW5naWZ5KHsgY3J2OiBwdWIuY3J2IHx8ICdQLTI1NicsIGt0eTogcHViLmt0eSB8fCAnRUMnLCB4OiBwdWIueCwgeTogcHViLnkgfSk7CiAgY29uc3QgYnVnVG9waWMgPSAnZmxidWctJyArIGNyeXB0by5jcmVhdGVIYXNoKCdzaGEyNTYnKS51cGRhdGUoY2Fub24sICd1dGY4JykuZGlnZXN0KCdoZXgnKS5zbGljZSgwLCAxNik7CiAgY29uc3QgYnVnUmVsYXkgPSAocmF3Q2ZnLmJ1Z0luYm94UmVsYXlCYXNlIHx8ICd3c3M6Ly9icm9rZXIuZW1xeC5pbzo4MDg0L21xdHQnKS5yZXBsYWNlKC9cLyskLywgJycpOwogIGlmICghQXJyYXkuaXNBcnJheShkYi5idWdSZXBvcnRzKSkgZGIuYnVnUmVwb3J0cyA9IFtdOwogIGxldCBidWdEaXJ0eSA9IGZhbHNlOwogIGNvbnN0IGJ1Z0NsaWVudCA9IG1xdHQuY29ubmVjdChidWdSZWxheSwgeyBjbGVhbjogdHJ1ZSwgcmVjb25uZWN0UGVyaW9kOiA0MDAwLCBjb25uZWN0VGltZW91dDogMTAwMDAgfSk7CiAgYnVnQ2xpZW50Lm9uKCdjb25uZWN0JywgKCkgPT4gewogICAgY29uc29sZS5sb2coYFtCdWdJbmJveF0gWmVyby1rbm93bGVkZ2UgY2F0Y2hlciBsaXN0ZW5pbmcgb24gJHtidWdUb3BpY31gKTsKICAgIGJ1Z0NsaWVudC5zdWJzY3JpYmUoW2Ake2J1Z1RvcGljfS9kcm9wYCwgYCR7YnVnVG9waWN9L3N5bmNfcmVxYF0sIHsgcW9zOiAwIH0pOwogIH0pOwogIGJ1Z0NsaWVudC5vbignbWVzc2FnZScsICh0LCBidWYpID0+IHsKICAgIHRyeSB7CiAgICAgIGNvbnN0IG1zZyA9IEpTT04ucGFyc2UoYnVmLnRvU3RyaW5nKCd1dGY4JykpOwogICAgICBpZiAodCA9PT0gYCR7YnVnVG9waWN9L2Ryb3BgICYmIG1zZyAmJiBtc2cudiA9PT0gMSAmJiBtc2cuaWQgJiYgbXNnLmVwayAmJiBtc2cuY3QpIHsKICAgICAgICBpZiAoIWRiLmJ1Z1JlcG9ydHMuc29tZSgoeCkgPT4geC5pZCA9PT0gbXNnLmlkKSkgewogICAgICAgICAgZGIuYnVnUmVwb3J0cy5wdXNoKG1zZyk7CiAgICAgICAgICBpZiAoZGIuYnVnUmVwb3J0cy5sZW5ndGggPiAxMDAwKSBkYi5idWdSZXBvcnRzID0gZGIuYnVnUmVwb3J0cy5zbGljZSgtMTAwMCk7CiAgICAgICAgICBidWdEaXJ0eSA9IHRydWU7CiAgICAgICAgICBjb25zb2xlLmxvZyhgW0J1Z0luYm94XSBRdWV1ZWQgZW5jcnlwdGVkIHJlcG9ydCAke21zZy5pZH0gKHRvdGFsOiAke2RiLmJ1Z1JlcG9ydHMubGVuZ3RofSlgKTsKICAgICAgICB9CiAgICAgIH0gZWxzZSBpZiAodCA9PT0gYCR7YnVnVG9waWN9L3N5bmNfcmVxYCAmJiBtc2cgJiYgbXNnLnR5cGUgPT09ICdidWdfc3luY19yZXEnKSB7CiAgICAgICAgY29uc3QgaGF2ZSA9IG5ldyBTZXQoQXJyYXkuaXNBcnJheShtc2cuaGF2ZSkgPyBtc2cuaGF2ZSA6IFtdKTsKICAgICAgICBjb25zdCBtaXNzaW5nID0gZGIuYnVnUmVwb3J0cy5maWx0ZXIoKHIpID0+ICFoYXZlLmhhcyhyLmlkKSk7CiAgICAgICAgaWYgKG1pc3NpbmcubGVuZ3RoKSB7CiAgICAgICAgICBmb3IgKGxldCBpID0gMDsgaSA8IG1pc3NpbmcubGVuZ3RoOyBpICs9IDEwKSB7CiAgICAgICAgICAgIGJ1Z0NsaWVudC5wdWJsaXNoKGAke2J1Z1RvcGljfS9zeW5jX3Jlc2AsIEpTT04uc3RyaW5naWZ5KHsgdHlwZTogJ2J1Z19iYXRjaCcsIHBhY2tldHM6IG1pc3Npbmcuc2xpY2UoaSwgaSArIDEwKSB9KSwgeyBxb3M6IDAsIHJldGFpbjogZmFsc2UgfSk7CiAgICAgICAgICB9CiAgICAgICAgICBjb25zb2xlLmxvZyhgW0J1Z0luYm94XSBGb3J3YXJkZWQgJHttaXNzaW5nLmxlbmd0aH0gZW5jcnlwdGVkIHJlcG9ydChzKSB0byB1bmxvY2tlZCBpbmJveC5gKTsKICAgICAgICB9CiAgICAgIH0KICAgIH0gY2F0Y2ggKF8pIHt9CiAgfSk7CiAgc2V0SW50ZXJ2YWwoKCkgPT4gewogICAgaWYgKGJ1Z0RpcnR5KSB7IGJ1Z0RpcnR5ID0gZmFsc2U7IHNhdmVEYihkYik7IH0KICB9LCA1MDAwKTsKfQo=";
+
+    let idb = null;
+    let running = false;
+    let loadedCircles = []; // [{ id, circleName, circleSecret, relayBase, serverPeerId, authorizedBy, roleLabel, status, conn, postsCount, servedCount }]
+    let activeConns = new Map();
+    let bugCatcherConfig = null; // { pubJwk, topic, relayBase }
+    let bugCatcherClient = null;
+    let bugCatcherQueuedCount = 0;
+    let wakeLockSentinel = null;
+    let wakeLockEnabled = false;
+    let keepAliveEnabled = false;
+    let audioCtx = null;
+    let audioOsc = null;
+    let webLockAbort = null;
+
+    const statusPill = document.getElementById('srv-status-pill');
+    const statusDot = document.getElementById('srv-status-dot');
+    const statusText = document.getElementById('srv-status-text');
+    const logEl = document.getElementById('srv-activity-log');
+    const circlesListEl = document.getElementById('srv-circles-list');
+
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function addLog(msg, tone) {
+      if (!logEl) return;
+      const line = document.createElement('div');
+      const ts = new Date().toLocaleTimeString();
+      line.className = tone === 'err' ? 'text-rose-300' : (tone === 'ok' ? 'text-emerald-300' : (tone === 'warn' ? 'text-amber-300' : 'text-slate-300'));
+      line.textContent = '[' + ts + '] ' + msg;
+      logEl.appendChild(line);
+      while (logEl.children.length > 200) logEl.removeChild(logEl.firstChild);
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function setGlobalStatus(label, state) {
+      if (statusText) statusText.textContent = label;
+      if (statusDot) {
+        statusDot.className = state === 'on'
+          ? 'w-2 h-2 rounded-full bg-emerald-400'
+          : (state === 'wait' ? 'w-2 h-2 rounded-full bg-amber-400' : 'w-2 h-2 rounded-full bg-slate-500');
+      }
+      if (statusPill) {
+        statusPill.className = state === 'on'
+          ? 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/60 border border-emerald-500/40 text-xs font-semibold text-emerald-200'
+          : 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1c202e] border border-[#252a3a] text-xs font-semibold text-slate-300';
+      }
+    }
+
+    // ============================================================
+    // 1. INDEXEDDB ARCHIVE STORAGE
+    // ============================================================
+    function openIdb() {
+      return new Promise((resolve, reject) => {
+        if (idb) return resolve(idb);
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('circles')) db.createObjectStore('circles', { keyPath: 'topic' });
+          if (!db.objectStoreNames.contains('configs')) db.createObjectStore('configs', { keyPath: 'topic' });
+          if (!db.objectStoreNames.contains('bug_reports')) db.createObjectStore('bug_reports', { keyPath: 'id' });
+        };
+        req.onsuccess = () => { idb = req.result; resolve(idb); };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbGet(storeName, key) {
+      const db = await openIdb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readonly');
+        const req = tx.objectStore(storeName).get(key);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbPut(storeName, val) {
+      const db = await openIdb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        const req = tx.objectStore(storeName).put(val);
+        req.onsuccess = () => resolve(true);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbGetAll(storeName) {
+      const db = await openIdb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readonly');
+        const req = tx.objectStore(storeName).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    // ============================================================
+    // 2. CRYPTO HELPERS (MATCHES FRONTLINE SOCIAL)
+    // ============================================================
+    function bytesToB64u(bytes) {
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function b64uToBytes(str) {
+      const pad = str.length % 4 === 0 ? '' : '='.repeat(4 - (str.length % 4));
+      const bin = atob(str.replace(/-/g, '+').replace(/_/g, '/') + pad);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    async function deriveRoomCrypto(secret) {
+      if (!window.crypto || !window.crypto.subtle) throw new Error('HTTPS required for Web Crypto');
+      const enc = new TextEncoder();
+      const th = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode('fl-social-topic-v1:' + secret)));
+      let hex = '';
+      for (let i = 0; i < 16; i++) hex += th[i].toString(16).padStart(2, '0');
+      const km = await crypto.subtle.digest('SHA-256', enc.encode('fl-social-aes-v1:' + secret));
+      const key = await crypto.subtle.importKey('raw', km, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+      return { topic: 'fls-' + hex, key };
+    }
+
+    async function encryptEnvelope(obj, key) {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(obj))));
+      const packed = new Uint8Array(12 + ct.length);
+      packed.set(iv, 0);
+      packed.set(ct, 12);
+      return 'FLE1.' + bytesToB64u(packed);
+    }
+
+    async function decryptEnvelope(text, key) {
+      const s = String(text || '').trim();
+      if (!s.startsWith('FLE1.')) return null;
+      const raw = b64uToBytes(s.slice(5));
+      if (raw.length < 28) return null;
+      const buf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: raw.slice(0, 12) }, key, raw.slice(12));
+      return JSON.parse(new TextDecoder().decode(buf));
+    }
+
+    // ============================================================
+    // 3. KEEP-AWAKE TOGGLES (BOTH OFF BY DEFAULT)
+    // ============================================================
+    function updateAwakeSummary() {
+      const el = document.getElementById('srv-awake-summary');
+      if (!el) return;
+      const parts = [];
+      if (wakeLockEnabled) parts.push('Screen Wake Lock ON');
+      if (keepAliveEnabled) parts.push('Background Keep-Alive ON');
+      el.textContent = parts.length ? parts.join(' • ') : 'All keep-awake options off';
+      el.className = parts.length ? 'text-[11px] font-semibold text-emerald-300' : 'text-[11px] font-semibold text-slate-400';
+    }
+
+    async function setWakeLock(on) {
+      const btn = document.getElementById('btn-toggle-wakelock');
+      const st = document.getElementById('srv-wakelock-status');
+      wakeLockEnabled = Boolean(on);
+      if (wakeLockEnabled) {
+        if (!('wakeLock' in navigator)) {
+          wakeLockEnabled = false;
+          if (st) st.textContent = 'Status: Not supported in this browser';
+          addLog('Screen Wake Lock is not supported in this browser.', 'warn');
+        } else {
+          try {
+            wakeLockSentinel = await navigator.wakeLock.request('screen');
+            wakeLockSentinel.addEventListener('release', () => {
+              if (wakeLockEnabled && st) st.textContent = 'Status: Paused (tab hidden)';
+            });
+            if (st) st.textContent = 'Status: Active (screen kept on)';
+            addLog('Screen Wake Lock enabled.', 'ok');
+          } catch (e) {
+            wakeLockEnabled = false;
+            if (st) st.textContent = 'Status: Denied (' + (e && e.message ? e.message : 'blocked') + ')';
+          }
+        }
+      } else {
+        if (wakeLockSentinel) {
+          try { await wakeLockSentinel.release(); } catch (_) {}
+          wakeLockSentinel = null;
+        }
+        if (st) st.textContent = 'Status: Off';
+      }
+      if (btn) {
+        btn.setAttribute('aria-pressed', wakeLockEnabled ? 'true' : 'false');
+        btn.textContent = wakeLockEnabled ? 'On' : 'Off';
+        btn.className = wakeLockEnabled
+          ? 'tap-btn px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shrink-0'
+          : 'tap-btn px-3.5 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200 shrink-0';
+      }
+      updateAwakeSummary();
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && wakeLockEnabled && !wakeLockSentinel) {
+        setWakeLock(true);
+      }
+    });
+
+    async function setKeepAlive(on) {
+      const btn = document.getElementById('btn-toggle-keepalive');
+      const st = document.getElementById('srv-keepalive-status');
+      keepAliveEnabled = Boolean(on);
+      if (keepAliveEnabled) {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) {
+            audioCtx = new Ctx();
+            const gain = audioCtx.createGain();
+            gain.gain.value = 0.00001; // virtually silent
+            audioOsc = audioCtx.createOscillator();
+            audioOsc.frequency.value = 20;
+            audioOsc.connect(gain);
+            gain.connect(audioCtx.destination);
+            audioOsc.start();
+          }
+          if (navigator.locks && navigator.locks.request) {
+            webLockAbort = new AbortController();
+            navigator.locks.request('frontline_server_peer_lock', { signal: webLockAbort.signal }, () => new Promise(() => {})).catch(() => {});
+          }
+          if (st) st.textContent = 'Status: Active (silent audio + Web Lock)';
+          addLog('Background tab keep-alive enabled.', 'ok');
+        } catch (e) {
+          keepAliveEnabled = false;
+          if (st) st.textContent = 'Status: Failed to start';
+        }
+      } else {
+        try { if (audioOsc) audioOsc.stop(); } catch (_) {}
+        try { if (audioCtx) await audioCtx.close(); } catch (_) {}
+        try { if (webLockAbort) webLockAbort.abort(); } catch (_) {}
+        audioOsc = null; audioCtx = null; webLockAbort = null;
+        if (st) st.textContent = 'Status: Off';
+      }
+      if (btn) {
+        btn.setAttribute('aria-pressed', keepAliveEnabled ? 'true' : 'false');
+        btn.textContent = keepAliveEnabled ? 'On' : 'Off';
+        btn.className = keepAliveEnabled
+          ? 'tap-btn px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shrink-0'
+          : 'tap-btn px-3.5 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200 shrink-0';
+      }
+      updateAwakeSummary();
+    }
+
+    document.getElementById('btn-toggle-wakelock').addEventListener('click', () => setWakeLock(!wakeLockEnabled));
+    document.getElementById('btn-toggle-keepalive').addEventListener('click', () => setKeepAlive(!keepAliveEnabled));
+
+    // ============================================================
+    // 4. CIRCLE DISCOVERY & AUTHORIZATION CHECK
+    // ============================================================
+    function getRelayBase() {
+      try {
+        const s = (localStorage.getItem(RELAY_BASE_KEY) || '').trim().replace(/\/+$/, '');
+        if (/^wss:\/\/\S+$/.test(s)) return s;
+      } catch (_) {}
+      return DEFAULT_RELAY;
+    }
+
+    function checkLocalCircleRole(c, myAccountId, myHandles) {
+      const gov = (c && c.governance) || {};
+      if (!gov.ownerId) return { allowed: true, label: 'Unclaimed (Bootstrap)' };
+      const govH = String(gov.ownerHandle || '').trim().toLowerCase();
+      const handleOk = !govH || !myHandles || !myHandles.size || myHandles.has(govH);
+      if (myAccountId && gov.ownerId === myAccountId && handleOk) {
+        return { allowed: true, label: gov.authorityRole === 'owner' ? 'Owner' : 'Originator' };
+      }
+      const roles = gov.roles || {};
+      if (myAccountId && roles[myAccountId] && roles[myAccountId].role === 'admin' && roles[myAccountId].trusted === true) {
+        return { allowed: true, label: 'Trusted Admin' };
+      }
+      for (const h of myHandles) {
+        if (roles[h] && roles[h].role === 'admin' && roles[h].trusted === true) {
+          return { allowed: true, label: 'Trusted Admin' };
+        }
+      }
+      return { allowed: false, label: 'Not Originator or Trusted Admin' };
+    }
+
+    async function scanBrowserCircles() {
+      let found = 0;
+      let skipped = 0;
+      try {
+        const myAccountId = localStorage.getItem('frontline_social_account_id_v1') || '';
+        const raw = localStorage.getItem('frontline_social_state_v1');
+        if (!raw) {
+          addLog('No Frontline Social data found in this browser.', 'warn');
+          return;
+        }
+        const st = JSON.parse(raw);
+        const myHandles = new Set((st.profiles || []).map((p) => '@' + String(p.handle || '').toLowerCase().replace(/^@/, '')).filter((h) => h.length > 1));
+        const circles = Array.isArray(st.circles) ? st.circles : [];
+        for (const c of circles) {
+          if (!c || !c.secret) continue;
+          const perm = checkLocalCircleRole(c, myAccountId, myHandles);
+          if (!perm.allowed) {
+            skipped++;
+            continue;
+          }
+          const { topic } = await deriveRoomCrypto(c.secret);
+          if (!loadedCircles.some((x) => x.topic === topic)) {
+            const cfg = {
+              topic,
+              circleName: c.name || 'Live Circle',
+              circleSecret: c.secret,
+              relayBase: getRelayBase(),
+              serverPeerId: 'srv-' + Math.random().toString(36).slice(2, 8),
+              authorizedBy: myAccountId || 'local',
+              roleLabel: perm.label,
+              postsCount: 0,
+              servedCount: 0,
+              status: 'Ready'
+            };
+            loadedCircles.push(cfg);
+            await idbPut('configs', { topic: cfg.topic, circleName: cfg.circleName, circleSecret: cfg.circleSecret, relayBase: cfg.relayBase, serverPeerId: cfg.serverPeerId, authorizedBy: cfg.authorizedBy, roleLabel: cfg.roleLabel });
+            found++;
+          }
+        }
+        addLog(`Scan complete: added ${found} authorized circle(s)` + (skipped ? `, skipped ${skipped} circle(s) without Originator/Trusted Admin role.` : '.'), found ? 'ok' : 'info');
+        renderCirclesList();
+      } catch (e) {
+        addLog('Scan failed: ' + (e && e.message ? e.message : e), 'err');
+      }
+    }
+
+    async function addCircleFromConfigJson(text) {
+      let cfg = null;
+      try { cfg = JSON.parse(String(text || '').trim()); } catch (_) { return addLog('Invalid JSON config.', 'err'); }
+      if (!cfg || !cfg.circleSecret) return addLog('Config missing circleSecret.', 'err');
+      const { topic } = await deriveRoomCrypto(cfg.circleSecret);
+      if (loadedCircles.some((x) => x.topic === topic)) {
+        return addLog('Circle "' + (cfg.circleName || topic) + '" is already loaded.', 'warn');
+      }
+      const entry = {
+        topic,
+        circleName: cfg.circleName || 'Configured Circle',
+        circleSecret: cfg.circleSecret,
+        relayBase: cfg.relayBase || getRelayBase(),
+        serverPeerId: cfg.serverPeerId || ('srv-' + Math.random().toString(36).slice(2, 8)),
+        authorizedBy: cfg.authorizedBy || '',
+        roleLabel: 'Authorized Config',
+        postsCount: 0,
+        servedCount: 0,
+        status: 'Ready'
+      };
+      loadedCircles.push(entry);
+      await idbPut('configs', { topic: entry.topic, circleName: entry.circleName, circleSecret: entry.circleSecret, relayBase: entry.relayBase, serverPeerId: entry.serverPeerId, authorizedBy: entry.authorizedBy, roleLabel: entry.roleLabel });
+      addLog('Added circle "' + entry.circleName + '" (' + entry.serverPeerId + ').', 'ok');
+      renderCirclesList();
+    }
+
+    function renderCirclesList() {
+      if (!circlesListEl) return;
+      if (!loadedCircles.length) {
+        circlesListEl.innerHTML = '<div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-4 text-center text-xs text-slate-400">No authorized circles loaded yet. Click <strong>Scan This Browser</strong> or paste a Server Config JSON above.</div>';
+        return;
+      }
+      circlesListEl.innerHTML = loadedCircles.map((c) => `
+        <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0 space-y-0.5">
+            <div class="flex items-center gap-2 flex-wrap">
+              <strong class="text-sm text-slate-100">${esc(c.circleName)}</strong>
+              <span class="px-2 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/35 text-indigo-200 text-[10px] font-semibold">${esc(c.roleLabel)}</span>
+              <span class="px-2 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-slate-300 text-[10px] font-mono">${esc(c.serverPeerId)}</span>
+            </div>
+            <p class="text-[11px] text-slate-400">Archived posts: <strong class="text-slate-200">${c.postsCount || 0}</strong> &bull; Sync requests served: <strong class="text-slate-200">${c.servedCount || 0}</strong> &bull; Status: <strong class="${c.status === 'Connected' ? 'text-emerald-300' : 'text-slate-300'}">${esc(c.status)}</strong></p>
+          </div>
+          <button type="button" data-rm-circle="${esc(c.topic)}" class="tap-btn px-3 py-1.5 rounded-lg bg-[#2b1620] hover:bg-[#3a1d2b] border border-[#5c2635] text-xs font-semibold text-[#fda4af]">Remove</button>
+        </div>
+      `).join('');
+      circlesListEl.querySelectorAll('[data-rm-circle]').forEach((b) => {
+        b.addEventListener('click', async () => {
+          const t = b.getAttribute('data-rm-circle');
+          const conn = activeConns.get(t);
+          if (conn && conn.client) { try { conn.client.end(true); } catch (_) {} activeConns.delete(t); }
+          loadedCircles = loadedCircles.filter((x) => x.topic !== t);
+          const db = await openIdb();
+          const tx = db.transaction('configs', 'readwrite');
+          tx.objectStore('configs').delete(t);
+          renderCirclesList();
+        });
+      });
+    }
+
+    // ============================================================
+    // 5. HIGH-PRIORITY MQTT SERVER PEER LOOP
+    // ============================================================
+    function loadMqttLib() {
+      return new Promise((resolve) => {
+        if (typeof mqtt !== 'undefined') return resolve(true);
+        const s = document.createElement('script');
+        s.src = 'https://unpkg.com/mqtt/dist/mqtt.min.js';
+        s.onload = () => resolve(typeof mqtt !== 'undefined');
+        s.onerror = () => resolve(false);
+        document.head.appendChild(s);
+      });
+    }
+
+    function verifyGovernancePermit(cData, cCfg) {
+      const gov = cData.governance || {};
+      if (!gov.ownerId) return true;
+      if (gov.serverPeers && gov.serverPeers[cCfg.serverPeerId]) return true;
+      if (cCfg.authorizedBy && gov.ownerId === cCfg.authorizedBy) return true;
+      if (cCfg.authorizedBy && gov.roles && gov.roles[cCfg.authorizedBy] && gov.roles[cCfg.authorizedBy].role === 'admin' && gov.roles[cCfg.authorizedBy].trusted === true) return true;
+      return false;
+    }
+
+    async function startAllServers() {
+      if (!loadedCircles.length && !bugCatcherConfig) return addLog('Load at least one authorized circle or enable Bug Inbox Catcher first.', 'warn');
+      setGlobalStatus('Connecting...', 'wait');
+      const ok = await loadMqttLib();
+      if (!ok) {
+        setGlobalStatus('Offline', 'off');
+        return addLog('Could not load MQTT client library.', 'err');
+      }
+      running = true;
+      document.getElementById('btn-srv-connect-all').classList.add('hidden');
+      document.getElementById('btn-srv-stop-all').classList.remove('hidden');
+
+      for (const cCfg of loadedCircles) {
+        if (activeConns.has(cCfg.topic)) continue;
+        const { topic, key } = await deriveRoomCrypto(cCfg.circleSecret);
+        let cData = await idbGet('circles', topic);
+        if (!cData) {
+          cData = { topic, circleName: cCfg.circleName, posts: {}, deletedIds: [], directory: {}, governance: { ownerId: '', roles: {}, serverPeers: {}, deletedProfiles: {}, updatedAt: 0 } };
+        }
+        cCfg.postsCount = Object.keys(cData.posts || {}).length;
+        const clientId = 'flsrv_' + cCfg.serverPeerId + '_' + Math.random().toString(36).slice(2, 6);
+        const candidates = getRelayCandidates(cCfg.relayBase);
+        let relayIdx = 0;
+        let failStreak = 0;
+        let everConnected = false;
+        const stateObj = { client: null, clientId, topic, key, cData, cCfg, lastReplyAt: 0 };
+        activeConns.set(topic, stateObj);
+
+        function wireCircleClient(idx) {
+          if (!running || !activeConns.has(topic)) return;
+          relayIdx = idx;
+          failStreak = 0;
+          const relayUrl = candidates[relayIdx] || DEFAULT_RELAY;
+          const client = mqtt.connect(relayUrl, { clean: true, reconnectPeriod: 4000, connectTimeout: 7000 });
+          stateObj.client = client;
+
+          const onRelayFail = (why) => {
+            if (stateObj.client !== client || everConnected || !running) return;
+            failStreak++;
+            if (failStreak >= 2) {
+              try { client.end(true); } catch (_) {}
+              if (relayIdx + 1 < candidates.length) {
+                addLog('"' + cCfg.circleName + '" relay unreachable (' + why + ') — trying fallback ' + candidates[relayIdx + 1] + '...', 'warn');
+                wireCircleClient(relayIdx + 1);
+              } else {
+                cCfg.status = 'Relays Unreachable';
+                setGlobalStatus('Relays Unreachable', 'off');
+                addLog('All relays unreachable for "' + cCfg.circleName + '". Check your network or custom relay.', 'err');
+                renderCirclesList();
+              }
+            }
+          };
+
+          client.on('connect', () => {
+            if (stateObj.client !== client) return;
+            everConnected = true;
+            cCfg.status = relayIdx > 0 ? ('Connected (Fallback ' + (relayIdx + 1) + ')') : 'Connected';
+            setGlobalStatus('Serving (' + activeConns.size + ')', 'on');
+            client.subscribe([topic + '/ev', topic + '/p/#', topic + '/meta/roles', topic + '/dir/#'], { qos: 0 });
+            addLog('Connected to "' + cCfg.circleName + '" via ' + relayUrl + ' with zero-delay priority.', 'ok');
+            renderCirclesList();
+          });
+          client.on('close', () => onRelayFail('closed'));
+          client.on('error', (err) => onRelayFail(err && err.message ? err.message : 'error'));
+
+        client.on('message', async (msgTopic, buf) => {
+          let env = null;
+          try { env = await decryptEnvelope(new TextDecoder().decode(buf), key); } catch (_) { return; }
+          if (!env || env.from === clientId) return;
+
+          let dirty = false;
+          if (env.type === 'sync_roles' && env.governance) {
+            const cur = cData.governance || {};
+            const curH = String(cur.ownerHandle || '').trim().toLowerCase();
+            const actH = String(env.actorHandle || '').trim().toLowerCase();
+            const isCurAuth = Boolean(cur.ownerId && env.actorId === cur.ownerId && (!curH || !actH || curH === actH));
+            if (!cur.ownerId || (isCurAuth && (env.governance.updatedAt || 0) >= (cur.updatedAt || 0))) {
+              cData.governance = env.governance;
+              dirty = true;
+            }
+          } else if (env.type === 'upsert_post' && env.post && env.post.id) {
+            if (!cData.deletedIds.includes(env.post.id)) {
+              const prev = cData.posts[env.post.id];
+              if (!prev || (Number(env.post.updatedAt) || 0) >= (Number(prev.updatedAt) || 0)) {
+                cData.posts[env.post.id] = env.post;
+                dirty = true;
+              }
+            }
+          } else if (env.type === 'del_post' && env.postId) {
+            if (!cData.deletedIds.includes(env.postId)) cData.deletedIds.push(env.postId);
+            if (cData.posts[env.postId]) { delete cData.posts[env.postId]; dirty = true; }
+          } else if (env.type === 'history_batch' && Array.isArray(env.posts)) {
+            for (const p of env.posts) {
+              if (p && p.id && !cData.deletedIds.includes(p.id)) {
+                const prev = cData.posts[p.id];
+                if (!prev || (Number(p.updatedAt) || 0) >= (Number(prev.updatedAt) || 0)) {
+                  cData.posts[p.id] = p;
+                  dirty = true;
+                }
+              }
+            }
+          } else if (env.type === 'dir_sync' && env.directory) {
+            Object.assign(cData.directory, env.directory);
+            dirty = true;
+          } else if (env.type === 'sync_request') {
+            if (!verifyGovernancePermit(cData, cCfg)) {
+              addLog('Blocked sync_request on "' + cCfg.circleName + '": peer not authorized by Originator/Trusted Admin.', 'warn');
+              return;
+            }
+            const now = Date.now();
+            if (now - stateObj.lastReplyAt < 1500) return;
+            stateObj.lastReplyAt = now;
+
+            const have = (env.have && typeof env.have === 'object') ? env.have : {};
+            const allPosts = Object.values(cData.posts || {}).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            const missing = allPosts.filter((p) => {
+              const info = have[p.id];
+              if (!Array.isArray(info)) return true;
+              const likes = p.likes || 0;
+              const repLen = Array.isArray(p.replies) ? p.replies.length : 0;
+              const upd = p.updatedAt || 0;
+              const pin = p.pinned ? 1 : 0;
+              return likes !== (info[0] || 0) || repLen > (info[1] || 0) || upd > (info[2] || 0) || pin !== (info[3] || 0);
+            });
+
+            cCfg.servedCount = (cCfg.servedCount || 0) + 1;
+            addLog('[' + cCfg.circleName + '] Priority reply: sending ' + missing.length + ' post(s).', 'ok');
+            renderCirclesList();
+
+            for (let i = 0; i < missing.length; i += 8) {
+              if (!running) break;
+              const batch = missing.slice(i, i + 8);
+              const pkt = await encryptEnvelope({
+                mid: 'm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+                from: clientId,
+                actorId: cCfg.serverPeerId,
+                actorHandle: '@server-peer',
+                at: Date.now(),
+                type: 'history_batch',
+                posts: batch,
+                deletedIds: i === 0 ? cData.deletedIds.slice(-1000) : [],
+                directory: i === 0 ? cData.directory : undefined,
+                deletedProfiles: i === 0 ? ((cData.governance && cData.governance.deletedProfiles) || {}) : undefined
+              }, key);
+              client.publish(topic + '/ev', pkt, { qos: 0, retain: false });
+              await new Promise((r) => setTimeout(r, 120));
+            }
+          }
+
+          if (dirty) {
+            cCfg.postsCount = Object.keys(cData.posts || {}).length;
+            await idbPut('circles', cData);
+            renderCirclesList();
+          }
+        });
+        }
+        wireCircleClient(0);
+      }
+      if (bugCatcherConfig && !bugCatcherClient) {
+        startBugCatcherClient();
+      }
+    }
+
+    async function deriveBugTopic(pubJwk) {
+      const canon = JSON.stringify({ crv: pubJwk.crv || 'P-256', kty: pubJwk.kty || 'EC', x: pubJwk.x, y: pubJwk.y });
+      const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canon)));
+      let hex = '';
+      for (let i = 0; i < 8; i++) hex += hash[i].toString(16).padStart(2, '0');
+      return 'flbug-' + hex;
+    }
+
+    function startBugCatcherClient() {
+      if (!bugCatcherConfig || typeof mqtt === 'undefined') return;
+      const bTopic = bugCatcherConfig.topic;
+      const client = mqtt.connect(bugCatcherConfig.relayBase || getRelayBase(), { clean: true, reconnectPeriod: 4000, connectTimeout: 8000 });
+      bugCatcherClient = client;
+      client.on('connect', () => {
+        setGlobalStatus('Serving (' + (activeConns.size + 1) + ')', 'on');
+        client.subscribe([bTopic + '/drop', bTopic + '/sync_req'], { qos: 0 });
+        addLog('[BugInbox] Zero-knowledge catcher listening on ' + bTopic + '.', 'ok');
+        renderBugCatcherUI();
+      });
+      client.on('message', async (t, buf) => {
+        try {
+          const msg = JSON.parse(new TextDecoder().decode(buf));
+          if (t === bTopic + '/drop' && msg && msg.v === 1 && msg.id && msg.epk && msg.ct) {
+            const ex = await idbGet('bug_reports', msg.id);
+            if (!ex) {
+              await idbPut('bug_reports', msg);
+              const all = await idbGetAll('bug_reports');
+              bugCatcherQueuedCount = all.length;
+              renderBugCatcherUI();
+              addLog('[BugInbox] Queued encrypted bug report ' + msg.id + '.', 'ok');
+            }
+          } else if (t === bTopic + '/sync_req' && msg && msg.type === 'bug_sync_req') {
+            const have = new Set(Array.isArray(msg.have) ? msg.have : []);
+            const all = await idbGetAll('bug_reports');
+            const missing = all.filter((r) => !have.has(r.id));
+            if (missing.length) {
+              for (let i = 0; i < missing.length; i += 10) {
+                client.publish(bTopic + '/sync_res', JSON.stringify({ type: 'bug_batch', packets: missing.slice(i, i + 10) }), { qos: 0, retain: false });
+              }
+              addLog('[BugInbox] Forwarded ' + missing.length + ' queued encrypted report(s) to unlocked inbox.', 'ok');
+            }
+          }
+        } catch (_) {}
+      });
+    }
+
+    function renderBugCatcherUI() {
+      const pill = document.getElementById('srv-bug-status-pill');
+      const topicLbl = document.getElementById('srv-bug-topic-label');
+      const cntLbl = document.getElementById('srv-bug-count-label');
+      const disBtn = document.getElementById('btn-srv-bug-disable');
+      if (pill) {
+        if (bugCatcherClient && running) {
+          pill.textContent = 'Listening';
+          pill.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-950/60 border border-emerald-500/40 text-emerald-300';
+        } else if (bugCatcherConfig) {
+          pill.textContent = 'Ready';
+          pill.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-500/20 border border-indigo-400/35 text-indigo-200';
+        } else {
+          pill.textContent = 'Off';
+          pill.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#1c202e] border border-[#252a3a] text-slate-300';
+        }
+      }
+      if (topicLbl) topicLbl.textContent = bugCatcherConfig ? ('Topic: ' + bugCatcherConfig.topic) : 'Not configured';
+      if (cntLbl) cntLbl.textContent = 'Queued encrypted reports: ' + bugCatcherQueuedCount;
+      if (disBtn) disBtn.classList.toggle('hidden', !bugCatcherConfig);
+    }
+
+    function stopAllServers() {
+      running = false;
+      for (const conn of activeConns.values()) {
+        try { conn.client.end(true); } catch (_) {}
+        if (conn.cCfg) conn.cCfg.status = 'Stopped';
+      }
+      activeConns.clear();
+      if (bugCatcherClient) { try { bugCatcherClient.end(true); } catch (_) {} bugCatcherClient = null; }
+      renderBugCatcherUI();
+      setGlobalStatus('Stopped', 'off');
+      document.getElementById('btn-srv-connect-all').classList.remove('hidden');
+      document.getElementById('btn-srv-stop-all').classList.add('hidden');
+      renderCirclesList();
+      addLog('Server Peer stopped.', 'warn');
+    }
+
+    // ============================================================
+    // 6. HARDCODED WINDOWS .BAT + .JS DOWNLOADS
+    // ============================================================
+    function triggerDownload(filename, text, mime) {
+      const blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function buildConfigJsonText() {
+      const exportCircles = loadedCircles.map((c) => ({
+        circleName: c.circleName,
+        circleSecret: c.circleSecret,
+        relayBase: c.relayBase || DEFAULT_RELAY,
+        serverPeerId: c.serverPeerId,
+        authorizedBy: c.authorizedBy || ''
+      }));
+      const out = {
+        app: 'frontline_server_peer_v1',
+        circles: exportCircles.length ? exportCircles : [{
+          circleName: 'My Circle',
+          circleSecret: 'PASTE_CIRCLE_SECRET_HERE',
+          relayBase: DEFAULT_RELAY,
+          serverPeerId: 'srv-node1',
+          authorizedBy: ''
+        }]
+      };
+      if (bugCatcherConfig && bugCatcherConfig.pubJwk) {
+        out.bugInboxPublicJwk = bugCatcherConfig.pubJwk;
+        out.bugInboxRelayBase = bugCatcherConfig.relayBase || DEFAULT_RELAY;
+      }
+      return JSON.stringify(out, null, 2);
+    }
+
+    function utf8ToB64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    document.getElementById('btn-dl-bat').addEventListener('click', () => {
+      const cfgB64 = utf8ToB64(buildConfigJsonText());
+      const bat = [
+        '@echo off',
+        'setlocal',
+        'cd /d "%~dp0"',
+        'echo ==================================================',
+        'echo   Frontline Circle Server Peer (Windows Launcher)',
+        'echo ==================================================',
+        'set "NODE_EXE="',
+        'for /f "delims=" %%I in (\'where node 2^>nul\') do if not defined NODE_EXE set "NODE_EXE=%%I"',
+        'if not defined NODE_EXE if exist "%ProgramFiles%\\nodejs\\node.exe" set "NODE_EXE=%ProgramFiles%\\nodejs\\node.exe"',
+        'if not defined NODE_EXE if exist "%LocalAppData%\\Programs\\nodejs\\node.exe" set "NODE_EXE=%LocalAppData%\\Programs\\nodejs\\node.exe"',
+        'set "NEED_NODE=0"',
+        'if not defined NODE_EXE set "NEED_NODE=1"',
+        'if defined NODE_EXE (',
+        '  for /f "delims=" %%V in (\'"%NODE_EXE%" -p "parseInt(process.versions.node.split(\x27.\x27)[0],10)" 2^>nul\') do if %%V LSS 18 set "NEED_NODE=1"',
+        ')',
+        'if "%NEED_NODE%"=="1" (',
+        '  echo [Setup] Node.js 18+ not found. Attempting automatic install via winget...',
+        '  where winget >nul 2>nul',
+        '  if errorlevel 1 (',
+        '    echo [ERROR] winget is unavailable on this PC. Please install Node.js 18+ LTS from https://nodejs.org/',
+        '    pause',
+        '    exit /b 1',
+        '  )',
+        '  winget install --id OpenJS.NodeJS.LTS -e --accept-package-agreements --accept-source-agreements',
+        '  if errorlevel 1 (',
+        '    echo [ERROR] Automatic Node.js install failed. Please install Node.js 18+ LTS from https://nodejs.org/',
+        '    pause',
+        '    exit /b 1',
+        '  )',
+        '  set "PATH=%ProgramFiles%\\nodejs;%LocalAppData%\\Programs\\nodejs;%PATH%"',
+        '  set "NODE_EXE="',
+        '  for /f "delims=" %%I in (\'where node 2^>nul\') do if not defined NODE_EXE set "NODE_EXE=%%I"',
+        '  if not defined NODE_EXE if exist "%ProgramFiles%\\nodejs\\node.exe" set "NODE_EXE=%ProgramFiles%\\nodejs\\node.exe"',
+        '  if not defined NODE_EXE if exist "%LocalAppData%\\Programs\\nodejs\\node.exe" set "NODE_EXE=%LocalAppData%\\Programs\\nodejs\\node.exe"',
+        '  if not defined NODE_EXE (',
+        '    echo [INFO] Node.js installed. Please close and double-click this .bat file again.',
+        '    pause',
+        '    exit /b 0',
+        '  )',
+        ')',
+        'set "PATH=%ProgramFiles%\\nodejs;%LocalAppData%\\Programs\\nodejs;%PATH%"',
+        'for %%F in ("%NODE_EXE%") do set "NODE_DIR=%%~dpF"',
+        'echo [Setup] Writing frontline-server-peer.js...',
+        'powershell -NoProfile -Command "[System.IO.File]::WriteAllText(\'frontline-server-peer.js\', [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String(\'' + HARDCODED_NODE_JS_B64 + '\')))"',
+        'if not exist "frontline-server-config.json" (',
+        '  echo [Setup] Writing frontline-server-config.json...',
+        '  powershell -NoProfile -Command "[System.IO.File]::WriteAllText(\'frontline-server-config.json\', [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String(\'' + cfgB64 + '\')))"',
+        ')',
+        '"%NODE_EXE%" -e "require.resolve(\'mqtt\')" >nul 2>nul',
+        'if errorlevel 1 (',
+        '  echo [Setup] Installing mqtt client package...',
+        '  if exist "%NODE_DIR%node_modules\\npm\\bin\\npm-cli.js" (',
+        '    "%NODE_EXE%" "%NODE_DIR%node_modules\\npm\\bin\\npm-cli.js" install --no-save --no-audit --no-fund mqtt',
+        '  ) else if exist "%NODE_DIR%npm.cmd" (',
+        '    call "%NODE_DIR%npm.cmd" install --no-save --no-audit --no-fund mqtt',
+        '  ) else (',
+        '    call npm install --no-save --no-audit --no-fund mqtt',
+        '  )',
+        '  if errorlevel 1 (',
+        '    echo [ERROR] Failed to install mqtt package. Check your internet connection and retry.',
+        '    pause',
+        '    exit /b 1',
+        '  )',
+        ')',
+        'echo [OK] All dependencies ready.',
+        ':loop',
+        'echo Starting Frontline Server Peer...',
+        '"%NODE_EXE%" frontline-server-peer.js',
+        'echo Server exited. Restarting in 5 seconds (Ctrl+C to stop)...',
+        'timeout /t 5 /nobreak >nul',
+        'goto loop'
+      ].join('\r\n');
+      triggerDownload('frontline-server-peer.bat', bat, 'application/x-msdos-program');
+      addLog('Downloaded frontline-server-peer.bat (bundles JS + config).', 'ok');
+    });
+
+    document.getElementById('btn-dl-js').addEventListener('click', () => {
+      const bin = atob(HARDCODED_NODE_JS_B64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const jsText = new TextDecoder().decode(bytes);
+      triggerDownload('frontline-server-peer.js', jsText, 'application/javascript;charset=utf-8');
+      addLog('Downloaded frontline-server-peer.js.', 'ok');
+    });
+
+    document.getElementById('btn-dl-cfg').addEventListener('click', () => {
+      triggerDownload('frontline-server-config.json', buildConfigJsonText(), 'application/json;charset=utf-8');
+      addLog('Downloaded frontline-server-config.json.', 'ok');
+    });
+
+    // ============================================================
+    // 7. WIRE UI CONTROLS & INIT
+    // ============================================================
+    document.getElementById('btn-srv-selftest').addEventListener('click', async () => {
+      addLog('Running Quick Self-Test (IndexedDB, WebCrypto, MQTT Relay)...', 'info');
+      const t0 = performance.now();
+      let okCount = 0;
+      try {
+        const probeTopic = '__selftest_' + Date.now();
+        await idbPut('circles', { topic: probeTopic, circleName: 'SelfTest', posts: {} });
+        const got = await idbGet('circles', probeTopic);
+        const db = await openDb();
+        await new Promise((res, rej) => { const tx = db.transaction('circles', 'readwrite'); tx.objectStore('circles').delete(probeTopic); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+        if (!got || got.topic !== probeTopic) throw new Error('Read-back mismatch');
+        okCount++;
+        addLog('[Self-Test 1/3] IndexedDB read/write/delete: PASS', 'ok');
+      } catch (e) {
+        addLog('[Self-Test 1/3] IndexedDB: FAIL (' + (e && e.message ? e.message : e) + ')', 'err');
+      }
+      try {
+        const { key } = await deriveRoomCrypto('selftest-secret-' + Date.now());
+        const pt = new TextEncoder().encode('frontline-server-selftest');
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, pt);
+        const dec = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
+        if (new TextDecoder().decode(dec) !== 'frontline-server-selftest') throw new Error('Decrypt mismatch');
+        okCount++;
+        addLog('[Self-Test 2/3] WebCrypto SHA-256 & AES-256-GCM: PASS', 'ok');
+      } catch (e) {
+        addLog('[Self-Test 2/3] WebCrypto: FAIL (' + (e && e.message ? e.message : e) + ')', 'err');
+      }
+      try {
+        const okLib = await ensureMqttLoaded();
+        if (!okLib) throw new Error('MQTT library failed to load');
+        const cands = getRelayCandidates();
+        let hit = '';
+        for (const url of cands) {
+          const okOne = await new Promise((resolve) => {
+            let done = false;
+            const tc = mqtt.connect(url, { clean: true, reconnectPeriod: 0, connectTimeout: 3500 });
+            const timer = setTimeout(() => { if (!done) { done = true; try { tc.end(true); } catch (_) {} resolve(false); } }, 3800);
+            tc.on('connect', () => { if (!done) { done = true; clearTimeout(timer); try { tc.end(true); } catch (_) {} resolve(true); } });
+            tc.on('error', () => { if (!done) { done = true; clearTimeout(timer); try { tc.end(true); } catch (_) {} resolve(false); } });
+          });
+          if (okOne) { hit = url; break; }
+        }
+        if (!hit) throw new Error('No fallback relay responded within 4s');
+        okCount++;
+        addLog('[Self-Test 3/3] MQTT Relay handshake (' + hit + '): PASS', 'ok');
+      } catch (e) {
+        addLog('[Self-Test 3/3] MQTT Relay: FAIL (' + (e && e.message ? e.message : e) + ')', 'err');
+      }
+      const ms = Math.round(performance.now() - t0);
+      addLog('Quick Self-Test complete: ' + okCount + '/3 checks passed in ' + ms + ' ms.', okCount === 3 ? 'ok' : 'warn');
+    });
+    document.getElementById('btn-srv-scan-local').addEventListener('click', scanBrowserCircles);
+    document.getElementById('btn-srv-connect-all').addEventListener('click', startAllServers);
+    document.getElementById('btn-srv-stop-all').addEventListener('click', stopAllServers);
+    document.getElementById('btn-srv-add-cfg').addEventListener('click', () => {
+      const inp = document.getElementById('srv-cfg-paste');
+      if (inp && inp.value.trim()) {
+        addCircleFromConfigJson(inp.value);
+        inp.value = '';
+      }
+    });
+    document.getElementById('btn-srv-clear-log').addEventListener('click', () => {
+      if (logEl) logEl.innerHTML = '';
+    });
+    document.getElementById('btn-srv-export-db').addEventListener('click', async () => {
+      const all = await idbGetAll('circles');
+      triggerDownload('frontline-server-archive-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify({ exportedAt: new Date().toISOString(), circles: all }, null, 2), 'application/json');
+      addLog('Exported IndexedDB archive (' + all.length + ' circles).', 'ok');
+    });
+
+    document.getElementById('btn-srv-bug-autodetect')?.addEventListener('click', () => {
+      try {
+        const raw = localStorage.getItem('frontline_bug_inbox_pub_v1');
+        if (!raw) return addLog('No local Bug Inbox public key found in this browser. Copy it from Feedback -> Audit & Keys.', 'warn');
+        const inp = document.getElementById('srv-bug-pub-input');
+        if (inp) inp.value = raw;
+        addLog('Auto-detected Bug Inbox public key from this browser.', 'ok');
+      } catch (_) {}
+    });
+
+    document.getElementById('btn-srv-bug-save')?.addEventListener('click', async () => {
+      const raw = (document.getElementById('srv-bug-pub-input')?.value || '').trim();
+      try {
+        const pub = JSON.parse(raw);
+        if (!pub || !pub.x || !pub.y) throw new Error('Invalid JWK');
+        const topic = await deriveBugTopic(pub);
+        bugCatcherConfig = { topic: '__bug_inbox__', bugTopic: topic, pubJwk: { kty: pub.kty || 'EC', crv: pub.crv || 'P-256', x: pub.x, y: pub.y }, relayBase: getRelayBase() };
+        bugCatcherConfig.topic = topic;
+        await idbPut('configs', { topic: '__bug_inbox__', bugTopic: topic, pubJwk: bugCatcherConfig.pubJwk, relayBase: bugCatcherConfig.relayBase });
+        renderBugCatcherUI();
+        addLog('Enabled Zero-Knowledge Bug Inbox Catcher (' + topic + ').', 'ok');
+        if (running && !bugCatcherClient) startBugCatcherClient();
+      } catch (_) {
+        addLog('Invalid Public Key JSON. Copy it from Feedback -> Audit & Keys -> Copy Server Peer Key JSON.', 'err');
+      }
+    });
+
+    document.getElementById('btn-srv-bug-disable')?.addEventListener('click', async () => {
+      if (bugCatcherClient) { try { bugCatcherClient.end(true); } catch (_) {} bugCatcherClient = null; }
+      bugCatcherConfig = null;
+      const db = await openIdb();
+      const tx = db.transaction('configs', 'readwrite');
+      tx.objectStore('configs').delete('__bug_inbox__');
+      renderBugCatcherUI();
+      addLog('Disabled Bug Inbox Catcher.', 'warn');
+    });
+
+    // Restore previously saved configs from IndexedDB
+    (async function init() {
+      try {
+        const saved = await idbGetAll('configs');
+        for (const s of saved) {
+          if (s.topic === '__bug_inbox__' && s.pubJwk) {
+            bugCatcherConfig = { topic: s.bugTopic, pubJwk: s.pubJwk, relayBase: s.relayBase || getRelayBase() };
+            const inp = document.getElementById('srv-bug-pub-input');
+            if (inp) inp.value = JSON.stringify(s.pubJwk);
+            continue;
+          }
+          const cData = await idbGet('circles', s.topic);
+          loadedCircles.push({
+            ...s,
+            postsCount: cData && cData.posts ? Object.keys(cData.posts).length : 0,
+            servedCount: 0,
+            status: 'Ready'
+          });
+        }
+        const br = await idbGetAll('bug_reports');
+        bugCatcherQueuedCount = br.length;
+        renderCirclesList();
+        renderBugCatcherUI();
+      } catch (_) {}
+    })();
+  })();
+  </script>
+</div>

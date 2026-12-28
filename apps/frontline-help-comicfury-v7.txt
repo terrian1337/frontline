@@ -1,0 +1,287 @@
+<div id="frontline-help-app" class="min-h-screen bg-[#0d0f14] text-slate-100 antialiased">
+  <div class="max-w-3xl mx-auto px-4 pt-6 pb-20 space-y-6">
+
+    <!-- HEADER -->
+    <header class="pb-4 border-b border-[#252a3a] space-y-3">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-100">Frontline Help</h1>
+        <span class="text-xs text-slate-400">Local-first handbook</span>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-300">How the tools, encrypted circles, notifications, Gatekeeper, sync, and local setup work.</p>
+
+      <!-- SEARCH & CONTROLS -->
+      <div class="flex flex-col sm:flex-row gap-2 pt-1">
+        <div class="relative flex-1">
+          <label for="help-search-input" class="sr-only">Search documentation</label>
+          <input id="help-search-input" type="search" placeholder="Search guides (e.g. dm, quiet mode, gatekeeper, journal, sync, backup, localhost)..." class="w-full rounded-xl bg-[#151822] border border-[#252a3a] px-3.5 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btn-help-expand-all" type="button" class="tap-btn px-3 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200">Expand All</button>
+          <button id="btn-help-collapse-all" type="button" class="tap-btn px-3 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200">Collapse All</button>
+        </div>
+      </div>
+
+      <!-- CATEGORY FILTER PILLS -->
+      <nav aria-label="Documentation categories" class="flex flex-wrap gap-1.5 pt-1" id="help-cat-nav">
+        <button type="button" data-help-cat="all" aria-pressed="true" class="help-cat-btn tap-btn px-3 py-1.5 rounded-xl bg-[#5865f2] text-white text-xs font-semibold">All Topics</button>
+        <button type="button" data-help-cat="start" aria-pressed="false" class="help-cat-btn tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-200 text-xs font-semibold">Getting Started</button>
+        <button type="button" data-help-cat="care" aria-pressed="false" class="help-cat-btn tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-200 text-xs font-semibold">Care &amp; Health</button>
+        <button type="button" data-help-cat="social" aria-pressed="false" class="help-cat-btn tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-200 text-xs font-semibold">Circles, DMs &amp; Alerts</button>
+        <button type="button" data-help-cat="privacy" aria-pressed="false" class="help-cat-btn tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-200 text-xs font-semibold">Privacy, Sync &amp; Backups</button>
+        <button type="button" data-help-cat="plural" aria-pressed="false" class="help-cat-btn tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-200 text-xs font-semibold">Plural Mode</button>
+        <button type="button" data-help-cat="local" aria-pressed="false" class="help-cat-btn tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-200 text-xs font-semibold">Run Locally</button>
+      </nav>
+    </header>
+
+    <p id="help-no-results" class="hidden fl-card p-4 text-xs sm:text-sm text-slate-300 text-center">No matching guides found. Try another keyword or click All Topics.</p>
+
+    <!-- 1. GETTING STARTED -->
+    <section class="help-section space-y-3" data-cat="start" data-keywords="start overview local first menu drawer everyday plural mode navigation settings accessibility easy tap high contrast reduced motion support focus breather quick exit palette">
+      <div class="fl-card p-4 sm:p-5 space-y-3">
+        <h2 class="text-base sm:text-lg font-bold text-slate-100">Getting Started</h2>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          Frontline doesn&rsquo;t have accounts, passwords, or a central database. Your notes, meds, routines, and preferences live in your own browser (<code class="text-xs text-indigo-200">localStorage</code> and <code class="text-xs text-indigo-200">IndexedDB</code>).
+        </p>
+        <ul class="space-y-2.5 text-xs sm:text-sm text-slate-300 border-l-2 border-[#252a3a] pl-3.5">
+          <li>
+            <span class="font-semibold text-slate-100">Menu, Bell &amp; Quick Safety:</span> Tap the vertical Menu tab on the left edge to switch pages, or tap the Bell above it for notifications and Quiet Mode. Press Esc twice anywhere for Quick Exit, or open Take a Breather from the Menu tray.
+          </li>
+          <li>
+            <span class="font-semibold text-slate-100">Settings &amp; Accessibility:</span> Open Menu &rarr; Settings &amp; Sync to switch Dark/Light mode, pick a color palette, or turn on Easy-Tap Targets, High Contrast, Reduced Motion, and Plural Mode.
+          </li>
+          <li>
+            <span class="font-semibold text-slate-100">Back Up Regularly:</span> Because everything is stored in your browser, clearing site data erases it. Use <a href="/FrontlineExporter/" class="text-indigo-300 underline">Exporter</a> to save a JSON backup, or pair devices with Device Sync.
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 2. EVERYDAY CARE & HEALTH TOOLS -->
+    <section class="help-section space-y-3" data-cat="care" data-keywords="grounding quiet corner bunny care card nightstand sleep meds handoff notes routines session prep therapy patterns triggers breather">
+      <div class="fl-card p-4 sm:p-5 space-y-3">
+        <h2 class="text-base sm:text-lg font-bold text-emerald-300">Care, Grounding &amp; Daily Tools</h2>
+        <p class="text-xs sm:text-sm text-slate-300">These tools work offline once loaded and keep all entries on your device.</p>
+
+        <div class="space-y-2">
+          <details class="help-acc rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5" open="open">
+            <summary class="cursor-pointer select-none font-semibold text-xs sm:text-sm text-slate-100">Grounding, Garden &amp; Quiet Corner</summary>
+            <div class="mt-2.5 pt-2.5 border-t border-[#252a3a]/70 text-xs text-slate-300 space-y-2 leading-relaxed">
+              <p><a href="/FrontlineGrounding/" class="text-indigo-300 underline">Frontline Grounding</a>: Guided 5-4-3-2-1 sensory check-ins, body and temperature anchors, reality orientation, cold water reset, guided breathing, custom coping cards, and "What Helped" tracking.</p>
+              <p><a href="/FrontlineGarden/" class="text-indigo-300 underline">Frontline Garden</a>: A private local space for calming images (stored in your browser&rsquo;s <code class="text-[11px]">IndexedDB</code>), with Happy Shuffle, a dim slideshow, and optional per-alter separation.</p>
+              <p><a href="/BunnysCorner/" class="text-indigo-300 underline">Quiet Corner</a>: A low-stimulation page (the left Menu tab is hidden here on purpose) with "What I Need Right Now", quick support signals, Tap-to-Talk voice, and Extra-Dim Screen mode.</p>
+            </div>
+          </details>
+
+          <details class="help-acc rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5">
+            <summary class="cursor-pointer select-none font-semibold text-xs sm:text-sm text-slate-100">Meds &amp; Notes, Routines &amp; Nightstand</summary>
+            <div class="mt-2.5 pt-2.5 border-t border-[#252a3a]/70 text-xs text-slate-300 space-y-2 leading-relaxed">
+              <p><a href="/FrontlineHandoff/" class="text-indigo-300 underline">Meds &amp; Notes (Handoff)</a>: Jot down what you were just doing, tap Today&rsquo;s Body Check-In, leave quick notes, and track daily medications (checkmarks reset each morning).</p>
+              <p><a href="/FrontlineRoutines/" class="text-indigo-300 underline">Routines</a>: Resettable step-by-step routines, upcoming bills or reminders, and a "Where Things Live" list for lost keys, meds, or documents.</p>
+              <p><a href="/FrontlineNightstand/" class="text-indigo-300 underline">Nightstand</a>: Bedtime wind-down checklist, wake-up check-in, and a dream and fragment catcher for middle-of-the-night notes.</p>
+            </div>
+          </details>
+
+          <details class="help-acc rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5">
+            <summary class="cursor-pointer select-none font-semibold text-xs sm:text-sm text-slate-100">Session Prep, Patterns, Care Card &amp; Agreements</summary>
+            <div class="mt-2.5 pt-2.5 border-t border-[#252a3a]/70 text-xs text-slate-300 space-y-2 leading-relaxed">
+              <p><a href="/FrontlineSessionPrep/" class="text-indigo-300 underline">Session Prep</a>: Track your next appointment, queue topics during the week, note who wants to be present, and export an Appointment Brief.</p>
+              <p><a href="/FrontlinePatterns/" class="text-indigo-300 underline">Patterns</a>: Pulls together logs from Meds &amp; Notes, Nightstand, Routines, Grounding, and Session Prep into symptom patterns, somatic areas, a timeline, and an editable report.</p>
+              <p><a href="/CareCard/" class="text-indigo-300 underline">Care Card</a>: Write down hard boundaries, support preferences, and shareable care cards for partners, friends, or clinicians.</p>
+              <p><a href="/FrontlineAgreements/" class="text-indigo-300 underline">Agreements</a>: Propose rules or edits and export a shareable Boundary &amp; Agreement Brief.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. FRONTLINE SOCIAL, MESSENGER, CHANNELS, MOMENTS & NOTIFICATIONS -->
+    <section class="help-section space-y-3" data-cat="social" data-keywords="social circles encrypted aes gcm mqtt invite single use temporary flood shield moderation rotate kick passport messenger dm direct message channels moments stories reactions emoji public profile qr notifications quiet mode ntfy push gif">
+      <div class="fl-card p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-base sm:text-lg font-bold text-indigo-300">Live Circles, Messenger, Channels &amp; Alerts</h2>
+          <a href="/FrontlineSocial/" class="text-xs font-semibold text-indigo-300 hover:underline">Open Social &rarr;</a>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          <a href="/FrontlineSocial/" class="text-indigo-300 underline">Frontline Social</a> works as a private local journal (Private / Just Me posts never leave your browser) and as an optional encrypted space using Live Circles.
+        </p>
+
+        <div class="space-y-2">
+          <details class="help-acc rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5" open="open">
+            <summary class="cursor-pointer select-none font-semibold text-xs sm:text-sm text-slate-100">How Encrypted Live Circles &amp; QR Sharing Work</summary>
+            <ul class="mt-2.5 pt-2.5 border-t border-[#252a3a]/70 text-xs text-slate-300 space-y-1.5 list-disc pl-4 leading-relaxed">
+              <li><span class="font-semibold text-slate-100">Client-Side Encryption:</span> Posts and messages are encrypted in your browser with Web Crypto AES-256-GCM before leaving your device. The MQTT relay only sees encrypted data.</li>
+              <li><span class="font-semibold text-slate-100">Separate Circles &amp; Profiles:</span> You can join multiple circles at once and pick which profiles or alters are visible in each one.</li>
+              <li><span class="font-semibold text-slate-100">Offline QR Sharing:</span> Circle, DM, Channel, Profile, and Device Sync dialogs generate scannable QR codes locally without sending keys to another service.</li>
+              <li><span class="font-semibold text-slate-100">Cross-Device Sync (Passport):</span> Use Profile &amp; Login &rarr; Passport to link your own devices so profile edits, circles, and notification settings stay in sync.</li>
+            </ul>
+          </details>
+
+          <details class="help-acc rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5">
+            <summary class="cursor-pointer select-none font-semibold text-xs sm:text-sm text-slate-100">Messenger (DMs), Channels, Moments &amp; Public Profiles</summary>
+            <div class="mt-2.5 pt-2.5 border-t border-[#252a3a]/70 text-xs text-slate-300 space-y-2 leading-relaxed">
+              <p><a href="/FrontlineMessenger/" class="text-indigo-300 underline">Frontline Messenger</a>: Encrypted 1-on-1 DMs and optional P2P voice/video calls. You can message any Social Friend or Circle Peer directly or share a standalone <code>#dm=</code> invite link.</p>
+              <p><a href="/FrontlineChannels/" class="text-indigo-300 underline">Frontline Channels</a>: Multi-channel encrypted group servers (<code>#chan=</code>) with topic rooms, threads, and member permissions.</p>
+              <p><a href="/FrontlineMoments/" class="text-indigo-300 underline">Frontline Moments</a>: Share 24-hour ephemeral stories with your circles and react using quick presets or the custom emoji picker. Animated GIF uploads are supported across Social, Messenger, Channels, and Moments.</p>
+              <p><a href="/FrontlineProfile/" class="text-indigo-300 underline">Public Profiles</a>: Share a read-only <code>#pub=</code> profile card with custom patterns, borders, fonts, music embeds, guestbooks, and scoped CSS (with a one-tap Accessibility Theme toggle for visitors).</p>
+            </div>
+          </details>
+
+          <details class="help-acc rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5">
+            <summary class="cursor-pointer select-none font-semibold text-xs sm:text-sm text-slate-100">Notification Bell, Browser/OS Alerts, ntfy Push &amp; Quiet Mode</summary>
+            <div class="mt-2.5 pt-2.5 border-t border-[#252a3a]/70 text-xs text-slate-300 space-y-1.5 leading-relaxed">
+              <p>Tap the Bell icon above the left Menu tab to check unread DMs, Channel messages, Moments, Social requests/replies/reactions, and Beta Bug Inbox updates in one place.</p>
+              <ul class="list-disc pl-4 space-y-1">
+                <li><span class="font-semibold text-slate-100">Quiet Mode:</span> Tap Quiet in the bell header (or toggle it in Settings) to pause OS alerts, push pings, and the red badge, with an optional 1h timer. Messages still collect quietly in the inbox.</li>
+                <li><span class="font-semibold text-slate-100">Browser / OS Notifications:</span> Turn this on under Settings &rarr; Notification Preferences to get desktop or mobile alerts while a Frontline tab is open.</li>
+                <li><span class="font-semibold text-slate-100">Optional ntfy Push:</span> Paste a private <a href="https://ntfy.sh/" target="_blank" rel="noopener noreferrer" class="text-indigo-300 underline">ntfy</a> topic URL in Settings to send generic category-only pings (never message text) to your phone.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="help-acc rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5">
+            <summary class="cursor-pointer select-none font-semibold text-xs sm:text-sm text-slate-100">Limited Invites, Auto Flood Shield &amp; Moderation</summary>
+            <div class="mt-2.5 pt-2.5 border-t border-[#252a3a]/70 text-xs text-slate-300 space-y-1.5 leading-relaxed">
+              <p>In Share &amp; Sync &rarr; Limited Invites, you can create <code>#invite=</code> links with use limits (1, 5, 10, or unlimited) and expirations (15m to 7d). Keep your Frontline Social tab open while guests redeem a limited invite, or click Rotate to revoke the old key.</p>
+              <p>Auto Flood Shield slows down rapid message bursts from any single sender. In the Moderation tab, the circle Originator can assign Admins/Moderators, kick/unban members, check the Audit Log, or transfer the Owner tag.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PRIVACY, GATEKEEPER, SYNC & BACKUPS -->
+    <section class="help-section space-y-3" data-cat="privacy" data-keywords="gatekeeper mask lock passcode vault exporter backup restore json diff legal device sync flsync 12 word recovery kit panic wipe stash server peer beta">
+      <div class="fl-card p-4 sm:p-5 space-y-3">
+        <h2 class="text-base sm:text-lg font-bold text-amber-300">Privacy Masking (Gatekeeper), Sync &amp; Backups</h2>
+        <div class="space-y-2">
+          <details class="help-acc rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5" open="open">
+            <summary class="cursor-pointer select-none font-semibold text-xs sm:text-sm text-slate-100">Frontline Gatekeeper (Quick-Lock &amp; Neurotypical Mask)</summary>
+            <div class="mt-2.5 pt-2.5 border-t border-[#252a3a]/70 text-xs text-slate-300 space-y-1.5 leading-relaxed">
+              <p><a href="/FrontlineGatekeeper/" class="text-indigo-300 underline">Gatekeeper</a> hides plural/system tools behind a passcode and auto-locks after inactivity:</p>
+              <ul class="list-disc pl-4 space-y-1">
+                <li><span class="font-semibold text-slate-100">Token Vaulting:</span> Locking moves PluralKit tokens and cached fronters into a vaulted state and switches the UI to Everyday Mode.</li>
+                <li><span class="font-semibold text-slate-100">Safe Pages Always Open:</span> Grounding, Quiet Corner, Gatekeeper, Legal, and this Help page stay accessible while masked.</li>
+                <li><span class="font-semibold text-slate-100">Quick Auto-Lock Shortcut:</span> Open the left Menu drawer and double-tap the accent dot next to "Frontline" to lock immediately and jump to your safe landing page. Double-tap it again while locked to open the passcode screen.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="help-acc rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5">
+            <summary class="cursor-pointer select-none font-semibold text-xs sm:text-sm text-slate-100">Device Sync, 12-Word Recovery Kit &amp; Panic Wipe</summary>
+            <div class="mt-2.5 pt-2.5 border-t border-[#252a3a]/70 text-xs text-slate-300 space-y-1.5 leading-relaxed">
+              <p>In Menu &rarr; Settings &amp; Sync, you can turn on Device Sync (AES-256-GCM encrypted over MQTT) to keep Journal, Polls, Care tools, Theme, Palette, Notification Preferences, and PluralKit tokens synced across your devices with a <code>#flsync=</code> link or QR code. Gatekeeper&rsquo;s lock state always stays local per device.</p>
+              <p>Use the Recovery tab to save a 12-word Recovery Phrase or <code>.flkit</code> file, and use Safety &amp; Data &rarr; Panic Wipe if you ever need to erase all local browser data right away.</p>
+            </div>
+          </details>
+
+          <details class="help-acc rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5">
+            <summary class="cursor-pointer select-none font-semibold text-xs sm:text-sm text-slate-100">Frontline Exporter &amp; Beta Tools (Stash / Server Peer)</summary>
+            <div class="mt-2.5 pt-2.5 border-t border-[#252a3a]/70 text-xs text-slate-300 space-y-1.5 leading-relaxed">
+              <p><a href="/FrontlineExporter/" class="text-indigo-300 underline">Exporter</a> scans all Frontline storage keys across the suite and saves a single <code>frontline-suite-bundle.json</code> file. Restoring shows a Diff &amp; Merge Guard so you can review changes key-by-key before overwriting newer entries.</p>
+              <p>Exporter also has an opt-in Beta Tools toggle for <a href="/FrontlineStash/" class="text-indigo-300 underline">Frontline Stash</a> (encrypted file/note vault) and <a href="/FrontlineServer/" class="text-indigo-300 underline">Circle Server Peer</a> (always-on history relay).</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. PLURAL / SYSTEM MODE -->
+    <section class="help-section space-y-3" data-cat="plural" data-keywords="plural system pluralkit pk token fronting board headspace littles hub journal polls drafts sequestered">
+      <div class="fl-card p-4 sm:p-5 space-y-3">
+        <h2 class="text-base sm:text-lg font-bold text-slate-100">Optional Plural &amp; System Tools</h2>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          Plural tools stay hidden by default. To show them, either connect a PluralKit <code>pk;token</code> in Social or Hub, or switch to Plural / System in Menu &rarr; Settings &amp; Sync.
+        </p>
+        <ul class="space-y-2 text-xs sm:text-sm text-slate-300 border-l-2 border-[#252a3a] pl-3.5">
+          <li><a href="/Frontline/" class="font-semibold text-indigo-300 underline">Frontline Hub</a>: PluralKit fronting manager, Groups &amp; Sub-Systems, Switch History, and Front Statistics.</li>
+          <li><a href="/FrontlineJournal/" class="font-semibold text-indigo-300 underline">Journal &amp; Polls</a>: Sequestered per-author entries and auto-saved drafts (accessible only while fronting, or opt-in <em>Open to whole system</em>), <code>#tag</code> pills, pinning, prompt starters, and internal system polls.</li>
+          <li><a href="/FrontingBoard/" class="font-semibold text-indigo-300 underline">Fronting Board</a>: Shareable status display showing who is currently fronting.</li>
+          <li><a href="/FrontlineHeadspace/" class="font-semibold text-indigo-300 underline">Headspace</a> &amp; <a href="/FrontlineLittles/" class="font-semibold text-indigo-300 underline">Little&rsquo;s Safe Corner</a>: Zone &amp; pathway directory in Headspace, plus Cozy Comfort Checklist, Safe Person button, and Calm Bubble breather in Little&rsquo;s Safe Corner.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 6. RUNNING LOCALLY -->
+    <section class="help-section space-y-3" data-cat="local" data-keywords="local offline zip index.html localhost server python node firefox chrome launch bat self host">
+      <div class="fl-card p-4 sm:p-5 space-y-3">
+        <h2 class="text-base sm:text-lg font-bold text-sky-300">Running Frontline Locally</h2>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          If you downloaded the Frontline snapshot bundle, unzip it anywhere on your computer and pick either option below:
+        </p>
+        <div class="space-y-3 text-xs leading-relaxed">
+          <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 space-y-1.5">
+            <p class="font-semibold text-slate-100">Windows One-Click Launcher</p>
+            <p class="text-slate-300">Double-click <code>launch-frontline.bat</code> (opens <code>http://localhost:8080</code> automatically) or open <code>dist/index.html</code> directly in Chrome/Edge for offline care tools.</p>
+            <p class="text-[11px] text-amber-300/90">Browsers turn off Web Crypto (<code>crypto.subtle</code>) on <code>file://</code> URLs, so use <code>localhost</code> or <code>https://</code> for Live Circles and Device Sync.</p>
+          </div>
+          <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 space-y-1.5">
+            <p class="font-semibold text-slate-100">Local Server (Any OS)</p>
+            <p class="text-slate-300">Run one of these inside the unzipped folder, then open <code>http://localhost:8080</code>:</p>
+            <pre class="rounded-lg bg-[#151822] border border-[#252a3a] p-2 text-[11px] text-emerald-300 overflow-x-auto">python3 dev_server.py</pre>
+            <p class="text-[11px] text-slate-400">Or serve <code>dist/</code> with Node.js: <code>npx serve dist</code></p>
+          </div>
+        </div>
+        <p class="text-xs text-slate-300 pt-1">
+          Hosting your own copy? <a href="/FrontlineHost/" class="text-indigo-300 font-semibold underline">Self-Host &amp; Download &rarr;</a>
+        </p>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var searchEl = document.getElementById('help-search-input');
+  var catBtns = Array.prototype.slice.call(document.querySelectorAll('.help-cat-btn'));
+  var sections = Array.prototype.slice.call(document.querySelectorAll('.help-section'));
+  var accordions = Array.prototype.slice.call(document.querySelectorAll('.help-acc'));
+  var noResults = document.getElementById('help-no-results');
+  var expandBtn = document.getElementById('btn-help-expand-all');
+  var collapseBtn = document.getElementById('btn-help-collapse-all');
+  var activeCat = 'all';
+
+  function applyFilter() {
+    var q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+    var visibleCount = 0;
+    sections.forEach(function (sec) {
+      var cat = sec.getAttribute('data-cat') || '';
+      var catOk = (activeCat === 'all') || (cat === activeCat);
+      var text = (sec.textContent || '') + ' ' + (sec.getAttribute('data-keywords') || '');
+      var qOk = !q || text.toLowerCase().indexOf(q) !== -1;
+      var show = catOk && qOk;
+      sec.classList.toggle('hidden', !show);
+      if (show) {
+        visibleCount++;
+        if (q) {
+          sec.querySelectorAll('.help-acc').forEach(function (d) { d.open = true; });
+        }
+      }
+    });
+    if (noResults) noResults.classList.toggle('hidden', visibleCount > 0);
+  }
+
+  catBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      activeCat = btn.getAttribute('data-help-cat') || 'all';
+      catBtns.forEach(function (b) {
+        var on = b === btn;
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.className = on
+          ? 'help-cat-btn tap-btn px-3 py-1.5 rounded-xl bg-[#5865f2] text-white text-xs font-semibold'
+          : 'help-cat-btn tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-200 text-xs font-semibold';
+      });
+      applyFilter();
+    });
+  });
+
+  if (searchEl) searchEl.addEventListener('input', applyFilter);
+  if (expandBtn) expandBtn.addEventListener('click', function () {
+    accordions.forEach(function (d) { d.open = true; });
+  });
+  if (collapseBtn) collapseBtn.addEventListener('click', function () {
+    accordions.forEach(function (d) { d.open = false; });
+  });
+})();
+</script>

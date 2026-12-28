@@ -1,0 +1,190 @@
+<div id="frontline-legal-app" class="min-h-screen bg-[#0d0f14] text-slate-100 antialiased">
+  <div class="max-w-3xl mx-auto px-4 pt-6 pb-20 space-y-6">
+
+    <!-- HEADER -->
+    <header class="pb-4 border-b border-[#252a3a] space-y-2">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-100">Legal, Privacy &amp; Accessibility</h1>
+        <span class="text-xs text-slate-400">Updated Dec 26, 2026</span>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-300">Privacy practices, medical &amp; crisis disclaimers, acceptable use for encrypted spaces, age terms (13+), and accessibility.</p>
+
+      <!-- QUICK SECTION NAV -->
+      <nav aria-label="Legal page sections" class="flex flex-wrap gap-2 pt-2">
+        <a href="#crisis-notice" class="tap-btn px-3 py-1.5 rounded-xl bg-rose-950/50 hover:bg-rose-900/60 border border-rose-500/40 text-xs font-semibold text-rose-200">Crisis Resources</a>
+        <a href="#privacy-policy" class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200">Privacy &amp; LocalStorage</a>
+        <a href="#medical-disclaimer" class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200">Medical Disclaimer</a>
+        <a href="#terms-coppa" class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200">Terms &amp; Age (13+)</a>
+        <a href="#acceptable-use" class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200">Acceptable Use &amp; E2EE</a>
+        <a href="#accessibility" class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200">Accessibility</a>
+      </nav>
+    </header>
+
+    <!-- CRISIS & EMERGENCY NOTICE -->
+    <section id="crisis-notice" aria-labelledby="crisis-heading" class="rounded-2xl border border-rose-500/45 border-l-4 border-l-rose-500 bg-rose-950/20 p-4 sm:p-5 space-y-2.5">
+      <h2 id="crisis-heading" class="text-base sm:text-lg font-bold text-rose-200">Immediate Crisis &amp; Emergency Support</h2>
+      <p class="text-sm text-slate-200 leading-relaxed">
+        Frontline is a personal organization and wellness tool, not a clinical service or emergency line. If you or someone with you is in immediate danger or in a mental health crisis:
+      </p>
+      <ul class="space-y-1.5 pt-1 text-xs sm:text-sm text-slate-200 list-disc pl-5">
+        <li><span class="font-semibold text-rose-200">Call or Text 988:</span> Suicide &amp; Crisis Lifeline (U.S. &amp; Canada, 24/7, free &amp; confidential)</li>
+        <li><span class="font-semibold text-rose-200">Call 911:</span> Or your local emergency services for immediate physical or medical danger</li>
+        <li><span class="font-semibold text-rose-200">Text HOME to 741741:</span> Crisis Text Line (free 24/7 text-based support)</li>
+      </ul>
+    </section>
+
+    <!-- 1. PRIVACY POLICY -->
+    <section id="privacy-policy" aria-labelledby="privacy-heading" class="fl-card p-4 sm:p-6 space-y-4">
+      <h2 id="privacy-heading" class="text-lg font-bold text-slate-100">1. Privacy &amp; Local-First Storage</h2>
+
+      <div class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <div>
+          <h3 class="font-semibold text-slate-100">1.1 Local-First Storage (No Central Database)</h3>
+          <p class="mt-1">
+            Frontline stores your notes, medications, care cards, routines, sleep logs, patterns, agreements, and preferences directly inside your own browser using <code class="px-1.5 py-0.5 rounded bg-[#0d0f14] text-indigo-200 text-xs">localStorage</code> and <code class="px-1.5 py-0.5 rounded bg-[#0d0f14] text-indigo-200 text-xs">IndexedDB</code>. There is no central user account database, and your personal or health entries are never sold, rented, or monetized.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="font-semibold text-slate-100">1.2 Zero Third-Party Ad or Analytics Trackers</h3>
+          <p class="mt-1">
+            Frontline does not embed third-party ad pixels, analytics scripts, or cross-site tracking cookies. Your mental health, medication, and symptom logs are never shared with ad networks or data brokers.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="font-semibold text-slate-100">1.3 Strictly Necessary Browser Storage (<code class="text-xs text-indigo-200">localStorage</code>)</h3>
+          <p class="mt-1">
+            Browser <code class="px-1.5 py-0.5 rounded bg-[#0d0f14] text-indigo-200 text-xs">localStorage</code> is used strictly to save the checklists, preferences, and logs you enter so the tools keep working across page reloads. Because no non-essential tracking storage is used, no behavioral tracking consent banner is required.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="font-semibold text-slate-100">1.4 Optional External Connections</h3>
+          <p class="mt-1">Data only leaves your browser if you choose to enable an external integration:</p>
+          <ul class="list-disc pl-5 mt-1.5 space-y-1.5">
+            <li><span class="font-semibold text-slate-100">PluralKit API (<code class="text-xs text-indigo-200">api.pluralkit.me</code>):</span> If you enter a PluralKit token or public System ID, your browser queries PluralKit directly to load members or update fronters. Your PluralKit token stays in your browser and is never sent to Frontline&rsquo;s hosting server.</li>
+            <li><span class="font-semibold text-slate-100">Frontline Social, Messenger, Channels &amp; Moments (MQTT Relay):</span> If you create or join a Live Circle, DM thread, Channel Server, or Moments circle, messages and media metadata are end-to-end encrypted inside your browser (<code class="text-xs text-indigo-200">Web Crypto AES-256-GCM</code>) before going through the default public MQTT WebSocket broker (<code class="text-xs text-indigo-200">broker.emqx.io</code>, or a custom relay URL you set). The relay cannot read your encrypted message contents, and Private (<em>"Just Me"</em>) posts and PluralKit tokens are never transmitted.</li>
+            <li><span class="font-semibold text-slate-100">Hosting &amp; CDN Libraries:</span> Static page hosts (such as ComicFury, Cloudflare Pages, or other static hosts) and styling/library CDNs (Tailwind, unpkg) receive standard web request metadata (such as IP address and user-agent) as part of normal internet traffic.</li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="font-semibold text-slate-100">1.5 Your Rights: Export &amp; Deletion</h3>
+          <p class="mt-1">
+            You keep full control over your data. You can export a portable JSON copy of your suite anytime using <a href="/FrontlineExporter/" class="text-indigo-300 underline">Frontline Exporter</a>, or permanently delete all saved data by clearing site data for this domain in your browser settings.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="font-semibold text-slate-100">1.6 Security &amp; Incident Notification</h3>
+          <p class="mt-1">
+            Because data stays on your device, keep device passcodes turned on and use <a href="/FrontlineGatekeeper/" class="text-indigo-300 underline">Frontline Gatekeeper</a> on shared devices. If a security issue affecting the site&rsquo;s static code or relay is ever discovered, notice will be posted promptly on the site in line with applicable breach-notification laws (including the FTC Health Breach Notification Rule where applicable).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. MEDICAL & WELLNESS DISCLAIMER -->
+    <section id="medical-disclaimer" aria-labelledby="medical-heading" class="fl-card p-4 sm:p-6 space-y-3">
+      <h2 id="medical-heading" class="text-lg font-bold text-slate-100">2. Medical &amp; Wellness Disclaimer</h2>
+      <div class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <div>
+          <h3 class="font-semibold text-slate-100">2.1 Not Medical Advice</h3>
+          <p class="mt-1">
+            All tools and content in the Frontline suite, including <em>Meds &amp; Daily Notes (Handoff &amp; Meds)</em>, <em>Patterns</em>, <em>Session Prep</em>, <em>Grounding</em>, <em>Nightstand</em>, and <em>Care Card</em>, are for personal organization, self-reflection, and general wellness only. Nothing on this site is medical advice, psychiatric diagnosis, psychotherapy, or treatment.
+          </p>
+        </div>
+        <div>
+          <h3 class="font-semibold text-slate-100">2.2 No Provider-Patient Relationship &amp; Non-HIPAA Status</h3>
+          <p class="mt-1">
+            Using Frontline does not create a therapist-client or doctor-patient relationship. Frontline is a standalone consumer web tool and is not a HIPAA-covered entity or a regulated medical device.
+          </p>
+        </div>
+        <div>
+          <h3 class="font-semibold text-slate-100">2.3 Medication &amp; Treatment Decisions</h3>
+          <p class="mt-1">
+            Never start, stop, or change any medication or treatment plan based on logs in this app without consulting a licensed physician, psychiatrist, or qualified healthcare provider.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. TERMS OF USE & COPPA / AGE -->
+    <section id="terms-coppa" aria-labelledby="terms-heading" class="fl-card p-4 sm:p-6 space-y-3">
+      <h2 id="terms-heading" class="text-lg font-bold text-slate-100">3. Terms of Use &amp; Age Requirement (13+)</h2>
+      <div class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <div>
+          <h3 class="font-semibold text-slate-100">3.1 Intended Audience (Ages 13+ &amp; Adults)</h3>
+          <p class="mt-1">
+            Frontline is intended for adults and older teens (age 13 and older where permitted by local law), including adults using optional plural-system stabilization tools. Frontline is not directed at children under 13, and we do not knowingly collect personal information from anyone under 13. Optional tools such as <em>Little&rsquo;s Safe Corner</em> are internal-parts stabilization tools for adult and teen users, not for unsupervised use by young children.
+          </p>
+        </div>
+        <div>
+          <h3 class="font-semibold text-slate-100">3.2 Provided "As Is"</h3>
+          <p class="mt-1">
+            Frontline is provided on an "as is" and "as available" basis without warranties of any kind. Because browser storage can be cleared by browser updates, private browsing modes, or storage limits, you are responsible for keeping your own backups using Frontline Exporter.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ACCEPTABLE USE, E2EE & NO-MODERATION NOTICE -->
+    <section id="acceptable-use" aria-labelledby="aup-heading" class="fl-card p-4 sm:p-6 space-y-3">
+      <h2 id="aup-heading" class="text-lg font-bold text-slate-100">4. Acceptable Use, End-to-End Encryption &amp; No-Moderation Notice</h2>
+      <div class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <div>
+          <h3 class="font-semibold text-slate-100">4.1 Private Encrypted Spaces (No Central Moderation)</h3>
+          <p class="mt-1">
+            Private Live Circles (<code class="px-1.5 py-0.5 rounded bg-[#0d0f14] text-indigo-200 text-xs">#live=</code>), Direct Messages (<code class="px-1.5 py-0.5 rounded bg-[#0d0f14] text-indigo-200 text-xs">#dm=</code>), Channel Servers (<code class="px-1.5 py-0.5 rounded bg-[#0d0f14] text-indigo-200 text-xs">#chan=</code>), and Moments are encrypted client-side in your browser using keys shared only among participants. Frontline has no central server database, no user tracking, and no decryption keys, so the site operator cannot read, monitor, or moderate private encrypted circles. Each circle or server creator and participant is responsible for who they invite and what they share.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="font-semibold text-slate-100">4.2 Prohibited Conduct</h3>
+          <p class="mt-1">You agree to use Frontline lawfully and in good faith. You may not use Frontline, its public-facing features, or any connected relay to publish, share, or facilitate:</p>
+          <ul class="list-disc pl-5 mt-1.5 space-y-1">
+            <li>Child Sexual Abuse Material (CSAM) or any exploitation or endangerment of minors (zero tolerance).</li>
+            <li>Credible threats of violence, harassment, stalking, doxxing, or encouragement of self-harm.</li>
+            <li>Non-consensual intimate imagery, malware, phishing, spam, or automated relay abuse.</li>
+            <li>Content that infringes copyrights, trademarks, or other intellectual property rights.</li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="font-semibold text-slate-100">4.3 Public-Facing Features &amp; Removal</h3>
+          <p class="mt-1">
+            Unlike private encrypted circles, entries you opt to list in the Public Profiles Directory or share via public invite links are visible to others. If an administrator receives a valid abuse report, legal notice, or DMCA/copyright takedown request regarding publicly visible directory content, that listing may be removed or blocked without notice.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="font-semibold text-slate-100">4.4 Third-Party Relays &amp; Hosting</h3>
+          <p class="mt-1">
+            Static hosting providers and public MQTT brokers (such as <code class="px-1.5 py-0.5 rounded bg-[#0d0f14] text-indigo-200 text-xs">broker.emqx.io</code>, or any custom relay you configure) enforce their own Terms of Service and Acceptable Use Policies and may rate-limit or block traffic independently.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. ACCESSIBILITY STATEMENT -->
+    <section id="accessibility" aria-labelledby="a11y-heading" class="fl-card p-4 sm:p-6 space-y-3">
+      <h2 id="a11y-heading" class="text-lg font-bold text-slate-100">5. Accessibility (WCAG 2.1 / 2.2 Level AA)</h2>
+      <div class="space-y-2.5 text-sm text-slate-300 leading-relaxed">
+        <p>
+          Frontline aims to align with WCAG 2.1/2.2 Level AA accessibility standards for people with diverse sensory, cognitive, and motor needs:
+        </p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>A Skip to main content link and semantic landmarks (<code class="text-xs text-indigo-200">&lt;main&gt;</code>, <code class="text-xs text-indigo-200">&lt;aside&gt;</code>, <code class="text-xs text-indigo-200">&lt;footer&gt;</code>).</li>
+          <li>Full keyboard navigation (<code class="text-xs text-indigo-200">Tab</code>, <code class="text-xs text-indigo-200">Enter</code>, and <code class="text-xs text-indigo-200">Escape</code> to close drawers/modals).</li>
+          <li>High-contrast mode, Easy-Tap targets, Reduced Motion, screen-dimming options, and low-stimulation views.</li>
+          <li>ARIA labels and live status announcements for interactive controls.</li>
+        </ul>
+        <p class="pt-1">
+          <span class="font-semibold text-slate-100">Contact &amp; Feedback:</span> If you run into an accessibility barrier, have a privacy question, or need to report an abuse or legal concern, reach out via the site contact link or email: <span id="legal-contact-display" class="font-semibold text-indigo-200">[Site Admin Contact - update in Source]</span>.
+        </p>
+      </div>
+    </section>
+
+  </div>
+</div>

@@ -1,0 +1,2490 @@
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet" />
+<script>
+  if (typeof tailwind !== "undefined") {
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['Inter', 'system-ui', 'sans-serif'],
+          cozy: ['Nunito', 'Inter', 'system-ui', 'sans-serif'],
+        },
+        colors: {
+          fl: {
+            bg: '#0d0f14',
+            surface: '#151822',
+            elevated: '#1c202e',
+            border: '#252a3a',
+            blurple: '#5865f2',
+            blurpleHover: '#6875f5',
+            emerald: '#34d399',
+          },
+        },
+      },
+    },
+  };
+  }
+</script>
+<style type="text/css">
+  #littles-corner-app .font-cozy {
+    font-family: 'Nunito', 'Inter', system-ui, sans-serif;
+  }
+  #littles-corner-app .fl-card {
+    background-color: #151822;
+    border: 1px solid #252a3a;
+    border-radius: 18px;
+    overflow: hidden;
+  }
+  #littles-corner-app .fl-card-safe {
+    background-color: #151822;
+    border: 1px solid rgba(88, 101, 242, 0.45);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+  #littles-corner-app #doodle-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: crosshair;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  @keyframes cozyBubble {
+    0%   { transform: scale(0.72); opacity: 0.72; }
+    38%  { transform: scale(1.14); opacity: 1; }
+    52%  { transform: scale(1.14); opacity: 1; }
+    100% { transform: scale(0.72); opacity: 0.72; }
+  }
+  #littles-corner-app .bubble-active {
+    animation: cozyBubble 11s ease-in-out infinite;
+  }
+  #littles-corner-app #dimmer-overlay {
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+  }
+  #littles-corner-app .fl-bead-rail {
+    position: relative;
+    height: 44px;
+    border-radius: 9999px;
+    background: #151822;
+    border: 1px solid #252a3a;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+  #littles-corner-app .fl-bead-rail::before {
+    content: '';
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    top: 50%;
+    height: 4px;
+    transform: translateY(-50%);
+    border-radius: 9999px;
+    background: rgba(148,163,184,0.25);
+    pointer-events: none;
+  }
+  #littles-corner-app .fl-bead-group {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  #littles-corner-app .fl-bead {
+    width: 30px;
+    height: 30px;
+    border-radius: 9999px;
+    border: 2px solid rgba(255,255,255,0.32);
+    box-shadow: inset 0 -4px 6px rgba(0,0,0,0.38), inset 0 3px 5px rgba(255,255,255,0.35), 0 3px 8px rgba(0,0,0,0.35);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 0.16s ease;
+  }
+  #littles-corner-app .fl-bead:active {
+    transform: scale(0.9);
+  }
+  #littles-corner-app .fl-popit-cell {
+    aspect-ratio: 1 / 1;
+    border-radius: 9999px;
+    border: 2px solid rgba(255,255,255,0.22);
+    box-shadow: inset 0 -5px 8px rgba(0,0,0,0.35), inset 0 4px 6px rgba(255,255,255,0.28), 0 4px 8px rgba(0,0,0,0.3);
+    transition: transform 0.12s ease, box-shadow 0.14s ease, filter 0.14s ease;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  #littles-corner-app .fl-popit-cell.pushed {
+    transform: scale(0.92);
+    box-shadow: inset 0 6px 12px rgba(0,0,0,0.65), 0 1px 2px rgba(0,0,0,0.2);
+    filter: brightness(0.76);
+  }
+  #littles-corner-app .fl-worry-stone {
+    background: radial-gradient(circle at 35% 30%, #818cf8 0%, #4f46e5 45%, #312e81 100%);
+    box-shadow: inset 0 6px 16px rgba(255,255,255,0.28), inset 0 -10px 20px rgba(15,23,42,0.6), 0 14px 32px rgba(79,70,229,0.28);
+    transition: transform 0.2s ease, box-shadow 0.25s ease;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #littles-corner-app .fl-worry-stone.pressing {
+    transform: scale(0.95);
+    box-shadow: inset 0 8px 20px rgba(255,255,255,0.35), inset 0 -6px 14px rgba(15,23,42,0.5), 0 0 38px rgba(129,140,248,0.5);
+  }
+</style>
+<div id="littles-corner-app" class="min-h-screen bg-[#0d0f14] text-slate-100 antialiased">
+<!-- Soft Ambient Glow -->
+<div class="fixed inset-x-0 top-0 h-72 pointer-events-none opacity-55 z-0" style="background: radial-gradient(ellipse at top, rgba(88, 101, 242, 0.28), rgba(52, 211, 153, 0.08) 55%, transparent 75%);">&nbsp;</div>
+<!-- Optional Gentle Dimmer -->
+<div class="fixed inset-0 bg-black opacity-0 z-40" id="dimmer-overlay">&nbsp;</div>
+<!-- Main Responsive Container -->
+<div class="relative z-10 max-w-3xl mx-auto px-4 pt-5 pb-16"><!-- HEADER -->
+<div role="banner" class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-[#252a3a]">
+<div class="flex items-center gap-3 min-w-0">
+<div aria-hidden="true" class="w-11 h-11 rounded-xl bg-[#5865f2] flex items-center justify-center text-xl text-white shadow-md shrink-0 transition-colors" id="header-icon-box"></div>
+<div class="min-w-0">
+<div class="flex items-center gap-2 flex-wrap">
+<h1 class="font-cozy text-xl sm:text-2xl font-extrabold tracking-tight text-slate-100 leading-tight" id="header-title">Frontline Little&rsquo;s Safe Corner</h1>
+<span class="hidden inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-950/60 border border-emerald-500/35 text-[11px] font-medium text-emerald-300" id="conn-pill"><span id="conn-pill-text">Fronting:  - </span> </span></div>
+<p class="text-xs sm:text-sm text-slate-400 truncate" id="header-subtitle">A calm, cozy corner &bull; You are safe here</p>
+</div>
+</div>
+<!-- Gentle Utility Buttons -->
+<div class="flex items-center gap-2"><button aria-pressed="false" class="tap-btn px-3.5 py-2.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs sm:text-sm font-semibold text-slate-200 flex items-center gap-1.5" id="btn-dimmer" type="button"> <span id="dimmer-label">Dim</span></button><button aria-expanded="false" class="tap-btn px-3.5 py-2.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs sm:text-sm font-semibold text-slate-200 flex items-center gap-1.5" id="btn-open-grownup" type="button"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="hidden sm:inline">Grown-Up Setup</span> <span class="sm:hidden">Setup</span></button></div>
+</div>
+<!-- MULTI-LITTLE QUICK SWITCHER (Automatically shown when 2+ littles are set up) -->
+<section aria-label="Who is here" class="hidden mb-5 fl-card p-3.5 space-y-2" id="little-switcher-bar">
+<div class="flex items-center justify-between gap-2"><span class="font-cozy text-xs sm:text-sm font-bold text-slate-300">Who is hanging out right now?</span> <span class="text-[11px] text-slate-400" id="little-switcher-hint">Tap your icon</span></div>
+<div class="flex flex-wrap gap-2" id="little-switcher-pills"><!-- Populated by JavaScript --></div>
+</section>
+<!-- BIG FRIENDLY NAVIGATION TABS -->
+<nav aria-label="Safe corner activities" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-6"><button class="tab-btn tap-btn py-3.5 px-2 rounded-2xl text-sm sm:text-base font-cozy font-bold border transition-colors bg-[#5865f2] border-[#5865f2] text-white shadow-md flex items-center justify-center gap-1.5" data-tab="safe" type="button"> <span>Safe Space</span></button><button class="tab-btn tap-btn py-3.5 px-2 rounded-2xl text-sm sm:text-base font-cozy font-bold border transition-colors bg-[#151822] hover:bg-[#1c202e] border-[#252a3a] text-slate-200 flex items-center justify-center gap-1.5" data-tab="doodle" type="button"> <span>Doodle Pad</span></button><button class="tab-btn tap-btn py-3.5 px-2 rounded-2xl text-sm sm:text-base font-cozy font-bold border transition-colors bg-[#151822] hover:bg-[#1c202e] border-[#252a3a] text-slate-200 flex items-center justify-center gap-1.5" data-tab="fidgets" type="button"> <span>Fidgets</span></button><button class="tab-btn tap-btn py-3.5 px-2 rounded-2xl text-sm sm:text-base font-cozy font-bold border transition-colors bg-[#151822] hover:bg-[#1c202e] border-[#252a3a] text-slate-200 flex items-center justify-center gap-1.5" data-tab="breathe" type="button"> <span>Bubbles</span></button></nav>
+<!-- ============================================================
+         GROWN-UP SETUP PANEL (Collapsible, tucked safely away)
+    ============================================================ -->
+<section class="hidden mb-6 fl-card" id="grownup-panel">
+<div class="h-1.5 w-full bg-[#5865f2]">&nbsp;</div>
+<div class="p-4 sm:p-5 space-y-5">
+<div class="flex items-center justify-between gap-2">
+<div>
+<h2 class="text-base font-bold text-slate-100">Grown-Up Setup &amp; Little Profiles</h2>
+<p class="text-xs text-slate-400 mt-0.5">Add one or more little profiles below, plus shared grown-up contacts. Saved privately in this browser only.</p>
+</div>
+<button class="tap-btn px-3 py-1.5 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-300" id="btn-close-grownup" type="button"><span>Close</span></button></div>
+<!-- SECTION A: LITTLE PROFILES MANAGER -->
+<div class="rounded-2xl bg-[#0d0f14] border border-[#252a3a] p-4 space-y-4">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div>
+<h3 class="text-xs font-bold uppercase tracking-wider text-indigo-300">1. Little Profiles</h3>
+<p class="text-[11px] text-slate-400 mt-0.5">Each little gets their own name, icon, comfort item, inner space, and checklist.</p>
+</div>
+<button class="tap-btn px-3 py-1.5 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-semibold" id="btn-add-little" type="button"><span>+ Add Another Little</span></button></div>
+<!-- Profile Selector Pills inside Setup -->
+<div class="flex flex-wrap gap-2" id="setup-little-pills"><!-- Populated by JavaScript --></div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-[#252a3a]">
+<div><label class="block text-xs font-medium text-slate-400 mb-1" for="cfg-little-name">Little&rsquo;s Name / Nickname</label> <input class="w-full rounded-xl bg-[#151822] border border-[#252a3a] px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" id="cfg-little-name" maxlength="32" placeholder="e.g., Friend, Kiddo, or a name" type="text" /></div>
+<div class="grid grid-cols-2 gap-2.5">
+<div><label class="block text-xs font-medium text-slate-400 mb-1" for="cfg-corner-icon">Emoji Icon</label> <input class="w-full text-center rounded-xl bg-[#151822] border border-[#252a3a] px-3 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" id="cfg-corner-icon" maxlength="4" placeholder="" type="text" /></div>
+<div><label class="block text-xs font-medium text-slate-400 mb-1" for="cfg-little-color">Favorite Color</label> <input class="w-full h-[42px] rounded-xl bg-[#151822] border border-[#252a3a] p-1 cursor-pointer" id="cfg-little-color" type="color" value="#5865f2" /></div>
+</div>
+<div><label class="block text-xs font-medium text-slate-400 mb-1" for="cfg-comfort-item">Favorite Comfort Item / Plushie</label> <input class="w-full rounded-xl bg-[#151822] border border-[#252a3a] px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" id="cfg-comfort-item" maxlength="60" placeholder="e.g., Your softest plushie or cozy blanket" type="text" /></div>
+<div><label class="block text-xs font-medium text-slate-400 mb-1" for="cfg-inner-space">Cozy Inner / Safe Space (optional)</label> <input class="w-full rounded-xl bg-[#151822] border border-[#252a3a] px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" id="cfg-inner-space" maxlength="60" placeholder="e.g., The cozy treehouse or garden" type="text" /></div>
+</div>
+<div><label class="block text-xs font-medium text-slate-400 mb-1" for="cfg-say-out-loud">Personal Reassurance Line (for the Big Safe Card)</label> <input class="w-full rounded-xl bg-[#151822] border border-[#252a3a] px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" id="cfg-say-out-loud" maxlength="140" placeholder="e.g., I am safe right now. I am not in trouble. Grown-ups handle big things." type="text" /></div>
+<!-- Optional PluralKit Auto-Match Picker for this Little -->
+<div class="hidden space-y-1.5" id="pk-little-link-wrap"><label class="block text-xs font-medium text-emerald-300" for="cfg-little-pk-select">Link to PluralKit Member (auto-switches to this little when they front!) </label> <select class="w-full rounded-xl bg-[#151822] border border-[#252a3a] px-3 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-[#5865f2]" id="cfg-little-pk-select"><option value=""> -  Not linked to a PluralKit member  - </option> </select></div>
+<div class="flex flex-wrap items-center justify-between gap-2 pt-1"><button class="hidden tap-btn px-3 py-1.5 rounded-xl bg-[#2b1620] hover:bg-[#3a1d2b] border border-[#5c2635] text-xs font-semibold text-[#fda4af]" id="btn-delete-little" type="button"><span id="btn-delete-little-label">Remove This Profile</span></button><button class="tap-btn ml-auto px-4 py-2 rounded-xl bg-emerald-700/80 hover:bg-emerald-600 text-white text-xs font-semibold" id="btn-save-little" type="button"><span>Save Little&rsquo;s Profile</span></button></div>
+</div>
+<!-- SECTION B: SHARED GROWN-UP & SAFETY SETTINGS -->
+<div class="rounded-2xl bg-[#0d0f14] border border-[#252a3a] p-4 space-y-3.5">
+<div>
+<h3 class="text-xs font-bold uppercase tracking-wider text-amber-300">2. Shared Grown-Up &amp; Safety Info</h3>
+<p class="text-[11px] text-slate-400 mt-0.5">Shared across all little profiles so you only have to enter it once.</p>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+<div><label class="block text-xs font-medium text-slate-400 mb-1" for="cfg-safe-place">Safe Place Reminder</label> <input class="w-full rounded-xl bg-[#151822] border border-[#252a3a] px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" id="cfg-safe-place" maxlength="70" placeholder="e.g., You are in our safe home." type="text" /></div>
+<div><label class="block text-xs font-medium text-slate-400 mb-1" for="cfg-system-helpers">System Grown-Ups / Caretakers (optional)</label> <input class="w-full rounded-xl bg-[#151822] border border-[#252a3a] px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" id="cfg-system-helpers" maxlength="70" placeholder="e.g., Our caretakers or grown-up parts" type="text" /></div>
+<div><label class="block text-xs font-medium text-slate-400 mb-1" for="cfg-contact-name">Outside Safe Grown-Up Name (optional)</label> <input class="w-full rounded-xl bg-[#151822] border border-[#252a3a] px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" id="cfg-contact-name" maxlength="36" placeholder="e.g., Safe Person, Partner, Caregiver" type="text" /></div>
+<div><label class="block text-xs font-medium text-slate-400 mb-1" for="cfg-contact-phone">Safe Grown-Up Phone (optional, for quick text)</label> <input class="w-full rounded-xl bg-[#151822] border border-[#252a3a] px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" id="cfg-contact-phone" maxlength="25" placeholder="e.g., 555-123-4567" type="tel" /></div>
+</div>
+</div>
+<!-- Frontline / PluralKit Sync Box -->
+<div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 space-y-3">
+<div class="flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-semibold uppercase tracking-wider text-slate-300">Frontline / PluralKit Sync (Optional)</span> <span class="text-[11px] text-slate-400" id="pk-status-text">Not connected</span></div>
+<div class="flex flex-col sm:flex-row gap-2"><input autocomplete="off" class="flex-1 min-w-0 rounded-xl bg-[#151822] border border-[#252a3a] px-3 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" id="pk-token-input" placeholder="Auto-detects Frontline, or paste pk;token..." type="password" /><button class="tap-btn px-3.5 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-semibold shrink-0" id="btn-save-pk" type="button"><span>Connect</span></button></div>
+<!-- Optional Caretaker Co-Front Helper Picker -->
+<div class="hidden space-y-1.5 pt-1" id="pk-helper-picker-wrap"><label class="block text-xs font-medium text-indigo-300" for="cfg-pk-helper-select">Optional: Pick a Grown-Up / Caretaker Alter for One-Tap Co-Front Request </label> <select class="w-full rounded-xl bg-[#151822] border border-[#252a3a] px-3 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-[#5865f2]" id="cfg-pk-helper-select"><option value=""> -  Don&rsquo;t show PluralKit switch button  - </option> </select></div>
+<div class="flex flex-wrap items-center justify-between gap-2"><button class="tap-btn text-[11px] font-medium text-[#818cf8] hover:text-indigo-300 py-0.5" id="btn-rescan-pk" type="button"><span>Re-scan Frontline memory</span></button><button class="tap-btn hidden text-[11px] font-medium text-[#fda4af] hover:text-rose-200 py-0.5" id="btn-disconnect-pk" type="button"><span>Disconnect saved token</span></button></div>
+</div>
+<!-- Save / Reset / Backup Actions -->
+<div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+<div class="flex flex-wrap gap-2"><a href="/FrontlineExporter/?app=littles_corner" class="tap-btn px-3.5 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-xs font-semibold text-indigo-100 inline-flex items-center gap-1.5">Backups in Exporter &rarr;</a><button class="tap-btn px-3 py-2 rounded-xl bg-[#2b1620] hover:bg-[#3a1d2b] border border-[#5c2635] text-xs font-semibold text-[#fda4af]" id="btn-reset-cfg" type="button"><span>Reset Defaults</span></button></div>
+<button class="tap-btn px-5 py-2.5 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs sm:text-sm font-semibold" id="btn-save-cfg" type="button"><span>Save All Setup</span></button></div>
+</div>
+</section>
+<!-- ============================================================
+         TAB 1: SAFE SPACE (YOU ARE SAFE + CHECKLIST + GET A GROWN-UP)
+    ============================================================ -->
+<div class="space-y-6" id="tab-safe"><!-- BIG PRINT "YOU ARE SAFE" HERO CARD -->
+<section aria-label="You are safe reassurance" class="fl-card-safe shadow-lg">
+<div class="h-2 w-full" id="safe-card-bar" style="background: linear-gradient(90deg, #5865f2, #a78bfa, #34d399);">&nbsp;</div>
+<div class="p-5 sm:p-7 space-y-4">
+<div class="flex items-start justify-between gap-3">
+<div class="space-y-1.5">
+<p class="font-cozy text-2xl sm:text-3xl font-extrabold text-white leading-snug" id="safe-greeting">Hi friend. You are safe.</p>
+<p class="font-cozy text-lg sm:text-xl font-bold text-emerald-300">You are not in trouble.</p>
+</div>
+</div>
+<div class="rounded-2xl bg-[#0d0f14] border border-[#252a3a] p-4 sm:p-5 space-y-2">
+<p class="font-cozy text-base sm:text-lg font-bold text-indigo-200 leading-relaxed" id="safe-place-line">You are in a safe place right now.</p>
+<p class="text-sm sm:text-base text-slate-300 leading-relaxed" id="safe-mantra-line">&ldquo;I am safe right now. I am not in trouble. Grown-ups handle the big, scary things.&rdquo;</p>
+<p class="text-sm text-amber-200/95 font-medium pt-1" id="safe-comfort-line">Cozy tip: Grab your softest plushie or a warm blanket.</p>
+</div>
+<div class="flex flex-wrap gap-2.5 pt-1"><button class="tap-btn flex-1 sm:flex-none px-5 py-3.5 rounded-2xl bg-[#5865f2] hover:bg-[#6875f5] text-white font-cozy font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-md" id="btn-read-safe-card" type="button"> <span>Read This Out Loud</span></button><button class="tap-btn flex-1 sm:flex-none px-5 py-3.5 rounded-2xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-100 font-cozy font-bold text-sm sm:text-base flex items-center justify-center gap-2" id="btn-jump-doodle" type="button"> <span>Draw &amp; Color</span></button></div>
+</div>
+</section>
+<!-- COZY COMFORT CHECKLIST -->
+<section aria-label="Cozy comfort checklist" class="fl-card">
+<div class="h-1.5 w-full bg-[#34d399]">&nbsp;</div>
+<div class="p-5 space-y-4">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div>
+<h2 class="font-cozy text-lg sm:text-xl font-extrabold text-slate-100 flex items-center gap-2"> <span>Cozy Comfort Checklist</span></h2>
+<p class="text-xs sm:text-sm text-slate-400 mt-0.5" id="checklist-progress-text">Tap anything you&rsquo;d like to try - no rush!</p>
+</div>
+<button class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-300" id="btn-reset-checklist" type="button"><span>Start Fresh</span></button></div>
+<!-- Star Progress Strip -->
+<div aria-hidden="true" class="flex items-center gap-1.5" id="checklist-stars">&nbsp;</div>
+<!-- Big Cozy Checkable Cards -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="comfort-checklist-grid"><!-- Populated by JavaScript --></div>
+</div>
+</section>
+<!-- ONE-TAP "GET A GROWN-UP / SAFE PERSON" CARD -->
+<section aria-label="Get a grown-up or safe person" class="fl-card">
+<div class="h-1.5 w-full bg-amber-400">&nbsp;</div>
+<div class="p-5 sm:p-6 space-y-4">
+<div class="flex items-start gap-3">
+<div aria-hidden="true" class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/35 flex items-center justify-center text-2xl shrink-0"></div>
+<div class="min-w-0">
+<h2 class="font-cozy text-lg sm:text-xl font-extrabold text-amber-100">Need a Grown-Up or Safe Person?</h2>
+<p class="text-sm text-slate-300 mt-1 leading-relaxed" id="grownup-helper-desc">You don&rsquo;t have to handle big or scary things by yourself. Ask a grown-up in our system to step in, or reach out to your safe person below.</p>
+</div>
+</div>
+<!-- Big Helper Action Buttons -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><a class="tap-btn py-4 px-4 rounded-2xl bg-emerald-700/80 hover:bg-emerald-600/90 border border-emerald-400/45 text-white font-cozy font-extrabold text-base flex items-center justify-center gap-2 text-center shadow-md" href="sms:" id="btn-text-grownup"> <span id="btn-text-grownup-label">Text Safe Grown-Up</span> </a><button class="tap-btn py-4 px-4 rounded-2xl bg-[#5865f2] hover:bg-[#6875f5] border border-indigo-400/40 text-white font-cozy font-extrabold text-base flex items-center justify-center gap-2 shadow-md" id="btn-speak-need-grownup" type="button"> <span>Say &ldquo;I Need a Grown-Up&rdquo;</span></button></div>
+<!-- Optional PluralKit Co-Front Helper Button + Copy Button -->
+<div class="flex flex-wrap gap-2.5"><button class="hidden tap-btn flex-1 py-3 px-4 rounded-xl bg-indigo-950/70 hover:bg-indigo-900/70 border border-indigo-400/40 text-indigo-100 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5" id="btn-pk-call-helper" type="button"> <span id="btn-pk-call-helper-label">Ask Caretaker to Co-Front</span></button><button class="tap-btn flex-1 py-3 px-4 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-200 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5" id="btn-copy-help-msg" type="button"> <span>Copy &ldquo;I Need a Grown-Up&rdquo; Message</span></button></div>
+<p class="text-xs text-slate-400 leading-relaxed pt-1 border-t border-[#252a3a]" id="inner-space-tip">Real emergency and no grown-up can answer? Call <strong>911</strong>.</p>
+</div>
+</section>
+</div>
+<!-- ============================================================
+         TAB 2: QUIET FINGER-DOODLE & COLORING PAD
+    ============================================================ -->
+<section aria-label="Quiet finger-doodle and coloring pad" class="hidden space-y-4" id="tab-doodle"><!-- Coloring Template & Paper Selector -->
+<div class="fl-card p-3.5 sm:p-4 space-y-3">
+<div class="flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-bold uppercase tracking-wider text-slate-400">Coloring Pages</span><button class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200" id="btn-toggle-paper" type="button"><span id="paper-mode-label">Dark Chalkboard</span></button></div>
+<div class="flex flex-wrap gap-2" id="template-pills"><!-- Populated by JavaScript --></div>
+</div>
+<!-- Responsive Drawing Canvas Wrapper -->
+<div class="fl-card p-2 sm:p-3">
+<div class="relative w-full aspect-[4/3] sm:aspect-[16/10] rounded-xl overflow-hidden border border-[#252a3a] bg-[#11141d]" id="canvas-stage"><canvas aria-label="Drawing and coloring canvas" id="doodle-canvas"></canvas></div>
+</div>
+<!-- Tools, Colors & Sticker Stamps -->
+<div class="fl-card p-4 space-y-4"><!-- Draw vs Stamp vs Eraser Mode + Brush Size -->
+<div class="flex flex-wrap items-center justify-between gap-2.5">
+<div class="flex flex-wrap items-center gap-1.5"><button class="tap-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border bg-[#5865f2] border-[#5865f2] text-white" id="tool-crayon" type="button"><span>Crayon</span></button><button class="tap-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border bg-[#1c202e] hover:bg-[#252a3a] border-[#252a3a] text-slate-200" id="tool-rainbow" type="button"><span>Magic</span></button><button class="tap-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border bg-[#1c202e] hover:bg-[#252a3a] border-[#252a3a] text-slate-200" id="tool-stamp" type="button"><span>Stickers</span></button><button class="tap-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border bg-[#1c202e] hover:bg-[#252a3a] border-[#252a3a] text-slate-200" id="tool-eraser" type="button"><span>Eraser</span></button></div>
+<!-- Brush Sizes -->
+<div class="flex items-center gap-1.5"><button aria-label="Small brush" class="size-btn tap-btn w-9 h-9 rounded-xl border bg-[#1c202e] border-[#252a3a] text-slate-200 flex items-center justify-center" data-size="small" title="Small brush" type="button"><span aria-hidden="true" class="w-2 h-2 rounded-full bg-current pointer-events-none"></span></button><button aria-label="Medium brush" class="size-btn tap-btn w-9 h-9 rounded-xl border bg-[#5865f2] border-[#5865f2] text-white flex items-center justify-center" data-size="medium" title="Medium brush" type="button"><span aria-hidden="true" class="w-3.5 h-3.5 rounded-full bg-current pointer-events-none"></span></button><button aria-label="Big brush" class="size-btn tap-btn w-9 h-9 rounded-xl border bg-[#1c202e] border-[#252a3a] text-slate-200 flex items-center justify-center" data-size="big" title="Big brush" type="button"><span aria-hidden="true" class="w-5 h-5 rounded-full bg-current pointer-events-none"></span></button></div>
+</div>
+<!-- Gentle Crayon Color Palette -->
+<div class="space-y-1.5" id="color-palette-wrap"><span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Colors</span>
+<div class="flex flex-wrap gap-2" id="color-swatches">&nbsp;</div>
+</div>
+<!-- Sticker Stamps Tray (shown when Stickers tool is active) -->
+<div class="hidden space-y-1.5" id="stamp-tray-wrap"><span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Pick a sticker, then tap the picture!</span>
+<div class="flex flex-wrap gap-2" id="stamp-buttons">&nbsp;</div>
+</div>
+<!-- Canvas Action Row (Undo, Clear, Save) -->
+<div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#252a3a]">
+<div class="flex items-center gap-2"><button class="tap-btn px-3.5 py-2.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs sm:text-sm font-semibold text-slate-200" id="btn-undo-draw" type="button"><span>↩ Undo</span></button><button class="tap-btn px-3.5 py-2.5 rounded-xl bg-[#2b1620] hover:bg-[#3a1d2b] border border-[#5c2635] text-xs sm:text-sm font-semibold text-[#fda4af]" id="btn-clear-draw" type="button"><span id="clear-draw-label">Clear</span></button></div>
+<button class="tap-btn px-4 py-2.5 rounded-xl bg-emerald-700/80 hover:bg-emerald-600/90 border border-emerald-400/40 text-white text-xs sm:text-sm font-bold" id="btn-save-draw" type="button"><span>Save Picture</span></button></div>
+</div>
+</section>
+<!-- ============================================================
+         TAB: COZY FIDGET TOYS
+    ============================================================ -->
+<section aria-label="Cozy fidget toys" class="hidden space-y-4" id="tab-fidgets">
+  <div class="fl-card p-4 sm:p-5 space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-2.5">
+      <div>
+        <h2 class="font-cozy text-lg sm:text-xl font-extrabold text-slate-100">Cozy Fidget Box</h2>
+        <p class="text-xs text-slate-400">Pick a gentle toy to keep your hands busy. Everything stays quiet and offline.</p>
+      </div>
+      <button aria-pressed="true" class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-indigo-200" id="btn-fidget-sound" type="button">Soft Sound: On</button>
+    </div>
+
+    <!-- Toy Picker Pills -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" role="tablist" aria-label="Choose a fidget toy">
+      <button class="fidget-pick-btn tap-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-cozy font-bold border bg-[#5865f2] border-[#5865f2] text-white" data-fidget="beads" type="button">Bead Track</button>
+      <button class="fidget-pick-btn tap-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-cozy font-bold border bg-[#0d0f14] hover:bg-[#1c202e] border-[#252a3a] text-slate-200" data-fidget="popit" type="button">Rainbow Pop-It</button>
+      <button class="fidget-pick-btn tap-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-cozy font-bold border bg-[#0d0f14] hover:bg-[#1c202e] border-[#252a3a] text-slate-200" data-fidget="spinner" type="button">Fidget Spinner</button>
+      <button class="fidget-pick-btn tap-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-cozy font-bold border bg-[#0d0f14] hover:bg-[#1c202e] border-[#252a3a] text-slate-200" data-fidget="switches" type="button">Clicky Cube</button>
+      <button class="fidget-pick-btn tap-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-cozy font-bold border bg-[#0d0f14] hover:bg-[#1c202e] border-[#252a3a] text-slate-200" data-fidget="stone" type="button">Worry Stone</button>
+      <button class="fidget-pick-btn tap-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-cozy font-bold border bg-[#0d0f14] hover:bg-[#1c202e] border-[#252a3a] text-slate-200" data-fidget="jar" type="button">Starry Calm Jar</button>
+    </div>
+
+    <!-- 1. SENSORY BEAD TRACK -->
+    <div class="fidget-stage rounded-2xl bg-[#0d0f14] border border-[#252a3a] p-4 sm:p-5 space-y-4" id="fidget-stage-beads">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p class="font-cozy text-sm sm:text-base font-bold text-slate-100">Sensory Bead Track</p>
+          <p class="text-[11px] text-slate-400" id="fidget-beads-hint">Tap any bead to slide it across the bar with a gentle click.</p>
+        </div>
+        <button class="tap-btn px-3.5 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-emerald-300" id="btn-fidget-beads-reset" type="button">Reset Beads</button>
+      </div>
+      <div class="space-y-3 max-w-md mx-auto" id="fidget-beads-rows"><!-- Populated by JS --></div>
+    </div>
+
+    <!-- 2. RAINBOW POP-IT -->
+    <div class="fidget-stage hidden rounded-2xl bg-[#0d0f14] border border-[#252a3a] p-4 sm:p-5 space-y-4" id="fidget-stage-popit">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p class="font-cozy text-sm sm:text-base font-bold text-slate-100">Rainbow Silicone Pop-It</p>
+          <p class="text-[11px] text-slate-400">Push bubbles in, then flip the board over anytime.</p>
+        </div>
+        <button class="tap-btn px-3.5 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-indigo-300" id="btn-fidget-popit-flip" type="button">Flip Board</button>
+      </div>
+      <div class="rounded-3xl bg-[#151822] border-2 border-[#252a3a] p-3 sm:p-4 max-w-sm mx-auto">
+        <div class="grid grid-cols-5 gap-2.5" id="fidget-popit-grid"><!-- Populated by JS --></div>
+      </div>
+    </div>
+
+    <!-- 3. FIDGET SPINNER -->
+    <div class="fidget-stage hidden rounded-2xl bg-[#0d0f14] border border-[#252a3a] p-5 sm:p-6 flex flex-col items-center text-center space-y-4" id="fidget-stage-spinner">
+      <div>
+        <p class="font-cozy text-sm sm:text-base font-bold text-slate-100">Cozy Fidget Spinner</p>
+        <p class="text-[11px] text-slate-400">Tap the spinner to give it a gentle spin, or tap again to slow it down.</p>
+      </div>
+      <button aria-label="Spin the fidget spinner" class="relative w-48 h-48 sm:w-52 sm:h-52 flex items-center justify-center rounded-full focus:outline-none cursor-pointer touch-manipulation" id="btn-fidget-spinner" type="button">
+        <svg class="w-44 h-44 sm:w-48 sm:h-48 drop-shadow-[0_10px_22px_rgba(88,101,242,0.35)]" id="fidget-spinner-svg" viewBox="0 0 200 200">
+          <g fill="#5865f2" stroke="#818cf8" stroke-width="3">
+            <path d="M100 22 C118 22 126 36 120 56 C116 70 124 84 140 86 C160 88 174 102 170 120 C166 138 148 146 132 138 C118 132 104 140 100 156 C96 140 82 132 68 138 C52 146 34 138 30 120 C26 102 40 88 60 86 C76 84 84 70 80 56 C74 36 82 22 100 22 Z" opacity="0.26"/>
+            <circle cx="100" cy="44" r="24" fill="#1c202e" stroke="#60a5fa" stroke-width="6"/>
+            <circle cx="48" cy="130" r="24" fill="#1c202e" stroke="#c084fc" stroke-width="6"/>
+            <circle cx="152" cy="130" r="24" fill="#1c202e" stroke="#34d399" stroke-width="6"/>
+            <circle cx="100" cy="100" r="22" fill="#5865f2" stroke="#e0e7ff" stroke-width="4"/>
+          </g>
+        </svg>
+      </button>
+      <div class="flex items-center gap-2">
+        <button class="tap-btn px-4 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-bold" id="btn-fidget-spin-fast" type="button">Spin!</button>
+        <button class="tap-btn px-4 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-300 text-xs font-semibold" id="btn-fidget-spin-stop" type="button">Gentle Stop</button>
+      </div>
+    </div>
+
+    <!-- 4. CLICKY CUBE -->
+    <div class="fidget-stage hidden rounded-2xl bg-[#0d0f14] border border-[#252a3a] p-4 sm:p-5 space-y-4" id="fidget-stage-switches">
+      <div>
+        <p class="font-cozy text-sm sm:text-base font-bold text-slate-100">Clicky Fidget Cube</p>
+        <p class="text-[11px] text-slate-400">Flip, press, slide, and tap at your own pace.</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg mx-auto">
+        <div class="rounded-2xl bg-[#151822] border border-[#252a3a] p-4 flex flex-col items-center justify-between gap-2.5">
+          <span class="text-xs font-semibold text-slate-300">Rocker Switch</span>
+          <button aria-pressed="false" class="tap-btn w-24 h-12 rounded-full bg-[#0d0f14] border-2 border-[#252a3a] p-1 flex items-center transition-all" id="btn-fidget-rocker" type="button">
+            <span class="w-9 h-9 rounded-full bg-indigo-400 shadow transition-transform" id="fidget-rocker-knob"></span>
+          </button>
+          <span class="text-[11px] text-slate-400" id="fidget-rocker-label">Click</span>
+        </div>
+        <div class="rounded-2xl bg-[#151822] border border-[#252a3a] p-4 flex flex-col items-center justify-between gap-2.5">
+          <span class="text-xs font-semibold text-slate-300">Squishy Button</span>
+          <button class="tap-btn w-16 h-16 rounded-full bg-emerald-500 hover:bg-emerald-400 active:scale-90 text-white font-cozy font-extrabold text-xs shadow-[0_6px_0_#047857] active:shadow-none active:translate-y-1 transition-all" id="btn-fidget-squishy" type="button">Boop</button>
+          <span class="text-[11px] text-slate-400" id="fidget-squishy-count">0 boops</span>
+        </div>
+        <div class="rounded-2xl bg-[#151822] border border-[#252a3a] p-4 flex flex-col items-center justify-between gap-2.5">
+          <span class="text-xs font-semibold text-slate-300">Color Spinner Dial</span>
+          <button class="tap-btn w-14 h-14 rounded-2xl border-2 border-white/20 shadow-md transition-transform" id="btn-fidget-dial" style="background-color:#60a5fa;" type="button" title="Tap to turn dial"></button>
+          <span class="text-[11px] text-slate-400" id="fidget-dial-label">Sky Blue</span>
+        </div>
+        <div class="rounded-2xl bg-[#151822] border border-[#252a3a] p-4 flex flex-col justify-between gap-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-300">Smooth Slider</span>
+            <span class="text-[11px] text-indigo-300 font-mono" id="fidget-slider-val">50</span>
+          </div>
+          <input aria-label="Smooth fidget slider" class="w-full accent-[#5865f2] cursor-pointer" id="fidget-slider" max="100" min="0" type="range" value="50" />
+          <span class="text-[11px] text-slate-400 text-center">Slide back &amp; forth</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. WORRY STONE -->
+    <div class="fidget-stage hidden rounded-2xl bg-[#0d0f14] border border-[#252a3a] p-5 sm:p-6 flex flex-col items-center text-center space-y-4" id="fidget-stage-stone">
+      <div>
+        <p class="font-cozy text-sm sm:text-base font-bold text-slate-100">Smooth Worry Stone</p>
+        <p class="text-[11px] text-slate-400">Press and hold, or rub your finger gently across the stone.</p>
+      </div>
+      <div class="relative py-2">
+        <div class="fl-worry-stone w-44 h-32 sm:w-52 sm:h-36 rounded-[48%_52%_45%_55%/55%_45%_55%_45%] flex items-center justify-center cursor-pointer" id="fidget-worry-stone" role="button" tabindex="0" aria-label="Smooth worry stone">
+          <span class="font-cozy text-xs sm:text-sm font-bold text-indigo-100/90 pointer-events-none px-4" id="fidget-stone-msg">Hold or rub gently</span>
+        </div>
+      </div>
+      <p class="text-xs text-slate-400" id="fidget-stone-sub">Warm, smooth, and steady</p>
+    </div>
+
+    <!-- 6. STARRY CALM JAR -->
+    <div class="fidget-stage hidden rounded-2xl bg-[#0d0f14] border border-[#252a3a] p-4 sm:p-5 space-y-3 text-center" id="fidget-stage-jar">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-left">
+        <div>
+          <p class="font-cozy text-sm sm:text-base font-bold text-slate-100">Starry Calm Jar</p>
+          <p class="text-[11px] text-slate-400">Tap the jar to swirl the sparkles and watch them gently settle.</p>
+        </div>
+        <button class="tap-btn px-3.5 py-1.5 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-semibold" id="btn-fidget-jar-swirl" type="button">Swirl Jar</button>
+      </div>
+      <div class="mx-auto max-w-xs rounded-3xl border-2 border-indigo-400/35 bg-[#090b10] overflow-hidden shadow-inner">
+        <canvas class="block w-full h-56 cursor-pointer" id="fidget-jar-canvas"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+         TAB 3: CALM BREATHING BUBBLE
+    ============================================================ -->
+<section aria-label="Calm breathing bubble" class="hidden space-y-5" id="tab-breathe">
+<div class="fl-card p-6 sm:p-8 flex flex-col items-center text-center space-y-6">
+<div class="space-y-1">
+<h2 class="font-cozy text-xl sm:text-2xl font-extrabold text-slate-100">Blow a Big Calm Bubble</h2>
+<p class="text-sm text-slate-400 max-w-md">Breathe in slowly like smelling a warm flower, hold for a tiny float, then blow out gently to float a giant bubble.</p>
+</div>
+<!-- Visual Bubble Orb -->
+<div class="relative w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center my-2">
+<div class="w-44 h-44 sm:w-52 sm:h-52 rounded-full border-2 border-indigo-300/50 shadow-[0_0_55px_rgba(88,101,242,0.35)] flex flex-col items-center justify-center gap-1" id="bubble-orb" style="background: radial-gradient(circle at 35% 30%, rgba(167, 139, 250, 0.55), rgba(88, 101, 242, 0.35) 55%, rgba(52, 211, 153, 0.2));"> <span class="font-cozy text-lg sm:text-xl font-extrabold text-white tracking-wide" id="bubble-text"> Ready </span></div>
+</div>
+<button class="tap-btn px-8 py-4 rounded-2xl bg-[#5865f2] hover:bg-[#6875f5] text-white font-cozy font-extrabold text-base shadow-md" id="btn-toggle-bubble" type="button"><span>Start Calm Bubbles</span></button></div>
+</section>
+</div>
+<!-- GENTLE TOAST NOTIFICATION -->
+<div aria-live="polite" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-[#1c202e] border border-[#5865f2]/60 text-slate-100 text-sm font-semibold shadow-xl opacity-0 pointer-events-none transition-opacity duration-300" id="toast" role="status">Saved</div>
+<script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // 1. CONSTANTS, DEFAULTS & STORAGE KEYS
+      // ============================================================
+      const CONFIG_KEY = 'frontline_littles_config_v2';
+      const LEGACY_CONFIG_KEY = 'frontline_littles_config_v1';
+      const CHECKLIST_KEY = 'frontline_littles_checklist_v2';
+      const LEGACY_CHECKLIST_KEY = 'frontline_littles_checklist_v1';
+      const SHARED_PK_TOKEN_KEY = 'frontline_pk_token';
+      const PK_TOKEN_KEY = 'frontline_littles_pk_token_v1';
+      const SHARED_FRONTERS_KEY = 'frontline_live_fronters_v1';
+
+      const DEFAULT_SHARED = {
+        safePlace: 'You are in a safe place right now.',
+        systemHelpers: 'a grown-up in our system',
+        contactName: '',
+        contactPhone: '',
+        pkHelperId: '',
+        pkHelperName: '',
+      };
+
+      function createDefaultLittle(overrides = {}) {
+        return {
+          id: 'little_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          name: '',
+          icon: '',
+          color: '#5865f2',
+          comfortItem: 'your softest plushie or a cozy blanket',
+          innerSpace: '',
+          sayOutLoud: 'I am safe right now. I am not in trouble. Grown-ups handle the big things.',
+          pkMemberId: '',
+          ...overrides,
+        };
+      }
+
+      const CRAYON_COLORS = [
+        { name: 'Sky Blue',   hex: '#60a5fa' },
+        { name: 'Blurple',    hex: '#818cf8' },
+        { name: 'Lavender',   hex: '#c084fc' },
+        { name: 'Soft Pink',  hex: '#f472b6' },
+        { name: 'Coral Red',  hex: '#fb7185' },
+        { name: 'Sunny Gold', hex: '#fbbf24' },
+        { name: 'Mint Green', hex: '#34d399' },
+        { name: 'Cloud White',hex: '#f8fafc' },
+      ];
+
+      const STAMPS = ['', '', '', '', '', '', '', ''];
+
+      const TEMPLATES = [
+        { id: 'blank',   emoji: '', label: 'Blank' },
+        { id: 'bear',    emoji: '', label: 'Happy Bear' },
+        { id: 'rainbow', emoji: '', label: 'Rainbow & Clouds' },
+        { id: 'rocket',  emoji: '', label: 'Starship' },
+        { id: 'house',   emoji: '', label: 'Cozy House' },
+      ];
+
+      const BRUSH_SIZES = {
+        small: 0.008,
+        medium: 0.017,
+        big: 0.032,
+      };
+
+      // ============================================================
+      // 2. STATE
+      // ============================================================
+      let store = {
+        shared: { ...DEFAULT_SHARED },
+        activeLittleId: 'little_default',
+        littles: [createDefaultLittle({ id: 'little_default' })],
+      };
+
+      let editingLittleId = 'little_default';
+      let pendingDeleteLittleId = null;
+      let deleteLittleTimer = null;
+      let checklistByLittle = {};
+      let isDimmed = false;
+      let activeTab = 'safe';
+
+      // Frontline / PluralKit state
+      let pkToken = '';
+      let pkTokenSource = '';
+      let currentFronters = [];
+      let pkSystemMembers = [];
+
+      // Breathing state
+      let isBubbling = false;
+      let bubbleTimers = [];
+      let bubbleLoop = null;
+
+      // Doodle canvas state (normalized 0..1 coordinates so resizing never loses art!)
+      let drawTool = 'crayon'; // 'crayon' | 'rainbow' | 'stamp' | 'eraser'
+      let drawColor = CRAYON_COLORS[0].hex;
+      let drawSizeKey = 'medium';
+      let drawStamp = STAMPS[0];
+      let activeTemplate = 'blank';
+      let darkPaper = true;
+      let drawHistory = []; // Array of { type:'stroke', color, rainbow, eraser, sizeRatio, points:[{nx,ny,hue}] } | { type:'stamp', emoji, nx, ny, sizeRatio }
+      let activeStroke = null;
+      let rainbowHue = 200;
+      let pendingClearCanvas = false;
+      let clearCanvasTimer = null;
+
+      // ============================================================
+      // 3. DOM REFERENCES
+      // ============================================================
+      const dimmerOverlay = document.getElementById('dimmer-overlay');
+      const btnDimmer = document.getElementById('btn-dimmer');
+      const dimmerLabel = document.getElementById('dimmer-label');
+      const headerIconBox = document.getElementById('header-icon-box');
+      const headerTitle = document.getElementById('header-title');
+      const connPill = document.getElementById('conn-pill');
+      const connPillText = document.getElementById('conn-pill-text');
+      const littleSwitcherBar = document.getElementById('little-switcher-bar');
+      const littleSwitcherPills = document.getElementById('little-switcher-pills');
+      const safeCardBar = document.getElementById('safe-card-bar');
+
+      const btnOpenGrownup = document.getElementById('btn-open-grownup');
+      const btnCloseGrownup = document.getElementById('btn-close-grownup');
+      const grownupPanel = document.getElementById('grownup-panel');
+
+      const setupLittlePills = document.getElementById('setup-little-pills');
+      const btnAddLittle = document.getElementById('btn-add-little');
+      const btnSaveLittle = document.getElementById('btn-save-little');
+      const btnDeleteLittle = document.getElementById('btn-delete-little');
+      const btnDeleteLittleLabel = document.getElementById('btn-delete-little-label');
+
+      const cfgLittleName = document.getElementById('cfg-little-name');
+      const cfgCornerIcon = document.getElementById('cfg-corner-icon');
+      const cfgLittleColor = document.getElementById('cfg-little-color');
+      const cfgSafePlace = document.getElementById('cfg-safe-place');
+      const cfgComfortItem = document.getElementById('cfg-comfort-item');
+      const cfgInnerSpace = document.getElementById('cfg-inner-space');
+      const cfgSystemHelpers = document.getElementById('cfg-system-helpers');
+      const cfgContactName = document.getElementById('cfg-contact-name');
+      const cfgContactPhone = document.getElementById('cfg-contact-phone');
+      const cfgSayOutLoud = document.getElementById('cfg-say-out-loud');
+
+      const pkLittleLinkWrap = document.getElementById('pk-little-link-wrap');
+      const cfgLittlePkSelect = document.getElementById('cfg-little-pk-select');
+      const cfgPkHelperSelect = document.getElementById('cfg-pk-helper-select');
+      const pkStatusText = document.getElementById('pk-status-text');
+      const pkTokenInput = document.getElementById('pk-token-input');
+      const btnSavePk = document.getElementById('btn-save-pk');
+      const btnRescanPk = document.getElementById('btn-rescan-pk');
+      const btnDisconnectPk = document.getElementById('btn-disconnect-pk');
+      const pkHelperPickerWrap = document.getElementById('pk-helper-picker-wrap');
+
+      const btnExportCfg = document.getElementById('btn-export-cfg');
+      const inputImportCfg = document.getElementById('input-import-cfg');
+      const btnResetCfg = document.getElementById('btn-reset-cfg');
+      const btnSaveCfg = document.getElementById('btn-save-cfg');
+
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const tabPanels = {
+        safe: document.getElementById('tab-safe'),
+        doodle: document.getElementById('tab-doodle'),
+        fidgets: document.getElementById('tab-fidgets'),
+        breathe: document.getElementById('tab-breathe'),
+      };
+
+      const safeGreeting = document.getElementById('safe-greeting');
+      const safePlaceLine = document.getElementById('safe-place-line');
+      const safeMantraLine = document.getElementById('safe-mantra-line');
+      const safeComfortLine = document.getElementById('safe-comfort-line');
+      const btnReadSafeCard = document.getElementById('btn-read-safe-card');
+      const btnJumpDoodle = document.getElementById('btn-jump-doodle');
+
+      const checklistProgressText = document.getElementById('checklist-progress-text');
+      const checklistStars = document.getElementById('checklist-stars');
+      const comfortChecklistGrid = document.getElementById('comfort-checklist-grid');
+      const btnResetChecklist = document.getElementById('btn-reset-checklist');
+
+      const grownupHelperDesc = document.getElementById('grownup-helper-desc');
+      const btnTextGrownup = document.getElementById('btn-text-grownup');
+      const btnTextGrownupLabel = document.getElementById('btn-text-grownup-label');
+      const btnSpeakNeedGrownup = document.getElementById('btn-speak-need-grownup');
+      const btnPkCallHelper = document.getElementById('btn-pk-call-helper');
+      const btnPkCallHelperLabel = document.getElementById('btn-pk-call-helper-label');
+      const btnCopyHelpMsg = document.getElementById('btn-copy-help-msg');
+      const innerSpaceTip = document.getElementById('inner-space-tip');
+
+      const templatePills = document.getElementById('template-pills');
+      const btnTogglePaper = document.getElementById('btn-toggle-paper');
+      const paperModeLabel = document.getElementById('paper-mode-label');
+      const canvasStage = document.getElementById('canvas-stage');
+      const canvas = document.getElementById('doodle-canvas');
+      const ctx = canvas.getContext('2d');
+
+      const toolCrayon = document.getElementById('tool-crayon');
+      const toolRainbow = document.getElementById('tool-rainbow');
+      const toolStamp = document.getElementById('tool-stamp');
+      const toolEraser = document.getElementById('tool-eraser');
+      const sizeBtns = document.querySelectorAll('.size-btn');
+      const colorPaletteWrap = document.getElementById('color-palette-wrap');
+      const colorSwatches = document.getElementById('color-swatches');
+      const stampTrayWrap = document.getElementById('stamp-tray-wrap');
+      const stampButtons = document.getElementById('stamp-buttons');
+      const btnUndoDraw = document.getElementById('btn-undo-draw');
+      const btnClearDraw = document.getElementById('btn-clear-draw');
+      const clearDrawLabel = document.getElementById('clear-draw-label');
+      const btnSaveDraw = document.getElementById('btn-save-draw');
+
+      const bubbleOrb = document.getElementById('bubble-orb');
+      const bubbleEmoji = document.getElementById('bubble-emoji');
+      const bubbleText = document.getElementById('bubble-text');
+      const btnToggleBubble = document.getElementById('btn-toggle-bubble');
+
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+
+      // ============================================================
+      // 4. UTILITIES, SPEECH & STORAGE
+      // ============================================================
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.style.opacity = '1';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.style.opacity = '0';
+        }, 2500);
+      }
+
+      function speakSoftly(text) {
+        if (!text) return;
+        if (!('speechSynthesis' in window)) {
+          showToast('Voice read-aloud is not supported in this browser');
+          return;
+        }
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.volume = 0.8;
+          u.rate = 0.88;
+          u.pitch = 1.02;
+          window.speechSynthesis.speak(u);
+        } catch (err) {
+          showToast('Could not play voice right now');
+        }
+      }
+
+      function copyTextSafe(text, successMsg) {
+        const fallback = () => {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast(successMsg);
+          } catch (err) {
+            showToast('Could not copy automatically');
+          }
+        };
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(fallback);
+        } else {
+          fallback();
+        }
+      }
+
+      function normalizeHex(hex, fallback = '#5865f2') {
+        if (!hex || typeof hex !== 'string') return fallback;
+        const clean = hex.replace(/^#/, '').trim();
+        return /^[0-9a-fA-F]{6}$/.test(clean) ? '#' + clean : fallback;
+      }
+
+      function getActiveLittle() {
+        if (!store.littles.length) {
+          store.littles = [createDefaultLittle({ id: 'little_default' })];
+          store.activeLittleId = 'little_default';
+        }
+        return store.littles.find((l) => l.id === store.activeLittleId) || store.littles[0];
+      }
+
+      function getEditingLittle() {
+        return store.littles.find((l) => l.id === editingLittleId) || getActiveLittle();
+      }
+
+      function getCheckedIdsForActive() {
+        const active = getActiveLittle();
+        return Array.isArray(checklistByLittle[active.id]) ? checklistByLittle[active.id] : [];
+      }
+
+      function setCheckedIdsForActive(arr) {
+        const active = getActiveLittle();
+        checklistByLittle[active.id] = arr;
+      }
+
+      function saveConfig() {
+        try {
+          localStorage.setItem(CONFIG_KEY, JSON.stringify(store));
+        } catch (err) {}
+      }
+
+      function loadConfig() {
+        try {
+          const rawV2 = localStorage.getItem(CONFIG_KEY);
+          if (rawV2) {
+            const parsed = JSON.parse(rawV2);
+            if (parsed && typeof parsed === 'object' && Array.isArray(parsed.littles) && parsed.littles.length > 0) {
+              store.shared = { ...DEFAULT_SHARED, ...(parsed.shared || {}) };
+              store.littles = parsed.littles.map((l) => createDefaultLittle(l));
+              store.activeLittleId = parsed.activeLittleId || store.littles[0].id;
+              editingLittleId = getActiveLittle().id;
+              return;
+            }
+          }
+          // Migration from v1 single-little setup
+          const rawV1 = localStorage.getItem(LEGACY_CONFIG_KEY);
+          if (rawV1) {
+            const old = JSON.parse(rawV1);
+            if (old && typeof old === 'object') {
+              store.shared = {
+                safePlace: old.safePlace || DEFAULT_SHARED.safePlace,
+                systemHelpers: old.systemHelpers || DEFAULT_SHARED.systemHelpers,
+                contactName: old.contactName || '',
+                contactPhone: old.contactPhone || '',
+                pkHelperId: old.pkHelperId || '',
+                pkHelperName: old.pkHelperName || '',
+              };
+              store.littles = [
+                createDefaultLittle({
+                  id: 'little_default',
+                  name: old.littleName || '',
+                  icon: old.cornerIcon || '',
+                  comfortItem: old.comfortItem || 'your softest plushie or a cozy blanket',
+                  innerSpace: old.innerSpace || '',
+                  sayOutLoud: old.sayOutLoud || 'I am safe right now. I am not in trouble. Grown-ups handle the big things.',
+                }),
+              ];
+              store.activeLittleId = 'little_default';
+              editingLittleId = 'little_default';
+              saveConfig();
+            }
+          }
+        } catch (err) {
+          store = {
+            shared: { ...DEFAULT_SHARED },
+            activeLittleId: 'little_default',
+            littles: [createDefaultLittle({ id: 'little_default' })],
+          };
+          editingLittleId = 'little_default';
+        }
+      }
+
+      function saveChecklist() {
+        try {
+          localStorage.setItem(CHECKLIST_KEY, JSON.stringify(checklistByLittle));
+        } catch (err) {}
+      }
+
+      function loadChecklist() {
+        try {
+          const rawV2 = localStorage.getItem(CHECKLIST_KEY);
+          if (rawV2) {
+            const parsed = JSON.parse(rawV2);
+            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+              checklistByLittle = parsed;
+              return;
+            }
+          }
+          const rawV1 = localStorage.getItem(LEGACY_CHECKLIST_KEY);
+          if (rawV1) {
+            const parsedV1 = JSON.parse(rawV1);
+            if (Array.isArray(parsedV1)) {
+              checklistByLittle = { [getActiveLittle().id]: parsedV1 };
+              saveChecklist();
+            }
+          }
+        } catch (err) {
+          checklistByLittle = {};
+        }
+      }
+
+      // ============================================================
+      // 5. SAFE SPACE, PROFILE SWITCHER & CHECKLIST RENDERING
+      // ============================================================
+      function getComfortItems() {
+        const little = getActiveLittle();
+        const comfortItem = little.comfortItem || 'your softest plushie or a cozy blanket';
+        return [
+          { id: 'plushie', emoji: '', title: 'Grab Something Soft', sub: `Hold ${comfortItem}` },
+          { id: 'blanket', emoji: '', title: 'Make a Cozy Nest', sub: 'Snuggle under a soft blanket or pillow' },
+          { id: 'water',   emoji: '', title: 'Sip Some Water', sub: 'Take 3 tiny sips of cool water' },
+          { id: 'breathe', emoji: '', title: 'Blow 3 Calm Bubbles', sub: 'Slow breaths with the Bubbles tab' },
+          { id: 'doodle',  emoji: '', title: 'Color or Doodle', sub: 'Draw stars or color a cozy picture' },
+          { id: 'grownup', emoji: '', title: 'Tell a Grown-Up', sub: 'You never have to handle scary things alone' },
+        ];
+      }
+
+      function buildHelpMessage() {
+        const little = getActiveLittle();
+        const who = little.name ? `${little.name} is` : 'A younger part is';
+        const place = little.innerSpace ? ` Would like to go to ${little.innerSpace} once a grown-up helps.` : '';
+        return '' + who + ' feeling a little scared or overwhelmed and would like a grown-up/safe person nearby.' + place;
+      }
+
+      function renderSetupLittlePills() {
+        setupLittlePills.innerHTML = '';
+        store.littles.forEach((little, idx) => {
+          const isEditing = little.id === editingLittleId;
+          const label = little.name ? little.name : `Little ${idx + 1}`;
+          const accent = normalizeHex(little.color, '#5865f2');
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = isEditing
+            ? 'tap-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border text-white flex items-center gap-1.5 shadow-sm'
+            : 'tap-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border bg-[#151822] hover:bg-[#1c202e] border-[#252a3a] text-slate-300 flex items-center gap-1.5';
+          if (isEditing) {
+            btn.style.backgroundColor = accent;
+            btn.style.borderColor = accent;
+          }
+          btn.innerHTML = '<span aria-hidden="true">' + escapeHtml(little.icon || '') + '</span><span>' + escapeHtml(label) + '</span>';
+          btn.addEventListener('click', () => {
+            saveEditingLittleFields(false);
+            editingLittleId = little.id;
+            pendingDeleteLittleId = null;
+            syncConfigInputs();
+          });
+          setupLittlePills.appendChild(btn);
+        });
+
+        // Show Remove button only when there are 2+ littles
+        const canDelete = store.littles.length > 1;
+        btnDeleteLittle.classList.toggle('hidden', !canDelete);
+        btnDeleteLittleLabel.textContent =
+          pendingDeleteLittleId === editingLittleId ? 'Tap again to remove' : 'Remove This Profile';
+      }
+
+      function syncConfigInputs() {
+        const little = getEditingLittle();
+        editingLittleId = little.id;
+        cfgLittleName.value = little.name || '';
+        cfgCornerIcon.value = little.icon || '';
+        cfgLittleColor.value = normalizeHex(little.color, '#5865f2');
+        cfgComfortItem.value = little.comfortItem || '';
+        cfgInnerSpace.value = little.innerSpace || '';
+        cfgSayOutLoud.value = little.sayOutLoud || '';
+        cfgLittlePkSelect.value = little.pkMemberId || '';
+
+        cfgSafePlace.value = store.shared.safePlace || '';
+        cfgSystemHelpers.value = store.shared.systemHelpers || '';
+        cfgContactName.value = store.shared.contactName || '';
+        cfgContactPhone.value = store.shared.contactPhone || '';
+        cfgPkHelperSelect.value = store.shared.pkHelperId || '';
+
+        renderSetupLittlePills();
+      }
+
+      function saveEditingLittleFields(showNotice = false) {
+        const little = getEditingLittle();
+        little.name = cfgLittleName.value.trim();
+        little.icon = cfgCornerIcon.value.trim() || '';
+        little.color = normalizeHex(cfgLittleColor.value, '#5865f2');
+        little.comfortItem = cfgComfortItem.value.trim() || 'your softest plushie or a cozy blanket';
+        little.innerSpace = cfgInnerSpace.value.trim();
+        little.sayOutLoud =
+          cfgSayOutLoud.value.trim() || 'I am safe right now. I am not in trouble. Grown-ups handle the big things.';
+        little.pkMemberId = cfgLittlePkSelect.value || '';
+        saveConfig();
+        renderSafeSpace();
+        renderSetupLittlePills();
+        if (showNotice) showToast(`Saved ${little.name || 'little'}’s profile `);
+      }
+
+      function renderLittleSwitcherBar() {
+        const showBar = store.littles.length > 1;
+        littleSwitcherBar.classList.toggle('hidden', !showBar);
+        if (!showBar) return;
+
+        const active = getActiveLittle();
+        littleSwitcherPills.innerHTML = '';
+        store.littles.forEach((little, idx) => {
+          const isCurrent = little.id === active.id;
+          const label = little.name ? little.name : `Little ${idx + 1}`;
+          const accent = normalizeHex(little.color, '#5865f2');
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = isCurrent
+            ? 'tap-btn px-4 py-2.5 rounded-2xl font-cozy text-sm sm:text-base font-extrabold border text-white flex items-center gap-2 shadow-md'
+            : 'tap-btn px-4 py-2.5 rounded-2xl font-cozy text-sm sm:text-base font-bold border bg-[#0d0f14] hover:bg-[#1c202e] border-[#252a3a] text-slate-200 flex items-center gap-2';
+          if (isCurrent) {
+            btn.style.backgroundColor = accent;
+            btn.style.borderColor = accent;
+          }
+          btn.innerHTML = '<span class="text-lg leading-none" aria-hidden="true">' + escapeHtml(little.icon || '') + '</span><span>' + escapeHtml(label) + '</span>';
+          btn.addEventListener('click', () => {
+            store.activeLittleId = little.id;
+            saveConfig();
+            renderSafeSpace();
+            showToast(`Switched to ${label}’s corner `);
+          });
+          littleSwitcherPills.appendChild(btn);
+        });
+      }
+
+      function renderSafeSpace() {
+        const little = getActiveLittle();
+        const shared = store.shared;
+        const icon = little.icon || '';
+        const accent = normalizeHex(little.color, '#5865f2');
+        const name = little.name ? little.name.trim() : '';
+        const safePlace = shared.safePlace || DEFAULT_SHARED.safePlace;
+        const mantra = little.sayOutLoud || 'I am safe right now. I am not in trouble. Grown-ups handle the big things.';
+        const comfortItem = little.comfortItem || 'your softest plushie or a cozy blanket';
+        const helpers = shared.systemHelpers || DEFAULT_SHARED.systemHelpers;
+        const innerSpace = little.innerSpace ? little.innerSpace.trim() : '';
+
+        headerIconBox.textContent = icon;
+        headerIconBox.style.backgroundColor = accent;
+        safeCardBar.style.background = `linear-gradient(90deg, ${accent}, #a78bfa, #34d399)`;
+        headerTitle.textContent = name ? `Frontline • ${name}’s Safe Corner` : 'Frontline Little’s Safe Corner';
+
+        safeGreeting.textContent = name ? `Hi ${name}. You are safe.` : 'Hi friend. You are safe.';
+        safePlaceLine.textContent = safePlace;
+        safeMantraLine.textContent = `“${mantra}”`;
+        safeComfortLine.textContent = `Cozy tip: Grab ${comfortItem}.`;
+
+        // Grown-up helper card text
+        let helperLine = `You don’t have to handle big or scary things by yourself. Ask ${helpers} to step in`;
+        if (innerSpace) {
+          helperLine += ` so you can rest in ${innerSpace}`;
+        }
+        helperLine += shared.contactName
+          ? `, or reach out to ${shared.contactName} below.`
+          : ', or reach out to a safe person below.';
+        grownupHelperDesc.textContent = helperLine;
+
+        const cleanPhone = (shared.contactPhone || '').replace(/[^\d+]/g, '');
+        const encodedBody = encodeURIComponent(buildHelpMessage());
+        btnTextGrownup.href = cleanPhone
+          ? 'sms:' + cleanPhone + '?&body=' + encodedBody
+          : 'sms:?&body=' + encodedBody;
+        btnTextGrownupLabel.textContent = shared.contactName
+          ? `Text ${shared.contactName}`
+          : (cleanPhone ? 'Text Safe Grown-Up' : 'Text / Share with Grown-Up');
+
+        // PluralKit optional caretaker co-front button
+        const showPkBtn = Boolean(pkToken && shared.pkHelperId);
+        btnPkCallHelper.classList.toggle('hidden', !showPkBtn);
+        btnPkCallHelper.classList.toggle('flex', showPkBtn);
+        if (showPkBtn) {
+          const helperLabel = shared.pkHelperName || shared.pkHelperId;
+          btnPkCallHelperLabel.textContent = `Ask ${helperLabel} to Co-Front`;
+        }
+
+        innerSpaceTip.innerHTML = shared.contactName
+          ? `Only message ${escapeHtml(shared.contactName)} or a trusted grown-up. Real emergency and nobody can answer? Call <strong>911</strong>.`
+          : 'Real emergency and no grown-up can answer? Call <strong>911</strong>.';
+
+        renderLittleSwitcherBar();
+        renderChecklist();
+      }
+
+      function renderChecklist() {
+        const items = getComfortItems();
+        const checkedIds = getCheckedIdsForActive();
+        const doneCount = items.filter((it) => checkedIds.includes(it.id)).length;
+
+        if (doneCount === 0) {
+          checklistProgressText.textContent = 'Tap anything you’d like to try - no rush!';
+        } else if (doneCount === items.length) {
+          checklistProgressText.textContent = 'You checked off every cozy step! Awesome job taking care of yourself.';
+        } else {
+          checklistProgressText.textContent = `${doneCount} of ${items.length} cozy steps done - take your time!`;
+        }
+
+        checklistStars.innerHTML = '';
+        items.forEach((it) => {
+          const done = checkedIds.includes(it.id);
+          const pill = document.createElement('span');
+          pill.className = done
+            ? 'h-2 flex-1 rounded-full bg-[#34d399] transition-colors'
+            : 'h-2 flex-1 rounded-full bg-[#252a3a] transition-colors';
+          checklistStars.appendChild(pill);
+        });
+
+        comfortChecklistGrid.innerHTML = '';
+        items.forEach((item) => {
+          const done = checkedIds.includes(item.id);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = [
+            'tap-btn rounded-2xl p-4 border text-left flex items-center gap-3.5 transition-colors',
+            done
+              ? 'bg-emerald-950/45 border-emerald-500/45 text-emerald-50'
+              : 'bg-[#0d0f14] hover:bg-[#1c202e] border-[#252a3a] text-slate-100',
+          ].join(' ');
+
+          // Strictly <span> inside <button> for ComicFury HTML compatibility
+          const titleClass = done ? 'text-emerald-200' : 'text-slate-100';
+          const subClass = done ? 'text-emerald-200/80' : 'text-slate-400';
+          const checkBoxClass = done
+            ? 'bg-emerald-500 border-emerald-400 text-[#0d0f14]'
+            : 'bg-[#151822] border-[#252a3a] text-slate-500';
+
+          btn.innerHTML =
+            '<span class="text-3xl shrink-0" aria-hidden="true">' + escapeHtml(item.emoji) + '</span>' +
+            '<span class="block flex-1 min-w-0">' +
+              '<span class="block font-cozy text-base font-bold leading-tight ' + titleClass + '">' + escapeHtml(item.title) + '</span>' +
+              '<span class="block text-xs sm:text-sm ' + subClass + ' mt-0.5 leading-snug">' + escapeHtml(item.sub) + '</span>' +
+            '</span>' +
+            '<span class="w-8 h-8 rounded-xl border flex items-center justify-center text-sm font-bold shrink-0 ' + checkBoxClass + '" aria-hidden="true">' +
+              (done ? '✓' : '○') +
+            '</span>';
+
+          btn.addEventListener('click', () => {
+            const currentChecked = getCheckedIdsForActive();
+            if (currentChecked.includes(item.id)) {
+              setCheckedIdsForActive(currentChecked.filter((x) => x !== item.id));
+            } else {
+              setCheckedIdsForActive([...currentChecked, item.id]);
+              showToast(`Nice job: ${item.title}`);
+            }
+            saveChecklist();
+            renderChecklist();
+          });
+
+          comfortChecklistGrid.appendChild(btn);
+        });
+      }
+
+      // ============================================================
+      // 6. FRONTLINE / PLURALKIT BROWSER SYNC
+      // ============================================================
+      function looksLikePkToken(val) {
+        if (typeof val !== 'string') return false;
+        const t = val.trim();
+        return t.length >= 32 && t.length <= 128 && /^[A-Za-z0-9+/=_-]+$/.test(t);
+      }
+
+      function extractTokenFromValue(raw) {
+        if (!raw || typeof raw !== 'string') return '';
+        const t = raw.trim();
+        if (looksLikePkToken(t)) return t;
+        if (t.startsWith('{')) {
+          try {
+            const obj = JSON.parse(t);
+            const fields = ['token', 'pkToken', 'pk_token', 'pluralkitToken', 'apiToken', 'authToken'];
+            for (const f of fields) {
+              if (looksLikePkToken(obj[f])) return obj[f].trim();
+            }
+          } catch (err) {}
+        }
+        return '';
+      }
+
+      function detectFrontlineToken() {
+        try {
+          const sharedTok = localStorage.getItem(SHARED_PK_TOKEN_KEY);
+          if (looksLikePkToken(sharedTok)) {
+            return { token: sharedTok.trim(), source: 'Synced with Frontline (frontline_pk_token)' };
+          }
+          const own = localStorage.getItem(PK_TOKEN_KEY);
+          if (looksLikePkToken(own)) {
+            try { localStorage.setItem(SHARED_PK_TOKEN_KEY, own.trim()); } catch (e) {}
+            return { token: own.trim(), source: 'Saved in Setup' };
+          }
+          const priorityKeys = [
+            'frontline_pk_token', 'pk_token', 'frontline_token', 'pluralkit_token',
+            'fl_token', 'pkToken', 'frontlineToken', 'pluralkitToken',
+            'frontline_social_pk_token_v1', 'frontline_handoff_pk_token_v1', 'frontline_care_pk_token_v1',
+            'bunnys_corner_pk_token_v1', 'token',
+          ];
+          for (const key of priorityKeys) {
+            const candidate = extractTokenFromValue(localStorage.getItem(key));
+            if (candidate) {
+              return { token: candidate, source: `Auto-synced from Frontline (${key})` };
+            }
+          }
+          for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (!key || key === CONFIG_KEY || key === CHECKLIST_KEY || key === SHARED_FRONTERS_KEY) continue;
+            if (/(frontline|pluralkit|pk|token|switch)/i.test(key)) {
+              const candidate = extractTokenFromValue(localStorage.getItem(key));
+              if (candidate) {
+                return { token: candidate, source: `Auto-synced from browser memory (${key})` };
+              }
+            }
+          }
+        } catch (err) {}
+        return { token: '', source: '' };
+      }
+
+      function publishSharedFronters(members) {
+        try {
+          const list = Array.isArray(members) ? members : [];
+          const payload = {
+            updatedAt: Date.now(),
+            members: list.map((m) => ({
+              id: m.id || '',
+              name: m.name || '',
+              display_name: m.display_name || '',
+              color: m.color || '',
+              avatar_url: m.avatar_url || '',
+            })),
+          };
+          localStorage.setItem(SHARED_FRONTERS_KEY, JSON.stringify(payload));
+        } catch (err) {}
+      }
+
+      function loadSharedFronters() {
+        try {
+          const raw = localStorage.getItem(SHARED_FRONTERS_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.members)) {
+            return parsed.members;
+          }
+        } catch (err) {}
+        return null;
+      }
+
+      function populatePkHelperSelect() {
+        if (!pkToken || !pkSystemMembers.length) {
+          pkHelperPickerWrap.classList.add('hidden');
+          pkLittleLinkWrap.classList.add('hidden');
+          return;
+        }
+        pkHelperPickerWrap.classList.remove('hidden');
+        pkLittleLinkWrap.classList.remove('hidden');
+
+        const sorted = [...pkSystemMembers].sort((a, b) =>
+          (a.display_name || a.name || '').localeCompare(b.display_name || b.name || '')
+        );
+
+        cfgPkHelperSelect.innerHTML = '<option value=""> -  Don’t show PluralKit switch button  - </option>';
+        cfgLittlePkSelect.innerHTML = '<option value=""> -  Not linked to a PluralKit member  - </option>';
+
+        const editing = getEditingLittle();
+        sorted.forEach((m) => {
+          const label = m.display_name || m.name || m.id;
+          const text = m.pronouns ? label + ' (' + m.pronouns + ')' : label;
+
+          const optHelper = document.createElement('option');
+          optHelper.value = m.id;
+          optHelper.textContent = text;
+          if (m.id === store.shared.pkHelperId) optHelper.selected = true;
+          cfgPkHelperSelect.appendChild(optHelper);
+
+          const optLittle = document.createElement('option');
+          optLittle.value = m.id;
+          optLittle.textContent = text;
+          if (m.id === editing.pkMemberId) optLittle.selected = true;
+          cfgLittlePkSelect.appendChild(optLittle);
+        });
+      }
+
+      function autoSelectFrontingLittle() {
+        if (!currentFronters.length || store.littles.length <= 1) return;
+        for (const member of currentFronters) {
+          const byId = member.id && store.littles.find((l) => l.pkMemberId && l.pkMemberId.toLowerCase() === member.id.toLowerCase());
+          if (byId) {
+            store.activeLittleId = byId.id;
+            saveConfig();
+            return;
+          }
+          const names = [member.name, member.display_name].filter(Boolean).map((n) => n.trim().toLowerCase());
+          const byName = store.littles.find((l) => l.name && names.includes(l.name.trim().toLowerCase()));
+          if (byName) {
+            store.activeLittleId = byName.id;
+            saveConfig();
+            return;
+          }
+        }
+      }
+
+      function renderPkStatus() {
+        let hasManual = false;
+        try {
+          hasManual = looksLikePkToken(localStorage.getItem(SHARED_PK_TOKEN_KEY)) || looksLikePkToken(localStorage.getItem(PK_TOKEN_KEY));
+        } catch (err) {}
+        btnDisconnectPk.classList.toggle('hidden', !hasManual);
+
+        if (!pkToken && currentFronters.length === 0) {
+          pkStatusText.textContent = 'Not connected (works great offline!)';
+          connPill.classList.add('hidden');
+          renderSafeSpace();
+          return;
+        }
+        pkStatusText.textContent = pkTokenSource || 'Synced via Frontline';
+
+        if (currentFronters.length > 0) {
+          const names = currentFronters.map((m) => m.display_name || m.name).join(', ');
+          connPillText.textContent = `Fronting: ${names}`;
+          connPill.classList.remove('hidden');
+        } else {
+          connPillText.textContent = 'Frontline Synced';
+          connPill.classList.remove('hidden');
+        }
+        renderSafeSpace();
+      }
+
+      async function fetchPkData(showFeedback = false) {
+        if (!pkToken) {
+          renderPkStatus();
+          return;
+        }
+        try {
+          const [frontRes, memRes] = await Promise.all([
+            fetch('https://api.pluralkit.me/v2/systems/@me/fronters', { headers: { Authorization: pkToken }, cache: 'no-store' }),
+            fetch('https://api.pluralkit.me/v2/systems/@me/members', { headers: { Authorization: pkToken }, cache: 'no-store' }).catch(() => null),
+          ]);
+          if (frontRes.status === 204) {
+            currentFronters = [];
+            publishSharedFronters(currentFronters);
+          } else if (frontRes.ok) {
+            const json = await frontRes.json();
+            currentFronters = Array.isArray(json.members) ? json.members : [];
+            publishSharedFronters(currentFronters);
+          }
+          if (memRes && memRes.ok) {
+            const list = await memRes.json();
+            if (Array.isArray(list)) pkSystemMembers = list;
+          }
+          autoSelectFrontingLittle();
+          populatePkHelperSelect();
+          renderPkStatus();
+          if (showFeedback) showToast('Connected to Frontline / PluralKit');
+        } catch (err) {
+          renderPkStatus();
+          if (showFeedback) showToast('Could not reach PluralKit right now');
+        }
+      }
+
+      async function requestCaretakerCoFront() {
+        if (!pkToken || !store.shared.pkHelperId) return;
+        const targetId = store.shared.pkHelperId;
+        const targetName = store.shared.pkHelperName || 'Caretaker';
+        try {
+          const existingIds = currentFronters.map((m) => m.id);
+          const nextIds = existingIds.includes(targetId) ? existingIds : [...existingIds, targetId];
+          const res = await fetch('https://api.pluralkit.me/v2/systems/@me/switches', {
+            method: 'POST',
+            headers: {
+              Authorization: pkToken,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ members: nextIds }),
+          });
+          if (res.status === 400) {
+            showToast(`${targetName} is already in front with you `);
+          } else if (res.ok) {
+            showToast(`Added ${targetName} as co-front `);
+            const helperObj = pkSystemMembers.find((m) => m.id === targetId);
+            if (helperObj && !currentFronters.some((m) => m.id === targetId)) {
+              currentFronters = [...currentFronters, helperObj];
+              publishSharedFronters(currentFronters);
+              renderPkStatus();
+            }
+            fetchPkData(false);
+          } else {
+            throw new Error(`HTTP ${res.status}`);
+          }
+        } catch (err) {
+          showToast('Could not update PluralKit right now');
+        }
+      }
+
+      function initPkSync(notifyMissing = false) {
+        const shared = loadSharedFronters();
+        if (shared) {
+          currentFronters = shared;
+          autoSelectFrontingLittle();
+        }
+        const found = detectFrontlineToken();
+        pkToken = found.token;
+        pkTokenSource = found.source;
+        renderPkStatus();
+        if (pkToken) {
+          fetchPkData(false);
+        } else if (notifyMissing) {
+          showToast('No Frontline token found in browser memory');
+        }
+      }
+
+      // ============================================================
+      // 7. QUIET FINGER-DOODLE & COLORING CANVAS
+      // ============================================================
+      function resizeCanvas() {
+        const rect = canvasStage.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        redrawCanvas();
+      }
+
+      function drawColoringTemplate(w, h) {
+        if (activeTemplate === 'blank') return;
+        const lineColor = darkPaper ? 'rgba(226, 232, 240, 0.36)' : 'rgba(51, 65, 85, 0.45)';
+        ctx.save();
+        ctx.strokeStyle = lineColor;
+        ctx.lineWidth = Math.max(2.5, w * 0.005);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        const cx = w / 2;
+        const cy = h / 2;
+        const r = Math.min(w, h) * 0.32;
+
+        if (activeTemplate === 'bear') {
+          // Ears
+          ctx.beginPath();
+          ctx.arc(cx - r * 0.78, cy - r * 0.72, r * 0.34, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(cx + r * 0.78, cy - r * 0.72, r * 0.34, 0, Math.PI * 2);
+          ctx.stroke();
+          // Head
+          ctx.beginPath();
+          ctx.arc(cx, cy + r * 0.05, r * 0.95, 0, Math.PI * 2);
+          ctx.stroke();
+          // Snout oval
+          ctx.beginPath();
+          ctx.ellipse(cx, cy + r * 0.28, r * 0.36, r * 0.26, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          // Nose
+          ctx.beginPath();
+          ctx.ellipse(cx, cy + r * 0.17, r * 0.11, r * 0.08, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          // Eyes
+          ctx.beginPath();
+          ctx.arc(cx - r * 0.34, cy - r * 0.14, r * 0.07, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(cx + r * 0.34, cy - r * 0.14, r * 0.07, 0, Math.PI * 2);
+          ctx.stroke();
+          // Gentle smile
+          ctx.beginPath();
+          ctx.arc(cx - r * 0.1, cy + r * 0.3, r * 0.1, 0.1 * Math.PI, 0.85 * Math.PI);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(cx + r * 0.1, cy + r * 0.3, r * 0.1, 0.15 * Math.PI, 0.9 * Math.PI);
+          ctx.stroke();
+        } else if (activeTemplate === 'rainbow') {
+          // 4 Rainbow arches
+          const baseY = h * 0.72;
+          [0.36, 0.29, 0.22, 0.15].forEach((frac) => {
+            ctx.beginPath();
+            ctx.arc(cx, baseY, Math.min(w, h * 1.15) * frac, Math.PI, 0, false);
+            ctx.stroke();
+          });
+          // Left fluffy cloud
+          const drawCloud = (x, y, s) => {
+            ctx.beginPath();
+            ctx.arc(x - s * 0.7, y, s * 0.52, Math.PI * 0.5, Math.PI * 1.5);
+            ctx.arc(x - s * 0.15, y - s * 0.35, s * 0.55, Math.PI * 1.05, Math.PI * 1.9);
+            ctx.arc(x + s * 0.55, y - s * 0.1, s * 0.48, Math.PI * 1.35, Math.PI * 0.5);
+            ctx.closePath();
+            ctx.stroke();
+          };
+          drawCloud(w * 0.24, baseY + h * 0.02, Math.min(w, h) * 0.11);
+          drawCloud(w * 0.76, baseY + h * 0.02, Math.min(w, h) * 0.11);
+        } else if (activeTemplate === 'rocket') {
+          // Friendly Starship
+          ctx.beginPath();
+          ctx.moveTo(cx, cy - r * 1.15);
+          ctx.quadraticCurveTo(cx + r * 0.62, cy - r * 0.35, cx + r * 0.48, cy + r * 0.72);
+          ctx.lineTo(cx - r * 0.48, cy + r * 0.72);
+          ctx.quadraticCurveTo(cx - r * 0.62, cy - r * 0.35, cx, cy - r * 1.15);
+          ctx.closePath();
+          ctx.stroke();
+          // Window porthole
+          ctx.beginPath();
+          ctx.arc(cx, cy - r * 0.15, r * 0.27, 0, Math.PI * 2);
+          ctx.stroke();
+          // Left & right fins
+          ctx.beginPath();
+          ctx.moveTo(cx - r * 0.48, cy + r * 0.22);
+          ctx.lineTo(cx - r * 0.9, cy + r * 0.85);
+          ctx.lineTo(cx - r * 0.42, cy + r * 0.72);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(cx + r * 0.48, cy + r * 0.22);
+          ctx.lineTo(cx + r * 0.9, cy + r * 0.85);
+          ctx.lineTo(cx + r * 0.42, cy + r * 0.72);
+          ctx.stroke();
+          // Little stars around
+          const drawStar = (sx, sy, sr) => {
+            ctx.beginPath();
+            for (let i = 0; i < 10; i++) {
+              const rad = i % 2 === 0 ? sr : sr * 0.45;
+              const ang = (Math.PI / 5) * i - Math.PI / 2;
+              const px = sx + Math.cos(ang) * rad;
+              const py = sy + Math.sin(ang) * rad;
+              if (i === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.stroke();
+          };
+          drawStar(w * 0.2, h * 0.28, r * 0.16);
+          drawStar(w * 0.8, h * 0.24, r * 0.14);
+          drawStar(w * 0.82, h * 0.65, r * 0.12);
+        } else if (activeTemplate === 'house') {
+          const boxW = r * 1.65;
+          const boxH = r * 1.15;
+          const left = cx - boxW / 2;
+          const top = cy - boxH * 0.2;
+          // Walls
+          ctx.strokeRect(left, top, boxW, boxH);
+          // Roof triangle
+          ctx.beginPath();
+          ctx.moveTo(left - boxW * 0.12, top);
+          ctx.lineTo(cx, top - boxH * 0.68);
+          ctx.lineTo(left + boxW * 1.12, top);
+          ctx.closePath();
+          ctx.stroke();
+          // Door
+          ctx.strokeRect(cx - boxW * 0.14, top + boxH * 0.45, boxW * 0.28, boxH * 0.55);
+          // Windows
+          ctx.strokeRect(left + boxW * 0.12, top + boxH * 0.22, boxW * 0.2, boxW * 0.2);
+          ctx.strokeRect(left + boxW * 0.68, top + boxH * 0.22, boxW * 0.2, boxW * 0.2);
+          // Sun in corner
+          ctx.beginPath();
+          ctx.arc(w * 0.84, h * 0.2, r * 0.22, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function redrawCanvas() {
+        const w = canvas.width;
+        const h = canvas.height;
+        if (!w || !h) return;
+
+        const bgColor = darkPaper ? '#11141d' : '#faf6ef';
+        ctx.fillStyle = bgColor;
+        ctx.fillRect(0, 0, w, h);
+
+        const minDim = Math.min(w, h);
+
+        // 1. Draw all strokes first
+        drawHistory.forEach((item) => {
+          if (item.type !== 'stroke' || !item.points.length) return;
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.lineWidth = Math.max(2, item.sizeRatio * minDim);
+
+          if (item.points.length === 1) {
+            const p = item.points[0];
+            ctx.fillStyle = item.eraser ? bgColor : (item.rainbow ? `hsl(${p.hue || 200}, 88%, 72%)` : item.color);
+            ctx.beginPath();
+            ctx.arc(p.nx * w, p.ny * h, ctx.lineWidth / 2, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (item.rainbow && !item.eraser) {
+            for (let i = 1; i < item.points.length; i++) {
+              const p0 = item.points[i - 1];
+              const p1 = item.points[i];
+              ctx.strokeStyle = `hsl(${p1.hue || 200}, 88%, 70%)`;
+              ctx.beginPath();
+              ctx.moveTo(p0.nx * w, p0.ny * h);
+              ctx.lineTo(p1.nx * w, p1.ny * h);
+              ctx.stroke();
+            }
+          } else {
+            ctx.strokeStyle = item.eraser ? bgColor : item.color;
+            ctx.beginPath();
+            ctx.moveTo(item.points[0].nx * w, item.points[0].ny * h);
+            for (let i = 1; i < item.points.length; i++) {
+              ctx.lineTo(item.points[i].nx * w, item.points[i].ny * h);
+            }
+            ctx.stroke();
+          }
+          ctx.restore();
+        });
+
+        // 2. Draw coloring template outline on top of crayon strokes so lines stay crisp
+        drawColoringTemplate(w, h);
+
+        // 3. Draw sticker stamps on top
+        drawHistory.forEach((item) => {
+          if (item.type !== 'stamp') return;
+          ctx.save();
+          const fontPx = Math.max(24, Math.round(item.sizeRatio * minDim * 3.1));
+          ctx.font = `${fontPx}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(item.emoji, item.nx * w, item.ny * h);
+          ctx.restore();
+        });
+      }
+
+      function getNormalizedPoint(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          nx: Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)),
+          ny: Math.max(0, Math.min(1, (clientY - rect.top) / rect.height)),
+        };
+      }
+
+      function startDrawingAt(clientX, clientY) {
+        const pt = getNormalizedPoint(clientX, clientY);
+        const sizeRatio = BRUSH_SIZES[drawSizeKey] || BRUSH_SIZES.medium;
+
+        if (drawTool === 'stamp') {
+          drawHistory.push({
+            type: 'stamp',
+            emoji: drawStamp,
+            nx: pt.nx,
+            ny: pt.ny,
+            sizeRatio,
+          });
+          redrawCanvas();
+          return;
+        }
+
+        rainbowHue = (rainbowHue + 6) % 360;
+        activeStroke = {
+          type: 'stroke',
+          color: drawColor,
+          rainbow: drawTool === 'rainbow',
+          eraser: drawTool === 'eraser',
+          sizeRatio: drawTool === 'eraser' ? sizeRatio * 1.65 : sizeRatio,
+          points: [{ nx: pt.nx, ny: pt.ny, hue: rainbowHue }],
+        };
+        drawHistory.push(activeStroke);
+        redrawCanvas();
+      }
+
+      function moveDrawingTo(clientX, clientY) {
+        if (!activeStroke) return;
+        const pt = getNormalizedPoint(clientX, clientY);
+        rainbowHue = (rainbowHue + 3) % 360;
+        activeStroke.points.push({ nx: pt.nx, ny: pt.ny, hue: rainbowHue });
+        redrawCanvas();
+      }
+
+      function stopDrawing() {
+        activeStroke = null;
+      }
+
+      function renderDoodleControls() {
+        // Template pills
+        templatePills.innerHTML = '';
+        TEMPLATES.forEach((tpl) => {
+          const active = tpl.id === activeTemplate;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = active
+            ? 'tap-btn px-3 py-1.5 rounded-xl text-xs font-bold border bg-[#5865f2] border-[#5865f2] text-white'
+            : 'tap-btn px-3 py-1.5 rounded-xl text-xs font-semibold border bg-[#0d0f14] hover:bg-[#1c202e] border-[#252a3a] text-slate-300';
+          btn.innerHTML = '<span aria-hidden="true">' + tpl.emoji + '</span> <span>' + tpl.label + '</span>';
+          btn.addEventListener('click', () => {
+            activeTemplate = tpl.id;
+            renderDoodleControls();
+            redrawCanvas();
+          });
+          templatePills.appendChild(btn);
+        });
+
+        // Paper background label
+        paperModeLabel.textContent = darkPaper ? 'Dark Chalkboard' : 'Warm Paper';
+        canvasStage.style.backgroundColor = darkPaper ? '#11141d' : '#faf6ef';
+
+        // Tool buttons
+        const setToolStyle = (btn, active) => {
+          btn.className = active
+            ? 'tap-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border bg-[#5865f2] border-[#5865f2] text-white'
+            : 'tap-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border bg-[#1c202e] hover:bg-[#252a3a] border-[#252a3a] text-slate-200';
+        };
+        setToolStyle(toolCrayon, drawTool === 'crayon');
+        setToolStyle(toolRainbow, drawTool === 'rainbow');
+        setToolStyle(toolStamp, drawTool === 'stamp');
+        setToolStyle(toolEraser, drawTool === 'eraser');
+
+        colorPaletteWrap.classList.toggle('hidden', drawTool === 'stamp' || drawTool === 'eraser' || drawTool === 'rainbow');
+        stampTrayWrap.classList.toggle('hidden', drawTool !== 'stamp');
+
+        // Color swatches
+        colorSwatches.innerHTML = '';
+        CRAYON_COLORS.forEach((c) => {
+          const selected = drawColor === c.hex;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.title = c.name;
+          btn.setAttribute('aria-label', c.name);
+          btn.className = selected
+            ? 'tap-btn w-10 h-10 rounded-full border-2 border-white ring-2 ring-[#5865f2] shadow-md'
+            : 'tap-btn w-10 h-10 rounded-full border-2 border-[#252a3a] hover:border-slate-300';
+          btn.style.backgroundColor = c.hex;
+          btn.addEventListener('click', () => {
+            drawColor = c.hex;
+            drawTool = 'crayon';
+            renderDoodleControls();
+          });
+          colorSwatches.appendChild(btn);
+        });
+
+        // Sticker stamp buttons
+        stampButtons.innerHTML = '';
+        STAMPS.forEach((emoji) => {
+          const selected = drawStamp === emoji;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = selected
+            ? 'tap-btn w-11 h-11 rounded-xl border-2 border-[#5865f2] bg-[#5865f2]/25 text-2xl flex items-center justify-center'
+            : 'tap-btn w-11 h-11 rounded-xl border border-[#252a3a] bg-[#0d0f14] hover:bg-[#1c202e] text-2xl flex items-center justify-center';
+          btn.innerHTML = `<span>${emoji}</span>`;
+          btn.addEventListener('click', () => {
+            drawStamp = emoji;
+            renderDoodleControls();
+          });
+          stampButtons.appendChild(btn);
+        });
+
+        // Size buttons
+        sizeBtns.forEach((b) => {
+          const active = b.dataset.size === drawSizeKey;
+          b.className = active
+            ? 'size-btn tap-btn w-9 h-9 rounded-xl border bg-[#5865f2] border-[#5865f2] flex items-center justify-center'
+            : 'size-btn tap-btn w-9 h-9 rounded-xl border bg-[#1c202e] hover:bg-[#252a3a] border-[#252a3a] flex items-center justify-center';
+        });
+      }
+
+      // ============================================================
+      // 8. CALM BREATHING BUBBLE (4s In, 2s Float, 5s Out)
+      // ============================================================
+      function stopBubbles() {
+        isBubbling = false;
+        bubbleOrb.classList.remove('bubble-active');
+        if (bubbleEmoji) bubbleEmoji.textContent = '';
+        bubbleText.textContent = 'Ready';
+        btnToggleBubble.innerHTML = '<span>Start Calm Bubbles</span>';
+        bubbleTimers.forEach((t) => clearTimeout(t));
+        bubbleTimers = [];
+        clearInterval(bubbleLoop);
+        bubbleLoop = null;
+      }
+
+      function startBubbles() {
+        isBubbling = true;
+        bubbleOrb.classList.add('bubble-active');
+        btnToggleBubble.innerHTML = '<span>Pause Bubbles</span>';
+
+        const runStep = () => {
+          bubbleTimers.forEach((t) => clearTimeout(t));
+          bubbleTimers = [];
+
+          if (bubbleEmoji) bubbleEmoji.textContent = '';
+          bubbleText.textContent = 'Breathe in...';
+
+          bubbleTimers.push(
+            setTimeout(() => {
+              if (!isBubbling) return;
+              if (bubbleEmoji) bubbleEmoji.textContent = '';
+              bubbleText.textContent = 'Float...';
+            }, 4100)
+          );
+
+          bubbleTimers.push(
+            setTimeout(() => {
+              if (!isBubbling) return;
+              if (bubbleEmoji) bubbleEmoji.textContent = '';
+              bubbleText.textContent = 'Blow out gently...';
+            }, 5700)
+          );
+        };
+
+        clearInterval(bubbleLoop);
+        runStep();
+        bubbleLoop = setInterval(runStep, 11000);
+      }
+
+      // ============================================================
+      // 9. TAB NAVIGATION & EVENT LISTENERS
+      // ============================================================
+      function switchTab(target) {
+        activeTab = target;
+        Object.entries(tabPanels).forEach(([key, panel]) => {
+          panel.classList.toggle('hidden', key !== target);
+        });
+        tabBtns.forEach((btn) => {
+          const active = btn.dataset.tab === target;
+          btn.className = active
+            ? 'tab-btn tap-btn py-3.5 px-2 rounded-2xl text-sm sm:text-base font-cozy font-bold border transition-colors bg-[#5865f2] border-[#5865f2] text-white shadow-md flex items-center justify-center gap-1.5'
+            : 'tab-btn tap-btn py-3.5 px-2 rounded-2xl text-sm sm:text-base font-cozy font-bold border transition-colors bg-[#151822] hover:bg-[#1c202e] border-[#252a3a] text-slate-200 flex items-center justify-center gap-1.5';
+        });
+        if (target === 'doodle') {
+          requestAnimationFrame(() => resizeCanvas());
+        }
+      }
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      btnJumpDoodle.addEventListener('click', () => switchTab('doodle'));
+
+      btnDimmer.addEventListener('click', () => {
+        isDimmed = !isDimmed;
+        dimmerOverlay.style.opacity = isDimmed ? '0.42' : '0';
+        dimmerLabel.textContent = isDimmed ? 'Brighter' : 'Dim';
+        btnDimmer.setAttribute('aria-pressed', String(isDimmed));
+      });
+
+      // Grown-Up Setup Panel
+      btnOpenGrownup.addEventListener('click', () => {
+        const hidden = grownupPanel.classList.toggle('hidden');
+        btnOpenGrownup.setAttribute('aria-expanded', String(!hidden));
+        if (!hidden) {
+          editingLittleId = getActiveLittle().id;
+          pendingDeleteLittleId = null;
+          syncConfigInputs();
+        }
+      });
+
+      btnCloseGrownup.addEventListener('click', () => {
+        grownupPanel.classList.add('hidden');
+        btnOpenGrownup.setAttribute('aria-expanded', 'false');
+      });
+
+      btnAddLittle.addEventListener('click', () => {
+        saveEditingLittleFields(false);
+        const palette = ['#f472b6', '#34d399', '#fbbf24', '#c084fc', '#38bdf8', '#fb7185'];
+        const icons = ['', '', '', '', '', ''];
+        const nextIdx = store.littles.length;
+        const fresh = createDefaultLittle({
+          icon: icons[nextIdx % icons.length],
+          color: palette[nextIdx % palette.length],
+        });
+        store.littles.push(fresh);
+        store.activeLittleId = fresh.id;
+        editingLittleId = fresh.id;
+        pendingDeleteLittleId = null;
+        saveConfig();
+        syncConfigInputs();
+        renderSafeSpace();
+        cfgLittleName.focus();
+        showToast('Added a new little profile ');
+      });
+
+      btnSaveLittle.addEventListener('click', () => {
+        saveEditingLittleFields(true);
+      });
+
+      btnDeleteLittle.addEventListener('click', () => {
+        if (store.littles.length <= 1) return;
+        if (pendingDeleteLittleId === editingLittleId) {
+          const removed = getEditingLittle();
+          store.littles = store.littles.filter((l) => l.id !== editingLittleId);
+          delete checklistByLittle[editingLittleId];
+          store.activeLittleId = store.littles[0].id;
+          editingLittleId = store.littles[0].id;
+          pendingDeleteLittleId = null;
+          clearTimeout(deleteLittleTimer);
+          saveConfig();
+          saveChecklist();
+          syncConfigInputs();
+          renderSafeSpace();
+          showToast(`Removed ${removed.name || 'profile'}`);
+        } else {
+          pendingDeleteLittleId = editingLittleId;
+          renderSetupLittlePills();
+          clearTimeout(deleteLittleTimer);
+          deleteLittleTimer = setTimeout(() => {
+            pendingDeleteLittleId = null;
+            renderSetupLittlePills();
+          }, 5000);
+        }
+      });
+
+      cfgLittlePkSelect.addEventListener('change', () => {
+        const chosenId = cfgLittlePkSelect.value;
+        const match = pkSystemMembers.find((m) => m.id === chosenId);
+        if (match) {
+          if (!cfgLittleName.value.trim()) cfgLittleName.value = match.display_name || match.name || '';
+          if (match.color) cfgLittleColor.value = normalizeHex(match.color, '#5865f2');
+        }
+      });
+
+      btnSaveCfg.addEventListener('click', () => {
+        saveEditingLittleFields(false);
+        store.shared.safePlace = cfgSafePlace.value.trim() || DEFAULT_SHARED.safePlace;
+        store.shared.systemHelpers = cfgSystemHelpers.value.trim() || DEFAULT_SHARED.systemHelpers;
+        store.shared.contactName = cfgContactName.value.trim();
+        store.shared.contactPhone = cfgContactPhone.value.trim();
+        saveConfig();
+        renderSafeSpace();
+        grownupPanel.classList.add('hidden');
+        btnOpenGrownup.setAttribute('aria-expanded', 'false');
+        showToast('Saved Little’s Safe Corner setup ');
+      });
+
+      btnResetCfg.addEventListener('click', () => {
+        store = {
+          shared: { ...DEFAULT_SHARED },
+          activeLittleId: 'little_default',
+          littles: [createDefaultLittle({ id: 'little_default' })],
+        };
+        editingLittleId = 'little_default';
+        pendingDeleteLittleId = null;
+        saveConfig();
+        syncConfigInputs();
+        renderSafeSpace();
+        showToast('Reset setup to gentle defaults');
+      });
+
+      if (btnExportCfg) btnExportCfg.addEventListener('click', () => {
+        try {
+          const payload = { app: 'frontline_littles', version: 2, store };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'frontline-littles-setup.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Exported setup backup');
+        } catch (err) {
+          showToast('Could not export backup');
+        }
+      });
+
+      if (inputImportCfg) inputImportCfg.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            if (!parsed || typeof parsed !== 'object') throw new Error('Invalid');
+
+            if (parsed.store && Array.isArray(parsed.store.littles) && parsed.store.littles.length > 0) {
+              store.shared = { ...DEFAULT_SHARED, ...(parsed.store.shared || {}) };
+              store.littles = parsed.store.littles.map((l) => createDefaultLittle(l));
+              store.activeLittleId = parsed.store.activeLittleId || store.littles[0].id;
+            } else if (parsed.config && typeof parsed.config === 'object') {
+              const old = parsed.config;
+              store.shared = {
+                ...DEFAULT_SHARED,
+                safePlace: old.safePlace || DEFAULT_SHARED.safePlace,
+                systemHelpers: old.systemHelpers || DEFAULT_SHARED.systemHelpers,
+                contactName: old.contactName || '',
+                contactPhone: old.contactPhone || '',
+                pkHelperId: old.pkHelperId || '',
+                pkHelperName: old.pkHelperName || '',
+              };
+              store.littles = [
+                createDefaultLittle({
+                  id: 'little_default',
+                  name: old.littleName || '',
+                  icon: old.cornerIcon || '',
+                  comfortItem: old.comfortItem || 'your softest plushie or a cozy blanket',
+                  innerSpace: old.innerSpace || '',
+                  sayOutLoud: old.sayOutLoud || 'I am safe right now. I am not in trouble. Grown-ups handle the big things.',
+                }),
+              ];
+              store.activeLittleId = 'little_default';
+            } else {
+              throw new Error('Invalid');
+            }
+
+            editingLittleId = getActiveLittle().id;
+            saveConfig();
+            syncConfigInputs();
+            renderSafeSpace();
+            showToast('Imported ' + store.littles.length + ' little profile' + (store.littles.length === 1 ? '' : 's'));
+          } catch (err) {
+            showToast('Not a valid Little’s Safe Corner backup file');
+          }
+          inputImportCfg.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      // PluralKit Setup Buttons
+      btnSavePk.addEventListener('click', () => {
+        const val = pkTokenInput.value.trim();
+        if (!looksLikePkToken(val)) {
+          showToast('Paste a valid PluralKit token first');
+          return;
+        }
+        try {
+          localStorage.setItem(SHARED_PK_TOKEN_KEY, val);
+          localStorage.setItem(PK_TOKEN_KEY, val);
+        } catch (err) {}
+        pkTokenInput.value = '';
+        pkToken = val;
+        pkTokenSource = 'Synced with Frontline (frontline_pk_token)';
+        fetchPkData(true);
+      });
+
+      btnRescanPk.addEventListener('click', () => {
+        initPkSync(true);
+        if (pkToken) showToast('Connected via Frontline browser memory');
+      });
+
+      btnDisconnectPk.addEventListener('click', () => {
+        try {
+          localStorage.removeItem(PK_TOKEN_KEY);
+          localStorage.removeItem(SHARED_PK_TOKEN_KEY);
+          localStorage.removeItem(SHARED_FRONTERS_KEY);
+        } catch (err) {}
+        pkToken = '';
+        pkTokenSource = '';
+        currentFronters = [];
+        pkSystemMembers = [];
+        populatePkHelperSelect();
+        initPkSync(false);
+        showToast('Disconnected saved token');
+      });
+
+      cfgPkHelperSelect.addEventListener('change', () => {
+        const id = cfgPkHelperSelect.value;
+        const match = pkSystemMembers.find((m) => m.id === id);
+        store.shared.pkHelperId = id;
+        store.shared.pkHelperName = match ? (match.display_name || match.name || id) : '';
+        saveConfig();
+        renderSafeSpace();
+      });
+
+      // Safe Space Buttons
+      btnReadSafeCard.addEventListener('click', () => {
+        const little = getActiveLittle();
+        const spoken = `${safeGreeting.textContent} You are not in trouble. ${store.shared.safePlace || DEFAULT_SHARED.safePlace} ${little.sayOutLoud || 'I am safe right now. I am not in trouble.'}`;
+        speakSoftly(spoken);
+      });
+
+      btnResetChecklist.addEventListener('click', () => {
+        setCheckedIdsForActive([]);
+        saveChecklist();
+        renderChecklist();
+        showToast('Checklist refreshed ');
+      });
+
+      btnSpeakNeedGrownup.addEventListener('click', () => {
+        const target = store.shared.contactName ? `${store.shared.contactName}, ` : '';
+        speakSoftly(`${target}I need a grown-up right now, please.`);
+      });
+
+      btnTextGrownup.addEventListener('click', (e) => {
+        const cleanPhone = (store.shared.contactPhone || '').replace(/[^\d+]/g, '');
+        if (!cleanPhone && navigator.share) {
+          e.preventDefault();
+          navigator.share({ text: buildHelpMessage() }).catch(() => {});
+        }
+      });
+
+      btnCopyHelpMsg.addEventListener('click', () => {
+        copyTextSafe(buildHelpMessage(), 'Copied message for a grown-up ');
+      });
+
+      btnPkCallHelper.addEventListener('click', requestCaretakerCoFront);
+
+      // Doodle Canvas Mouse & Touch Events
+      canvas.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        startDrawingAt(e.clientX, e.clientY);
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!activeStroke) return;
+        moveDrawingTo(e.clientX, e.clientY);
+      });
+      window.addEventListener('mouseup', stopDrawing);
+
+      canvas.addEventListener('touchstart', (e) => {
+        if (!e.touches.length) return;
+        e.preventDefault();
+        startDrawingAt(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: false });
+      canvas.addEventListener('touchmove', (e) => {
+        if (!activeStroke || !e.touches.length) return;
+        e.preventDefault();
+        moveDrawingTo(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: false });
+      canvas.addEventListener('touchend', stopDrawing);
+      canvas.addEventListener('touchcancel', stopDrawing);
+
+      // Doodle Toolbar Controls
+      toolCrayon.addEventListener('click', () => { drawTool = 'crayon'; renderDoodleControls(); });
+      toolRainbow.addEventListener('click', () => { drawTool = 'rainbow'; renderDoodleControls(); });
+      toolStamp.addEventListener('click', () => { drawTool = 'stamp'; renderDoodleControls(); });
+      toolEraser.addEventListener('click', () => { drawTool = 'eraser'; renderDoodleControls(); });
+
+      sizeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          drawSizeKey = btn.dataset.size;
+          renderDoodleControls();
+        });
+      });
+
+      btnTogglePaper.addEventListener('click', () => {
+        darkPaper = !darkPaper;
+        renderDoodleControls();
+        redrawCanvas();
+      });
+
+      btnUndoDraw.addEventListener('click', () => {
+        if (!drawHistory.length) {
+          showToast('Nothing to undo');
+          return;
+        }
+        drawHistory.pop();
+        redrawCanvas();
+      });
+
+      btnClearDraw.addEventListener('click', () => {
+        if (!drawHistory.length) {
+          showToast('Canvas is already clean ');
+          return;
+        }
+        if (pendingClearCanvas) {
+          drawHistory = [];
+          pendingClearCanvas = false;
+          clearTimeout(clearCanvasTimer);
+          clearDrawLabel.textContent = 'Clear';
+          redrawCanvas();
+          showToast('Fresh canvas ready! ');
+        } else {
+          pendingClearCanvas = true;
+          clearDrawLabel.textContent = 'Tap again to clear';
+          clearTimeout(clearCanvasTimer);
+          clearCanvasTimer = setTimeout(() => {
+            pendingClearCanvas = false;
+            clearDrawLabel.textContent = 'Clear';
+          }, 5000);
+        }
+      });
+
+      btnSaveDraw.addEventListener('click', () => {
+        try {
+          const link = document.createElement('a');
+          link.download = 'my-cozy-drawing.png';
+          link.href = canvas.toDataURL('image/png');
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          showToast('Saved your picture! ');
+        } catch (err) {
+          showToast('Could not save picture right now');
+        }
+      });
+
+      // Breathing Bubble Toggle
+      btnToggleBubble.addEventListener('click', () => {
+        if (isBubbling) stopBubbles();
+        else startBubbles();
+      });
+
+      // Responsive Canvas Resize Listener
+      window.addEventListener('resize', () => {
+        if (activeTab === 'doodle') resizeCanvas();
+      });
+
+
+
+      window.addEventListener('storage', (e) => {
+        if (!e.key || e.key === CONFIG_KEY || e.key === CHECKLIST_KEY) {
+          loadConfig();
+          loadChecklist();
+          renderSafeSpace();
+        }
+        if (e.key === SHARED_FRONTERS_KEY) {
+          const shared = loadSharedFronters();
+          if (shared) {
+            currentFronters = shared;
+            autoSelectFrontingLittle();
+            renderPkStatus();
+          }
+        }
+        if (!e.key || /(frontline|pluralkit|pk|token|switch)/i.test(e.key)) {
+          if (e.key !== SHARED_FRONTERS_KEY) {
+            initPkSync(false);
+          }
+        }
+      });
+
+      // ============================================================
+      // 10B. COZY FIDGET TOYS
+      // ============================================================
+      let fidgetSoundOn = true;
+      let fidgetAudioCtx = null;
+      function playSoftFidgetTone(freq, durSec, type) {
+        if (!fidgetSoundOn) return;
+        try {
+          if (!fidgetAudioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            fidgetAudioCtx = new AC();
+          }
+          if (fidgetAudioCtx.state === 'suspended') fidgetAudioCtx.resume();
+          const now = fidgetAudioCtx.currentTime;
+          const osc = fidgetAudioCtx.createOscillator();
+          const gain = fidgetAudioCtx.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq || 420, now);
+          osc.frequency.exponentialRampToValueAtTime(Math.max(90, (freq || 420) * 0.55), now + (durSec || 0.06));
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + (durSec || 0.06));
+          osc.connect(gain);
+          gain.connect(fidgetAudioCtx.destination);
+          osc.start(now);
+          osc.stop(now + (durSec || 0.06));
+        } catch (_) {}
+      }
+      function gentleHaptic(ms) {
+        try {
+          if (document.documentElement.classList.contains('fl-reduced-motion')) return;
+          if (localStorage.getItem('frontline_haptics_v1') !== '1') return;
+          if (navigator.vibrate) navigator.vibrate(ms || 10);
+        } catch (_) {}
+      }
+
+      const btnFidgetSound = document.getElementById('btn-fidget-sound');
+      if (btnFidgetSound) {
+        btnFidgetSound.addEventListener('click', () => {
+          fidgetSoundOn = !fidgetSoundOn;
+          btnFidgetSound.textContent = fidgetSoundOn ? 'Soft Sound: On' : 'Soft Sound: Off';
+          btnFidgetSound.setAttribute('aria-pressed', String(fidgetSoundOn));
+        });
+      }
+
+      const fidgetPickBtns = document.querySelectorAll('.fidget-pick-btn');
+      const fidgetStages = {
+        beads: document.getElementById('fidget-stage-beads'),
+        popit: document.getElementById('fidget-stage-popit'),
+        spinner: document.getElementById('fidget-stage-spinner'),
+        switches: document.getElementById('fidget-stage-switches'),
+        stone: document.getElementById('fidget-stage-stone'),
+        jar: document.getElementById('fidget-stage-jar'),
+      };
+      let activeFidgetToy = 'beads';
+      function selectFidgetToy(toy) {
+        activeFidgetToy = toy;
+        Object.entries(fidgetStages).forEach(([k, el]) => {
+          if (el) el.classList.toggle('hidden', k !== toy);
+        });
+        fidgetPickBtns.forEach((b) => {
+          const on = b.dataset.fidget === toy;
+          b.className = on
+            ? 'fidget-pick-btn tap-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-cozy font-bold border bg-[#5865f2] border-[#5865f2] text-white'
+            : 'fidget-pick-btn tap-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-cozy font-bold border bg-[#0d0f14] hover:bg-[#1c202e] border-[#252a3a] text-slate-200';
+        });
+        if (toy === 'jar') requestAnimationFrame(initCalmJar);
+      }
+      fidgetPickBtns.forEach((b) => b.addEventListener('click', () => selectFidgetToy(b.dataset.fidget)));
+
+      // 1) Sensory Bead Track
+      const BEAD_ROW_COLORS = [
+        ['#fb7185', '#f472b6', '#c084fc', '#818cf8', '#60a5fa'],
+        ['#fbbf24', '#fb923c', '#f472b6', '#c084fc', '#34d399'],
+        ['#34d399', '#2dd4bf', '#60a5fa', '#818cf8', '#c084fc'],
+        ['#60a5fa', '#38bdf8', '#34d399', '#fbbf24', '#fb7185'],
+      ];
+      let beadSplits = [3, 2, 4, 1];
+      const beadsRowsEl = document.getElementById('fidget-beads-rows');
+      function renderBeadTracks() {
+        if (!beadsRowsEl) return;
+        beadsRowsEl.innerHTML = '';
+        BEAD_ROW_COLORS.forEach((palette, rowIdx) => {
+          const rail = document.createElement('div');
+          rail.className = 'fl-bead-rail';
+          const leftGrp = document.createElement('div');
+          leftGrp.className = 'fl-bead-group';
+          const rightGrp = document.createElement('div');
+          rightGrp.className = 'fl-bead-group';
+          const split = beadSplits[rowIdx];
+          for (let i = 0; i < palette.length; i++) {
+            const bead = document.createElement('button');
+            bead.type = 'button';
+            bead.className = 'fl-bead';
+            bead.style.backgroundColor = palette[i];
+            bead.setAttribute('aria-label', 'Row ' + (rowIdx + 1) + ' bead ' + (i + 1) + (i < split ? ' on left, tap to slide right' : ' on right, tap to slide left'));
+            bead.addEventListener('click', () => {
+              const movedCount = i < split ? (split - i) : (i + 1 - split);
+              beadSplits[rowIdx] = i < split ? i : (i + 1);
+              renderBeadTracks();
+              playSoftFidgetTone(320 + rowIdx * 55 + movedCount * 22, 0.045, 'triangle');
+              gentleHaptic(10);
+            });
+            if (i < split) leftGrp.appendChild(bead);
+            else rightGrp.appendChild(bead);
+          }
+          rail.appendChild(leftGrp);
+          rail.appendChild(rightGrp);
+          beadsRowsEl.appendChild(rail);
+        });
+      }
+      document.getElementById('btn-fidget-beads-reset')?.addEventListener('click', () => {
+        beadSplits = [5, 5, 5, 5];
+        renderBeadTracks();
+        playSoftFidgetTone(380, 0.05, 'triangle');
+      });
+
+      // 2) Rainbow Pop-It
+      const POPIT_ROWS = ['#fb7185', '#fbbf24', '#34d399', '#60a5fa', '#c084fc'];
+      const popitGrid = document.getElementById('fidget-popit-grid');
+      function renderPopitBoard() {
+        if (!popitGrid) return;
+        popitGrid.innerHTML = '';
+        for (let r = 0; r < 5; r++) {
+          for (let c = 0; c < 5; c++) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'fl-popit-cell';
+            btn.style.backgroundColor = POPIT_ROWS[r];
+            btn.setAttribute('aria-label', 'Pop-It bubble');
+            btn.setAttribute('aria-pressed', 'false');
+            btn.addEventListener('click', () => {
+              const pushed = btn.classList.toggle('pushed');
+              btn.setAttribute('aria-pressed', String(pushed));
+              playSoftFidgetTone(pushed ? 440 : 580, 0.05, 'sine');
+              gentleHaptic(10);
+            });
+            popitGrid.appendChild(btn);
+          }
+        }
+      }
+      document.getElementById('btn-fidget-popit-flip')?.addEventListener('click', () => {
+        if (!popitGrid) return;
+        popitGrid.querySelectorAll('.fl-popit-cell').forEach((cell) => {
+          cell.classList.remove('pushed');
+          cell.setAttribute('aria-pressed', 'false');
+        });
+        playSoftFidgetTone(390, 0.07, 'triangle');
+      });
+
+      // 3) Fidget Spinner
+      let spinAngle = 0;
+      let spinVelocity = 0;
+      let spinRaf = null;
+      const spinnerSvg = document.getElementById('fidget-spinner-svg');
+      function stepSpinner() {
+        if (!spinnerSvg) { spinRaf = null; return; }
+        const reduced = document.documentElement.classList.contains('fl-reduced-motion');
+        spinAngle = (spinAngle + (reduced ? spinVelocity * 0.25 : spinVelocity)) % 360;
+        spinnerSvg.style.transform = 'rotate(' + spinAngle.toFixed(1) + 'deg)';
+        spinVelocity *= 0.985;
+        if (Math.abs(spinVelocity) > 0.15) {
+          spinRaf = requestAnimationFrame(stepSpinner);
+        } else {
+          spinVelocity = 0;
+          spinRaf = null;
+        }
+      }
+      function boostSpinner(delta) {
+        spinVelocity = Math.min(28, spinVelocity + delta);
+        playSoftFidgetTone(300, 0.06, 'sine');
+        gentleHaptic(8);
+        if (!spinRaf) spinRaf = requestAnimationFrame(stepSpinner);
+      }
+      document.getElementById('btn-fidget-spinner')?.addEventListener('click', () => boostSpinner(11));
+      document.getElementById('btn-fidget-spin-fast')?.addEventListener('click', () => boostSpinner(16));
+      document.getElementById('btn-fidget-spin-stop')?.addEventListener('click', () => {
+        spinVelocity *= 0.25;
+      });
+
+      // 4) Clicky Cube
+      const rockerBtn = document.getElementById('btn-fidget-rocker');
+      const rockerKnob = document.getElementById('fidget-rocker-knob');
+      const rockerLabel = document.getElementById('fidget-rocker-label');
+      let rockerOn = false;
+      rockerBtn?.addEventListener('click', () => {
+        rockerOn = !rockerOn;
+        rockerBtn.setAttribute('aria-pressed', String(rockerOn));
+        if (rockerKnob) rockerKnob.style.transform = rockerOn ? 'translateX(44px)' : 'translateX(0)';
+        if (rockerLabel) rockerLabel.textContent = rockerOn ? 'Clack' : 'Click';
+        playSoftFidgetTone(rockerOn ? 620 : 460, 0.04, 'triangle');
+        gentleHaptic(14);
+      });
+
+      let boopCount = 0;
+      const squishyCountEl = document.getElementById('fidget-squishy-count');
+      document.getElementById('btn-fidget-squishy')?.addEventListener('click', () => {
+        boopCount++;
+        if (squishyCountEl) squishyCountEl.textContent = boopCount + (boopCount === 1 ? ' boop' : ' boops');
+        playSoftFidgetTone(340 + (boopCount % 5) * 45, 0.07, 'sine');
+        gentleHaptic(12);
+      });
+
+      const dialBtn = document.getElementById('btn-fidget-dial');
+      const dialLabel = document.getElementById('fidget-dial-label');
+      let dialIdx = 0;
+      dialBtn?.addEventListener('click', () => {
+        dialIdx = (dialIdx + 1) % CRAYON_COLORS.length;
+        const c = CRAYON_COLORS[dialIdx];
+        dialBtn.style.backgroundColor = c.hex;
+        dialBtn.style.transform = 'rotate(' + (dialIdx * 45) + 'deg)';
+        if (dialLabel) dialLabel.textContent = c.name;
+        playSoftFidgetTone(480 + dialIdx * 28, 0.045, 'sine');
+      });
+
+      const fidgetSlider = document.getElementById('fidget-slider');
+      const fidgetSliderVal = document.getElementById('fidget-slider-val');
+      fidgetSlider?.addEventListener('input', () => {
+        if (fidgetSliderVal) fidgetSliderVal.textContent = fidgetSlider.value;
+      });
+
+      // 5) Worry Stone
+      const worryStone = document.getElementById('fidget-worry-stone');
+      const stoneMsg = document.getElementById('fidget-stone-msg');
+      const STONE_LINES = [
+        'Smooth and steady',
+        'You are safe right here',
+        'Take all the time you need',
+        'Gentle & warm',
+      ];
+      let stoneLineIdx = 0;
+      if (worryStone) {
+        const startPress = () => {
+          worryStone.classList.add('pressing');
+          stoneLineIdx = (stoneLineIdx + 1) % STONE_LINES.length;
+          if (stoneMsg) stoneMsg.textContent = STONE_LINES[stoneLineIdx];
+          playSoftFidgetTone(280, 0.09, 'sine');
+        };
+        const endPress = () => worryStone.classList.remove('pressing');
+        worryStone.addEventListener('pointerdown', startPress);
+        worryStone.addEventListener('pointerup', endPress);
+        worryStone.addEventListener('pointerleave', endPress);
+        worryStone.addEventListener('pointercancel', endPress);
+      }
+
+      // 6) Starry Calm Jar
+      const jarCanvas = document.getElementById('fidget-jar-canvas');
+      let jarParticles = [];
+      let jarRaf = null;
+      function swirlCalmJar() {
+        if (!jarCanvas) return;
+        const w = jarCanvas.width || 280;
+        const h = jarCanvas.height || 224;
+        if (!jarParticles.length) {
+          const cols = ['#818cf8', '#60a5fa', '#c084fc', '#f472b6', '#34d399', '#fbbf24'];
+          for (let i = 0; i < 42; i++) {
+            jarParticles.push({
+              x: Math.random() * w,
+              y: Math.random() * h,
+              vx: (Math.random() - 0.5) * 3,
+              vy: (Math.random() - 0.7) * 3,
+              r: 2 + Math.random() * 3.2,
+              c: cols[i % cols.length],
+            });
+          }
+        } else {
+          jarParticles.forEach((p) => {
+            p.vx += (Math.random() - 0.5) * 4.2;
+            p.vy -= 1.6 + Math.random() * 2.8;
+          });
+        }
+        playSoftFidgetTone(520, 0.08, 'sine');
+        if (!jarRaf) jarRaf = requestAnimationFrame(drawCalmJar);
+      }
+      function drawCalmJar() {
+        if (!jarCanvas || activeTab !== 'fidgets' || activeFidgetToy !== 'jar') {
+          jarRaf = null;
+          return;
+        }
+        const ctx = jarCanvas.getContext('2d');
+        const w = jarCanvas.width;
+        const h = jarCanvas.height;
+        ctx.clearRect(0, 0, w, h);
+        let moving = false;
+        jarParticles.forEach((p) => {
+          p.vy += 0.035;
+          p.vx *= 0.985;
+          p.vy *= 0.985;
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < p.r) { p.x = p.r; p.vx *= -0.6; }
+          if (p.x > w - p.r) { p.x = w - p.r; p.vx *= -0.6; }
+          if (p.y > h - p.r - 2) { p.y = h - p.r - 2; p.vy = 0; p.vx *= 0.8; }
+          if (p.y < p.r) { p.y = p.r; p.vy *= -0.5; }
+          if (Math.abs(p.vx) > 0.04 || Math.abs(p.vy) > 0.04) moving = true;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.c;
+          ctx.globalAlpha = 0.88;
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+        if (moving) jarRaf = requestAnimationFrame(drawCalmJar);
+        else jarRaf = null;
+      }
+      function initCalmJar() {
+        if (!jarCanvas) return;
+        const rect = jarCanvas.getBoundingClientRect();
+        if (rect.width > 0) {
+          jarCanvas.width = Math.round(rect.width);
+          jarCanvas.height = Math.round(rect.height || 224);
+        }
+        swirlCalmJar();
+      }
+      jarCanvas?.addEventListener('click', swirlCalmJar);
+      document.getElementById('btn-fidget-jar-swirl')?.addEventListener('click', swirlCalmJar);
+
+      // ============================================================
+      // 11. INITIALIZE
+      // ============================================================
+      loadConfig();
+      loadChecklist();
+      renderSafeSpace();
+      renderDoodleControls();
+      renderBeadTracks();
+      renderPopitBoard();
+      initPkSync(false);
+    })();
+  </script>
+```
+
+</div>

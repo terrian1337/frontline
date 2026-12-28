@@ -1,0 +1,986 @@
+<style type="text/css">
+  #nightstand-app .ns-pill-active {
+    background-color: rgba(88, 101, 242, 0.22);
+    border-color: rgba(88, 101, 242, 0.65);
+    color: #e0e7ff;
+  }
+  #nightstand-app .ns-mood-active {
+    background-color: rgba(52, 211, 153, 0.16);
+    border-color: rgba(52, 211, 153, 0.55);
+    color: #a7f3d0;
+  }
+  #ns-dim-overlay {
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+  }
+</style>
+
+<div id="nightstand-app" class="min-h-screen bg-[#0d0f14] text-slate-100 antialiased relative">
+  <!-- Extra Night Dimmer Overlay -->
+  <div id="ns-dim-overlay" class="fixed inset-0 bg-black/60 opacity-0 z-40">&nbsp;</div>
+
+  <div class="relative z-10 max-w-5xl mx-auto px-4 pt-5 pb-24 space-y-5">
+
+    <!-- HEADER -->
+    <div role="banner" class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#252a3a]">
+      <div class="flex items-center gap-3 min-w-0">
+        <div aria-hidden="true" class="w-11 h-11 rounded-xl bg-[#5865f2] flex items-center justify-center text-xl font-bold text-white shadow-md shrink-0"></div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-100 leading-tight">Frontline Nightstand</h1>
+            <span id="conn-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-[11px] font-medium text-slate-400">
+              <span id="conn-status-dot" class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+              <span id="conn-status-label">Local Mode</span>
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400 truncate">Nighttime orientation, wind-down checklist, sleep log &amp; dream catcher</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button type="button" id="btn-extra-dim" aria-pressed="false" class="tap-btn px-3 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-medium text-slate-200 inline-flex items-center gap-1.5" title="Dim screen for nighttime">
+          
+          <span id="dim-btn-label">Dim</span>
+        </button>
+        <button type="button" id="btn-refresh-pk" class="tap-btn px-3 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-medium text-slate-200 inline-flex items-center gap-1.5" title="Sync PluralKit &amp; Meds">
+          <span aria-hidden="true">↻</span>
+          <span class="hidden sm:inline">Sync</span>
+        </button>
+        <button type="button" id="btn-toggle-settings" aria-label="Settings" title="Settings" aria-expanded="false" class="tap-btn px-3 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-medium text-slate-200 inline-flex items-center gap-1.5">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span class="hidden sm:inline">Settings</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- TOAST FEEDBACK -->
+    <div id="ns-toast" role="status" aria-live="polite" class="hidden fl-card px-4 py-2.5 text-xs font-medium text-emerald-200 border-emerald-500/40 bg-emerald-950/30 flex items-center justify-between gap-2">
+      <span id="ns-toast-text">&nbsp;</span>
+      <button type="button" id="btn-dismiss-toast" class="text-slate-400 hover:text-slate-200 text-xs px-2 py-0.5 rounded bg-[#1c202e]">Dismiss</button>
+    </div>
+
+    <!-- SETTINGS & BACKUP DRAWER -->
+    <section id="settings-panel" class="hidden fl-card">
+      <div class="h-1 w-full bg-[#5865f2]">&nbsp;</div>
+      <div class="p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-100">Sync &amp; Nightstand Backup</h2>
+            <p id="ns-settings-desc" class="text-xs text-slate-400 mt-0.5">Reads evening doses from this browser. All logs stay strictly local.</p>
+          </div>
+          <button type="button" id="btn-close-settings" class="tap-btn px-3 py-1.5 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-medium text-slate-300">Close</button>
+        </div>
+
+        <details id="ns-pk-details" class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 space-y-3">
+          <summary class="text-xs font-semibold uppercase tracking-wider text-slate-400 cursor-pointer select-none">Optional: PluralKit System Sync (For Plural Systems)</summary>
+          <div class="pt-2 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs text-slate-400">Connection Status</span>
+            <span id="pk-source-text" class="text-xs text-slate-400">Not connected</span>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="pk-token-input" type="password" autocomplete="off" placeholder="Paste pk;token here (optional)..." class="flex-1 min-w-0 rounded-xl bg-[#151822] border border-[#252a3a] px-3.5 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+            <button type="button" id="btn-save-token" class="tap-btn px-4 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs sm:text-sm font-semibold shrink-0">Connect</button>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button type="button" id="btn-rescan-token" class="tap-btn text-xs font-medium text-indigo-300 hover:text-indigo-200 py-1">Re-scan browser memory for Frontline</button>
+            <button type="button" id="btn-disconnect-token" class="tap-btn hidden text-xs font-medium text-rose-300 hover:text-rose-200 py-1">Disconnect saved token</button>
+          </div>
+          </div>
+        </details>
+
+        <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 space-y-3">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Backup &amp; Restore</p>
+            <p class="text-xs text-slate-400 mt-0.5">Exports your safety anchor, wind-down steps, sleep logs, and dream/fragment notes as JSON. Never includes your PluralKit token.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+
+            <button type="button" id="btn-reset-samples" class="tap-btn px-3.5 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-indigo-300 ml-auto">Restore Default Wind-Down</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ORIENTATION & SAFETY ANCHOR CARD -->
+    <section class="fl-card-active p-4 sm:p-5 space-y-3.5">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="space-y-1 min-w-0">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">Orientation &amp; Grounding</p>
+          <div class="flex items-baseline gap-2.5 flex-wrap">
+            <span id="ns-clock" class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-100">--:--</span>
+            <span id="ns-date-full" class="text-sm sm:text-base font-medium text-indigo-200">&nbsp;</span>
+          </div>
+        </div>
+
+        <div id="ns-quick-links" class="hidden flex items-center gap-2 flex-wrap">
+          <a href="/FrontlineGrounding/" class="tap-btn px-3 py-1.5 rounded-xl bg-teal-950/50 hover:bg-teal-900/60 border border-teal-500/35 text-xs font-semibold text-teal-200 inline-flex items-center gap-1.5">
+            
+            <span>Grounding</span>
+          </a>
+          <a href="/BunnysCorner/" class="tap-btn px-3 py-1.5 rounded-xl bg-indigo-950/50 hover:bg-indigo-900/60 border border-indigo-500/35 text-xs font-semibold text-indigo-200 inline-flex items-center gap-1.5">
+            
+            <span>Quiet Corner</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Safety Anchor Banner -->
+      <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <p id="ns-anchor-display" class="text-sm text-slate-200 leading-relaxed">&nbsp;</p>
+          <button type="button" id="btn-edit-anchor" class="tap-btn px-2.5 py-1 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-[11px] font-medium text-slate-300 shrink-0">Edit</button>
+        </div>
+        <div id="ns-anchor-editor" class="hidden space-y-2 pt-1">
+          <textarea id="ns-anchor-input" rows="2" class="w-full rounded-xl bg-[#151822] border border-[#252a3a] px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]"></textarea>
+          <div class="flex justify-end gap-2">
+            <button type="button" id="btn-cancel-anchor" class="tap-btn px-3 py-1.5 rounded-lg bg-[#1c202e] border border-[#252a3a] text-xs text-slate-300">Cancel</button>
+            <button type="button" id="btn-save-anchor" class="tap-btn px-3 py-1.5 rounded-lg bg-[#5865f2] hover:bg-[#6875f5] text-xs font-semibold text-white">Save Anchor</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Currently Fronting Strip (hidden in Solo/Neurotypical mode) -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div id="ns-fronter-strip" class="hidden flex items-center gap-2.5 min-w-0">
+          <div id="fronter-avatars" class="flex items-center -space-x-2 shrink-0">
+            <div class="w-8 h-8 rounded-xl bg-[#5865f2] flex items-center justify-center text-xs font-bold text-white border-2 border-[#151822]"></div>
+          </div>
+          <div class="min-w-0">
+            <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Currently Fronting</p>
+            <p id="fronter-names-display" class="text-xs sm:text-sm font-bold text-slate-100 truncate">Local Mode</p>
+          </div>
+        </div>
+        <p id="ns-last-sleep-badge" class="text-[11px] text-slate-400">No sleep log yet today</p>
+      </div>
+    </section>
+
+    <!-- NAVIGATION TABS -->
+    <nav aria-label="Nightstand sections" class="grid grid-cols-3 gap-2">
+      <button type="button" class="tab-btn tap-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition-colors" data-tab="winddown" aria-selected="true">Wind-Down</button>
+      <button type="button" class="tab-btn tap-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-medium border bg-[#151822] border-[#252a3a] text-slate-300 transition-colors" data-tab="sleep" aria-selected="false">Wake &amp; Sleep</button>
+      <button type="button" class="tab-btn tap-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-medium border bg-[#151822] border-[#252a3a] text-slate-300 transition-colors" data-tab="dreams" aria-selected="false">Dreams &amp; Notes</button>
+    </nav>
+
+    <!-- ============================================================ -->
+    <!-- TAB 1: NIGHT & WIND-DOWN                                     -->
+    <!-- ============================================================ -->
+    <section id="tab-winddown" class="space-y-4">
+      <!-- Meds Bridge Card (shown when Handoff & Meds or PluralKit is active) -->
+      <div id="ns-meds-bridge-card" class="hidden fl-card p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="space-y-0.5 min-w-0">
+          <p id="ns-meds-bridge-title" class="text-[11px] font-semibold uppercase tracking-wider text-indigo-300">Evening Meds Check</p>
+          <p id="ns-meds-bridge-text" class="text-xs sm:text-sm text-slate-200">Checking local medication logs...</p>
+        </div>
+        <a id="ns-meds-bridge-link" href="/FrontlineHandoff/" class="tap-btn px-3 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200 shrink-0">Open Meds &amp; Notes</a>
+      </div>
+
+      <!-- Wind-Down Checklist -->
+      <div class="fl-card p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-100">Bedtime Wind-Down</h2>
+            <p class="text-xs text-slate-400">Low-demand steps before sleep. Resets gently each day.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="ns-winddown-progress" class="text-xs font-semibold text-emerald-300">0 / 0</span>
+            <button type="button" id="btn-log-bedtime" class="tap-btn px-3 py-1.5 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-xs font-semibold text-white">Going to Sleep</button>
+          </div>
+        </div>
+
+        <div id="ns-winddown-list" class="space-y-2">&nbsp;</div>
+
+        <!-- Add Wind-Down Step -->
+        <div class="pt-3 border-t border-[#252a3a] flex flex-col sm:flex-row gap-2">
+          <input id="ns-new-step-input" type="text" placeholder="Add a gentle wind-down step (e.g., Plug in headphones, fill water)..." class="flex-1 min-w-0 rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+          <button type="button" id="btn-add-step" class="tap-btn px-4 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200 shrink-0">+ Add Step</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- TAB 2: WAKE & SLEEP LOG                                      -->
+    <!-- ============================================================ -->
+    <section id="tab-sleep" class="hidden space-y-4">
+      <div class="fl-card p-4 sm:p-5 space-y-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-100">Wake-Up Check-In</h2>
+          <p class="text-xs text-slate-400">Tap how waking up feels right now. No streak penalties - just gentle tracking.</p>
+        </div>
+
+        <div class="flex flex-wrap gap-2" id="ns-wake-moods">
+          <button type="button" class="ns-mood-btn tap-btn px-3 py-2 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-xs font-medium text-slate-200" data-mood="Rested">Rested</button>
+          <button type="button" id="ns-mood-blurry-btn" class="ns-mood-btn tap-btn px-3 py-2 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-xs font-medium text-slate-200" data-mood="Groggy / Brain Fog">Groggy / Brain Fog</button>
+          <button type="button" class="ns-mood-btn tap-btn px-3 py-2 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-xs font-medium text-slate-200" data-mood="Startled / Nightmare">Startled / Nightmare</button>
+          <button type="button" id="ns-mood-pain-btn" class="ns-mood-btn tap-btn px-3 py-2 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-xs font-medium text-slate-200" data-mood="Sore / In Pain">Sore / In Pain</button>
+          <button type="button" class="ns-mood-btn tap-btn px-3 py-2 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-xs font-medium text-slate-200" data-mood="Heavy / Low Batt">Heavy / Low Batt</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="ns-sleep-hours" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Approx. Hours Slept (optional)</label>
+            <input id="ns-sleep-hours" type="text" placeholder="e.g. 6.5 hrs, woke up twice" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+          </div>
+          <div id="ns-wake-who-wrap" class="hidden">
+            <label for="ns-wake-who" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Who Woke Up (auto-fills fronter)</label>
+            <input id="ns-wake-who" type="text" placeholder="e.g. Tessa, Blurry / Unsure" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+          </div>
+        </div>
+
+        <div>
+          <label for="ns-wake-note" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Quick Note (optional)</label>
+          <textarea id="ns-wake-note" rows="2" placeholder="Anything helpful to remember for today..." class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]"></textarea>
+        </div>
+
+        <div class="flex justify-end">
+          <button type="button" id="btn-save-sleep-log" class="tap-btn px-4 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-xs sm:text-sm font-semibold text-white">Save Wake-Up Log</button>
+        </div>
+      </div>
+
+      <div class="fl-card p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-slate-100">Recent Sleep &amp; Wake Logs</h3>
+          <span id="ns-sleep-count" class="text-xs text-slate-400">0 entries</span>
+        </div>
+        <div id="ns-sleep-history" class="space-y-2">&nbsp;</div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- TAB 3: DREAMS & FRAGMENTS                                    -->
+    <!-- ============================================================ -->
+    <section id="tab-dreams" class="hidden space-y-4">
+      <div class="fl-card p-4 sm:p-5 space-y-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-100">Dream &amp; Fragment Catcher</h2>
+          <p class="text-xs text-slate-400">Jot down dreams, middle-of-the-night thoughts, or somatic fragments before they fade.</p>
+        </div>
+
+        <div class="flex flex-wrap gap-2" id="ns-dream-tags">
+          <button type="button" class="ns-dtag-btn ns-pill-active tap-btn px-3 py-1.5 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-xs font-medium text-slate-200" data-tag="Dream">Dream</button>
+          <button type="button" class="ns-dtag-btn tap-btn px-3 py-1.5 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-xs font-medium text-slate-200" data-tag="Fragment">Fragment</button>
+          <button type="button" class="ns-dtag-btn tap-btn px-3 py-1.5 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-xs font-medium text-slate-200" data-tag="Nightmare">Nightmare</button>
+          <button type="button" class="ns-dtag-btn tap-btn px-3 py-1.5 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-xs font-medium text-slate-200" data-tag="Somatic">Somatic</button>
+          <button type="button" class="ns-dtag-btn tap-btn px-3 py-1.5 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-xs font-medium text-slate-200" data-tag="Reassurance">Reassurance</button>
+        </div>
+
+        <textarea id="ns-dream-text" rows="3" placeholder="Write whatever comes to mind - even just a few words..." class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2.5 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]"></textarea>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label id="ns-dream-blurry-wrap" class="hidden inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+            <input id="ns-dream-blurry" type="checkbox" class="rounded bg-[#0d0f14] border-[#252a3a]" />
+            <span>Mark author as Blurry / Unsure</span>
+          </label>
+          <button type="button" id="btn-save-dream" class="tap-btn px-4 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-xs sm:text-sm font-semibold text-white">Save Note</button>
+        </div>
+      </div>
+
+      <div class="fl-card p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-slate-100">Saved Dreams &amp; Fragments</h3>
+          <span id="ns-dream-count" class="text-xs text-slate-400">0 notes</span>
+        </div>
+        <div id="ns-dream-list" class="space-y-2.5">&nbsp;</div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var PK_TOKEN_KEY = 'frontline_pk_token';
+  var LEGACY_PK_KEY = 'frontline_social_pk_token_v1';
+  var SHARED_FRONTERS_KEY = 'frontline_live_fronters_v1';
+  var MEDS_BASE_KEY = 'frontline_meds_data_v1';
+  var NIGHTSTAND_BASE_KEY = 'frontline_nightstand_data_v1';
+
+  var DEFAULT_ANCHOR = 'You are safe right now. Today is a new day, and it is okay to rest.';
+  var DEFAULT_STEPS = [
+    { id: 'ws-1', text: 'Evening meds & water bottle by the bed', doneDate: '', doneBy: '' },
+    { id: 'ws-2', text: 'Phone on charger & notifications silenced', doneDate: '', doneBy: '' },
+    { id: 'ws-3', text: 'Lights dimmed & comfort item nearby', doneDate: '', doneBy: '' },
+    { id: 'ws-4', text: 'Quick check: doors locked & tomorrow’s alarm set', doneDate: '', doneBy: '' }
+  ];
+
+  var pkToken = '';
+  var pkSource = '';
+  var pkSystemId = '';
+  var currentFronters = [];
+  var isDimmed = false;
+  var selectedWakeMood = 'Rested';
+  var selectedDreamTag = 'Dream';
+  var toastTimer = null;
+
+  function todayStr() {
+    var d = new Date();
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+
+  function esc(str) {
+    return String(str || '').replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function getStorageKey(base) {
+    return pkSystemId ? (base + '_pk_' + pkSystemId) : base;
+  }
+
+  function defaultState() {
+    return {
+      anchor: DEFAULT_ANCHOR,
+      windDownSteps: DEFAULT_STEPS.map(function (s) { return Object.assign({}, s); }),
+      sleepLogs: [],
+      dreams: []
+    };
+  }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(getStorageKey(NIGHTSTAND_BASE_KEY)) || localStorage.getItem(NIGHTSTAND_BASE_KEY);
+      if (!raw) return defaultState();
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return defaultState();
+      return {
+        anchor: typeof parsed.anchor === 'string' && parsed.anchor.trim() ? parsed.anchor : DEFAULT_ANCHOR,
+        windDownSteps: Array.isArray(parsed.windDownSteps) ? parsed.windDownSteps : DEFAULT_STEPS.map(function (s) { return Object.assign({}, s); }),
+        sleepLogs: Array.isArray(parsed.sleepLogs) ? parsed.sleepLogs : [],
+        dreams: Array.isArray(parsed.dreams) ? parsed.dreams : []
+      };
+    } catch (_) {
+      return defaultState();
+    }
+  }
+
+  var state = loadState();
+
+  function saveState() {
+    try {
+      localStorage.setItem(getStorageKey(NIGHTSTAND_BASE_KEY), JSON.stringify(state));
+    } catch (_) {
+      showToast('Could not save to browser storage');
+    }
+  }
+
+  function showToast(msg) {
+    var box = document.getElementById('ns-toast');
+    var txt = document.getElementById('ns-toast-text');
+    if (!box || !txt) return;
+    txt.textContent = msg;
+    box.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { box.classList.add('hidden'); }, 3000);
+  }
+
+  function activeFronterLabel() {
+    if (currentFronters && currentFronters.length) {
+      return currentFronters.map(function (m) { return m.display_name || m.name || 'Member'; }).join(', ');
+    }
+    return 'Local / Solo';
+  }
+
+  function updateClock() {
+    var now = new Date();
+    var clockEl = document.getElementById('ns-clock');
+    var dateEl = document.getElementById('ns-date-full');
+    if (clockEl) {
+      clockEl.textContent = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    }
+    if (dateEl) {
+      dateEl.textContent = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    }
+  }
+
+  function renderAnchor() {
+    var disp = document.getElementById('ns-anchor-display');
+    if (disp) disp.textContent = state.anchor || DEFAULT_ANCHOR;
+  }
+
+  function renderFronters() {
+    var pillDot = document.getElementById('conn-status-dot');
+    var pillLabel = document.getElementById('conn-status-label');
+    var srcText = document.getElementById('pk-source-text');
+    var disBtn = document.getElementById('btn-disconnect-token');
+    var avatarsEl = document.getElementById('fronter-avatars');
+    var namesEl = document.getElementById('fronter-names-display');
+    var whoInput = document.getElementById('ns-wake-who');
+
+    if (pkToken) {
+      if (pillDot) pillDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+      if (pillLabel) pillLabel.textContent = 'Frontline Synced';
+      if (srcText) srcText.textContent = pkSource || 'Connected';
+      if (disBtn) disBtn.classList.remove('hidden');
+    } else {
+      if (pillDot) pillDot.className = 'w-1.5 h-1.5 rounded-full bg-slate-500';
+      if (pillLabel) pillLabel.textContent = 'Local Mode';
+      if (srcText) srcText.textContent = 'Not connected';
+      if (disBtn) disBtn.classList.add('hidden');
+    }
+
+    if (currentFronters && currentFronters.length) {
+      if (namesEl) namesEl.textContent = activeFronterLabel();
+      if (whoInput && !whoInput.value.trim()) whoInput.value = activeFronterLabel();
+      if (avatarsEl) {
+        avatarsEl.innerHTML = currentFronters.slice(0, 4).map(function (m) {
+          var nm = esc(m.display_name || m.name || '?');
+          var init = esc((m.display_name || m.name || '?').slice(0, 1).toUpperCase());
+          var col = (m.color && /^[0-9a-fA-F]{6}$/.test(m.color)) ? ('#' + m.color) : '#5865f2';
+          if (m.avatar_url) {
+            return '<img src="' + esc(m.avatar_url) + '" alt="' + nm + '" class="w-8 h-8 rounded-xl object-cover border-2 border-[#151822]" style="background:' + col + '" />';
+          }
+          return '<div class="w-8 h-8 rounded-xl flex items-center justify-center text-xs font-bold text-white border-2 border-[#151822]" style="background:' + col + '">' + init + '</div>';
+        }).join('');
+      }
+    } else {
+      if (namesEl) namesEl.textContent = pkToken ? 'No active fronters' : 'Solo Mode';
+      if (avatarsEl) {
+        avatarsEl.innerHTML = '<div class="w-8 h-8 rounded-xl bg-[#5865f2] flex items-center justify-center text-xs font-bold text-white border-2 border-[#151822]"></div>';
+      }
+    }
+
+    var suiteMode = '';
+    try { suiteMode = localStorage.getItem('frontline_suite_mode_v1') || ''; } catch (_) {}
+    var isPluralActive = Boolean(pkToken || (currentFronters && currentFronters.length) || suiteMode === 'plural');
+    var refreshBtn = document.getElementById('btn-refresh-pk');
+    var pkDetails = document.getElementById('ns-pk-details');
+    var settingsDesc = document.getElementById('ns-settings-desc');
+    var medsTitle = document.getElementById('ns-meds-bridge-title');
+    var medsLink = document.getElementById('ns-meds-bridge-link');
+    if (refreshBtn) refreshBtn.classList.toggle('hidden', !isPluralActive);
+    if (pkDetails) pkDetails.open = isPluralActive;
+    if (settingsDesc) settingsDesc.textContent = isPluralActive ? 'Reads your Frontline token and Handoff & Meds evening doses from this browser. All logs stay strictly local.' : 'Reads evening doses from Meds & Daily Notes in this browser. All logs stay strictly local.';
+    if (medsTitle) medsTitle.textContent = isPluralActive ? 'Evening Meds Check (from Handoff & Meds)' : 'Evening Meds Check';
+    if (medsLink) medsLink.textContent = isPluralActive ? 'Open Handoff & Meds' : 'Open Meds & Notes';
+    var fStrip = document.getElementById('ns-fronter-strip');
+    var qLinks = document.getElementById('ns-quick-links');
+    var whoWrap = document.getElementById('ns-wake-who-wrap');
+    var blurryWrap = document.getElementById('ns-dream-blurry-wrap');
+    var blurryBtn = document.getElementById('ns-mood-blurry-btn');
+    var painBtn = document.getElementById('ns-mood-pain-btn');
+    if (fStrip) fStrip.classList.toggle('hidden', !isPluralActive);
+    if (qLinks) qLinks.classList.toggle('hidden', !isPluralActive);
+    if (whoWrap) whoWrap.classList.toggle('hidden', !isPluralActive);
+    if (blurryWrap) blurryWrap.classList.toggle('hidden', !isPluralActive);
+    if (blurryBtn) {
+      blurryBtn.setAttribute('data-mood', isPluralActive ? 'Blurry / Dissociated' : 'Groggy / Brain Fog');
+      blurryBtn.textContent = isPluralActive ? 'Blurry / Dissociated' : 'Groggy / Brain Fog';
+    }
+    if (painBtn) {
+      painBtn.setAttribute('data-mood', isPluralActive ? 'Somatic Pain' : 'Sore / In Pain');
+      painBtn.textContent = isPluralActive ? 'Somatic Pain' : 'Sore / In Pain';
+    }
+  }
+
+  function renderMedsBridge() {
+    var card = document.getElementById('ns-meds-bridge-card');
+    var el = document.getElementById('ns-meds-bridge-text');
+    if (!el) return;
+    try {
+      var raw = localStorage.getItem(getStorageKey(MEDS_BASE_KEY)) || localStorage.getItem(MEDS_BASE_KEY);
+      if (card) card.classList.toggle('hidden', !raw && !pkToken);
+      if (!raw) {
+        el.textContent = 'No medication schedule found in Handoff & Meds yet.';
+        return;
+      }
+      var data = JSON.parse(raw);
+      var today = todayStr();
+      var logs = Array.isArray(data.logs) ? data.logs.filter(function (l) {
+        return l && String(l.takenAt || l.timestamp || '').slice(0, 10) === today;
+      }) : [];
+      var meds = Array.isArray(data.meds) ? data.meds : [];
+      if (!meds.length && !logs.length) {
+        el.textContent = 'Handoff & Meds connected - no doses logged yet today.';
+      } else {
+        el.textContent = logs.length + ' dose' + (logs.length === 1 ? '' : 's') + ' logged today across ' + meds.length + ' tracked medication' + (meds.length === 1 ? '' : 's') + '.';
+      }
+    } catch (_) {
+      el.textContent = 'Unable to read Handoff & Meds summary.';
+    }
+  }
+
+  function renderWindDown() {
+    var listEl = document.getElementById('ns-winddown-list');
+    var progEl = document.getElementById('ns-winddown-progress');
+    if (!listEl) return;
+    var today = todayStr();
+    var steps = state.windDownSteps || [];
+    var doneCount = 0;
+
+    if (!steps.length) {
+      listEl.innerHTML = '<p class="text-xs text-slate-400 py-2">No wind-down steps yet. Add one below.</p>';
+      if (progEl) progEl.textContent = '0 / 0';
+      return;
+    }
+
+    listEl.innerHTML = steps.map(function (s) {
+      var isDone = s.doneDate === today;
+      if (isDone) doneCount++;
+      return '<div class="flex items-center justify-between gap-2 rounded-xl bg-[#0d0f14] border ' + (isDone ? 'border-emerald-500/40 bg-emerald-950/15' : 'border-[#252a3a]') + ' px-3.5 py-2.5">' +
+        '<button type="button" data-toggle-step="' + esc(s.id) + '" class="flex items-center gap-3 min-w-0 flex-1 text-left">' +
+          '<span class="w-5 h-5 rounded-md border flex items-center justify-center text-xs shrink-0 ' + (isDone ? 'bg-emerald-500 border-emerald-400 text-slate-950 font-bold' : 'border-[#384057] text-transparent') + '">✓</span>' +
+          '<span class="min-w-0 flex-1">' +
+            '<span class="block text-xs sm:text-sm ' + (isDone ? 'line-through text-slate-400' : 'text-slate-100') + '">' + esc(s.text) + '</span>' +
+            (isDone && s.doneBy ? '<span class="block text-[10px] text-emerald-300/80 mt-0.5">Checked by ' + esc(s.doneBy) + '</span>' : '') +
+          '</span>' +
+        '</button>' +
+        '<button type="button" data-del-step="' + esc(s.id) + '" class="text-slate-500 hover:text-rose-300 text-xs px-1.5 py-1" title="Remove step">✕</button>' +
+      '</div>';
+    }).join('');
+
+    if (progEl) progEl.textContent = doneCount + ' / ' + steps.length;
+  }
+
+  function renderSleepHistory() {
+    var listEl = document.getElementById('ns-sleep-history');
+    var cntEl = document.getElementById('ns-sleep-count');
+    var badgeEl = document.getElementById('ns-last-sleep-badge');
+    var logs = state.sleepLogs || [];
+
+    if (cntEl) cntEl.textContent = logs.length + ' entr' + (logs.length === 1 ? 'y' : 'ies');
+    if (badgeEl) {
+      if (logs.length) {
+        var latest = logs[0];
+        badgeEl.textContent = (latest.type === 'bedtime' ? 'Bedtime: ' : 'Wake: ') + latest.label;
+      } else {
+        badgeEl.textContent = 'No sleep log yet today';
+      }
+    }
+    if (!listEl) return;
+    if (!logs.length) {
+      listEl.innerHTML = '<p class="text-xs text-slate-400 py-2">No sleep or wake-up logs yet.</p>';
+      return;
+    }
+
+    listEl.innerHTML = logs.slice(0, 30).map(function (entry) {
+      return '<div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3 flex items-start justify-between gap-3">' +
+        '<div class="space-y-1 min-w-0">' +
+          '<div class="flex items-center gap-2 flex-wrap">' +
+            '<span class="text-xs font-bold text-slate-100">' + esc(entry.label) + '</span>' +
+            (entry.hours ? '<span class="px-2 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-[10px] text-indigo-200">' + esc(entry.hours) + '</span>' : '') +
+            '<span class="text-[11px] text-slate-400">by ' + esc(entry.who || 'Local') + '</span>' +
+          '</div>' +
+          (entry.note ? '<p class="text-xs text-slate-300 leading-relaxed">' + esc(entry.note) + '</p>' : '') +
+          '<p class="text-[10px] text-slate-500">' + esc(entry.displayTime || '') + '</p>' +
+        '</div>' +
+        '<button type="button" data-del-sleep="' + esc(entry.id) + '" class="text-slate-500 hover:text-rose-300 text-xs px-1.5 py-0.5 shrink-0" title="Delete entry">✕</button>' +
+      '</div>';
+    }).join('');
+  }
+
+  function renderDreams() {
+    var listEl = document.getElementById('ns-dream-list');
+    var cntEl = document.getElementById('ns-dream-count');
+    var items = state.dreams || [];
+    if (cntEl) cntEl.textContent = items.length + ' note' + (items.length === 1 ? '' : 's');
+    if (!listEl) return;
+
+    if (!items.length) {
+      listEl.innerHTML = '<p class="text-xs text-slate-400 py-2">No dreams or fragments saved yet.</p>';
+      return;
+    }
+
+    listEl.innerHTML = items.slice(0, 40).map(function (d) {
+      return '<div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 space-y-2">' +
+        '<div class="flex items-center justify-between gap-2 flex-wrap">' +
+          '<div class="flex items-center gap-2 flex-wrap">' +
+            '<span class="px-2 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-400/35 text-[10px] font-semibold text-indigo-200">' + esc(d.tag || 'Dream') + '</span>' +
+            '<span class="text-xs font-semibold text-slate-200">' + esc(d.who || 'Unsure') + '</span>' +
+            '<span class="text-[10px] text-slate-500">' + esc(d.displayTime || '') + '</span>' +
+          '</div>' +
+          '<div class="flex items-center gap-1.5">' +
+            '<button type="button" data-copy-dream="' + esc(d.id) + '" class="tap-btn px-2 py-1 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-[10px] font-medium text-slate-300">Copy</button>' +
+            '<button type="button" data-del-dream="' + esc(d.id) + '" class="text-slate-500 hover:text-rose-300 text-xs px-1.5 py-0.5" title="Delete note">✕</button>' +
+          '</div>' +
+        '</div>' +
+        '<p class="text-xs sm:text-sm text-slate-200 whitespace-pre-wrap leading-relaxed">' + esc(d.text) + '</p>' +
+      '</div>';
+    }).join('');
+  }
+
+  function looksLikePkToken(val) {
+    var v = String(val || '').trim();
+    return v.length >= 32 && v.length <= 128 && /^[A-Za-z0-9+/=_-]+$/.test(v);
+  }
+
+  function scanForToken() {
+    var keys = [
+      PK_TOKEN_KEY, LEGACY_PK_KEY, 'pk_token', 'frontline_token',
+      'pluralkit_token', 'fl_token', 'pkToken', 'frontlineToken',
+      'pluralkitToken', 'frontline_handoff_pk_token_v1',
+      'frontline_care_pk_token_v1', 'bunnys_corner_pk_token_v1',
+      'frontline_littles_pk_token_v1', 'token'
+    ];
+    for (var i = 0; i < keys.length; i++) {
+      try {
+        var v = (localStorage.getItem(keys[i]) || '').trim();
+        if (looksLikePkToken(v)) {
+          pkToken = v;
+          pkSource = keys[i] === PK_TOKEN_KEY ? 'Shared Frontline Token' : ('Synced from ' + keys[i]);
+          if (keys[i] !== PK_TOKEN_KEY) {
+            try { localStorage.setItem(PK_TOKEN_KEY, v); } catch (_) {}
+          }
+          return true;
+        }
+      } catch (_) {}
+    }
+    pkToken = '';
+    pkSource = '';
+    return false;
+  }
+
+  function loadSharedFronters() {
+    try {
+      var raw = localStorage.getItem(SHARED_FRONTERS_KEY);
+      if (!raw) return;
+      var parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) currentFronters = parsed;
+      else if (parsed && Array.isArray(parsed.members)) currentFronters = parsed.members;
+    } catch (_) {}
+  }
+
+  async function fetchPluralKit(notify) {
+    if (!pkToken) {
+      loadSharedFronters();
+      renderFronters();
+      return;
+    }
+    try {
+      var frontData = null;
+      if (window.__flEarlyFrontersPromise && !notify) {
+        var early = window.__flEarlyFrontersPromise;
+        window.__flEarlyFrontersPromise = null;
+        frontData = await early;
+      }
+      if (!frontData) {
+        var res = await fetch('https://api.pluralkit.me/v2/systems/@me/fronters', {
+          headers: { Authorization: pkToken },
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        frontData = await res.json();
+      }
+      currentFronters = Array.isArray(frontData.members) ? frontData.members : [];
+      if (!pkSystemId) {
+        var sysRes = await fetch('https://api.pluralkit.me/v2/systems/@me', { headers: { Authorization: pkToken } });
+        if (sysRes.ok) {
+          var sys = await sysRes.json();
+          if (sys && sys.id) {
+            pkSystemId = sys.id;
+            state = loadState();
+            renderAll();
+          }
+        }
+      }
+      renderFronters();
+      if (notify) showToast('Synced with PluralKit');
+    } catch (_) {
+      loadSharedFronters();
+      renderFronters();
+      if (notify) showToast('Could not reach PluralKit right now');
+    }
+  }
+
+  function renderAll() {
+    renderAnchor();
+    renderFronters();
+    renderMedsBridge();
+    renderWindDown();
+    renderSleepHistory();
+    renderDreams();
+  }
+
+  // Event Listeners
+  document.querySelectorAll('#nightstand-app .tab-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var target = btn.getAttribute('data-tab');
+      document.querySelectorAll('#nightstand-app .tab-btn').forEach(function (b) {
+        var active = b.getAttribute('data-tab') === target;
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+        b.className = active
+          ? 'tab-btn tap-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition-colors'
+          : 'tab-btn tap-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-medium border bg-[#151822] border-[#252a3a] text-slate-300 transition-colors';
+      });
+      ['winddown', 'sleep', 'dreams'].forEach(function (id) {
+        var sec = document.getElementById('tab-' + id);
+        if (sec) sec.classList.toggle('hidden', id !== target);
+      });
+    });
+  });
+
+  document.getElementById('btn-extra-dim').addEventListener('click', function () {
+    isDimmed = !isDimmed;
+    var ov = document.getElementById('ns-dim-overlay');
+    var lbl = document.getElementById('dim-btn-label');
+    this.setAttribute('aria-pressed', isDimmed ? 'true' : 'false');
+    if (ov) ov.style.opacity = isDimmed ? '1' : '0';
+    if (lbl) lbl.textContent = isDimmed ? 'Brighter' : 'Dim';
+  });
+
+  document.getElementById('btn-dismiss-toast').addEventListener('click', function () {
+    document.getElementById('ns-toast').classList.add('hidden');
+  });
+
+  document.getElementById('btn-toggle-settings').addEventListener('click', function () {
+    var panel = document.getElementById('settings-panel');
+    var open = panel.classList.toggle('hidden');
+    this.setAttribute('aria-expanded', !open ? 'true' : 'false');
+  });
+
+  document.getElementById('btn-close-settings').addEventListener('click', function () {
+    document.getElementById('settings-panel').classList.add('hidden');
+    document.getElementById('btn-toggle-settings').setAttribute('aria-expanded', 'false');
+  });
+
+  document.getElementById('btn-refresh-pk').addEventListener('click', function () {
+    scanForToken();
+    fetchPluralKit(true);
+    renderMedsBridge();
+  });
+
+  document.getElementById('btn-save-token').addEventListener('click', function () {
+    var val = (document.getElementById('pk-token-input').value || '').trim();
+    if (!looksLikePkToken(val)) return showToast('Paste a valid PluralKit token first');
+    try { localStorage.setItem(PK_TOKEN_KEY, val); } catch (_) {}
+    document.getElementById('pk-token-input').value = '';
+    pkToken = val;
+    pkSource = 'Saved in Nightstand';
+    fetchPluralKit(true);
+  });
+
+  document.getElementById('btn-rescan-token').addEventListener('click', function () {
+    if (scanForToken()) fetchPluralKit(true);
+    else showToast('No Frontline token found in browser memory');
+  });
+
+  document.getElementById('btn-disconnect-token').addEventListener('click', function () {
+    try { localStorage.removeItem(PK_TOKEN_KEY); localStorage.removeItem(LEGACY_PK_KEY); } catch (_) {}
+    pkToken = ''; pkSource = ''; pkSystemId = ''; currentFronters = [];
+    renderFronters();
+    showToast('Disconnected saved token');
+  });
+
+  // Safety Anchor Editor
+  document.getElementById('btn-edit-anchor').addEventListener('click', function () {
+    document.getElementById('ns-anchor-input').value = state.anchor || DEFAULT_ANCHOR;
+    document.getElementById('ns-anchor-editor').classList.remove('hidden');
+  });
+  document.getElementById('btn-cancel-anchor').addEventListener('click', function () {
+    document.getElementById('ns-anchor-editor').classList.add('hidden');
+  });
+  document.getElementById('btn-save-anchor').addEventListener('click', function () {
+    var val = (document.getElementById('ns-anchor-input').value || '').trim();
+    state.anchor = val || DEFAULT_ANCHOR;
+    saveState();
+    renderAnchor();
+    document.getElementById('ns-anchor-editor').classList.add('hidden');
+    showToast('Safety anchor updated');
+  });
+
+  // Wind-Down Steps
+  document.getElementById('ns-winddown-list').addEventListener('click', function (e) {
+    var tog = e.target.closest('[data-toggle-step]');
+    if (tog) {
+      var id = tog.getAttribute('data-toggle-step');
+      var today = todayStr();
+      var step = (state.windDownSteps || []).find(function (s) { return s.id === id; });
+      if (step) {
+        if (step.doneDate === today) {
+          step.doneDate = '';
+          step.doneBy = '';
+        } else {
+          step.doneDate = today;
+          step.doneBy = activeFronterLabel();
+        }
+        saveState();
+        renderWindDown();
+      }
+      return;
+    }
+    var del = e.target.closest('[data-del-step]');
+    if (del) {
+      var delId = del.getAttribute('data-del-step');
+      state.windDownSteps = (state.windDownSteps || []).filter(function (s) { return s.id !== delId; });
+      saveState();
+      renderWindDown();
+    }
+  });
+
+  document.getElementById('btn-add-step').addEventListener('click', function () {
+    var inp = document.getElementById('ns-new-step-input');
+    var txt = (inp.value || '').trim();
+    if (!txt) return;
+    state.windDownSteps.push({ id: 'ws-' + Date.now(), text: txt, doneDate: '', doneBy: '' });
+    inp.value = '';
+    saveState();
+    renderWindDown();
+    showToast('Added wind-down step');
+  });
+
+  document.getElementById('btn-log-bedtime').addEventListener('click', function () {
+    var now = new Date();
+    state.sleepLogs.unshift({
+      id: 'sl-' + Date.now(),
+      type: 'bedtime',
+      label: 'Lights Out',
+      hours: '',
+      who: activeFronterLabel(),
+      note: 'Heading to sleep',
+      displayTime: now.toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+    });
+    if (state.sleepLogs.length > 100) state.sleepLogs = state.sleepLogs.slice(0, 100);
+    saveState();
+    renderSleepHistory();
+    showToast('Bedtime logged - rest well');
+  });
+
+  // Wake-Up Moods & Sleep Log
+  document.getElementById('ns-wake-moods').addEventListener('click', function (e) {
+    var btn = e.target.closest('.ns-mood-btn');
+    if (!btn) return;
+    selectedWakeMood = btn.getAttribute('data-mood') || 'Rested';
+    document.querySelectorAll('.ns-mood-btn').forEach(function (b) {
+      b.classList.toggle('ns-mood-active', b === btn);
+    });
+  });
+
+  document.getElementById('btn-save-sleep-log').addEventListener('click', function () {
+    var hours = (document.getElementById('ns-sleep-hours').value || '').trim();
+    var who = (document.getElementById('ns-wake-who').value || '').trim() || activeFronterLabel();
+    var note = (document.getElementById('ns-wake-note').value || '').trim();
+    var now = new Date();
+    state.sleepLogs.unshift({
+      id: 'sl-' + Date.now(),
+      type: 'wake',
+      label: selectedWakeMood,
+      hours: hours,
+      who: who,
+      note: note,
+      displayTime: now.toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+    });
+    if (state.sleepLogs.length > 100) state.sleepLogs = state.sleepLogs.slice(0, 100);
+    document.getElementById('ns-sleep-hours').value = '';
+    document.getElementById('ns-wake-note').value = '';
+    saveState();
+    renderSleepHistory();
+    showToast('Wake-up check-in saved');
+  });
+
+  document.getElementById('ns-sleep-history').addEventListener('click', function (e) {
+    var del = e.target.closest('[data-del-sleep]');
+    if (!del) return;
+    var id = del.getAttribute('data-del-sleep');
+    state.sleepLogs = (state.sleepLogs || []).filter(function (x) { return x.id !== id; });
+    saveState();
+    renderSleepHistory();
+  });
+
+  // Dreams & Fragments
+  document.getElementById('ns-dream-tags').addEventListener('click', function (e) {
+    var btn = e.target.closest('.ns-dtag-btn');
+    if (!btn) return;
+    selectedDreamTag = btn.getAttribute('data-tag') || 'Dream';
+    document.querySelectorAll('.ns-dtag-btn').forEach(function (b) {
+      b.classList.toggle('ns-pill-active', b === btn);
+    });
+  });
+
+  document.getElementById('btn-save-dream').addEventListener('click', function () {
+    var ta = document.getElementById('ns-dream-text');
+    var txt = (ta.value || '').trim();
+    if (!txt) return showToast('Write a quick note first');
+    var blurry = document.getElementById('ns-dream-blurry').checked;
+    var now = new Date();
+    state.dreams.unshift({
+      id: 'dr-' + Date.now(),
+      tag: selectedDreamTag,
+      who: blurry ? 'Blurry / Unsure' : activeFronterLabel(),
+      text: txt,
+      displayTime: now.toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+    });
+    if (state.dreams.length > 150) state.dreams = state.dreams.slice(0, 150);
+    ta.value = '';
+    saveState();
+    renderDreams();
+    showToast('Note saved');
+  });
+
+  document.getElementById('ns-dream-list').addEventListener('click', function (e) {
+    var copyBtn = e.target.closest('[data-copy-dream]');
+    if (copyBtn) {
+      var id = copyBtn.getAttribute('data-copy-dream');
+      var item = (state.dreams || []).find(function (x) { return x.id === id; });
+      if (item && navigator.clipboard) {
+        var formatted = '[' + item.tag + ' - ' + item.who + ' (' + item.displayTime + ')]\n' + item.text;
+        navigator.clipboard.writeText(formatted).then(function () { showToast('Copied note for Handoff or Session Prep'); });
+      }
+      return;
+    }
+    var del = e.target.closest('[data-del-dream]');
+    if (del) {
+      var delId = del.getAttribute('data-del-dream');
+      state.dreams = (state.dreams || []).filter(function (x) { return x.id !== delId; });
+      saveState();
+      renderDreams();
+    }
+  });
+
+  // Backup & Restore
+  (document.getElementById('btn-export-json')||{addEventListener:function(){}}).addEventListener('click', function () {
+    var payload = { app: 'frontline_nightstand', version: 1, exportedAt: new Date().toISOString(), data: state };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'frontline-nightstand-' + todayStr() + '.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  (document.getElementById('input-import-json')||{addEventListener:function(){}}).addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var parsed = JSON.parse(String(reader.result || '{}'));
+        var data = (parsed && parsed.data && typeof parsed.data === 'object') ? parsed.data : parsed;
+        if (!data || (!Array.isArray(data.windDownSteps) && !Array.isArray(data.sleepLogs) && !Array.isArray(data.dreams))) {
+          throw new Error('Invalid format');
+        }
+        state = {
+          anchor: typeof data.anchor === 'string' && data.anchor.trim() ? data.anchor : DEFAULT_ANCHOR,
+          windDownSteps: Array.isArray(data.windDownSteps) ? data.windDownSteps : DEFAULT_STEPS.map(function (s) { return Object.assign({}, s); }),
+          sleepLogs: Array.isArray(data.sleepLogs) ? data.sleepLogs : [],
+          dreams: Array.isArray(data.dreams) ? data.dreams : []
+        };
+        saveState();
+        renderAll();
+        showToast('Imported Nightstand backup');
+      } catch (_) {
+        showToast('Invalid Nightstand JSON file');
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById('btn-reset-samples').addEventListener('click', function () {
+    state.windDownSteps = DEFAULT_STEPS.map(function (s) { return Object.assign({}, s); });
+    saveState();
+    renderWindDown();
+    showToast('Restored default wind-down steps');
+  });
+
+  // Boot
+  updateClock();
+  setInterval(updateClock, 15000);
+  scanForToken();
+  loadSharedFronters();
+  renderAll();
+  fetchPluralKit(false);
+})();
+</script>

@@ -1,0 +1,1211 @@
+<style type="text/css">
+  #agreements-app .ag-pill-active {
+    background-color: rgba(88, 101, 242, 0.22);
+    border-color: rgba(88, 101, 242, 0.65);
+    color: #e0e7ff;
+  }
+  #agreements-app .ag-stance-agree {
+    background-color: rgba(52, 211, 153, 0.16);
+    border-color: rgba(52, 211, 153, 0.55);
+    color: #a7f3d0;
+  }
+  #agreements-app .ag-stance-discuss {
+    background-color: rgba(251, 191, 36, 0.16);
+    border-color: rgba(251, 191, 36, 0.55);
+    color: #fde68a;
+  }
+  #agreements-app .ag-stance-listen {
+    background-color: rgba(129, 140, 248, 0.2);
+    border-color: rgba(129, 140, 248, 0.55);
+    color: #c7d2fe;
+  }
+  #agreements-app .ag-stance-caretaker {
+    background-color: rgba(244, 114, 182, 0.16);
+    border-color: rgba(244, 114, 182, 0.5);
+    color: #fbcfe8;
+  }
+</style>
+
+<div id="agreements-app" class="min-h-screen bg-[#0d0f14] text-slate-100 antialiased">
+  <div class="max-w-5xl mx-auto px-4 pt-5 pb-24 space-y-5">
+
+    <!-- HEADER -->
+    <div role="banner" class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#252a3a]">
+      <div class="flex items-center gap-3 min-w-0">
+        <div aria-hidden="true" class="w-11 h-11 rounded-xl bg-[#5865f2] flex items-center justify-center text-xl font-bold text-white shadow-md shrink-0"></div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-100 leading-tight">Frontline Agreements</h1>
+            <span id="conn-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-[11px] font-medium text-slate-400">
+              <span id="conn-status-dot" class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+              <span id="conn-status-label">Local Mode</span>
+            </span>
+          </div>
+          <p id="ag-header-sub" class="text-xs sm:text-sm text-slate-400 truncate">Personal boundaries, household rules &amp; shared commitments</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button type="button" id="btn-copy-charter" class="tap-btn px-3 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/40 text-xs font-semibold text-indigo-200 inline-flex items-center gap-1.5">
+          
+          <span>Copy Summary</span>
+        </button>
+        <button type="button" id="btn-refresh-pk" class="tap-btn px-3 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-medium text-slate-200 inline-flex items-center gap-1.5" title="Sync PluralKit Roster">
+          <span aria-hidden="true">↻</span>
+          <span class="hidden sm:inline">Sync</span>
+        </button>
+        <button type="button" id="btn-toggle-settings" aria-label="Settings" title="Settings" aria-expanded="false" class="tap-btn px-3 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-medium text-slate-200 inline-flex items-center gap-1.5">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span class="hidden sm:inline">Settings</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- TOAST FEEDBACK -->
+    <div id="ag-toast" role="status" aria-live="polite" class="hidden fl-card px-4 py-2.5 text-xs font-medium text-emerald-200 border-emerald-500/40 bg-emerald-950/30 flex items-center justify-between gap-2">
+      <span id="ag-toast-text">&nbsp;</span>
+      <button type="button" id="btn-dismiss-toast" class="text-slate-400 hover:text-slate-200 text-xs px-2 py-0.5 rounded bg-[#1c202e]">Dismiss</button>
+    </div>
+
+    <!-- SETTINGS & BACKUP DRAWER -->
+    <section id="settings-panel" class="hidden fl-card">
+      <div class="h-1 w-full bg-[#5865f2]">&nbsp;</div>
+      <div class="p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-100">Sync &amp; Agreements Backup</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Reads your Frontline token and system roster from this browser. All agreements and sign-offs stay strictly local.</p>
+          </div>
+          <button type="button" id="btn-close-settings" class="tap-btn px-3 py-1.5 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-medium text-slate-300">Close</button>
+        </div>
+
+        <details id="pk-sync-details" class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5">
+          <summary class="cursor-pointer select-none text-xs font-semibold text-indigo-300 hover:text-indigo-200">Optional: PluralKit / System Sync (For Plural Systems)</summary>
+          <div class="space-y-3 mt-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">PluralKit / Frontline Connection</span>
+            <span id="pk-source-text" class="text-xs text-slate-400">Not connected</span>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="pk-token-input" type="password" autocomplete="off" placeholder="Paste pk;token here (optional)..." class="flex-1 min-w-0 rounded-xl bg-[#151822] border border-[#252a3a] px-3.5 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+            <button type="button" id="btn-save-token" class="tap-btn px-4 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs sm:text-sm font-semibold shrink-0">Connect</button>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button type="button" id="btn-rescan-token" class="tap-btn text-xs font-medium text-indigo-300 hover:text-indigo-200 py-1">Re-scan browser memory for Frontline</button>
+            <button type="button" id="btn-disconnect-token" class="tap-btn hidden text-xs font-medium text-rose-300 hover:text-rose-200 py-1">Disconnect saved token</button>
+          </div>
+          </div>
+        </details>
+
+        <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 space-y-3">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Backup &amp; Restore</p>
+            <p class="text-xs text-slate-400 mt-0.5">Restore starter charter or manage full JSON backups in Frontline Exporter.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+
+            <button type="button" id="btn-reset-samples" class="tap-btn px-3.5 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-indigo-300 ml-auto">Restore Starter Charter</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CURRENTLY FRONTING & SIGNING AS BAR -->
+    <section class="fl-card-active p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="fronter-avatars" class="flex items-center -space-x-2 shrink-0">
+            <div class="w-9 h-9 rounded-xl bg-[#5865f2] flex items-center justify-center text-sm font-bold text-white border-2 border-[#151822]"></div>
+          </div>
+          <div class="min-w-0">
+            <p id="ag-hero-kicker" class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">Personal &amp; Shared Charter</p>
+            <p id="fronter-names-display" class="text-sm font-bold text-slate-100 truncate">Local Mode</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <label for="ag-signing-as" class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Signing As:</label>
+          <select id="ag-signing-as" class="rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-1.5 text-xs font-semibold text-slate-100 focus:outline-none focus:border-[#5865f2]">
+            <option value="System / Shared">System / Shared</option>
+          </select>
+          <input id="ag-custom-signer" type="text" placeholder="Or type name..." class="hidden w-32 rounded-xl bg-[#0d0f14] border border-[#252a3a] px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 pt-2 border-t border-[#252a3a]/80">
+        <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2">
+          <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Active Rules</p>
+          <p id="stat-active-count" class="text-sm sm:text-base font-bold text-emerald-300 mt-0.5">0</p>
+        </div>
+        <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2">
+          <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Open Proposals</p>
+          <p id="stat-proposal-count" class="text-sm sm:text-base font-bold text-indigo-300 mt-0.5">0</p>
+        </div>
+        <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2">
+          <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Needs Discussion</p>
+          <p id="stat-discuss-count" class="text-sm sm:text-base font-bold text-amber-300 mt-0.5">0</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- NAVIGATION TABS -->
+    <nav aria-label="Agreements sections" class="grid grid-cols-3 gap-2">
+      <button type="button" class="tab-btn tap-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition-colors" data-tab="charter" aria-selected="true">Active Charter</button>
+      <button type="button" class="tab-btn tap-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-medium border bg-[#151822] border-[#252a3a] text-slate-300 transition-colors" data-tab="council" aria-selected="false">Council Table</button>
+      <button type="button" class="tab-btn tap-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-medium border bg-[#151822] border-[#252a3a] text-slate-300 transition-colors" data-tab="brief" aria-selected="false">Supporter Brief</button>
+    </nav>
+
+    <!-- ============================================================ -->
+    <!-- TAB 1: ACTIVE CHARTER                                        -->
+    <!-- ============================================================ -->
+    <section id="tab-charter" class="space-y-4">
+      <!-- Filter & Search Bar -->
+      <div class="fl-card p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-1.5" id="ag-category-filters">
+            <button type="button" class="ag-cat-btn ag-pill-active tap-btn px-2.5 py-1.5 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-xs font-medium text-slate-200" data-cat="all">All</button>
+            <button type="button" class="ag-cat-btn tap-btn px-2.5 py-1.5 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-xs font-medium text-slate-200" data-cat="safety">Safety &amp; Grounding</button>
+            <button type="button" class="ag-cat-btn tap-btn px-2.5 py-1.5 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-xs font-medium text-slate-200" data-cat="social">Consent &amp; Social</button>
+            <button type="button" class="ag-cat-btn tap-btn px-2.5 py-1.5 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-xs font-medium text-slate-200" data-cat="life">Shared Life &amp; Spending</button>
+            <button type="button" class="ag-cat-btn tap-btn px-2.5 py-1.5 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-xs font-medium text-slate-200" data-cat="internal">Internal &amp; Co-Fronting</button>
+          </div>
+          <button type="button" id="btn-toggle-new-rule" class="tap-btn px-3 py-1.5 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-xs font-semibold text-white shrink-0">+ Add Agreement</button>
+        </div>
+
+        <input id="ag-search-input" type="search" placeholder="Search agreements, boundaries, or member notes..." class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+
+        <!-- Add / Edit Agreement Form -->
+        <div id="ag-rule-form-wrap" class="hidden pt-3 border-t border-[#252a3a] space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 id="ag-form-heading" class="text-sm font-bold text-slate-100">Add New Agreement</h3>
+            <button type="button" id="btn-cancel-rule-form" class="text-xs text-slate-400 hover:text-slate-200">Cancel</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input id="ag-input-title" type="text" placeholder="Agreement title (e.g., Pause before big purchases)" class="sm:col-span-2 rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+            <select id="ag-input-cat" class="rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-[#5865f2]">
+              <option value="safety">Safety &amp; Grounding</option>
+              <option value="social">Consent &amp; Social</option>
+              <option value="life">Shared Life &amp; Spending</option>
+              <option value="internal">Internal &amp; Co-Fronting</option>
+            </select>
+          </div>
+          <textarea id="ag-input-body" rows="3" placeholder="Write the agreement clearly so any part waking up or fronting can follow it..." class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]"></textarea>
+          <div class="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center justify-between">
+            <input id="ag-input-changelog" type="text" placeholder="Version note (optional, e.g. Clarified quiet hours)" class="flex-1 rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+            <button type="button" id="btn-save-rule" class="tap-btn px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs sm:text-sm font-semibold text-white shrink-0">Save Agreement</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Agreements List -->
+      <div id="ag-charter-list" class="space-y-3">&nbsp;</div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- TAB 2: COUNCIL TABLE (PROPOSALS)                             -->
+    <!-- ============================================================ -->
+    <section id="tab-council" class="hidden space-y-4">
+      <div class="fl-card p-4 sm:p-5 space-y-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-100">Propose a Rule or Amendment</h2>
+          <p class="text-xs text-slate-400">Draft a new agreement or suggest a change to an existing one so parts can weigh in before it becomes part of the active charter.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <input id="prop-title" type="text" placeholder="Proposal title..." class="sm:col-span-2 rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+          <select id="prop-cat" class="rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-[#5865f2]">
+            <option value="safety">Safety &amp; Grounding</option>
+            <option value="social">Consent &amp; Social</option>
+            <option value="life">Shared Life &amp; Spending</option>
+            <option value="internal">Internal &amp; Co-Fronting</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="prop-target" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Amends Existing Rule? (Optional)</label>
+            <select id="prop-target" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#5865f2]">
+              <option value="">New standalone agreement</option>
+            </select>
+          </div>
+          <div>
+            <label for="prop-reason" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Why / Context (Optional)</label>
+            <input id="prop-reason" type="text" placeholder="e.g., Came up after last week's switch" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+          </div>
+        </div>
+
+        <textarea id="prop-body" rows="3" placeholder="Proposed wording..." class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]"></textarea>
+
+        <div class="flex justify-end">
+          <button type="button" id="btn-add-proposal" class="tap-btn px-4 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-xs sm:text-sm font-semibold text-white">Submit to Council Table</button>
+        </div>
+      </div>
+
+      <div id="ag-proposals-list" class="space-y-3">&nbsp;</div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- TAB 3: SUPPORTER BRIEF                                       -->
+    <!-- ============================================================ -->
+    <section id="tab-brief" class="hidden space-y-4">
+      <div class="fl-card p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-100">Shareable Boundary &amp; Agreement Brief</h2>
+            <p class="text-xs text-slate-400">Choose which categories to include when sharing with a trusted partner, friend, or therapist.</p>
+          </div>
+          <button type="button" id="btn-copy-brief" class="tap-btn px-3.5 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-xs font-semibold text-white">Copy Brief</button>
+        </div>
+
+        <div class="flex flex-wrap gap-3 text-xs text-slate-200">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="brief-cat-chk rounded bg-[#0d0f14] border-[#252a3a]" value="safety" checked /> <span>Safety &amp; Grounding</span></label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="brief-cat-chk rounded bg-[#0d0f14] border-[#252a3a]" value="social" checked /> <span>Consent &amp; Social</span></label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="brief-cat-chk rounded bg-[#0d0f14] border-[#252a3a]" value="life" /> <span>Shared Life &amp; Spending</span></label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="brief-cat-chk rounded bg-[#0d0f14] border-[#252a3a]" value="internal" /> <span>Internal &amp; Co-Fronting</span></label>
+        </div>
+
+        <pre id="ag-brief-preview" class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-4 text-xs text-slate-200 whitespace-pre-wrap font-sans leading-relaxed overflow-x-auto">&nbsp;</pre>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var PK_TOKEN_KEY = 'frontline_pk_token';
+  var LEGACY_PK_KEY = 'frontline_social_pk_token_v1';
+  var SHARED_FRONTERS_KEY = 'frontline_live_fronters_v1';
+  var AGREEMENTS_BASE_KEY = 'frontline_agreements_data_v1';
+
+  var CATEGORIES = {
+    safety: { label: 'Safety & Grounding', icon: '', badge: 'bg-emerald-950/60 border-emerald-500/35 text-emerald-200' },
+    social: { label: 'Consent & Social', icon: '', badge: 'bg-indigo-950/60 border-indigo-500/35 text-indigo-200' },
+    life: { label: 'Shared Life & Spending', icon: '', badge: 'bg-amber-950/50 border-amber-500/35 text-amber-200' },
+    internal: { label: 'Internal & Co-Fronting', icon: '', badge: 'bg-purple-950/50 border-purple-500/35 text-purple-200' }
+  };
+
+  var STANCES = {
+    agree: { label: 'Agreed', icon: '', cls: 'ag-stance-agree' },
+    listen: { label: 'Listening In', icon: '', cls: 'ag-stance-listen' },
+    discuss: { label: 'Needs Discussion', icon: '', cls: 'ag-stance-discuss' },
+    caretaker: { label: 'Caretaker Noted', icon: '', cls: 'ag-stance-caretaker' }
+  };
+
+  var STARTER_AGREEMENTS = [
+    {
+      id: 'ag-safety-1',
+      category: 'safety',
+      title: 'Body Safety & Grounding First',
+      body: 'No one makes irreversible physical or safety decisions while overwhelmed, dissociated, or in a flashback. If things feel too loud or heavy, pause and use Grounding, Nightstand, or Quiet Corner first.',
+      version: 1,
+      updatedAt: 'Starter Charter',
+      updatedBy: 'System',
+      history: [{ version: 1, date: 'Starter Charter', by: 'System', note: 'Initial charter commitment' }],
+      signoffs: {}
+    },
+    {
+      id: 'ag-social-1',
+      category: 'social',
+      title: 'Dating, Consent & Pacing',
+      body: 'External romantic, physical, or social commitments require clear present-day consent and pacing. Never pressure another part into an interaction they are uncomfortable with, and keep Dating group boundaries clear.',
+      version: 1,
+      updatedAt: 'Starter Charter',
+      updatedBy: 'System',
+      history: [{ version: 1, date: 'Starter Charter', by: 'System', note: 'Initial charter commitment' }],
+      signoffs: {}
+    },
+    {
+      id: 'ag-life-1',
+      category: 'life',
+      title: '24-Hour Pause on Big Purchases & Major Plans',
+      body: 'Any non-essential purchase over $50 or major calendar commitment waits 24 hours (or gets posted in Routines / Handoff) so other parts are not blindsided.',
+      version: 1,
+      updatedAt: 'Starter Charter',
+      updatedBy: 'System',
+      history: [{ version: 1, date: 'Starter Charter', by: 'System', note: 'Initial charter commitment' }],
+      signoffs: {}
+    },
+    {
+      id: 'ag-internal-1',
+      category: 'internal',
+      title: 'Headspace Privacy & Respecting Non-Fronting Parts',
+      body: 'Respect private rooms and boundaries inside headspace. Parts who prefer not to co-front can still listen in or have a trusted caretaker record their needs without being forced to front.',
+      version: 1,
+      updatedAt: 'Starter Charter',
+      updatedBy: 'System',
+      history: [{ version: 1, date: 'Starter Charter', by: 'System', note: 'Initial charter commitment' }],
+      signoffs: {}
+    }
+  ];
+
+  var pkToken = '';
+  var pkSource = '';
+  var pkSystemId = '';
+  var currentFronters = [];
+  var systemMembers = [];
+  var activeCategory = 'all';
+  var searchQuery = '';
+  var editingRuleId = null;
+  var expandedHistory = {};
+  var expandedRoster = {};
+  var toastTimer = null;
+
+  function esc(str) {
+    return String(str || '').replace(/[&<>\"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function nowDateLabel() {
+    var d = new Date();
+    return d.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  function getStorageKey(base) {
+    return pkSystemId ? (base + '_pk_' + pkSystemId) : base;
+  }
+
+  function defaultState() {
+    return {
+      agreements: STARTER_AGREEMENTS.map(function (a) { return JSON.parse(JSON.stringify(a)); }),
+      proposals: []
+    };
+  }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(getStorageKey(AGREEMENTS_BASE_KEY)) || localStorage.getItem(AGREEMENTS_BASE_KEY);
+      if (!raw) return defaultState();
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return defaultState();
+      return {
+        agreements: Array.isArray(parsed.agreements) ? parsed.agreements : defaultState().agreements,
+        proposals: Array.isArray(parsed.proposals) ? parsed.proposals : []
+      };
+    } catch (_) {
+      return defaultState();
+    }
+  }
+
+  var state = loadState();
+
+  function saveState() {
+    try {
+      localStorage.setItem(getStorageKey(AGREEMENTS_BASE_KEY), JSON.stringify(state));
+    } catch (_) {
+      showToast('Could not save to browser storage');
+    }
+  }
+
+  function showToast(msg) {
+    var box = document.getElementById('ag-toast');
+    var txt = document.getElementById('ag-toast-text');
+    if (!box || !txt) return;
+    txt.textContent = msg;
+    box.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { box.classList.add('hidden'); }, 3000);
+  }
+
+  function activeFronterLabel() {
+    if (currentFronters && currentFronters.length) {
+      return currentFronters.map(function (m) { return m.display_name || m.name || 'Member'; }).join(', ');
+    }
+    return 'System / Shared';
+  }
+
+  function getSignerName() {
+    var sel = document.getElementById('ag-signing-as');
+    var custom = document.getElementById('ag-custom-signer');
+    if (!sel) return activeFronterLabel();
+    if (sel.value === '__custom__') {
+      return (custom && custom.value.trim()) ? custom.value.trim() : 'Unnamed Part';
+    }
+    return sel.value || 'System / Shared';
+  }
+
+  function populateSignerDropdown() {
+    var sel = document.getElementById('ag-signing-as');
+    if (!sel) return;
+    var prev = sel.value;
+    var names = [];
+    var seen = {};
+    function addName(n) {
+      var clean = String(n || '').trim();
+      if (!clean) return;
+      var low = clean.toLowerCase();
+      if (seen[low]) return;
+      seen[low] = true;
+      names.push(clean);
+    }
+    if (currentFronters && currentFronters.length) {
+      currentFronters.forEach(function (m) { addName(m.display_name || m.name); });
+    }
+    if (systemMembers && systemMembers.length) {
+      systemMembers.forEach(function (m) { addName(m.display_name || m.name); });
+    }
+    addName('System / Shared');
+
+    var opts = names.map(function (n) {
+      return '<option value="' + esc(n) + '">' + esc(n) + '</option>';
+    }).join('') + '<option value="__custom__">+ Other / Custom Name...</option>';
+    sel.innerHTML = opts;
+
+    if (prev && (prev === '__custom__' || names.indexOf(prev) !== -1)) {
+      sel.value = prev;
+    } else if (currentFronters && currentFronters.length) {
+      sel.value = currentFronters[0].display_name || currentFronters[0].name || 'System / Shared';
+    } else {
+      sel.value = 'System / Shared';
+    }
+    var custom = document.getElementById('ag-custom-signer');
+    if (custom) custom.classList.toggle('hidden', sel.value !== '__custom__');
+  }
+
+  function isAgPluralMode() {
+    if (pkToken || (currentFronters && currentFronters.length)) return true;
+    try { return localStorage.getItem('frontline_suite_mode_v1') === 'plural'; } catch (_) { return false; }
+  }
+  function applyAgEverydayMode() {
+    var plural = isAgPluralMode();
+    var pkDet = document.getElementById('pk-sync-details');
+    if (pkDet && plural) pkDet.open = true;
+    var refBtn = document.getElementById('btn-refresh-pk');
+    if (refBtn) refBtn.classList.toggle('hidden', !plural);
+    var sub = document.getElementById('ag-header-sub');
+    if (sub) sub.textContent = plural
+      ? 'System charter, house rules, boundary commitments & multi-part sign-offs'
+      : 'Personal boundaries, household rules & shared commitments';
+    var kicker = document.getElementById('ag-hero-kicker');
+    if (kicker) kicker.textContent = plural ? 'Currently Fronting' : 'Personal & Shared Charter';
+    var intLabel = plural ? 'Internal & Co-Fronting' : 'Quiet Time & Personal Space';
+    document.querySelectorAll('#ag-input-cat option[value="internal"], #prop-cat option[value="internal"]').forEach(function (o) {
+      o.textContent = intLabel;
+    });
+  }
+  function renderFronters() {
+    applyAgEverydayMode();
+    var plural = isAgPluralMode();
+    var pillDot = document.getElementById('conn-status-dot');
+    var pillLabel = document.getElementById('conn-status-label');
+    var srcText = document.getElementById('pk-source-text');
+    var disBtn = document.getElementById('btn-disconnect-token');
+    var avatarsEl = document.getElementById('fronter-avatars');
+    var namesEl = document.getElementById('fronter-names-display');
+
+    if (pkToken) {
+      if (pillDot) pillDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+      if (pillLabel) pillLabel.textContent = 'Frontline Synced';
+      if (srcText) srcText.textContent = pkSource || 'Connected';
+      if (disBtn) disBtn.classList.remove('hidden');
+    } else {
+      if (pillDot) pillDot.className = 'w-1.5 h-1.5 rounded-full bg-slate-500';
+      if (pillLabel) pillLabel.textContent = 'Local Mode';
+      if (srcText) srcText.textContent = 'Not connected';
+      if (disBtn) disBtn.classList.add('hidden');
+    }
+
+    if (currentFronters && currentFronters.length) {
+      if (namesEl) namesEl.textContent = activeFronterLabel();
+      if (avatarsEl) {
+        avatarsEl.innerHTML = currentFronters.slice(0, 4).map(function (m) {
+          var nm = esc(m.display_name || m.name || '?');
+          var init = esc((m.display_name || m.name || '?').slice(0, 1).toUpperCase());
+          var col = (m.color && /^[0-9a-fA-F]{6}$/.test(m.color)) ? ('#' + m.color) : '#5865f2';
+          if (m.avatar_url) {
+            return '<img src="' + esc(m.avatar_url) + '" alt="' + nm + '" class="w-9 h-9 rounded-xl object-cover border-2 border-[#151822]" style="background:' + col + '" />';
+          }
+          return '<div class="w-9 h-9 rounded-xl flex items-center justify-center text-xs font-bold text-white border-2 border-[#151822]" style="background:' + col + '">' + init + '</div>';
+        }).join('');
+      }
+    } else {
+      if (namesEl) namesEl.textContent = pkToken ? 'No active fronters' : (plural ? 'Local Mode' : 'Everyday Mode');
+      if (avatarsEl) {
+        avatarsEl.innerHTML = '<div class="w-9 h-9 rounded-xl bg-[#5865f2] flex items-center justify-center text-sm font-bold text-white border-2 border-[#151822]"></div>';
+      }
+    }
+    populateSignerDropdown();
+  }
+
+  function renderStats() {
+    var activeEl = document.getElementById('stat-active-count');
+    var propEl = document.getElementById('stat-proposal-count');
+    var discEl = document.getElementById('stat-discuss-count');
+    if (activeEl) activeEl.textContent = String(state.agreements.length);
+    if (propEl) propEl.textContent = String(state.proposals.length);
+    var discussCount = 0;
+    state.agreements.forEach(function (a) {
+      var s = a.signoffs || {};
+      var hasDiscuss = Object.keys(s).some(function (k) { return s[k] && s[k].stance === 'discuss'; });
+      if (hasDiscuss) discussCount++;
+    });
+    if (discEl) discEl.textContent = String(discussCount);
+  }
+
+  function populateTargetSelect() {
+    var sel = document.getElementById('prop-target');
+    if (!sel) return;
+    var prev = sel.value;
+    sel.innerHTML = '<option value="">New standalone agreement</option>' +
+      state.agreements.map(function (a) {
+        return '<option value="' + esc(a.id) + '">Amend: ' + esc(a.title) + '</option>';
+      }).join('');
+    if (prev && state.agreements.some(function (a) { return a.id === prev; })) sel.value = prev;
+  }
+
+  function renderCharter() {
+    var listEl = document.getElementById('ag-charter-list');
+    if (!listEl) return;
+    var q = searchQuery.trim().toLowerCase();
+    var filtered = state.agreements.filter(function (a) {
+      if (activeCategory !== 'all' && a.category !== activeCategory) return false;
+      if (!q) return true;
+      var hay = (a.title + ' ' + a.body + ' ' + JSON.stringify(a.signoffs || {})).toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+
+    if (!filtered.length) {
+      listEl.innerHTML = '<div class="fl-card p-6 text-center text-xs text-slate-400">No agreements match this filter yet. Click <strong>+ Add Agreement</strong> to create one.</div>';
+      return;
+    }
+
+    var signer = getSignerName();
+    listEl.innerHTML = filtered.map(function (a) {
+      var cat = CATEGORIES[a.category] || CATEGORIES.internal;
+      var signoffs = a.signoffs || {};
+      var keys = Object.keys(signoffs);
+      var counts = { agree: 0, listen: 0, discuss: 0, caretaker: 0 };
+      keys.forEach(function (k) {
+        var st = signoffs[k] && signoffs[k].stance;
+        if (counts[st] !== undefined) counts[st]++;
+      });
+      var mySign = signoffs[signer] || null;
+      var showHist = Boolean(expandedHistory[a.id]);
+      var showRos = Boolean(expandedRoster[a.id]);
+
+      var rosterHtml = '';
+      if (showRos) {
+        if (!keys.length) {
+          rosterHtml = '<p class="text-[11px] text-slate-400 pt-2">No parts have signed off on this agreement yet.</p>';
+        } else {
+          rosterHtml = '<div class="pt-2 space-y-1.5">' + keys.map(function (k) {
+            var rec = signoffs[k];
+            var stMeta = STANCES[rec.stance] || STANCES.agree;
+            return '<div class="rounded-lg bg-[#0d0f14] border border-[#252a3a] px-3 py-2 flex flex-wrap items-center justify-between gap-2">' +
+              '<div class="min-w-0">' +
+                '<span class="text-xs font-semibold text-slate-100">' + esc(k) + '</span>' +
+                (rec.note ? ('<p class="text-[11px] text-slate-300 mt-0.5">' + esc(rec.note) + '</p>') : '') +
+              '</div>' +
+              '<div class="flex items-center gap-2 shrink-0">' +
+                '<span class="px-2 py-0.5 rounded-full border text-[10px] font-semibold ' + stMeta.cls + '">' + stMeta.icon + ' ' + stMeta.label + '</span>' +
+                '<span class="text-[10px] text-slate-500">' + esc(rec.date || '') + '</span>' +
+              '</div>' +
+            '</div>';
+          }).join('') + '</div>';
+        }
+      }
+
+      var histHtml = '';
+      if (showHist) {
+        var hList = Array.isArray(a.history) ? a.history : [];
+        histHtml = '<div class="pt-2 space-y-1.5">' + (hList.length ? hList.slice().reverse().map(function (h) {
+          return '<div class="rounded-lg bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-[11px] text-slate-300 flex flex-wrap justify-between gap-2">' +
+            '<span><strong>v' + esc(h.version) + '</strong> &middot; ' + esc(h.note || 'Updated') + '</span>' +
+            '<span class="text-slate-500">' + esc(h.by || '') + ' &middot; ' + esc(h.date || '') + '</span>' +
+          '</div>';
+        }).join('') : '<p class="text-[11px] text-slate-400">No version history recorded.</p>') + '</div>';
+      }
+
+      return '<article class="fl-card p-4 sm:p-5 space-y-3" data-ag-id="' + esc(a.id) + '">' +
+        '<div class="flex flex-wrap items-start justify-between gap-2">' +
+          '<div class="space-y-1 min-w-0">' +
+            '<div class="flex flex-wrap items-center gap-1.5">' +
+              '<span class="px-2.5 py-0.5 rounded-full border text-[10px] font-semibold ' + cat.badge + '">' + cat.icon + ' ' + cat.label + '</span>' +
+              '<span class="px-2 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-[10px] font-semibold text-slate-300">v' + esc(a.version || 1) + '</span>' +
+              '<span class="text-[10px] text-slate-400">Updated ' + esc(a.updatedAt || '') + '</span>' +
+            '</div>' +
+            '<h3 class="text-sm sm:text-base font-bold text-slate-100">' + esc(a.title) + '</h3>' +
+          '</div>' +
+          '<div class="flex items-center gap-1.5 shrink-0">' +
+            '<button type="button" class="btn-edit-rule tap-btn px-2.5 py-1 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-[11px] font-medium text-slate-200" data-id="' + esc(a.id) + '">Edit</button>' +
+            '<button type="button" class="btn-del-rule tap-btn px-2.5 py-1 rounded-lg bg-[#2b1620] hover:bg-[#3a1d2b] border border-[#5c2635] text-[11px] font-medium text-rose-200" data-id="' + esc(a.id) + '">Delete</button>' +
+          '</div>' +
+        '</div>' +
+
+        '<p class="text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-wrap">' + esc(a.body) + '</p>' +
+
+        '<!-- Sign-off summary & quick buttons -->' +
+        '<div class="pt-3 border-t border-[#252a3a]/80 space-y-2.5">' +
+          '<div class="flex flex-wrap items-center justify-between gap-2">' +
+            '<div class="flex flex-wrap items-center gap-1.5">' +
+              '<span class="text-[11px] text-slate-400 mr-1">Sign as <strong>' + esc(signer) + '</strong>:</span>' +
+              ['agree', 'listen', 'discuss', 'caretaker'].map(function (stKey) {
+                var st = STANCES[stKey];
+                var active = mySign && mySign.stance === stKey;
+                return '<button type="button" class="btn-signoff tap-btn px-2.5 py-1 rounded-lg border text-[11px] font-semibold ' +
+                  (active ? st.cls : 'bg-[#0d0f14] border-[#252a3a] text-slate-300 hover:bg-[#1c202e]') +
+                  '" data-id="' + esc(a.id) + '" data-stance="' + stKey + '">' + st.icon + ' ' + st.label + '</button>';
+              }).join('') +
+            '</div>' +
+            '<div class="flex items-center gap-2 text-[11px]">' +
+              '<button type="button" class="btn-toggle-roster text-indigo-300 hover:text-indigo-200 font-medium" data-id="' + esc(a.id) + '">' +
+                (showRos ? 'Hide Sign-Offs' : ('Sign-Offs (' + keys.length + ')')) +
+              '</button>' +
+              '<span class="text-slate-600">&bull;</span>' +
+              '<button type="button" class="btn-toggle-history text-slate-400 hover:text-slate-200 font-medium" data-id="' + esc(a.id) + '">' +
+                (showHist ? 'Hide History' : 'History') +
+              '</button>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="flex flex-wrap gap-2 text-[11px] text-slate-400">' +
+            '<span>' + counts.agree + ' agreed</span>' +
+            '<span>&bull; ' + counts.listen + ' listening</span>' +
+            '<span>&bull; ' + counts.discuss + ' discuss</span>' +
+            '<span>&bull; ' + counts.caretaker + ' caretaker</span>' +
+          '</div>' +
+
+          rosterHtml +
+          histHtml +
+        '</div>' +
+      '</article>';
+    }).join('');
+  }
+
+  function renderProposals() {
+    var listEl = document.getElementById('ag-proposals-list');
+    if (!listEl) return;
+    if (!state.proposals.length) {
+      listEl.innerHTML = '<div class="fl-card p-6 text-center text-xs text-slate-400">No open proposals at the Council Table right now.</div>';
+      return;
+    }
+    var signer = getSignerName();
+    listEl.innerHTML = state.proposals.map(function (p) {
+      var cat = CATEGORIES[p.category] || CATEGORIES.internal;
+      var votes = p.votes || {};
+      var vKeys = Object.keys(votes);
+      var myVote = votes[signer] || null;
+      return '<article class="fl-card p-4 sm:p-5 space-y-3">' +
+        '<div class="flex flex-wrap items-start justify-between gap-2">' +
+          '<div class="space-y-1 min-w-0">' +
+            '<div class="flex flex-wrap items-center gap-1.5">' +
+              '<span class="px-2.5 py-0.5 rounded-full border text-[10px] font-semibold ' + cat.badge + '">' + cat.icon + ' ' + cat.label + '</span>' +
+              (p.targetId ? '<span class="px-2 py-0.5 rounded-full bg-amber-950/50 border border-amber-500/35 text-[10px] font-semibold text-amber-200">Amendment</span>' : '<span class="px-2 py-0.5 rounded-full bg-indigo-950/50 border border-indigo-500/35 text-[10px] font-semibold text-indigo-200">New Rule</span>') +
+              '<span class="text-[10px] text-slate-400">Proposed by ' + esc(p.proposedBy || 'System') + ' &middot; ' + esc(p.createdAt || '') + '</span>' +
+            '</div>' +
+            '<h3 class="text-sm sm:text-base font-bold text-slate-100">' + esc(p.title) + '</h3>' +
+            (p.reason ? '<p class="text-xs text-slate-400">Context: ' + esc(p.reason) + '</p>' : '') +
+          '</div>' +
+          '<div class="flex items-center gap-1.5 shrink-0">' +
+            '<button type="button" class="btn-ratify-prop tap-btn px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-[11px] font-semibold text-white" data-id="' + esc(p.id) + '">✓ Ratify into Charter</button>' +
+            '<button type="button" class="btn-del-prop tap-btn px-2.5 py-1.5 rounded-lg bg-[#2b1620] hover:bg-[#3a1d2b] border border-[#5c2635] text-[11px] font-medium text-rose-200" data-id="' + esc(p.id) + '">Withdraw</button>' +
+          '</div>' +
+        '</div>' +
+        '<p class="text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-wrap">' + esc(p.body) + '</p>' +
+        '<div class="pt-3 border-t border-[#252a3a]/80 space-y-2">' +
+          '<div class="flex flex-wrap items-center gap-1.5">' +
+            '<span class="text-[11px] text-slate-400 mr-1">Weigh in as <strong>' + esc(signer) + '</strong>:</span>' +
+            '<button type="button" class="btn-vote-prop tap-btn px-2.5 py-1 rounded-lg border text-[11px] font-semibold ' + (myVote === 'support' ? 'ag-stance-agree' : 'bg-[#0d0f14] border-[#252a3a] text-slate-300') + '" data-id="' + esc(p.id) + '" data-vote="support">Support</button>' +
+            '<button type="button" class="btn-vote-prop tap-btn px-2.5 py-1 rounded-lg border text-[11px] font-semibold ' + (myVote === 'discuss' ? 'ag-stance-discuss' : 'bg-[#0d0f14] border-[#252a3a] text-slate-300') + '" data-id="' + esc(p.id) + '" data-vote="discuss">Discuss</button>' +
+            '<button type="button" class="btn-vote-prop tap-btn px-2.5 py-1 rounded-lg border text-[11px] font-semibold ' + (myVote === 'hold' ? 'bg-rose-950/50 border-rose-500/40 text-rose-200' : 'bg-[#0d0f14] border-[#252a3a] text-slate-300') + '" data-id="' + esc(p.id) + '" data-vote="hold">Hold</button>' +
+          '</div>' +
+          (vKeys.length ? ('<p class="text-[11px] text-slate-400">' + vKeys.map(function (k) { return esc(k) + ': ' + esc(votes[k]); }).join(' &bull; ') + '</p>') : '<p class="text-[11px] text-slate-500">No votes recorded yet.</p>') +
+        '</div>' +
+      '</article>';
+    }).join('');
+  }
+
+  function buildBriefText() {
+    var chks = Array.prototype.slice.call(document.querySelectorAll('.brief-cat-chk:checked')).map(function (c) { return c.value; });
+    var lines = ['FRONTLINE SYSTEM AGREEMENTS & BOUNDARIES', 'Generated: ' + nowDateLabel(), ''];
+    var picked = state.agreements.filter(function (a) { return chks.indexOf(a.category) !== -1; });
+    if (!picked.length) {
+      lines.push('(No categories selected.)');
+    } else {
+      picked.forEach(function (a) {
+        var cat = CATEGORIES[a.category] || CATEGORIES.internal;
+        lines.push('[' + cat.label + '] ' + a.title + ' (v' + (a.version || 1) + ')');
+        lines.push(a.body);
+        lines.push('');
+      });
+    }
+    return lines.join('\n').trim();
+  }
+
+  function renderBrief() {
+    var pre = document.getElementById('ag-brief-preview');
+    if (pre) pre.textContent = buildBriefText();
+  }
+
+  function renderAll() {
+    renderStats();
+    populateTargetSelect();
+    renderCharter();
+    renderProposals();
+    renderBrief();
+  }
+
+  // PluralKit Sync
+  function extractTokenFromValue(raw) {
+    if (!raw || typeof raw !== 'string') return '';
+    var s = raw.trim();
+    if (s.length >= 32 && s.length <= 128 && /^[A-Za-z0-9+/=_-]+$/.test(s)) return s;
+    try {
+      var obj = JSON.parse(s);
+      if (obj && typeof obj === 'object') {
+        var cand = obj.token || obj.pkToken || obj.pk_token || obj.frontlineToken || '';
+        if (typeof cand === 'string' && cand.trim().length >= 32) return cand.trim();
+      }
+    } catch (_) {}
+    return '';
+  }
+
+  function detectToken() {
+    var keys = [
+      PK_TOKEN_KEY, LEGACY_PK_KEY, 'pk_token', 'frontline_token',
+      'pluralkit_token', 'fl_token', 'pkToken', 'frontlineToken',
+      'pluralkitToken', 'frontline_handoff_pk_token_v1',
+      'frontline_care_pk_token_v1', 'bunnys_corner_pk_token_v1',
+      'frontline_littles_pk_token_v1', 'token'
+    ];
+    for (var i = 0; i < keys.length; i++) {
+      try {
+        var tok = extractTokenFromValue(localStorage.getItem(keys[i]));
+        if (tok) {
+          pkToken = tok;
+          pkSource = keys[i] === PK_TOKEN_KEY ? 'Shared Frontline Token' : ('Synced from ' + keys[i]);
+          if (keys[i] !== PK_TOKEN_KEY) {
+            try { localStorage.setItem(PK_TOKEN_KEY, tok); } catch (_) {}
+          }
+          return true;
+        }
+      } catch (_) {}
+    }
+    pkToken = '';
+    pkSource = '';
+    return false;
+  }
+
+  function loadSharedFronters() {
+    try {
+      var raw = localStorage.getItem(SHARED_FRONTERS_KEY);
+      if (!raw) return;
+      var parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) currentFronters = parsed;
+      else if (parsed && Array.isArray(parsed.members)) currentFronters = parsed.members;
+    } catch (_) {}
+  }
+
+  async function fetchPluralKit(notify) {
+    detectToken();
+    loadSharedFronters();
+    renderFronters();
+
+    if (!pkToken) {
+      if (notify) showToast('No Frontline / PluralKit token found in browser memory');
+      return;
+    }
+    try {
+      var frontData = null;
+      if (window.__flEarlyFrontersPromise && !notify) {
+        var early = window.__flEarlyFrontersPromise;
+        window.__flEarlyFrontersPromise = null;
+        frontData = await early;
+      }
+      if (!frontData) {
+        var r = await fetch('https://api.pluralkit.me/v2/systems/@me/fronters', {
+          headers: { Authorization: pkToken },
+          cache: 'no-store'
+        });
+        if (r.ok) frontData = await r.json();
+      }
+      if (frontData && Array.isArray(frontData.members)) {
+        currentFronters = frontData.members;
+        try {
+          localStorage.setItem(SHARED_FRONTERS_KEY, JSON.stringify({ members: currentFronters, updatedAt: Date.now() }));
+        } catch (_) {}
+      }
+
+      var sysRes = await fetch('https://api.pluralkit.me/v2/systems/@me', { headers: { Authorization: pkToken } });
+      if (sysRes.ok) {
+        var sysJson = await sysRes.json();
+        if (sysJson && sysJson.id && sysJson.id !== pkSystemId) {
+          pkSystemId = sysJson.id;
+          state = loadState();
+          renderAll();
+        }
+      }
+
+      var memRes = await fetch('https://api.pluralkit.me/v2/systems/@me/members', { headers: { Authorization: pkToken } });
+      if (memRes.ok) {
+        var memJson = await memRes.json();
+        if (Array.isArray(memJson)) systemMembers = memJson;
+      }
+
+      renderFronters();
+      if (notify) showToast('Synced with PluralKit');
+    } catch (_) {
+      renderFronters();
+      if (notify) showToast('Could not reach PluralKit right now');
+    }
+  }
+
+  // Event Wiring
+  document.querySelectorAll('.tab-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var target = btn.getAttribute('data-tab');
+      document.querySelectorAll('.tab-btn').forEach(function (b) {
+        var active = b.getAttribute('data-tab') === target;
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+        b.classList.toggle('font-semibold', active);
+        b.classList.toggle('font-medium', !active);
+      });
+      ['charter', 'council', 'brief'].forEach(function (t) {
+        var sec = document.getElementById('tab-' + t);
+        if (sec) sec.classList.toggle('hidden', t !== target);
+      });
+      if (target === 'brief') renderBrief();
+    });
+  });
+
+  document.getElementById('btn-toggle-settings').addEventListener('click', function () {
+    var p = document.getElementById('settings-panel');
+    var isHidden = p.classList.contains('hidden');
+    p.classList.toggle('hidden', !isHidden);
+    this.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+  });
+  document.getElementById('btn-close-settings').addEventListener('click', function () {
+    document.getElementById('settings-panel').classList.add('hidden');
+    document.getElementById('btn-toggle-settings').setAttribute('aria-expanded', 'false');
+  });
+  document.getElementById('btn-dismiss-toast').addEventListener('click', function () {
+    document.getElementById('ag-toast').classList.add('hidden');
+  });
+  document.getElementById('btn-refresh-pk').addEventListener('click', function () { fetchPluralKit(true); });
+  document.getElementById('btn-rescan-token').addEventListener('click', function () { fetchPluralKit(true); });
+
+  document.getElementById('btn-save-token').addEventListener('click', function () {
+    var val = (document.getElementById('pk-token-input').value || '').trim();
+    if (val.length < 32) return showToast('Please paste a valid PluralKit token');
+    try { localStorage.setItem(PK_TOKEN_KEY, val); } catch (_) {}
+    document.getElementById('pk-token-input').value = '';
+    fetchPluralKit(true);
+  });
+
+  document.getElementById('btn-disconnect-token').addEventListener('click', function () {
+    try { localStorage.removeItem(PK_TOKEN_KEY); localStorage.removeItem(LEGACY_PK_KEY); } catch (_) {}
+    pkToken = ''; pkSource = ''; pkSystemId = ''; currentFronters = []; systemMembers = [];
+    state = loadState();
+    renderFronters();
+    renderAll();
+    showToast('Disconnected saved token');
+  });
+
+  document.getElementById('ag-signing-as').addEventListener('change', function () {
+    var custom = document.getElementById('ag-custom-signer');
+    if (custom) custom.classList.toggle('hidden', this.value !== '__custom__');
+    renderCharter();
+    renderProposals();
+  });
+  document.getElementById('ag-custom-signer').addEventListener('input', function () {
+    renderCharter();
+    renderProposals();
+  });
+
+  document.querySelectorAll('.ag-cat-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      activeCategory = btn.getAttribute('data-cat') || 'all';
+      document.querySelectorAll('.ag-cat-btn').forEach(function (b) {
+        b.classList.toggle('ag-pill-active', b === btn);
+      });
+      renderCharter();
+    });
+  });
+
+  document.getElementById('ag-search-input').addEventListener('input', function () {
+    searchQuery = this.value || '';
+    renderCharter();
+  });
+
+  function openRuleForm(rule) {
+    var wrap = document.getElementById('ag-rule-form-wrap');
+    var heading = document.getElementById('ag-form-heading');
+    var titleEl = document.getElementById('ag-input-title');
+    var catEl = document.getElementById('ag-input-cat');
+    var bodyEl = document.getElementById('ag-input-body');
+    var logEl = document.getElementById('ag-input-changelog');
+    if (rule) {
+      editingRuleId = rule.id;
+      heading.textContent = 'Edit Agreement (Bumps Version)';
+      titleEl.value = rule.title || '';
+      catEl.value = rule.category || 'safety';
+      bodyEl.value = rule.body || '';
+      logEl.value = '';
+    } else {
+      editingRuleId = null;
+      heading.textContent = 'Add New Agreement';
+      titleEl.value = '';
+      catEl.value = 'safety';
+      bodyEl.value = '';
+      logEl.value = '';
+    }
+    wrap.classList.remove('hidden');
+    titleEl.focus();
+  }
+
+  document.getElementById('btn-toggle-new-rule').addEventListener('click', function () { openRuleForm(null); });
+  document.getElementById('btn-cancel-rule-form').addEventListener('click', function () {
+    editingRuleId = null;
+    document.getElementById('ag-rule-form-wrap').classList.add('hidden');
+  });
+
+  document.getElementById('btn-save-rule').addEventListener('click', function () {
+    var title = (document.getElementById('ag-input-title').value || '').trim();
+    var cat = document.getElementById('ag-input-cat').value || 'safety';
+    var body = (document.getElementById('ag-input-body').value || '').trim();
+    var note = (document.getElementById('ag-input-changelog').value || '').trim();
+    if (!title || !body) return showToast('Please enter both a title and agreement text');
+
+    var signer = getSignerName();
+    var today = nowDateLabel();
+    if (editingRuleId) {
+      var target = state.agreements.find(function (a) { return a.id === editingRuleId; });
+      if (target) {
+        target.title = title;
+        target.category = cat;
+        target.body = body;
+        target.version = (Number(target.version) || 1) + 1;
+        target.updatedAt = today;
+        target.updatedBy = signer;
+        if (!Array.isArray(target.history)) target.history = [];
+        target.history.push({ version: target.version, date: today, by: signer, note: note || 'Updated wording' });
+        showToast('Updated to v' + target.version);
+      }
+    } else {
+      state.agreements.unshift({
+        id: 'ag-' + Date.now(),
+        category: cat,
+        title: title,
+        body: body,
+        version: 1,
+        updatedAt: today,
+        updatedBy: signer,
+        history: [{ version: 1, date: today, by: signer, note: note || 'Created agreement' }],
+        signoffs: {}
+      });
+      showToast('Agreement added to charter');
+    }
+    editingRuleId = null;
+    document.getElementById('ag-rule-form-wrap').classList.add('hidden');
+    saveState();
+    renderAll();
+  });
+
+  document.getElementById('ag-charter-list').addEventListener('click', function (e) {
+    var signBtn = e.target.closest('.btn-signoff');
+    if (signBtn) {
+      var id = signBtn.getAttribute('data-id');
+      var stance = signBtn.getAttribute('data-stance');
+      var ag = state.agreements.find(function (a) { return a.id === id; });
+      if (!ag) return;
+      if (!ag.signoffs || typeof ag.signoffs !== 'object') ag.signoffs = {};
+      var signer = getSignerName();
+      if (ag.signoffs[signer] && ag.signoffs[signer].stance === stance) {
+        delete ag.signoffs[signer];
+        showToast('Cleared sign-off for ' + signer);
+      } else {
+        var note = '';
+        if (stance === 'discuss' || stance === 'caretaker') {
+          note = window.prompt(stance === 'discuss' ? 'Optional note on what needs discussion:' : 'Optional caretaker/second-hand note:', '') || '';
+        }
+        ag.signoffs[signer] = { stance: stance, note: note.trim(), date: nowDateLabel() };
+        showToast(signer + ' marked ' + STANCES[stance].label);
+      }
+      saveState();
+      renderAll();
+      return;
+    }
+
+    var rosBtn = e.target.closest('.btn-toggle-roster');
+    if (rosBtn) {
+      var rid = rosBtn.getAttribute('data-id');
+      expandedRoster[rid] = !expandedRoster[rid];
+      renderCharter();
+      return;
+    }
+
+    var histBtn = e.target.closest('.btn-toggle-history');
+    if (histBtn) {
+      var hid = histBtn.getAttribute('data-id');
+      expandedHistory[hid] = !expandedHistory[hid];
+      renderCharter();
+      return;
+    }
+
+    var editBtn = e.target.closest('.btn-edit-rule');
+    if (editBtn) {
+      var eid = editBtn.getAttribute('data-id');
+      var rule = state.agreements.find(function (a) { return a.id === eid; });
+      if (rule) openRuleForm(rule);
+      return;
+    }
+
+    var delBtn = e.target.closest('.btn-del-rule');
+    if (delBtn) {
+      var did = delBtn.getAttribute('data-id');
+      state.agreements = state.agreements.filter(function (a) { return a.id !== did; });
+      saveState();
+      renderAll();
+      showToast('Agreement removed');
+    }
+  });
+
+  document.getElementById('btn-add-proposal').addEventListener('click', function () {
+    var title = (document.getElementById('prop-title').value || '').trim();
+    var cat = document.getElementById('prop-cat').value || 'safety';
+    var targetId = document.getElementById('prop-target').value || '';
+    var reason = (document.getElementById('prop-reason').value || '').trim();
+    var body = (document.getElementById('prop-body').value || '').trim();
+    if (!title || !body) return showToast('Please enter a proposal title and wording');
+    var signer = getSignerName();
+    state.proposals.unshift({
+      id: 'prop-' + Date.now(),
+      title: title,
+      category: cat,
+      targetId: targetId,
+      reason: reason,
+      body: body,
+      proposedBy: signer,
+      createdAt: nowDateLabel(),
+      votes: (function () { var v = {}; v[signer] = 'support'; return v; })()
+    });
+    document.getElementById('prop-title').value = '';
+    document.getElementById('prop-reason').value = '';
+    document.getElementById('prop-body').value = '';
+    saveState();
+    renderAll();
+    showToast('Submitted to Council Table');
+  });
+
+  document.getElementById('ag-proposals-list').addEventListener('click', function (e) {
+    var voteBtn = e.target.closest('.btn-vote-prop');
+    if (voteBtn) {
+      var pid = voteBtn.getAttribute('data-id');
+      var vote = voteBtn.getAttribute('data-vote');
+      var p = state.proposals.find(function (x) { return x.id === pid; });
+      if (!p) return;
+      if (!p.votes) p.votes = {};
+      var signer = getSignerName();
+      if (p.votes[signer] === vote) delete p.votes[signer];
+      else p.votes[signer] = vote;
+      saveState();
+      renderProposals();
+      return;
+    }
+
+    var ratBtn = e.target.closest('.btn-ratify-prop');
+    if (ratBtn) {
+      var rpid = ratBtn.getAttribute('data-id');
+      var prop = state.proposals.find(function (x) { return x.id === rpid; });
+      if (!prop) return;
+      var signer = getSignerName();
+      var today = nowDateLabel();
+      var existing = prop.targetId ? state.agreements.find(function (a) { return a.id === prop.targetId; }) : null;
+      if (existing) {
+        existing.title = prop.title;
+        existing.category = prop.category;
+        existing.body = prop.body;
+        existing.version = (Number(existing.version) || 1) + 1;
+        existing.updatedAt = today;
+        existing.updatedBy = signer;
+        if (!Array.isArray(existing.history)) existing.history = [];
+        existing.history.push({ version: existing.version, date: today, by: signer, note: prop.reason || 'Ratified from Council Table' });
+      } else {
+        state.agreements.unshift({
+          id: 'ag-' + Date.now(),
+          category: prop.category,
+          title: prop.title,
+          body: prop.body,
+          version: 1,
+          updatedAt: today,
+          updatedBy: signer,
+          history: [{ version: 1, date: today, by: signer, note: prop.reason || 'Ratified from Council Table' }],
+          signoffs: {}
+        });
+      }
+      state.proposals = state.proposals.filter(function (x) { return x.id !== rpid; });
+      saveState();
+      renderAll();
+      showToast('Proposal ratified into Active Charter!');
+      return;
+    }
+
+    var delBtn = e.target.closest('.btn-del-prop');
+    if (delBtn) {
+      var dpid = delBtn.getAttribute('data-id');
+      state.proposals = state.proposals.filter(function (x) { return x.id !== dpid; });
+      saveState();
+      renderAll();
+      showToast('Proposal withdrawn');
+    }
+  });
+
+  document.querySelectorAll('.brief-cat-chk').forEach(function (chk) {
+    chk.addEventListener('change', renderBrief);
+  });
+
+  function copyText(text, successMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { showToast(successMsg); }).catch(function () { showToast('Copy failed'); });
+    } else {
+      showToast('Clipboard not available');
+    }
+  }
+  document.getElementById('btn-copy-brief').addEventListener('click', function () { copyText(buildBriefText(), 'Copied supporter brief!'); });
+  document.getElementById('btn-copy-charter').addEventListener('click', function () { copyText(buildBriefText(), 'Copied agreements summary!'); });
+
+  (document.getElementById('btn-export-json')||{addEventListener:function(){}}).addEventListener('click', function () {
+    var payload = { app: 'frontline_agreements', version: 1, exportedAt: new Date().toISOString(), data: state };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'frontline-agreements-backup.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  (document.getElementById('input-import-json')||{addEventListener:function(){}}).addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var raw = JSON.parse(String(reader.result || '{}'));
+        var data = (raw && raw.data && typeof raw.data === 'object') ? raw.data : raw;
+        if (!Array.isArray(data.agreements)) throw new Error('Invalid');
+        state = { agreements: data.agreements, proposals: Array.isArray(data.proposals) ? data.proposals : [] };
+        saveState();
+        renderAll();
+        showToast('Imported agreements backup');
+      } catch (_) {
+        showToast('Invalid JSON backup file');
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById('btn-reset-samples').addEventListener('click', function () {
+    state = defaultState();
+    saveState();
+    renderAll();
+    showToast('Restored starter charter');
+  });
+
+  // Boot
+  renderAll();
+  fetchPluralKit(false);
+})();
+</script>

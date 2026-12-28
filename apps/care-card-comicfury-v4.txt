@@ -1,0 +1,1699 @@
+<div class="bg-[#0d0f14] text-slate-100 min-h-screen antialiased">
+  <!-- Main Responsive Container -->
+  <div class="max-w-4xl mx-auto px-4 pt-5 pb-16">
+    <!-- HEADER -->
+    <div role="banner" class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-[#252a3a]">
+      <div class="flex items-center gap-3 min-w-0">
+        <div aria-hidden="true" class="w-11 h-11 rounded-xl bg-[#5865f2] flex items-center justify-center text-xl font-bold text-white shadow-md shrink-0"></div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-100 leading-tight" id="header-title">Frontline Care Card</h1>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-[11px] font-medium text-slate-400" id="conn-status-pill"><span class="w-1.5 h-1.5 rounded-full bg-slate-500" id="conn-status-dot"></span><span id="conn-status-label">Offline Mode</span></span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400 truncate" id="header-subtitle">Partner &amp; supporter quick-reference &bull; live fronter needs &amp; boundaries</p>
+        </div>
+      </div>
+      <!-- Header Utility Actions -->
+      <div class="flex items-center gap-2">
+        <button class="tap-btn px-3 py-2.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs sm:text-sm font-medium text-slate-200 flex items-center gap-1.5" id="btn-refresh-pk" title="Refresh Currently Fronting" type="button"><span aria-hidden="true">↻</span> <span class="hidden sm:inline">Refresh</span></button>
+        <button aria-expanded="false" class="tap-btn px-3 py-2.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs sm:text-sm font-medium text-slate-200 flex items-center gap-1.5" id="btn-toggle-settings" type="button"> <span>Sync &amp; Share</span></button>
+      </div>
+    </div>
+
+    <!-- SETTINGS, PARTNER LINK & BACKUP DRAWER -->
+    <section class="hidden mb-6 fl-card" id="settings-panel">
+      <div class="h-1 w-full bg-[#5865f2]">&nbsp;</div>
+      <div class="p-4 sm:p-5 space-y-5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-100">Frontline Sync, Partner Mode &amp; Backup</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Connect via Frontline browser memory, your private <code class="text-[#818cf8]">pk;token</code>, or a public PluralKit System ID (for a partner&rsquo;s phone).</p>
+          </div>
+          <button class="tap-btn px-3 py-1.5 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-medium text-slate-300" id="btn-close-settings" type="button"><span>Close</span></button>
+        </div>
+        <!-- Connection Options Grid -->
+        <details id="pk-sync-details" class="rounded-xl bg-[#0d0f14]/60 border border-[#252a3a] p-3">
+          <summary class="cursor-pointer select-none text-xs font-semibold text-indigo-300 hover:text-indigo-200">Optional: PluralKit / System Sync &amp; Partner Mode (For Plural Systems)</summary>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 mt-3">
+          <!-- Option A: System Owner Token -->
+          <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2"><span class="text-xs font-semibold uppercase tracking-wider text-slate-300">System Owner (Private Token)</span> <span class="text-[11px] text-slate-400 truncate" id="pk-source-text">Not connected</span></div>
+            <p class="text-[11px] text-slate-400">Auto-reads Frontline on the same site, or paste <code class="text-[#818cf8]">pk;token</code>. Works even if front privacy is Private.</p>
+            <div class="flex gap-2">
+              <input autocomplete="off" class="flex-1 min-w-0 rounded-xl bg-[#151822] border border-[#252a3a] px-3 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" id="pk-token-input" placeholder="Paste pk;token..." type="password" />
+              <button class="tap-btn px-3.5 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-semibold shrink-0" id="btn-save-token" type="button"><span>Connect</span></button>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+              <button class="tap-btn text-[11px] font-medium text-[#818cf8] hover:text-indigo-300 py-0.5" id="btn-rescan-token" type="button"><span>Re-scan Frontline memory</span></button>
+              <button class="tap-btn hidden text-[11px] font-medium text-[#fda4af] hover:text-rose-200 py-0.5" id="btn-disconnect-token" type="button"><span>Disconnect token</span></button>
+            </div>
+          </div>
+          <!-- Option B: Partner / Supporter Public System ID -->
+          <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2"><span class="text-xs font-semibold uppercase tracking-wider text-emerald-300">Partner / Supporter Mode</span> <span class="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-emerald-950/60 text-emerald-300 border border-emerald-500/30">No Token Needed</span></div>
+            <p class="text-[11px] text-slate-400">Enter a public 5-letter PluralKit System ID (requires <code class="text-emerald-300">front_privacy: public</code>) so a supporter can follow along live on their own device.</p>
+            <div class="flex gap-2">
+              <input class="flex-1 min-w-0 rounded-xl bg-[#151822] border border-[#252a3a] px-3 py-2 text-xs sm:text-sm font-mono text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-400" id="pk-public-id-input" maxlength="36" placeholder="e.g., abcde" type="text" />
+              <button class="tap-btn px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shrink-0" id="btn-save-public-id" type="button"><span>Follow ID</span></button>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+              <button class="tap-btn text-[11px] font-medium text-emerald-300 hover:text-emerald-200 py-0.5" id="btn-copy-partner-link" type="button"><span>Copy Partner Link (?sys=...)</span></button>
+              <button class="tap-btn hidden text-[11px] font-medium text-[#fda4af] hover:text-rose-200 py-0.5" id="btn-clear-public-id" type="button"><span>Clear ID</span></button>
+            </div>
+          </div>
+        </div>
+        </details>
+        <!-- Export / Import Care Card Pack -->
+        <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 space-y-3">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Share Care Card Pack / Backup</p>
+            <p class="text-xs text-slate-400 mt-0.5">Care cards stay private in your browser. Export your Care Card Pack JSON to back it up or send it to a trusted partner so they can import it onto their phone (no tokens are ever included).</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button class="tap-btn px-3.5 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200" id="btn-export-data" type="button"><span>⬇ Export Care Pack</span></button>
+            <label class="tap-btn px-3.5 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200 cursor-pointer inline-flex items-center"><span>⬆ Import Care Pack</span> <input accept="application/json" class="hidden" id="input-import-data" type="file" /></label>
+            <button class="tap-btn px-3.5 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-indigo-300 ml-auto" id="btn-load-examples" type="button"><span>Load Example Cards</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE CURRENTLY FRONTING HERO -->
+    <section aria-label="Currently fronting" class="mb-5 fl-card-active">
+      <div class="h-1.5 w-full bg-[#34d399]" id="fronter-accent-bar">&nbsp;</div>
+      <div class="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3.5 min-w-0 flex-1">
+          <div class="flex items-center -space-x-2 shrink-0" id="fronter-avatars">
+            <div class="w-12 h-12 rounded-xl bg-[#5865f2] flex items-center justify-center text-lg font-bold text-white border-2 border-[#151822]"></div>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="fronter-hero-kicker" class="text-[11px] font-semibold uppercase tracking-wider text-[#34d399]">Personal Care Card</span>
+              <span class="hidden px-2 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-[10px] font-medium text-slate-300" id="front-duration-pill">&nbsp;</span>
+            </div>
+            <p class="text-base sm:text-lg font-bold text-slate-100 truncate mt-0.5" id="fronter-names-display">Offline / Manual Preview</p>
+            <p class="text-xs text-slate-400 truncate" id="fronter-sub-display">Connect Frontline or a public System ID in Sync &amp; Share to auto-display live care cards</p>
+          </div>
+        </div>
+        <button class="tap-btn px-3.5 py-2.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200 flex items-center gap-1.5 shrink-0" id="btn-copy-active-card" type="button"> <span>Copy Active Card</span></button>
+      </div>
+    </section>
+
+    <!-- NAVIGATION TABS -->
+    <nav aria-label="Care card views" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6">
+      <button class="tab-btn tap-btn py-3 px-2 rounded-xl text-xs sm:text-sm font-semibold border transition-colors bg-[#5865f2] border-[#5865f2] text-white" data-tab="live" type="button"><span>Live Card</span></button>
+      <button class="tab-btn tap-btn py-3 px-2 rounded-xl text-xs sm:text-sm font-medium border transition-colors bg-[#151822] hover:bg-[#1c202e] border-[#252a3a] text-slate-300" data-tab="directory" type="button"><span>All Cards</span></button>
+      <button class="tab-btn tap-btn py-3 px-2 rounded-xl text-xs sm:text-sm font-medium border transition-colors bg-[#151822] hover:bg-[#1c202e] border-[#252a3a] text-slate-300" data-tab="safety" type="button"><span id="tab-safety-label">System Rules</span></button>
+      <button class="tab-btn tap-btn py-3 px-2 rounded-xl text-xs sm:text-sm font-medium border transition-colors bg-[#151822] hover:bg-[#1c202e] border-[#252a3a] text-slate-300" data-tab="edit" type="button"><span>Edit Cards</span></button>
+    </nav>
+
+    <!-- TAB 1: LIVE CARE CARD -->
+    <div class="space-y-5" id="tab-live">
+      <div class="space-y-5" id="live-cards-container">&nbsp;</div>
+      <section class="hidden fl-card" id="live-boundaries-preview">
+        <div class="h-1 w-full bg-rose-500/80">&nbsp;</div>
+        <div class="p-4 sm:p-5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-rose-300 flex items-center gap-1.5"> <span>Whole-System Hard Boundaries</span></h2>
+            <button class="tap-btn text-xs font-medium text-slate-400 hover:text-slate-200" id="btn-jump-safety" type="button"><span>Full Safety Info &rarr;</span></button>
+          </div>
+          <ul class="space-y-1.5 text-xs sm:text-sm text-slate-200 list-disc pl-5" id="live-boundaries-list"></ul>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 2: ALL CARE CARDS DIRECTORY -->
+    <section aria-label="All care cards" class="hidden space-y-4" id="tab-directory">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <input class="flex-1 rounded-xl bg-[#151822] border border-[#252a3a] px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" id="directory-search" placeholder="Search care cards by name, pronouns, or needs..." type="text" />
+        <button class="tap-btn px-4 py-2.5 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs sm:text-sm font-semibold shrink-0" id="btn-dir-add-card" type="button"><span>+ New Care Card</span></button>
+      </div>
+      <div class="space-y-4" id="directory-list">&nbsp;</div>
+    </section>
+
+    <!-- TAB 3: SYSTEM-WIDE SAFETY & SUPPORT RULES -->
+    <section aria-label="System-wide rules and boundaries" class="hidden space-y-5" id="tab-safety">
+      <div class="fl-card">
+        <div class="h-1 w-full bg-[#5865f2]">&nbsp;</div>
+        <div class="p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 id="safety-guide-heading" class="text-base font-bold text-slate-100">System-Wide Support Guide</h2>
+              <p id="safety-guide-sub" class="text-xs text-slate-400 mt-0.5">Universal notes that apply no matter who is fronting.</p>
+            </div>
+            <button class="tap-btn px-3.5 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200" id="btn-edit-safety" type="button"><span id="btn-edit-safety-label">Edit System Rules</span></button>
+          </div>
+          <div class="space-y-4" id="safety-view"></div>
+          <div class="hidden space-y-3.5 pt-2 border-t border-[#252a3a]" id="safety-edit">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label id="sys-name-label" class="block text-xs font-medium text-slate-400 mb-1" for="sys-name-input">System Name (optional)</label> <input class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" id="sys-name-input" maxlength="50" placeholder="e.g., Our System" type="text" /></div>
+              <div><label class="block text-xs font-medium text-slate-400 mb-1" for="sys-contact-input">Trusted Contact / Emergency Note (optional)</label> <input class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" id="sys-contact-input" maxlength="90" placeholder="e.g., Primary support name or phone" type="text" /></div>
+            </div>
+            <div><label class="block text-xs font-medium text-slate-400 mb-1" for="sys-codewords-input">Codewords &amp; Non-Verbal Signals (one per line)</label><textarea class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2] resize-none" id="sys-codewords-input" maxlength="500" placeholder="e.g., 'Low battery' = need quiet right now&#10;'Low spoons' = slow down, pause big decisions" rows="3"></textarea></div>
+            <div><label class="block text-xs font-medium text-slate-400 mb-1" for="sys-boundaries-input">Hard Boundaries / What Never to Do (one per line)</label><textarea class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2] resize-none" id="sys-boundaries-input" maxlength="600" placeholder="e.g., Don't force eye contact or ask about trauma triggers&#10;Don't touch or move the body without asking first" rows="4"></textarea></div>
+            <div><label class="block text-xs font-medium text-slate-400 mb-1" for="sys-general-grounding-input">Fallback Grounding Script (when blurry or unknown fronter)</label><textarea class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2] resize-none" id="sys-general-grounding-input" maxlength="500" placeholder="e.g., Speak calmly, dim lights, offer cool water, and ask simple yes/no questions." rows="3"></textarea></div>
+            <div class="flex justify-end gap-2">
+              <button class="tap-btn px-4 py-2 rounded-xl bg-[#1c202e] border border-[#252a3a] text-xs font-medium text-slate-300" id="btn-cancel-safety" type="button"><span>Cancel</span></button>
+              <button class="tap-btn px-5 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-semibold" id="btn-save-safety" type="button"><span>Save System Rules</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CREATE / EDIT PER-ALTER CARE CARDS -->
+    <section aria-label="Edit care cards" class="hidden space-y-5" id="tab-edit">
+      <div class="fl-card">
+        <div class="h-1 w-full bg-[#5865f2]">&nbsp;</div>
+        <div class="p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm sm:text-base font-bold text-slate-100" id="card-form-heading">Create a Care Card</h2>
+            <button class="tap-btn hidden px-3 py-1 rounded-lg bg-[#1c202e] border border-[#252a3a] text-xs font-medium text-slate-300" id="btn-cancel-card-edit" type="button"><span>Cancel Edit</span></button>
+          </div>
+          <div class="hidden rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3 space-y-1.5" id="pk-autofill-row">
+            <label class="block text-xs font-semibold text-indigo-300" for="card-pk-select">Link to a PluralKit Member (auto-matches when they front)</label>
+            <select class="w-full rounded-xl bg-[#151822] border border-[#252a3a] px-3 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-[#5865f2]" id="card-pk-select"><option value=""> -  Manual / Not linked to PluralKit  - </option></select>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div><label id="card-name-label" class="block text-xs font-medium text-slate-400 mb-1" for="card-name">Member Name *</label> <input class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" id="card-name" maxlength="40" placeholder="e.g., Alex" type="text" /></div>
+            <div><label class="block text-xs font-medium text-slate-400 mb-1" for="card-pronouns">Pronouns</label> <input class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" id="card-pronouns" maxlength="30" placeholder="e.g., they/them" type="text" /></div>
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1" for="card-color">Accent Color</label>
+              <div class="flex items-center gap-2"><input class="h-10 w-12 rounded-lg bg-[#0d0f14] border border-[#252a3a] cursor-pointer p-1" id="card-color" type="color" value="#5865f2" /> <input class="flex-1 min-w-0 rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2.5 text-xs font-mono text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" id="card-pk-id" maxlength="10" placeholder="PK ID (optional)" type="text" /></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1" for="card-comm">Communication Style</label>
+              <select class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2.5 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-[#5865f2]" id="card-comm">
+                <option value="Verbal">Verbal (Normal)</option>
+                <option value="Low-Verbal / Short">Low-Verbal / Keep Simple</option>
+                <option value="Non-Verbal / Yes-No">Non-Verbal / Yes-No</option>
+                <option value="Text or Writing">Prefers Text / AAC</option>
+                <option value="Quiet / Space">Quiet / Needs Space</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1" for="card-touch">Physical Touch</label>
+              <select class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2.5 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-[#5865f2]" id="card-touch">
+                <option value="Ask First">Ask First</option>
+                <option value="Welcome">Welcome / Comforting</option>
+                <option value="Avoid">Avoid Touch</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1" for="card-eyes">Eye Contact</label>
+              <select class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2.5 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-[#5865f2]" id="card-eyes">
+                <option value="Okay">Okay</option>
+                <option value="No Pressure">No Pressure</option>
+                <option value="Avoid">Avoid Eye Contact</option>
+              </select>
+            </div>
+          </div>
+          <div><label class="block text-xs font-medium text-slate-400 mb-1" for="card-sensory">Sensory &amp; Environment Needs (comma-separated)</label> <input class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" id="card-sensory" maxlength="160" placeholder="e.g., Dim lights, Soft voice, Cozy blanket, Cool water" type="text" /></div>
+          <div><label class="block text-xs font-medium text-slate-400 mb-1" for="card-helps">What Helps Most (one per line)</label><textarea class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2] resize-none" id="card-helps" maxlength="600" placeholder="e.g., Sit nearby without asking lots of questions&#10;Offer a textured object or cold drink&#10;Break tasks into one tiny step" rows="3"></textarea></div>
+          <div><label class="block text-xs font-medium text-slate-400 mb-1" for="card-script">Calm Reassurance / Grounding Line to Say (optional)</label> <input class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" id="card-script" maxlength="200" placeholder="e.g., You don't have to talk right now. You're safe and I'm right here." type="text" /></div>
+          <div><label class="block text-xs font-medium text-rose-300/90 mb-1" for="card-avoid">Please Avoid / Boundaries for This Member (one per line)</label><textarea class="w-full rounded-xl bg-[#0d0f14] border border-[#5c2635] px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-rose-400 resize-none" id="card-avoid" maxlength="400" placeholder="e.g., Don't ask why they're upset&#10;Avoid sudden loud noises or mirrors" rows="2"></textarea></div>
+          <div class="flex justify-end pt-1"><button class="tap-btn px-5 py-2.5 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs sm:text-sm font-semibold" id="btn-save-card" type="button"><span>+ Save Care Card</span></button></div>
+        </div>
+      </div>
+      <div class="space-y-2.5">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Saved Member Care Cards</h3>
+        <div class="space-y-2.5" id="manage-cards-list">&nbsp;</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- GENTLE TOAST NOTIFICATION -->
+  <div aria-live="polite" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl bg-[#1c202e] border border-[#5865f2]/60 text-slate-100 text-sm font-medium shadow-xl opacity-0 pointer-events-none transition-opacity duration-300" id="toast" role="status">Saved</div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // 1. CONSTANTS & STORAGE KEYS
+      // ============================================================
+      const DATA_KEY = 'frontline_care_cards_v1';
+      const PK_TOKEN_KEY = 'frontline_pk_token';
+      const LEGACY_PK_TOKEN_KEY = 'frontline_care_pk_token_v1';
+      const PK_PUBLIC_ID_KEY = 'frontline_care_public_sys_v1';
+      const SHARED_FRONTERS_KEY = 'frontline_live_fronters_v1';
+      const SUITE_MODE_KEY = 'frontline_suite_mode_v1';
+      function isPluralMode() {
+        if (pkToken || pkPublicSysId || (currentFronters && currentFronters.length)) return true;
+        try { return localStorage.getItem(SUITE_MODE_KEY) === 'plural'; } catch (_) { return false; }
+      }
+
+      const CONFIRM_TIMEOUT_MS = 6000;
+
+      // ============================================================
+      // 2. APPLICATION STATE
+      // ============================================================
+      let store = {
+        system: {
+          name: '',
+          contact: '',
+          codewords: [
+            '“Low spoons” - getting drained; slow down and keep things simple',
+            '“Low battery” - near shutdown; need quiet or a break right now',
+          ],
+          boundaries: [
+            'Do not force eye contact or ask for details about trauma triggers.',
+            'Do not touch or move the body without asking first unless there is immediate danger.',
+            'Do not try to do therapy in the moment - focus on present-day safety and grounding.',
+          ],
+          fallbackScript:
+            'Speak slowly in a calm voice. Dim bright lights, offer cool water or a soft blanket, and ask simple yes/no questions.',
+        },
+        cards: [],
+      };
+
+      let activeTab = 'live';
+      let editingCardId = null;
+      let pendingDeleteCardId = null;
+      let confirmResetTimer = null;
+
+      // Live Frontline / PluralKit state
+      let pkToken = '';
+      let pkTokenSource = '';
+      let pkPublicSysId = '';
+      let pkConnectedSysId = '';
+      let currentFronters = [];
+      let currentSwitchTs = null;
+      let pkSystemMembers = [];
+      let isFetchingFront = false;
+      let lastFrontFetchAt = 0;
+      let lastHeaderAvatarSig = '';
+
+      // ============================================================
+      // 3. DOM REFERENCES
+      // ============================================================
+      const headerTitle = document.getElementById('header-title');
+      const connStatusPill = document.getElementById('conn-status-pill');
+      const connStatusDot = document.getElementById('conn-status-dot');
+      const connStatusLabel = document.getElementById('conn-status-label');
+      const btnRefreshPk = document.getElementById('btn-refresh-pk');
+      const btnToggleSettings = document.getElementById('btn-toggle-settings');
+      const btnCloseSettings = document.getElementById('btn-close-settings');
+      const settingsPanel = document.getElementById('settings-panel');
+      const pkSourceText = document.getElementById('pk-source-text');
+      const pkTokenInput = document.getElementById('pk-token-input');
+      const btnSaveToken = document.getElementById('btn-save-token');
+      const btnRescanToken = document.getElementById('btn-rescan-token');
+      const btnDisconnectToken = document.getElementById('btn-disconnect-token');
+      const pkPublicIdInput = document.getElementById('pk-public-id-input');
+      const btnSavePublicId = document.getElementById('btn-save-public-id');
+      const btnCopyPartnerLink = document.getElementById('btn-copy-partner-link');
+      const btnClearPublicId = document.getElementById('btn-clear-public-id');
+      const btnExportData = document.getElementById('btn-export-data');
+      const inputImportData = document.getElementById('input-import-data');
+      const btnLoadExamples = document.getElementById('btn-load-examples');
+      const fronterAccentBar = document.getElementById('fronter-accent-bar');
+      const fronterAvatars = document.getElementById('fronter-avatars');
+      const frontDurationPill = document.getElementById('front-duration-pill');
+      const fronterNamesDisplay = document.getElementById('fronter-names-display');
+      const fronterSubDisplay = document.getElementById('fronter-sub-display');
+      const btnCopyActiveCard = document.getElementById('btn-copy-active-card');
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const tabPanels = {
+        live: document.getElementById('tab-live'),
+        directory: document.getElementById('tab-directory'),
+        safety: document.getElementById('tab-safety'),
+        edit: document.getElementById('tab-edit'),
+      };
+      const liveCardsContainer = document.getElementById('live-cards-container');
+      const liveBoundariesPreview = document.getElementById('live-boundaries-preview');
+      const liveBoundariesList = document.getElementById('live-boundaries-list');
+      const btnJumpSafety = document.getElementById('btn-jump-safety');
+      const directorySearch = document.getElementById('directory-search');
+      const btnDirAddCard = document.getElementById('btn-dir-add-card');
+      const directoryList = document.getElementById('directory-list');
+      const safetyView = document.getElementById('safety-view');
+      const safetyEdit = document.getElementById('safety-edit');
+      const btnEditSafety = document.getElementById('btn-edit-safety');
+      const btnCancelSafety = document.getElementById('btn-cancel-safety');
+      const btnSaveSafety = document.getElementById('btn-save-safety');
+      const sysNameInput = document.getElementById('sys-name-input');
+      const sysContactInput = document.getElementById('sys-contact-input');
+      const sysCodewordsInput = document.getElementById('sys-codewords-input');
+      const sysBoundariesInput = document.getElementById('sys-boundaries-input');
+      const sysGeneralGroundingInput = document.getElementById('sys-general-grounding-input');
+      const cardFormHeading = document.getElementById('card-form-heading');
+      const btnCancelCardEdit = document.getElementById('btn-cancel-card-edit');
+      const pkAutofillRow = document.getElementById('pk-autofill-row');
+      const cardPkSelect = document.getElementById('card-pk-select');
+      const cardNameInput = document.getElementById('card-name');
+      const cardPronounsInput = document.getElementById('card-pronouns');
+      const cardColorInput = document.getElementById('card-color');
+      const cardPkIdInput = document.getElementById('card-pk-id');
+      const cardCommSelect = document.getElementById('card-comm');
+      const cardTouchSelect = document.getElementById('card-touch');
+      const cardEyesSelect = document.getElementById('card-eyes');
+      const cardSensoryInput = document.getElementById('card-sensory');
+      const cardHelpsInput = document.getElementById('card-helps');
+      const cardScriptInput = document.getElementById('card-script');
+      const cardAvoidInput = document.getElementById('card-avoid');
+      const btnSaveCard = document.getElementById('btn-save-card');
+      const manageCardsList = document.getElementById('manage-cards-list');
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+
+      // ============================================================
+      // 4. UTILITY & STORAGE HELPERS
+      // ============================================================
+      function scopeId() {
+        return pkConnectedSysId || pkPublicSysId || 'local';
+      }
+
+      function resolveKey(baseKey) {
+        return `${baseKey}:${scopeId()}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.style.opacity = '1';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.style.opacity = '0';
+        }, 2500);
+      }
+
+      function normalizeHex(hex, fallback = '#5865f2') {
+        if (!hex || typeof hex !== 'string') return fallback;
+        const clean = hex.replace(/^#/, '').trim();
+        return /^[0-9a-fA-F]{6}$/.test(clean) ? '#' + clean : fallback;
+      }
+
+      function getInitials(name) {
+        const clean = String(name || '?').trim();
+        if (!clean) return '?';
+        const parts = clean.split(/\s+/);
+        if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+        return clean.slice(0, 2).toUpperCase();
+      }
+
+      function formatDuration(ms) {
+        if (!ms || ms < 0) return 'just now';
+        const mins = Math.floor(ms / 60000);
+        if (mins < 1) return 'just now';
+        if (mins < 60) return `${mins}m`;
+        const h = Math.floor(mins / 60);
+        if (h < 24) return `${h}h ${mins % 60}m`;
+        return `${Math.floor(h / 24)}d ${h % 24}h`;
+      }
+
+      function splitLines(text) {
+        return String(text || '')
+          .split('\n')
+          .map((s) => s.trim())
+          .filter(Boolean);
+      }
+
+      function splitCommas(text) {
+        return String(text || '')
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+      }
+
+      function copyToClipboard(text, successMsg) {
+        const fallback = () => {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast(successMsg);
+          } catch (err) {
+            showToast('Could not copy automatically');
+          }
+        };
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(fallback);
+        } else {
+          fallback();
+        }
+      }
+
+      function saveStore() {
+        try {
+          localStorage.setItem(resolveKey(DATA_KEY), JSON.stringify(store));
+        } catch (err) {}
+      }
+
+      function loadStore() {
+        try {
+          const scopedKey = resolveKey(DATA_KEY);
+          let raw = localStorage.getItem(scopedKey);
+          if (raw === null) {
+            const legacyRaw = localStorage.getItem(DATA_KEY);
+            if (legacyRaw !== null) {
+              raw = legacyRaw;
+              localStorage.setItem(scopedKey, legacyRaw);
+            }
+          }
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              if (parsed.system && typeof parsed.system === 'object') {
+                store.system = { ...store.system, ...parsed.system };
+              }
+              if (Array.isArray(parsed.cards)) {
+                store.cards = parsed.cards;
+              }
+            }
+          }
+        } catch (err) {}
+      }
+
+      function armDeleteConfirm(cardId) {
+        clearTimeout(confirmResetTimer);
+        pendingDeleteCardId = cardId;
+        confirmResetTimer = setTimeout(() => {
+          pendingDeleteCardId = null;
+          renderManageCardsList();
+        }, CONFIRM_TIMEOUT_MS);
+      }
+
+      // ============================================================
+      // 5. FRONTLINE / PLURALKIT LIVE SYNC (TOKEN + PUBLIC ID + SHARED TAB)
+      // ============================================================
+      function looksLikePkToken(val) {
+        if (typeof val !== 'string') return false;
+        const trimmed = val.trim();
+        return trimmed.length >= 32 && trimmed.length <= 128 && /^[A-Za-z0-9+/=_-]+$/.test(trimmed);
+      }
+
+      function extractTokenFromValue(raw) {
+        if (!raw || typeof raw !== 'string') return '';
+        const trimmed = raw.trim();
+        if (looksLikePkToken(trimmed)) return trimmed;
+        if (trimmed.startsWith('{')) {
+          try {
+            const obj = JSON.parse(trimmed);
+            const fields = ['token', 'pkToken', 'pk_token', 'pluralkitToken', 'apiToken', 'authToken'];
+            for (const f of fields) {
+              if (looksLikePkToken(obj[f])) return obj[f].trim();
+            }
+          } catch (err) {}
+        }
+        return '';
+      }
+
+      function migrateLegacyToken() {
+        try {
+          const legacy = localStorage.getItem(LEGACY_PK_TOKEN_KEY);
+          if (looksLikePkToken(legacy)) {
+            if (!looksLikePkToken(localStorage.getItem(PK_TOKEN_KEY))) {
+              localStorage.setItem(PK_TOKEN_KEY, legacy.trim());
+            }
+            localStorage.removeItem(LEGACY_PK_TOKEN_KEY);
+          }
+        } catch (err) {}
+      }
+
+      function detectFrontlineToken() {
+        migrateLegacyToken();
+        try {
+          const ownToken = localStorage.getItem(PK_TOKEN_KEY);
+          if (looksLikePkToken(ownToken)) {
+            return { token: ownToken.trim(), source: 'Shared Frontline token' };
+          }
+          const priorityKeys = [
+            'frontline_pk_token', 'frontline_social_pk_token_v1', 'pk_token',
+            'frontline_token', 'pluralkit_token', 'fl_token', 'pkToken',
+            'frontlineToken', 'pluralkitToken', 'frontline_handoff_pk_token_v1',
+            'bunnys_corner_pk_token_v1', 'frontline_littles_pk_token_v1', 'token',
+          ];
+          for (const key of priorityKeys) {
+            const candidate = extractTokenFromValue(localStorage.getItem(key));
+            if (candidate) {
+              return { token: candidate, source: `Auto-synced from Frontline (${key})` };
+            }
+          }
+          for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (!key || key === DATA_KEY || key === resolveKey(DATA_KEY)) continue;
+            if (/(frontline|pluralkit|pk|token|switch)/i.test(key)) {
+              const candidate = extractTokenFromValue(localStorage.getItem(key));
+              if (candidate) {
+                return { token: candidate, source: `Auto-synced from browser memory (${key})` };
+              }
+            }
+          }
+        } catch (err) {}
+        return { token: '', source: '' };
+      }
+
+      function loadSharedFronters() {
+        try {
+          const raw = localStorage.getItem(SHARED_FRONTERS_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.memberDetails)) return parsed.memberDetails;
+          if (parsed && Array.isArray(parsed.members)) {
+            return parsed.members.map((m) => (typeof m === 'string' ? { id: m, name: m } : m));
+          }
+        } catch (err) {}
+        return null;
+      }
+
+      function fronterListSig(members) {
+        const list = Array.isArray(members) ? members : [];
+        return list.map((m) => `${m.id || ''}|${m.display_name || m.name || ''}|${m.avatar_url || ''}`).join(';');
+      }
+
+      function publishSharedFronters(members) {
+        try {
+          const list = Array.isArray(members) ? members : [];
+          const nextSig = fronterListSig(list);
+          const prevRaw = localStorage.getItem(SHARED_FRONTERS_KEY);
+          if (prevRaw) {
+            try {
+              const prevParsed = JSON.parse(prevRaw);
+              const prevList = Array.isArray(prevParsed.memberDetails)
+                ? prevParsed.memberDetails
+                : (Array.isArray(prevParsed.members) ? prevParsed.members.map((m) => (typeof m === 'string' ? { id: m, name: m } : m)) : []);
+              if (prevParsed.mode === 'live' && fronterListSig(prevList) === nextSig) return;
+            } catch (_) {}
+          }
+          localStorage.setItem(SHARED_FRONTERS_KEY, JSON.stringify({
+            members: list.map((m) => m.id || m.name || '').filter(Boolean),
+            memberDetails: list.map((m) => ({
+              id: m.id || '',
+              name: m.name || '',
+              display_name: m.display_name || '',
+              pronouns: m.pronouns || '',
+              color: m.color || '',
+              avatar_url: m.avatar_url || '',
+            })),
+            updatedAt: Date.now(),
+            mode: 'live',
+          }));
+        } catch (err) {}
+      }
+
+      function readPublicSysId() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const urlSys = (params.get('sys') || params.get('system') || '').trim();
+          if (/^[a-z0-9-]{5,36}$/i.test(urlSys)) {
+            localStorage.setItem(resolveKey(PK_PUBLIC_ID_KEY), urlSys);
+            localStorage.setItem(PK_PUBLIC_ID_KEY, urlSys);
+            return urlSys;
+          }
+          const scopedSaved = (localStorage.getItem(resolveKey(PK_PUBLIC_ID_KEY)) || '').trim();
+          if (/^[a-z0-9-]{5,36}$/i.test(scopedSaved)) return scopedSaved;
+          const saved = (localStorage.getItem(PK_PUBLIC_ID_KEY) || '').trim();
+          if (/^[a-z0-9-]{5,36}$/i.test(saved)) return saved;
+        } catch (err) {}
+        return '';
+      }
+
+      function populatePkMemberSelect() {
+        if (!pkSystemMembers.length) {
+          pkAutofillRow.classList.add('hidden');
+          return;
+        }
+        pkAutofillRow.classList.remove('hidden');
+        const prev = cardPkSelect.value;
+        cardPkSelect.innerHTML = '<option value=""> -  Manual / Not linked to PluralKit  - </option>';
+        const sorted = [...pkSystemMembers].sort((a, b) =>
+          (a.display_name || a.name || '').localeCompare(b.display_name || b.name || '')
+        );
+        sorted.forEach((m) => {
+          const opt = document.createElement('option');
+          opt.value = m.id;
+          const label = m.display_name || m.name || m.id;
+          opt.textContent = m.pronouns ? label + ' (' + m.pronouns + ') - ' + m.id : label + ' - ' + m.id;
+          cardPkSelect.appendChild(opt);
+        });
+        if (prev) cardPkSelect.value = prev;
+      }
+
+      function applyCareEverydayMode() {
+        const plural = isPluralMode();
+        const pkDet = document.getElementById('pk-sync-details');
+        if (pkDet && plural) pkDet.open = true;
+        if (btnRefreshPk) btnRefreshPk.classList.toggle('hidden', !plural);
+        const hSub = document.getElementById('header-subtitle');
+        if (hSub) hSub.textContent = plural
+          ? 'Partner & supporter quick-reference • live fronter needs & boundaries'
+          : 'Personal care & emergency card • communication, sensory & support needs';
+        const kicker = document.getElementById('fronter-hero-kicker');
+        if (kicker) kicker.textContent = plural ? 'Currently Fronting' : 'Personal Care Card';
+        const tSaf = document.getElementById('tab-safety-label');
+        if (tSaf) tSaf.textContent = plural ? 'System Rules' : 'Support Rules';
+        const sgH = document.getElementById('safety-guide-heading');
+        if (sgH) sgH.textContent = plural ? 'System-Wide Support Guide' : 'Personal Support & Boundaries';
+        const sgS = document.getElementById('safety-guide-sub');
+        if (sgS) sgS.textContent = plural
+          ? 'Universal notes that apply no matter who is fronting.'
+          : 'Universal notes that apply anytime you are overwhelmed or need support.';
+        const esLbl = document.getElementById('btn-edit-safety-label');
+        if (esLbl) esLbl.textContent = plural ? 'Edit System Rules' : 'Edit Support Rules';
+        const snLbl = document.getElementById('sys-name-label');
+        if (snLbl) snLbl.textContent = plural ? 'System Name (optional)' : 'Card Owner Name (optional)';
+        const cnLbl = document.getElementById('card-name-label');
+        if (cnLbl) cnLbl.textContent = plural ? 'Member Name *' : 'Card / Situation Name *';
+        const pkIdInp = document.getElementById('card-pk-id');
+        if (pkIdInp) pkIdInp.classList.toggle('hidden', !plural);
+      }
+
+      function renderFronterHeader() {
+        applyCareEverydayMode();
+        const plural = isPluralMode();
+        headerTitle.textContent = store.system.name ? `${store.system.name} • Care Card` : (plural ? 'Live Care Card' : 'Personal Care Card');
+        let hasSavedManual = false;
+        try {
+          hasSavedManual = looksLikePkToken(localStorage.getItem(PK_TOKEN_KEY));
+        } catch (err) {}
+        btnDisconnectToken.classList.toggle('hidden', !hasSavedManual);
+        btnClearPublicId.classList.toggle('hidden', !pkPublicSysId);
+        pkPublicIdInput.value = pkPublicSysId || '';
+
+        const isConnected = Boolean(pkToken || pkPublicSysId);
+        if (!isConnected) {
+          if (currentFronters.length) {
+            if (connStatusDot) connStatusDot.className = 'w-1.5 h-1.5 rounded-full bg-[#34d399]';
+            connStatusLabel.textContent = 'Tab Synced';
+            connStatusPill.className =
+              'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-950/60 border border-emerald-500/35 text-[11px] font-medium text-emerald-300';
+            pkSourceText.textContent = 'Frontline Tab Sync';
+          } else {
+            if (connStatusDot) connStatusDot.className = 'w-1.5 h-1.5 rounded-full bg-slate-500';
+            connStatusLabel.textContent = plural ? 'Offline Mode' : 'Local Mode';
+            connStatusPill.className =
+              'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-[11px] font-medium text-slate-400';
+            pkSourceText.textContent = 'Not connected';
+            fronterAccentBar.style.backgroundColor = '#5865f2';
+            if (frontDurationPill) frontDurationPill.classList.add('hidden');
+            if (lastHeaderAvatarSig !== '__offline__') { lastHeaderAvatarSig = '__offline__'; fronterAvatars.innerHTML =
+              '<div class="w-12 h-12 rounded-xl bg-[#5865f2] flex items-center justify-center text-lg font-bold text-white border-2 border-[#151822]"></div>'; }
+            fronterNamesDisplay.textContent = plural ? 'Offline / Manual Mode' : 'Personal Support & Emergency Card';
+            fronterSubDisplay.textContent = plural
+              ? 'Connect Frontline or a public System ID in Sync & Share to auto-show active care cards'
+              : 'Quick-reference for communication style, sensory needs & boundaries';
+            return;
+          }
+        } else {
+          if (connStatusDot) connStatusDot.className = 'w-1.5 h-1.5 rounded-full bg-[#34d399]';
+          connStatusLabel.textContent = pkToken ? 'Frontline Synced' : `Following ${pkPublicSysId}`;
+          connStatusPill.className =
+            'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-950/60 border border-emerald-500/35 text-[11px] font-medium text-emerald-300';
+          pkSourceText.textContent = pkToken ? pkTokenSource : `Public System ID: ${pkPublicSysId}`;
+        }
+
+        if (!currentFronters.length) {
+          fronterAccentBar.style.backgroundColor = '#5865f2';
+          if (frontDurationPill) frontDurationPill.classList.add('hidden');
+          if (lastHeaderAvatarSig !== '__empty__') { lastHeaderAvatarSig = '__empty__'; fronterAvatars.innerHTML =
+            '<div class="w-12 h-12 rounded-xl bg-[#1c202e] border border-[#252a3a] flex items-center justify-center text-base font-bold text-slate-400"> - </div>'; }
+          fronterNamesDisplay.textContent = 'Switched Out (Nobody in Front)';
+          fronterSubDisplay.textContent = 'Showing system-wide grounding & boundaries below';
+          return;
+        }
+
+        fronterAccentBar.style.backgroundColor = normalizeHex(currentFronters[0].color, '#34d399');
+        if (currentSwitchTs) {
+          if (frontDurationPill) {
+            frontDurationPill.textContent = `Fronting ${formatDuration(Date.now() - new Date(currentSwitchTs).getTime())}`;
+            frontDurationPill.classList.remove('hidden');
+          }
+        } else {
+          if (frontDurationPill) frontDurationPill.classList.add('hidden');
+        }
+
+        const nextAvatarSig = fronterListSig(currentFronters.slice(0, 4));
+        if (nextAvatarSig !== lastHeaderAvatarSig) {
+          lastHeaderAvatarSig = nextAvatarSig;
+          fronterAvatars.innerHTML = '';
+          currentFronters.slice(0, 4).forEach((m) => {
+            const name = m.display_name || m.name || '?';
+            const initials = getInitials(name);
+            const el = document.createElement('div');
+            el.className =
+              'w-12 h-12 rounded-xl flex items-center justify-center text-sm font-bold text-white border-2 border-[#151822] overflow-hidden shrink-0';
+            el.style.backgroundColor = normalizeHex(m.color, '#5865f2');
+            if (m.avatar_url) {
+              const img = document.createElement('img');
+              img.src = m.avatar_url;
+              img.alt = name;
+              img.className = 'w-full h-full object-cover';
+              img.addEventListener('error', () => {
+                el.textContent = initials;
+              });
+              el.appendChild(img);
+            } else {
+              el.textContent = initials;
+            }
+            fronterAvatars.appendChild(el);
+          });
+        }
+
+        const nameList = currentFronters.map((m) => m.display_name || m.name || 'Private');
+        const pronounsList = currentFronters
+          .map((m) => (m.pronouns ? `${m.display_name || m.name}: ${m.pronouns}` : ''))
+          .filter(Boolean);
+        fronterNamesDisplay.textContent = nameList.join(', ');
+        fronterSubDisplay.textContent =
+          pronounsList.length > 0 ? pronounsList.join(' •  ') : 'Live from PluralKit • auto-refreshes every 30s';
+      }
+
+      async function fetchLiveFront(showFeedback = false) {
+        if (!pkToken && !pkPublicSysId) {
+          renderFronterHeader();
+          renderLiveTab();
+          return;
+        }
+        const now = Date.now();
+        if (isFetchingFront) return;
+        if (!showFeedback && (now - lastFrontFetchAt) < 3000) return;
+        isFetchingFront = true;
+        lastFrontFetchAt = now;
+        try {
+          if (pkToken) {
+            const [sysRes, frontRes, memRes] = await Promise.all([
+              fetch('https://api.pluralkit.me/v2/systems/@me', { headers: { Authorization: pkToken }, cache: 'no-store' }).catch(() => null),
+              fetch('https://api.pluralkit.me/v2/systems/@me/fronters', { headers: { Authorization: pkToken }, cache: 'no-store' }),
+              fetch('https://api.pluralkit.me/v2/systems/@me/members', { headers: { Authorization: pkToken }, cache: 'no-store' }).catch(() => null),
+            ]);
+            if (sysRes && sysRes.ok) {
+              const sysJson = await sysRes.json();
+              if (sysJson && sysJson.id && sysJson.id !== pkConnectedSysId) {
+                pkConnectedSysId = sysJson.id;
+                loadStore();
+              }
+            }
+            if (frontRes.status === 204) {
+              currentFronters = [];
+              currentSwitchTs = null;
+            } else if (frontRes.status === 401 || frontRes.status === 403) {
+              currentFronters = [];
+              currentSwitchTs = null;
+              if (showFeedback) showToast('PluralKit rejected the token - re-copy pk;token');
+              renderFronterHeader();
+              renderLiveTab();
+              return;
+            } else if (frontRes.ok) {
+              const data = await frontRes.json();
+              currentFronters = Array.isArray(data.members) ? data.members : [];
+              currentSwitchTs = data.timestamp || null;
+              publishSharedFronters(currentFronters);
+            } else {
+              throw new Error(`HTTP ${frontRes.status}`);
+            }
+            if (memRes && memRes.ok) {
+              const list = await memRes.json();
+              if (Array.isArray(list)) pkSystemMembers = list;
+            }
+          } else if (pkPublicSysId) {
+            const frontRes = await fetch(
+              `https://api.pluralkit.me/v2/systems/${encodeURIComponent(pkPublicSysId)}/fronters`,
+              { cache: 'no-store' }
+            );
+            if (frontRes.status === 204) {
+              currentFronters = [];
+              currentSwitchTs = null;
+            } else if (frontRes.status === 401 || frontRes.status === 403) {
+              currentFronters = [];
+              currentSwitchTs = null;
+              if (showFeedback) showToast('This system keeps its front private on PluralKit');
+              renderFronterHeader();
+              renderLiveTab();
+              return;
+            } else if (frontRes.status === 404) {
+              currentFronters = [];
+              currentSwitchTs = null;
+              if (showFeedback) showToast('PluralKit System ID not found');
+              renderFronterHeader();
+              renderLiveTab();
+              return;
+            } else if (frontRes.ok) {
+              const data = await frontRes.json();
+              currentFronters = Array.isArray(data.members) ? data.members : [];
+              currentSwitchTs = data.timestamp || null;
+            } else {
+              throw new Error(`HTTP ${frontRes.status}`);
+            }
+          }
+          populatePkMemberSelect();
+          renderAll();
+          if (showFeedback) showToast('Updated live fronter');
+        } catch (err) {
+          renderFronterHeader();
+          renderLiveTab();
+          if (showFeedback) showToast('Could not reach PluralKit right now');
+        } finally {
+          isFetchingFront = false;
+        }
+      }
+
+      function initSync(notifyMissing = false) {
+        pkPublicSysId = readPublicSysId();
+        const found = detectFrontlineToken();
+        pkToken = found.token;
+        pkTokenSource = found.source;
+        loadStore();
+        if (!currentFronters.length) {
+          const shared = loadSharedFronters();
+          if (Array.isArray(shared) && shared.length) currentFronters = shared;
+        }
+        renderAll();
+        if (pkToken || pkPublicSysId) {
+          fetchLiveFront(false);
+        } else if (notifyMissing) {
+          showToast('No Frontline token found in browser memory');
+        }
+      }
+
+      // ============================================================
+      // 6. CARE CARD MATCHING & RENDERING
+      // ============================================================
+      function findCareCardForFronter(member) {
+        if (!member) return null;
+        if (member.id) {
+          const byId = store.cards.find((c) => c.pkId && c.pkId.toLowerCase() === member.id.toLowerCase());
+          if (byId) return byId;
+        }
+        const names = [member.name, member.display_name]
+          .filter(Boolean)
+          .map((n) => n.trim().toLowerCase());
+        return store.cards.find((c) => names.includes((c.name || '').trim().toLowerCase())) || null;
+      }
+
+      function buildCareCardElement(card, pkMember = null, options = {}) {
+        const accent = normalizeHex(card.color || (pkMember && pkMember.color), '#5865f2');
+        const displayName = card.name || (pkMember && (pkMember.display_name || pkMember.name)) || 'Member';
+        const pronouns = card.pronouns || (pkMember && pkMember.pronouns) || '';
+        const avatarUrl = pkMember && pkMember.avatar_url ? pkMember.avatar_url : '';
+
+        const touchBadgeStyle =
+          card.touch === 'Avoid'
+            ? 'bg-rose-950/60 border-rose-500/40 text-rose-200'
+            : card.touch === 'Welcome'
+              ? 'bg-emerald-950/50 border-emerald-500/35 text-emerald-200'
+              : 'bg-amber-950/50 border-amber-500/35 text-amber-200';
+
+        const eyeBadgeStyle =
+          card.eyes === 'Avoid'
+            ? 'bg-rose-950/60 border-rose-500/40 text-rose-200'
+            : card.eyes === 'Okay'
+              ? 'bg-emerald-950/50 border-emerald-500/35 text-emerald-200'
+              : 'bg-sky-950/50 border-sky-500/35 text-sky-200';
+
+        const el = document.createElement('article');
+        el.className = 'fl-card';
+
+        const sensoryHtml =
+          Array.isArray(card.sensory) && card.sensory.length
+            ? `<div class="flex flex-wrap gap-1.5">${card.sensory
+                .map(
+                  (s) =>
+                    `<span class="px-2.5 py-1 rounded-lg bg-[#0d0f14] border border-[#252a3a] text-xs font-medium text-slate-200">${escapeHtml(s)}</span>`
+                )
+                .join('')}</div>`
+            : '';
+
+        const helpsHtml =
+          Array.isArray(card.helps) && card.helps.length
+            ? `<ul class="space-y-1.5 text-sm text-slate-200 list-disc pl-5 leading-relaxed">${card.helps
+                .map((h) => `<li>${escapeHtml(h)}</li>`)
+                .join('')}</ul>`
+            : '<p class="text-xs text-slate-500 italic">No specific support notes added yet.</p>';
+
+        const avoidHtml =
+          Array.isArray(card.avoid) && card.avoid.length
+            ? `
+              <div class="rounded-xl bg-[#24131b] border border-[#5c2635] p-3.5 space-y-1.5">
+                <p class="text-xs font-bold uppercase tracking-wider text-rose-300">Please Avoid / Boundaries</p>
+                <ul class="space-y-1 text-xs sm:text-sm text-rose-100/95 list-disc pl-5 leading-relaxed">
+                  ${card.avoid.map((a) => `<li>${escapeHtml(a)}</li>`).join('')}
+                </ul>
+              </div>`
+            : '';
+
+        const scriptHtml = card.script
+          ? `
+            <div class="rounded-xl bg-[#111926] border border-indigo-500/30 p-3.5 space-y-1">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">Calm Line You Can Say</p>
+              <p class="text-sm text-indigo-100 italic leading-relaxed">“${escapeHtml(card.script)}”</p>
+            </div>`
+          : '';
+
+        el.innerHTML = `
+          <div class="h-1.5 w-full" style="background-color: ${accent};"></div>
+          <div class="p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div data-avatar-slot="1" class="w-12 h-12 rounded-xl flex items-center justify-center text-sm font-bold text-white shrink-0 overflow-hidden" style="background-color: ${accent};">
+                  ${escapeHtml(getInitials(displayName))}
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h2 class="text-base sm:text-lg font-bold text-slate-100 leading-tight">${escapeHtml(displayName)}</h2>
+                    ${pronouns ? `<span class="px-2 py-0.5 rounded-md bg-[#1c202e] border border-[#252a3a] text-xs font-medium text-slate-300">${escapeHtml(pronouns)}</span>` : ''}
+                    ${options.isLive ? '<span class="px-2 py-0.5 rounded-full bg-emerald-950/60 border border-emerald-500/35 text-[11px] font-semibold text-emerald-300">Fronting Now</span>' : ''}
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                    <span class="px-2.5 py-0.5 rounded-lg bg-[#5865f2]/20 border border-[#5865f2]/40 text-xs font-semibold text-indigo-200">
+                      ${escapeHtml(card.comm || 'Verbal')}
+                    </span>
+                    <span class="px-2.5 py-0.5 rounded-lg border text-xs font-semibold ${touchBadgeStyle}">
+                      Touch: ${escapeHtml(card.touch || 'Ask First')}
+                    </span>
+                    <span class="px-2.5 py-0.5 rounded-lg border text-xs font-semibold ${eyeBadgeStyle}">
+                      Eyes: ${escapeHtml(card.eyes || 'No Pressure')}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <button type="button" data-action="edit-card"
+                      class="tap-btn px-3 py-1.5 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-300 shrink-0">
+                <span>Edit</span>
+              </button>
+            </div>
+            ${sensoryHtml ? `<div class="space-y-1.5"><p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Sensory &amp; Comfort Needs</p>${sensoryHtml}</div>` : ''}
+            <div class="space-y-1.5">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">What Helps Most</p>
+              ${helpsHtml}
+            </div>
+            ${scriptHtml}
+            ${avoidHtml}
+          </div>
+        `;
+
+        if (avatarUrl) {
+          const slot = el.querySelector('[data-avatar-slot="1"]');
+          slot.textContent = '';
+          const img = document.createElement('img');
+          img.src = avatarUrl;
+          img.alt = displayName;
+          img.className = 'w-full h-full object-cover';
+          img.addEventListener('error', () => {
+            slot.textContent = getInitials(displayName);
+          });
+          slot.appendChild(img);
+        }
+
+        el.querySelector('[data-action="edit-card"]').addEventListener('click', () => {
+          startEditingCard(card);
+        });
+        return el;
+      }
+
+      function renderLiveTab() {
+        liveCardsContainer.innerHTML = '';
+        const boundaries = store.system.boundaries || [];
+        liveBoundariesPreview.classList.toggle('hidden', boundaries.length === 0);
+        liveBoundariesList.innerHTML = boundaries.map((b) => `<li>${escapeHtml(b)}</li>`).join('');
+
+        if (currentFronters.length > 0) {
+          currentFronters.forEach((member) => {
+            const matched = findCareCardForFronter(member);
+            if (matched) {
+              liveCardsContainer.appendChild(buildCareCardElement(matched, member, { isLive: true }));
+            } else {
+              const name = member.display_name || member.name || 'Private Member';
+              const accent = normalizeHex(member.color, '#5865f2');
+              const card = document.createElement('div');
+              card.className = 'fl-card';
+              card.innerHTML = `
+                <div class="h-1.5 w-full" style="background-color: ${accent};"></div>
+                <div class="p-5 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h2 class="text-base font-bold text-slate-100">${escapeHtml(name)} ${member.pronouns ? `<span class="text-xs font-normal text-slate-400">(${escapeHtml(member.pronouns)})</span>` : ''}</h2>
+                      <p class="text-xs text-slate-400 mt-0.5">No custom care card created for ${escapeHtml(name)} yet.</p>
+                    </div>
+                    <button type="button" data-action="create-for-member"
+                            class="tap-btn px-3.5 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-semibold">
+                      <span>+ Create Care Card for ${escapeHtml(name)}</span>
+                    </button>
+                  </div>
+                  ${store.system.fallbackScript ? `
+                    <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5">
+                      <p class="text-[11px] font-semibold uppercase tracking-wider text-indigo-300 mb-1">General Support Fallback</p>
+                      <p class="text-sm text-slate-200 leading-relaxed">${escapeHtml(store.system.fallbackScript)}</p>
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+              card.querySelector('[data-action="create-for-member"]').addEventListener('click', () => {
+                prefillFormFromPkMember(member);
+                switchTab('edit');
+              });
+              liveCardsContainer.appendChild(card);
+            }
+          });
+          return;
+        }
+
+        if (store.cards.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'fl-card p-6 text-center space-y-3';
+          empty.innerHTML = `
+            <div class="text-3xl" aria-hidden="true"></div>
+            <h2 class="text-base font-bold text-slate-100">Set Up Your Live Care Cards</h2>
+            <p class="text-xs sm:text-sm text-slate-400 max-w-lg mx-auto leading-relaxed">
+              Create a quick care card for each member - pronouns, communication style, sensory needs, and boundaries. Whenever Frontline or PluralKit updates who is fronting, their care card automatically pops up here for partners and supporters.
+            </p>
+            <div class="flex flex-wrap justify-center gap-2 pt-1">
+              <button type="button" data-action="go-edit"
+                      class="tap-btn px-4 py-2.5 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs sm:text-sm font-semibold">
+                <span>+ Create First Care Card</span>
+              </button>
+              <button type="button" data-action="load-examples"
+                      class="tap-btn px-4 py-2.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-200 text-xs sm:text-sm font-medium">
+                <span>Try Example Cards</span>
+              </button>
+            </div>
+          `;
+          empty.querySelector('[data-action="go-edit"]').addEventListener('click', () => switchTab('edit'));
+          empty.querySelector('[data-action="load-examples"]').addEventListener('click', loadExampleCards);
+          liveCardsContainer.appendChild(empty);
+          return;
+        }
+
+        if (store.system.fallbackScript) {
+          const fallbackBox = document.createElement('div');
+          fallbackBox.className = 'fl-card p-4 sm:p-5 space-y-1.5';
+          fallbackBox.innerHTML = `
+            <p class="text-xs font-bold uppercase tracking-wider text-indigo-300">General / Blurry Front Support</p>
+            <p class="text-sm text-slate-200 leading-relaxed">${escapeHtml(store.system.fallbackScript)}</p>
+          `;
+          liveCardsContainer.appendChild(fallbackBox);
+        }
+
+        const hint = document.createElement('div');
+        hint.className = 'flex items-center justify-between gap-2 text-xs text-slate-400 px-1';
+        hint.innerHTML = `
+          <span>Previewing saved care cards (open <strong>All Cards</strong> to browse anytime):</span>
+          <button type="button" data-action="see-all" class="tap-btn text-[#818cf8] font-semibold"><span>View All (${store.cards.length}) →</span></button>
+        `;
+        hint.querySelector('[data-action="see-all"]').addEventListener('click', () => switchTab('directory'));
+        liveCardsContainer.appendChild(hint);
+        liveCardsContainer.appendChild(buildCareCardElement(store.cards[0], null, { isLive: false }));
+      }
+
+      function renderDirectoryTab() {
+        const q = (directorySearch.value || '').trim().toLowerCase();
+        const filtered = store.cards.filter((c) => {
+          if (!q) return true;
+          const hay = [
+            c.name,
+            c.pronouns,
+            c.comm,
+            ...(c.sensory || []),
+            ...(c.helps || []),
+            ...(c.avoid || []),
+          ]
+            .join(' ')
+            .toLowerCase();
+          return hay.includes(q);
+        });
+        directoryList.innerHTML = '';
+        if (filtered.length === 0) {
+          directoryList.innerHTML = `
+            <div class="fl-card p-8 text-center">
+              <p class="text-sm font-semibold text-slate-300 mb-1">${store.cards.length === 0 ? 'No care cards saved yet' : 'No matching care cards'}</p>
+              <p class="text-xs text-slate-500">Add care cards in the Edit Cards tab so supporters can look up anyone quickly.</p>
+            </div>
+          `;
+          return;
+        }
+        filtered.forEach((card) => {
+          const cardNameLower = (card.name || '').trim().toLowerCase();
+          const pkMatch = pkSystemMembers.find(
+            (m) =>
+              (card.pkId && m.id && m.id.toLowerCase() === card.pkId.toLowerCase()) ||
+              (m.name && m.name.trim().toLowerCase() === cardNameLower) ||
+              (m.display_name && m.display_name.trim().toLowerCase() === cardNameLower)
+          );
+          const isCurrentlyFronting = currentFronters.some((f) => findCareCardForFronter(f)?.id === card.id);
+          directoryList.appendChild(buildCareCardElement(card, pkMatch || null, { isLive: isCurrentlyFronting }));
+        });
+      }
+
+      function renderSafetyTab() {
+        const sys = store.system;
+        safetyView.innerHTML = '';
+        const blocks = [];
+        if (sys.contact) {
+          blocks.push(`
+            <div class="rounded-xl bg-[#0d0f14] border border-emerald-500/30 p-3.5">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-300 mb-1">Trusted Contact / Emergency Note</p>
+              <p class="text-sm text-slate-100 font-medium">${escapeHtml(sys.contact)}</p>
+            </div>
+          `);
+        }
+        if (sys.codewords && sys.codewords.length) {
+          blocks.push(`
+            <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 space-y-1.5">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Codewords &amp; Non-Verbal Signals</p>
+              <ul class="space-y-1.5 text-sm text-slate-200 list-disc pl-5">
+                ${sys.codewords.map((c) => `<li>${escapeHtml(c)}</li>`).join('')}
+              </ul>
+            </div>
+          `);
+        }
+        if (sys.boundaries && sys.boundaries.length) {
+          blocks.push(`
+            <div class="rounded-xl bg-[#24131b] border border-[#5c2635] p-3.5 space-y-1.5">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-rose-300">Hard Boundaries (What Never to Do)</p>
+              <ul class="space-y-1.5 text-sm text-rose-100/95 list-disc pl-5">
+                ${sys.boundaries.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}
+              </ul>
+            </div>
+          `);
+        }
+        if (sys.fallbackScript) {
+          blocks.push(`
+            <div class="rounded-xl bg-[#111926] border border-indigo-500/30 p-3.5 space-y-1">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">Fallback Support (Blurry / Unknown Fronter)</p>
+              <p class="text-sm text-indigo-100 leading-relaxed">${escapeHtml(sys.fallbackScript)}</p>
+            </div>
+          `);
+        }
+        safetyView.innerHTML =
+          blocks.length > 0
+            ? blocks.join('')
+            : '<p class="text-xs text-slate-500 italic">No system-wide rules added yet. Click Edit System Rules above to customize.</p>';
+      }
+
+      function renderManageCardsList() {
+        manageCardsList.innerHTML = '';
+        if (store.cards.length === 0) {
+          manageCardsList.innerHTML =
+            '<div class="fl-card p-6 text-center text-xs text-slate-500">No care cards created yet. Add one using the form above.</div>';
+          return;
+        }
+        store.cards.forEach((card) => {
+          const isConfirmDel = pendingDeleteCardId === card.id;
+          const row = document.createElement('div');
+          row.className = 'fl-card p-3.5 flex flex-wrap items-center justify-between gap-3';
+          row.innerHTML = `
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <span class="w-3 h-9 rounded-full shrink-0" style="background-color: ${normalizeHex(card.color)};"></span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-sm font-bold text-slate-100">${escapeHtml(card.name)}</span>
+                  ${card.pronouns ? `<span class="text-xs text-slate-400">${escapeHtml(card.pronouns)}</span>` : ''}
+                  ${card.pkId ? `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#1c202e] text-indigo-300 border border-[#252a3a]">PK: ${escapeHtml(card.pkId)}</span>` : ''}
+                </div>
+                <p class="text-xs text-slate-400 truncate mt-0.5">
+                  ${escapeHtml(card.comm || 'Verbal')} • Touch: ${escapeHtml(card.touch || 'Ask First')} • Eyes: ${escapeHtml(card.eyes || 'No Pressure')}
+                </p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-action="edit"
+                      class="tap-btn px-3 py-1.5 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200">
+                <span>Edit</span>
+              </button>
+              <button type="button" data-action="delete"
+                      class="tap-btn px-3 py-1.5 rounded-lg text-xs font-semibold border ${isConfirmDel ? 'bg-rose-600 border-rose-500 text-white' : 'bg-[#2b1620] hover:bg-[#3a1d2b] border-[#5c2635] text-[#fda4af]'}">
+                <span>${isConfirmDel ? 'Tap again' : 'Delete'}</span>
+              </button>
+            </div>
+          `;
+          row.querySelector('[data-action="edit"]').addEventListener('click', () => startEditingCard(card));
+          row.querySelector('[data-action="delete"]').addEventListener('click', () => {
+            if (pendingDeleteCardId === card.id) {
+              store.cards = store.cards.filter((x) => x.id !== card.id);
+              pendingDeleteCardId = null;
+              clearTimeout(confirmResetTimer);
+              if (editingCardId === card.id) resetCardForm();
+              saveStore();
+              renderAll();
+              showToast(`Deleted care card for ${card.name}`);
+            } else {
+              armDeleteConfirm(card.id);
+              renderManageCardsList();
+            }
+          });
+          manageCardsList.appendChild(row);
+        });
+      }
+
+      function renderAll() {
+        renderFronterHeader();
+        renderLiveTab();
+        renderDirectoryTab();
+        renderSafetyTab();
+        renderManageCardsList();
+      }
+
+      // ============================================================
+      // 7. FORM & NAVIGATION HELPERS
+      // ============================================================
+      function switchTab(target) {
+        activeTab = target;
+        Object.entries(tabPanels).forEach(([key, panel]) => {
+          panel.classList.toggle('hidden', key !== target);
+        });
+        tabBtns.forEach((btn) => {
+          const isActive = btn.dataset.tab === target;
+          btn.className = isActive
+            ? 'tab-btn tap-btn py-3 px-2 rounded-xl text-xs sm:text-sm font-semibold border transition-colors bg-[#5865f2] border-[#5865f2] text-white'
+            : 'tab-btn tap-btn py-3 px-2 rounded-xl text-xs sm:text-sm font-medium border transition-colors bg-[#151822] hover:bg-[#1c202e] border-[#252a3a] text-slate-300';
+        });
+      }
+
+      function resetCardForm() {
+        editingCardId = null;
+        cardFormHeading.textContent = 'Create a Care Card';
+        btnSaveCard.innerHTML = '<span>+ Save Care Card</span>';
+        btnCancelCardEdit.classList.add('hidden');
+        cardPkSelect.value = '';
+        cardNameInput.value = '';
+        cardPronounsInput.value = '';
+        cardColorInput.value = '#5865f2';
+        cardPkIdInput.value = '';
+        cardCommSelect.value = 'Verbal';
+        cardTouchSelect.value = 'Ask First';
+        cardEyesSelect.value = 'No Pressure';
+        cardSensoryInput.value = '';
+        cardHelpsInput.value = '';
+        cardScriptInput.value = '';
+        cardAvoidInput.value = '';
+      }
+
+      function prefillFormFromPkMember(member) {
+        resetCardForm();
+        cardNameInput.value = member.display_name || member.name || '';
+        cardPronounsInput.value = member.pronouns || '';
+        cardColorInput.value = normalizeHex(member.color, '#5865f2');
+        cardPkIdInput.value = member.id || '';
+        if (member.id) cardPkSelect.value = member.id;
+      }
+
+      function startEditingCard(card) {
+        editingCardId = card.id;
+        cardFormHeading.textContent = `Edit Care Card: ${card.name}`;
+        btnSaveCard.innerHTML = '<span>Save Changes</span>';
+        btnCancelCardEdit.classList.remove('hidden');
+        cardNameInput.value = card.name || '';
+        cardPronounsInput.value = card.pronouns || '';
+        cardColorInput.value = normalizeHex(card.color, '#5865f2');
+        cardPkIdInput.value = card.pkId || '';
+        cardPkSelect.value = card.pkId || '';
+        cardCommSelect.value = card.comm || 'Verbal';
+        cardTouchSelect.value = card.touch || 'Ask First';
+        cardEyesSelect.value = card.eyes || 'No Pressure';
+        cardSensoryInput.value = (card.sensory || []).join(', ');
+        cardHelpsInput.value = (card.helps || []).join('\n');
+        cardScriptInput.value = card.script || '';
+        cardAvoidInput.value = (card.avoid || []).join('\n');
+        switchTab('edit');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function loadExampleCards() {
+        const examples = [
+          {
+            id: 'example_1',
+            pkId: '',
+            name: 'Example: Daily Host',
+            pronouns: 'they/them',
+            color: '#5865f2',
+            comm: 'Verbal',
+            touch: 'Ask First',
+            eyes: 'Okay',
+            sensory: ['Cool water', 'Quiet room when tired'],
+            helps: [
+              'Check in gently before starting heavy conversations.',
+              'If overwhelmed, help pick just one small next step.',
+            ],
+            script: 'We can take this one step at a time. You don’t have to solve everything tonight.',
+            avoid: ['Avoid rushing decisions during brain fog or switching headaches.'],
+          },
+          {
+            id: 'example_2',
+            pkId: '',
+            name: 'Example: Non-Verbal Part',
+            pronouns: 'it/its',
+            color: '#34d399',
+            comm: 'Non-Verbal / Yes-No',
+            touch: 'Ask First',
+            eyes: 'Avoid',
+            sensory: ['Dim lights', 'Soft blanket', 'No loud noises'],
+            helps: [
+              'Drop all verbal pressure and use simple yes/no questions.',
+              'Sit nearby quietly without crowding.',
+              'Offer something soft to hold.',
+            ],
+            script: 'You don’t have to talk or look at me. You’re safe right now, and I’m right here.',
+            avoid: [
+              'Do not demand eye contact or spoken answers.',
+              'Do not try to force a switch back.',
+            ],
+          },
+        ];
+        const toAdd = examples.filter((ex) => !store.cards.some((c) => c.id === ex.id));
+        store.cards = [...store.cards, ...toAdd];
+        saveStore();
+        renderAll();
+        showToast('Loaded example care cards (edit or delete anytime)');
+      }
+
+      function copyActiveCardSummary() {
+        const lines = [];
+        if (currentFronters.length > 0) {
+          lines.push(`Currently Fronting: ${currentFronters.map((m) => m.display_name || m.name).join(', ')}`);
+          currentFronters.forEach((m) => {
+            const card = findCareCardForFronter(m);
+            if (card) {
+              lines.push('');
+              lines.push(card.name + (card.pronouns ? ' (' + card.pronouns + ')' : ''));
+              lines.push(`- Comm: ${card.comm} | Touch: ${card.touch} | Eyes: ${card.eyes}`);
+              if (card.sensory && card.sensory.length) lines.push(`- Sensory: ${card.sensory.join(', ')}`);
+              if (card.helps && card.helps.length) lines.push(`- Helps: ${card.helps.join('; ')}`);
+              if (card.script) lines.push(`- Calm line: "${card.script}"`);
+              if (card.avoid && card.avoid.length) lines.push(`- Avoid: ${card.avoid.join('; ')}`);
+            }
+          });
+        } else if (store.cards.length > 0) {
+          const card = store.cards[0];
+          lines.push('Care Card: ' + card.name + (card.pronouns ? ' (' + card.pronouns + ')' : ''));
+          lines.push(`- Comm: ${card.comm} | Touch: ${card.touch} | Eyes: ${card.eyes}`);
+          if (card.helps && card.helps.length) lines.push(`- Helps: ${card.helps.join('; ')}`);
+          if (card.avoid && card.avoid.length) lines.push(`- Avoid: ${card.avoid.join('; ')}`);
+        } else {
+          lines.push('System Support Fallback: ' + (store.system.fallbackScript || 'Stay calm, dim lights, and ask simple yes/no questions.'));
+        }
+        copyToClipboard(lines.join('\n'), 'Copied active care card');
+      }
+
+      // ============================================================
+      // 8. EVENT LISTENERS
+      // ============================================================
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      btnJumpSafety.addEventListener('click', () => switchTab('safety'));
+      btnDirAddCard.addEventListener('click', () => {
+        resetCardForm();
+        switchTab('edit');
+      });
+      directorySearch.addEventListener('input', renderDirectoryTab);
+
+      btnEditSafety.addEventListener('click', () => {
+        sysNameInput.value = store.system.name || '';
+        sysContactInput.value = store.system.contact || '';
+        sysCodewordsInput.value = (store.system.codewords || []).join('\n');
+        sysBoundariesInput.value = (store.system.boundaries || []).join('\n');
+        sysGeneralGroundingInput.value = store.system.fallbackScript || '';
+        safetyView.classList.add('hidden');
+        safetyEdit.classList.remove('hidden');
+      });
+      btnCancelSafety.addEventListener('click', () => {
+        safetyEdit.classList.add('hidden');
+        safetyView.classList.remove('hidden');
+      });
+      btnSaveSafety.addEventListener('click', () => {
+        store.system = {
+          name: sysNameInput.value.trim(),
+          contact: sysContactInput.value.trim(),
+          codewords: splitLines(sysCodewordsInput.value),
+          boundaries: splitLines(sysBoundariesInput.value),
+          fallbackScript: sysGeneralGroundingInput.value.trim(),
+        };
+        saveStore();
+        safetyEdit.classList.add('hidden');
+        safetyView.classList.remove('hidden');
+        renderAll();
+        showToast('Saved system rules');
+      });
+
+      cardPkSelect.addEventListener('change', () => {
+        const chosenId = cardPkSelect.value;
+        const match = pkSystemMembers.find((m) => m.id === chosenId);
+        if (match) {
+          cardPkIdInput.value = match.id;
+          if (!cardNameInput.value.trim()) cardNameInput.value = match.display_name || match.name || '';
+          if (!cardPronounsInput.value.trim() && match.pronouns) cardPronounsInput.value = match.pronouns;
+          if (match.color) cardColorInput.value = normalizeHex(match.color, '#5865f2');
+        }
+      });
+      btnCancelCardEdit.addEventListener('click', resetCardForm);
+      btnSaveCard.addEventListener('click', () => {
+        const name = cardNameInput.value.trim();
+        if (!name) {
+          showToast('Enter a member name first');
+          cardNameInput.focus();
+          return;
+        }
+        const cardData = {
+          id: editingCardId || 'card_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          pkId: cardPkIdInput.value.trim(),
+          name,
+          pronouns: cardPronounsInput.value.trim(),
+          color: normalizeHex(cardColorInput.value, '#5865f2'),
+          comm: cardCommSelect.value,
+          touch: cardTouchSelect.value,
+          eyes: cardEyesSelect.value,
+          sensory: splitCommas(cardSensoryInput.value),
+          helps: splitLines(cardHelpsInput.value),
+          script: cardScriptInput.value.trim(),
+          avoid: splitLines(cardAvoidInput.value),
+        };
+        if (editingCardId) {
+          store.cards = store.cards.map((c) => (c.id === editingCardId ? cardData : c));
+          showToast(`Updated care card for ${name}`);
+        } else {
+          store.cards.push(cardData);
+          showToast(`Saved care card for ${name}`);
+        }
+        saveStore();
+        resetCardForm();
+        renderAll();
+      });
+
+      btnToggleSettings.addEventListener('click', () => {
+        const hidden = settingsPanel.classList.toggle('hidden');
+        btnToggleSettings.setAttribute('aria-expanded', String(!hidden));
+      });
+      btnCloseSettings.addEventListener('click', () => {
+        settingsPanel.classList.add('hidden');
+        btnToggleSettings.setAttribute('aria-expanded', 'false');
+      });
+      btnRefreshPk.addEventListener('click', () => {
+        if (!pkToken && !pkPublicSysId) initSync(true);
+        else fetchLiveFront(true);
+      });
+      btnSaveToken.addEventListener('click', () => {
+        const val = pkTokenInput.value.trim();
+        if (!looksLikePkToken(val)) {
+          showToast('Paste a valid PluralKit token first');
+          return;
+        }
+        try { localStorage.setItem(PK_TOKEN_KEY, val); } catch (err) {}
+        pkTokenInput.value = '';
+        pkToken = val;
+        pkTokenSource = 'Shared Frontline token';
+        fetchLiveFront(true);
+      });
+      btnRescanToken.addEventListener('click', () => {
+        initSync(true);
+        if (pkToken) showToast('Connected via Frontline browser memory');
+      });
+      btnDisconnectToken.addEventListener('click', () => {
+        try {
+          localStorage.removeItem(PK_TOKEN_KEY);
+          localStorage.removeItem(LEGACY_PK_TOKEN_KEY);
+        } catch (err) {}
+        pkToken = '';
+        pkTokenSource = '';
+        pkConnectedSysId = '';
+        pkSystemMembers = [];
+        currentFronters = [];
+        initSync(false);
+        showToast('Disconnected saved token');
+      });
+      btnSavePublicId.addEventListener('click', () => {
+        const id = pkPublicIdInput.value.trim();
+        if (!/^[a-z0-9-]{5,36}$/i.test(id)) {
+          showToast('Enter a valid 5-letter PluralKit System ID');
+          return;
+        }
+        pkPublicSysId = id;
+        try {
+          localStorage.setItem(PK_PUBLIC_ID_KEY, id);
+          localStorage.setItem(resolveKey(PK_PUBLIC_ID_KEY), id);
+        } catch (err) {}
+        loadStore();
+        renderAll();
+        if (pkToken) {
+          showToast('Saved System ID (use Copy Partner Link to share)');
+        } else {
+          fetchLiveFront(true);
+        }
+      });
+      btnClearPublicId.addEventListener('click', () => {
+        try {
+          localStorage.removeItem(resolveKey(PK_PUBLIC_ID_KEY));
+          localStorage.removeItem(PK_PUBLIC_ID_KEY);
+        } catch (err) {}
+        pkPublicSysId = '';
+        if (!pkToken) {
+          currentFronters = [];
+          currentSwitchTs = null;
+        }
+        loadStore();
+        renderAll();
+        showToast('Cleared public System ID');
+      });
+      btnCopyPartnerLink.addEventListener('click', () => {
+        const sysId = (pkPublicSysId || pkConnectedSysId || pkPublicIdInput.value.trim()).trim();
+        if (!sysId) {
+          showToast('Connect Frontline or enter your 5-letter System ID first');
+          return;
+        }
+        const base = window.location.origin + window.location.pathname;
+        copyToClipboard(base + '?sys=' + encodeURIComponent(sysId), 'Copied partner link!');
+      });
+      btnCopyActiveCard.addEventListener('click', copyActiveCardSummary);
+      btnLoadExamples.addEventListener('click', loadExampleCards);
+
+      btnExportData.addEventListener('click', () => {
+        try {
+          const pack = {
+            app: 'frontline_care_card',
+            version: 1,
+            exportedAt: new Date().toISOString(),
+            data: {
+              system: store.system,
+              cards: store.cards,
+            },
+          };
+          const blob = new Blob([JSON.stringify(pack, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'frontline-care-cards-pack.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Exported Care Card Pack');
+        } catch (err) {
+          showToast('Could not export Care Card Pack');
+        }
+      });
+
+      inputImportData.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            const payload = parsed && parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
+            if (!payload || typeof payload !== 'object' || !Array.isArray(payload.cards)) {
+              throw new Error('Invalid format');
+            }
+            const cleanStr = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+            const cleanArr = (arr, max) =>
+              Array.isArray(arr) ? arr.map((x) => cleanStr(x, max)).filter(Boolean) : [];
+            if (payload.system && typeof payload.system === 'object') {
+              store.system = {
+                name: cleanStr(payload.system.name, 50),
+                contact: cleanStr(payload.system.contact, 90),
+                codewords: cleanArr(payload.system.codewords, 160),
+                boundaries: cleanArr(payload.system.boundaries, 200),
+                fallbackScript: cleanStr(payload.system.fallbackScript, 500),
+              };
+            }
+            store.cards = payload.cards
+              .filter((c) => c && typeof c === 'object' && cleanStr(c.name, 40))
+              .map((c) => ({
+                id: cleanStr(c.id, 40) || 'card_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                pkId: cleanStr(c.pkId, 16),
+                name: cleanStr(c.name, 40),
+                pronouns: cleanStr(c.pronouns, 30),
+                color: normalizeHex(c.color, '#5865f2'),
+                comm: cleanStr(c.comm, 40) || 'Verbal',
+                touch: cleanStr(c.touch, 20) || 'Ask First',
+                eyes: cleanStr(c.eyes, 20) || 'No Pressure',
+                sensory: cleanArr(c.sensory, 60),
+                helps: cleanArr(c.helps, 200),
+                script: cleanStr(c.script, 200),
+                avoid: cleanArr(c.avoid, 200),
+              }));
+            saveStore();
+            resetCardForm();
+            renderAll();
+            showToast('Imported ' + store.cards.length + ' care card' + (store.cards.length === 1 ? '' : 's'));
+          } catch (err) {
+            showToast('Not a valid Frontline Care Card Pack file');
+          }
+          inputImportData.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      // Cross-tab sync + visibility-aware 30-second live front refresh
+      window.addEventListener('storage', (e) => {
+        if (!e.key || e.key === DATA_KEY || e.key === resolveKey(DATA_KEY)) {
+          loadStore();
+          renderAll();
+        }
+        if (e.key === SHARED_FRONTERS_KEY) {
+          const shared = loadSharedFronters() || [];
+          if (fronterListSig(shared) !== fronterListSig(currentFronters)) {
+            currentFronters = shared;
+            renderAll();
+          }
+          return;
+        }
+        if (!e.key || /(frontline|pluralkit|pk|token|switch|public_sys)/i.test(e.key)) {
+          if (e.key !== SHARED_FRONTERS_KEY) initSync(false);
+        }
+      });
+
+      window.addEventListener('focus', () => {
+        if (pkToken || pkPublicSysId) fetchLiveFront(false);
+        else {
+          const shared = loadSharedFronters();
+          if (Array.isArray(shared)) {
+            currentFronters = shared;
+            renderAll();
+          }
+        }
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && (pkToken || pkPublicSysId)) {
+          fetchLiveFront(false);
+        }
+      });
+
+      setInterval(() => {
+        if (!document.hidden && (pkToken || pkPublicSysId)) {
+          fetchLiveFront(false);
+        }
+      }, 30000);
+
+      // ============================================================
+      // 9. INITIALIZE
+      // ============================================================
+      initSync(false);
+    })();
+  </script>
+</div>

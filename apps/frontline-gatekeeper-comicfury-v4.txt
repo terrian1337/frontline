@@ -1,0 +1,620 @@
+<style type="text/css">
+  #gatekeeper-app .gk-pill-active {
+    background-color: rgba(88, 101, 242, 0.22);
+    border-color: rgba(88, 101, 242, 0.65);
+    color: #e0e7ff;
+  }
+  #gatekeeper-app .gk-switch-on {
+    background-color: rgba(52, 211, 153, 0.16);
+    border-color: rgba(52, 211, 153, 0.55);
+    color: #a7f3d0;
+  }
+</style>
+
+<div id="gatekeeper-app" class="min-h-screen bg-[#0d0f14] text-slate-100 antialiased">
+  <div class="max-w-4xl mx-auto px-4 pt-5 pb-24 space-y-5">
+
+    <!-- HEADER -->
+    <div role="banner" class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#252a3a]">
+      <div class="flex items-center gap-3 min-w-0">
+        <div aria-hidden="true" class="w-11 h-11 rounded-xl bg-[#5865f2] flex items-center justify-center text-xl font-bold text-white shadow-md shrink-0"></div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 id="gk-header-title" class="text-lg sm:text-xl font-bold tracking-tight text-slate-100 leading-tight">Frontline Gatekeeper</h1>
+            <span id="gk-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-[11px] font-medium text-slate-400">
+              <span id="gk-status-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              <span id="gk-status-label">System Mode Active</span>
+            </span>
+          </div>
+          <p id="gk-header-sub" class="text-xs sm:text-sm text-slate-400 truncate">Shared-device Neurotypical Mask, token vault &amp; page access controls</p>
+        </div>
+      </div>
+
+      <div id="gk-header-actions" class="flex items-center gap-2 flex-wrap">
+        <button type="button" id="btn-quick-lock" class="tap-btn px-3.5 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-xs font-semibold text-white inline-flex items-center gap-1.5">
+          
+          <span id="gk-quick-lock-label">Activate Mask</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="gk-toast" role="status" aria-live="polite" class="hidden fl-card px-4 py-2.5 text-xs font-medium text-emerald-200 border-emerald-500/40 bg-emerald-950/30 flex items-center justify-between gap-2">
+      <span id="gk-toast-text">&nbsp;</span>
+      <button type="button" id="btn-dismiss-toast" class="text-slate-400 hover:text-slate-200 text-xs px-2 py-0.5 rounded bg-[#1c202e]">Dismiss</button>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- LOCKED / STEALTH VIEW (Shown when Mask is Active)            -->
+    <!-- ============================================================ -->
+    <section id="gk-locked-view" class="hidden space-y-4">
+      <div class="fl-card p-5 sm:p-6 space-y-4">
+        <div class="space-y-1">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-indigo-300">Display &amp; Privacy</p>
+          <h2 class="text-lg font-bold text-slate-100">Standard Visitor View Active</h2>
+          <p class="text-xs sm:text-sm text-slate-400">This browser is currently set to standard personal &amp; social mode. Enter your passcode below if you want to unlock advanced workspace tools.</p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="gk-unlock-input" type="password" autocomplete="off" placeholder="Enter passcode (or leave blank if none set)..." class="flex-1 min-w-0 rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+          <button type="button" id="btn-unlock-mask" class="tap-btn px-5 py-2.5 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-sm font-semibold text-white shrink-0">Unlock</button>
+        </div>
+
+        <div class="pt-3 border-t border-[#252a3a] flex flex-wrap gap-2">
+          <a href="/FrontlineSocial/" class="tap-btn px-3.5 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200">Frontline Social</a>
+          <a href="/FrontlineNightstand/" class="tap-btn px-3.5 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200">Nightstand</a>
+          <a href="/FrontlineGrounding/" class="tap-btn px-3.5 py-2 rounded-xl bg-teal-950/50 hover:bg-teal-900/60 border border-teal-500/35 text-xs font-semibold text-teal-200">Grounding</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- UNLOCKED / SYSTEM ADMIN VIEW                                 -->
+    <!-- ============================================================ -->
+    <section id="gk-unlocked-view" class="space-y-5">
+
+      <!-- 1. NEUROTYPICAL MASK HERO -->
+      <div class="fl-card-active p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="space-y-1 max-w-xl">
+            <p id="gk-hero-kicker" class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">Neurotypical Mask (Stealth Mode)</p>
+            <h2 id="gk-hero-title" class="text-base sm:text-lg font-bold text-slate-100">Appear as a Standard Neurotypical User</h2>
+            <p id="gk-hero-desc" class="text-xs text-slate-400 leading-relaxed">
+              When activated, Gatekeeper safely vaults your PluralKit token and live fronters in local browser memory so every app (including Frontline Social, Nightstand, and Patterns) behaves as if no PluralKit connection exists, hides System Tools from the menu, and quietly redirects private pages.
+            </p>
+          </div>
+          <div class="text-right shrink-0">
+            <span id="gk-vault-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0d0f14] border border-[#252a3a] text-xs font-medium text-slate-300">Checking token...</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button type="button" id="btn-activate-mask" class="tap-btn px-4 py-2.5 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-xs sm:text-sm font-semibold text-white">Activate Neurotypical Mask Now</button>
+          <button type="button" id="btn-test-restore" class="tap-btn hidden px-3.5 py-2.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-emerald-300">Restore Vaulted Token</button>
+        </div>
+      </div>
+
+      <!-- 2. PRESETS -->
+      <div class="fl-card p-4 sm:p-5 space-y-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-100">Access Presets</h2>
+          <p id="gk-presets-sub" class="text-xs text-slate-400">Choose what stays visible when the mask is active. Grounding, Quiet Corner, and Care Card always stay accessible for safety.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button type="button" class="gk-preset-btn tap-btn text-left p-3.5 rounded-xl bg-[#0d0f14] border border-[#252a3a] hover:border-[#5865f2] space-y-1" data-preset="neurotypical">
+            <p id="gk-preset-nt-title" class="text-xs font-bold text-slate-100">Neurotypical / Guest</p>
+            <p id="gk-preset-nt-desc" class="text-[11px] text-slate-400">Social, Nightstand, Care Card, Fronting Board, Grounding &amp; Quiet Corner stay open.</p>
+          </button>
+          <button type="button" id="gk-preset-littles-btn" class="gk-preset-btn tap-btn text-left p-3.5 rounded-xl bg-[#0d0f14] border border-[#252a3a] hover:border-[#5865f2] space-y-1" data-preset="littles">
+            <p class="text-xs font-bold text-slate-100">Littles / Gentle</p>
+            <p class="text-[11px] text-slate-400">Little's Corner, Quiet Corner, Grounding, Nightstand &amp; Care Card stay open.</p>
+          </button>
+          <button type="button" class="gk-preset-btn tap-btn text-left p-3.5 rounded-xl bg-[#0d0f14] border border-[#252a3a] hover:border-[#5865f2] space-y-1" data-preset="custom">
+            <p class="text-xs font-bold text-slate-100">Custom Access</p>
+            <p class="text-[11px] text-slate-400">Pick exact pages below to keep open or redirect when masked.</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. PAGE ACCESS TOGGLES -->
+      <div class="fl-card p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 id="gk-pages-heading" class="text-base font-bold text-slate-100">Page Visibility While Masked</h2>
+            <p class="text-xs text-slate-400">Hidden pages quietly redirect to Frontline Social instead of showing a lock screen.</p>
+          </div>
+          <select id="gk-redirect-select" class="rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-[#5865f2]">
+            <option value="/FrontlineSocial/">Redirect to Frontline Social</option>
+            <option value="/FrontlineNightstand/">Redirect to Nightstand</option>
+            <option value="/CareCard/">Redirect to Care Card</option>
+          </select>
+        </div>
+
+        <div id="gk-pages-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2">&nbsp;</div>
+      </div>
+
+      <!-- 4. PIN & AUTO-LOCK -->
+      <div class="fl-card p-4 sm:p-5 space-y-4">
+        <div>
+          <h2 id="gk-pin-heading" class="text-base font-bold text-slate-100">Passcode &amp; Auto-Mask Timer</h2>
+          <p class="text-xs text-slate-400">Passcode is hashed locally in your browser. Never sent anywhere.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="space-y-2">
+            <label for="gk-new-pin" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Set / Update Passcode</label>
+            <div class="flex gap-2">
+              <input id="gk-new-pin" type="password" autocomplete="off" placeholder="Enter PIN or passphrase..." class="flex-1 min-w-0 rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+              <button type="button" id="btn-save-pin" class="tap-btn px-3.5 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200 shrink-0">Save</button>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-400">
+              <span id="gk-pin-status">No passcode set (1-tap unlock)</span>
+              <button type="button" id="btn-clear-pin" class="hidden text-rose-300 hover:text-rose-200 underline">Remove passcode</button>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <label id="gk-autolock-label" for="gk-autolock-select" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Auto-Mask After Inactivity</label>
+            <select id="gk-autolock-select" class="w-full rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-[#5865f2]">
+              <option id="gk-autolock-off-opt" value="0">Off (manual mask only)</option>
+              <option value="5">After 5 minutes</option>
+              <option value="15">After 15 minutes</option>
+              <option value="30">After 30 minutes</option>
+              <option value="60">After 1 hour</option>
+            </select>
+            <p class="text-[11px] text-slate-500">Tip: Double-tap the blue dot in the top-left of the Menu drawer anytime to jump to Gatekeeper.</p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var isQuickLockReq = false;
+  try {
+    isQuickLockReq = new URLSearchParams(window.location.search).get('lock') === '1';
+  } catch (_) {
+    isQuickLockReq = (window.location.search || '').indexOf('lock=1') !== -1;
+  }
+  if (isQuickLockReq) {
+    var uvEarly = document.getElementById('gk-unlocked-view');
+    if (uvEarly) uvEarly.classList.add('hidden');
+  }
+
+  var STATE_KEY = 'frontline_gatekeeper_state_v1';
+  var SUITE_MODE_KEY = 'frontline_suite_mode_v1';
+  var VAULT_KEY = 'frontline_gk_vault_v1';
+  var SHARED_FRONTERS_KEY = 'frontline_live_fronters_v1';
+  var SYS_TOGGLE_KEY = 'frontline_nav_show_system_v1';
+  var LAST_ACTIVE_KEY = 'frontline_gk_last_active_v1';
+
+  var PK_TOKEN_KEYS = [
+    'frontline_pk_token', 'frontline_social_pk_token_v1', 'pk_token',
+    'frontline_token', 'pluralkit_token', 'fl_token', 'pkToken',
+    'frontlineToken', 'pluralkitToken', 'frontline_handoff_pk_token_v1',
+    'frontline_care_pk_token_v1', 'bunnys_corner_pk_token_v1',
+    'frontline_littles_pk_token_v1', 'frontline_routines_pk_token_v1',
+    'frontline_grounding_pk_token_v1', 'frontline_headspace_pk_token_v1', 'token'
+  ];
+
+  var SAFETY_ALWAYS_OPEN = ['/frontlinegrounding', '/bunnyscorner', '/frontlinegatekeeper'];
+
+  var PAGES = [
+    { path: '/FrontlineSocial/', label: 'Frontline Social', icon: '', note: 'Main social feed' },
+    { path: '/FrontlineNightstand/', label: 'Nightstand', icon: '', note: 'Auto-switches to Neurotypical UI', everydayNote: 'Sleep & wind-down checklist' },
+    { path: '/FrontingBoard/', label: 'Fronting Board', icon: '', note: 'Status board', pluralOnly: true },
+    { path: '/CareCard/', label: 'Care Card', icon: '', note: 'Boundary card (hidden in strict mode)', everydayNote: 'Personal support & emergency card' },
+    { path: '/FrontlineGrounding/', label: 'Grounding', icon: '', note: 'Safety anchor (always open)', lockedOpen: true },
+    { path: '/BunnysCorner/', label: "Bunny's Corner", icon: '', note: 'Safety anchor (always open)', everydayLabel: 'Quiet Corner', lockedOpen: true },
+    { path: '/LittlesSafeCorner/', label: "Little's Safe Corner", icon: '', note: 'Private / littles space', pluralOnly: true },
+    { path: '/FrontlineHandoff/', label: 'Handoff & Meds', icon: '', note: 'Private switch & med logs', everydayLabel: 'Meds & Daily Notes', everydayNote: 'Private medication & daily logs' },
+    { path: '/SessionPrep/', label: 'Session Prep', icon: '', note: 'Private therapy/doctor prep' },
+    { path: '/FrontlineRoutines/', label: 'Routines', icon: '', note: 'Private daily checklists' },
+    { path: '/FrontlinePatterns/', label: 'Patterns', icon: '', note: 'Private mental health report' },
+    { path: '/FrontlineAgreements/', label: 'Agreements', icon: '', note: 'Private system charter', everydayNote: 'Personal & household rules' },
+    { path: '/FrontlineHeadspace/', label: 'Headspace', icon: '', note: 'Private inner world map', pluralOnly: true },
+    { path: '/Frontline/', label: 'Fronting Manager', icon: '', note: 'Private system hub', pluralOnly: true },
+    { path: '/FrontlineExporter/', label: 'Exporter', icon: '', note: 'Full data backup tool' }
+  ];
+
+  var PRESETS = {
+    neurotypical: ['/FrontlineSocial/', '/FrontlineNightstand/', '/FrontlineGrounding/', '/BunnysCorner/'],
+    littles: ['/LittlesSafeCorner/', '/BunnysCorner/', '/FrontlineGrounding/', '/FrontlineNightstand/']
+  };
+
+  var toastTimer = null;
+
+  function normPath(p) {
+    return String(p || '').toLowerCase().replace(/\/+$/, '') || '/';
+  }
+
+  function defaultState() {
+    return {
+      locked: false,
+      preset: 'neurotypical',
+      allowedPaths: PRESETS.neurotypical.slice(),
+      redirectTarget: '/FrontlineSocial/',
+      pinHash: '',
+      autoLockMins: 0,
+      lockedAt: null
+    };
+  }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STATE_KEY);
+      if (!raw) return defaultState();
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return defaultState();
+      var def = defaultState();
+      return {
+        locked: Boolean(parsed.locked),
+        preset: parsed.preset || 'neurotypical',
+        allowedPaths: Array.isArray(parsed.allowedPaths) ? parsed.allowedPaths : def.allowedPaths,
+        redirectTarget: parsed.redirectTarget || '/FrontlineSocial/',
+        pinHash: typeof parsed.pinHash === 'string' ? parsed.pinHash : '',
+        autoLockMins: Number(parsed.autoLockMins) || 0,
+        lockedAt: parsed.lockedAt || null
+      };
+    } catch (_) {
+      return defaultState();
+    }
+  }
+
+  var state = loadState();
+
+  function saveState() {
+    try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (_) {}
+  }
+
+  function showToast(msg) {
+    var box = document.getElementById('gk-toast');
+    var txt = document.getElementById('gk-toast-text');
+    if (!box || !txt) return;
+    txt.textContent = msg;
+    box.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { box.classList.add('hidden'); }, 3200);
+  }
+
+  async function hashPin(pin) {
+    var text = 'frontline_gk_salt_v1::' + String(pin || '');
+    if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+      var buf = new TextEncoder().encode(text);
+      var digest = await window.crypto.subtle.digest('SHA-256', buf);
+      return Array.from(new Uint8Array(digest)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+    }
+    var h = 2166136261;
+    for (var i = 0; i < text.length; i++) {
+      h ^= text.charCodeAt(i);
+      h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);
+    }
+    return 'fb_' + (h >>> 0).toString(16);
+  }
+
+  function vaultTokens() {
+    try {
+      var existingVault = {};
+      try { existingVault = JSON.parse(localStorage.getItem(VAULT_KEY) || '{}') || {}; } catch (_) { existingVault = {}; }
+      var captured = Object.assign({}, existingVault.tokens || {});
+      for (var i = 0; i < PK_TOKEN_KEYS.length; i++) {
+        var k = PK_TOKEN_KEYS[i];
+        var v = localStorage.getItem(k);
+        if (v && v.trim()) {
+          captured[k] = v;
+          localStorage.removeItem(k);
+        }
+      }
+      var fronters = localStorage.getItem(SHARED_FRONTERS_KEY);
+      if (fronters) {
+        existingVault.fronters = fronters;
+        localStorage.removeItem(SHARED_FRONTERS_KEY);
+      }
+      existingVault.tokens = captured;
+      existingVault.vaultedAt = Date.now();
+      localStorage.setItem(VAULT_KEY, JSON.stringify(existingVault));
+      localStorage.removeItem(SYS_TOGGLE_KEY);
+    } catch (_) {}
+  }
+
+  function restoreTokens() {
+    try {
+      var raw = localStorage.getItem(VAULT_KEY);
+      if (!raw) return false;
+      var vault = JSON.parse(raw);
+      if (!vault || typeof vault !== 'object') return false;
+      var tokens = vault.tokens || {};
+      var keys = Object.keys(tokens);
+      for (var i = 0; i < keys.length; i++) {
+        if (tokens[keys[i]]) localStorage.setItem(keys[i], tokens[keys[i]]);
+      }
+      if (vault.fronters) localStorage.setItem(SHARED_FRONTERS_KEY, vault.fronters);
+      localStorage.removeItem(VAULT_KEY);
+      return keys.length > 0;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function countActiveTokens() {
+    var count = 0;
+    for (var i = 0; i < PK_TOKEN_KEYS.length; i++) {
+      var v = (localStorage.getItem(PK_TOKEN_KEYS[i]) || '').trim();
+      if (v.length >= 24) count++;
+    }
+    return count;
+  }
+
+  function hasVaultedTokens() {
+    try {
+      var raw = localStorage.getItem(VAULT_KEY);
+      if (!raw) return false;
+      var v = JSON.parse(raw);
+      return v && v.tokens && Object.keys(v.tokens).length > 0;
+    } catch (_) { return false; }
+  }
+
+  function isPluralMode() {
+    if (countActiveTokens() > 0 || hasVaultedTokens()) return true;
+    try { return localStorage.getItem(SUITE_MODE_KEY) === 'plural'; } catch (_) { return false; }
+  }
+
+  function render() {
+    var lockedView = document.getElementById('gk-locked-view');
+    var unlockedView = document.getElementById('gk-unlocked-view');
+    var statusDot = document.getElementById('gk-status-dot');
+    var statusLabel = document.getElementById('gk-status-label');
+    var quickLockBtn = document.getElementById('btn-quick-lock');
+    var headerTitle = document.getElementById('gk-header-title');
+    var headerSub = document.getElementById('gk-header-sub');
+
+    if (state.locked) {
+      if (lockedView) lockedView.classList.remove('hidden');
+      if (unlockedView) unlockedView.classList.add('hidden');
+      if (quickLockBtn) quickLockBtn.classList.add('hidden');
+      if (statusDot) statusDot.className = 'w-1.5 h-1.5 rounded-full bg-indigo-400';
+      if (statusLabel) statusLabel.textContent = 'Visitor View';
+      if (headerTitle) headerTitle.textContent = 'Privacy & Display';
+      if (headerSub) headerSub.textContent = 'Standard browser view';
+      return;
+    }
+
+    if (lockedView) lockedView.classList.add('hidden');
+    if (unlockedView) unlockedView.classList.remove('hidden');
+    if (quickLockBtn) quickLockBtn.classList.remove('hidden');
+    var plural = isPluralMode();
+    if (statusDot) statusDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+    if (statusLabel) statusLabel.textContent = plural ? 'System Mode Active' : 'Privacy Lock Ready';
+    if (headerTitle) headerTitle.textContent = plural ? 'Frontline Gatekeeper' : 'Frontline Privacy Lock';
+    if (headerSub) headerSub.textContent = plural
+      ? 'Shared-device Neurotypical Mask, token vault & page access controls'
+      : 'Shared-device privacy lock, quick-hide & page access controls';
+
+    var qlIcon = document.getElementById('gk-quick-lock-icon');
+    var qlLbl = document.getElementById('gk-quick-lock-label');
+    var actBtn = document.getElementById('btn-activate-mask');
+    var hKicker = document.getElementById('gk-hero-kicker');
+    var hTitle = document.getElementById('gk-hero-title');
+    var hDesc = document.getElementById('gk-hero-desc');
+    var pSub = document.getElementById('gk-presets-sub');
+    var ntTitle = document.getElementById('gk-preset-nt-title');
+    var ntDesc = document.getElementById('gk-preset-nt-desc');
+    var litBtn = document.getElementById('gk-preset-littles-btn');
+    var pgHead = document.getElementById('gk-pages-heading');
+    var pinHead = document.getElementById('gk-pin-heading');
+    var autoLbl = document.getElementById('gk-autolock-label');
+    var autoOff = document.getElementById('gk-autolock-off-opt');
+    if (qlIcon) qlIcon.textContent = plural ? '' : '';
+    if (qlLbl) qlLbl.textContent = plural ? 'Activate Mask' : 'Lock Private Pages';
+    if (actBtn) actBtn.textContent = plural ? 'Activate Neurotypical Mask Now' : 'Lock Private Pages Now';
+    if (hKicker) hKicker.textContent = plural ? 'Neurotypical Mask (Stealth Mode)' : 'Privacy Lock (Quick-Hide)';
+    if (hTitle) hTitle.textContent = plural ? 'Appear as a Standard Neurotypical User' : 'Hide Private Wellness & Health Pages';
+    if (hDesc) hDesc.textContent = plural
+      ? 'When activated, Gatekeeper safely vaults your PluralKit token and live fronters in local browser memory so every app (including Frontline Social, Nightstand, and Patterns) behaves as if no PluralKit connection exists, hides System Tools from the menu, and quietly redirects private pages.'
+      : 'When activated on a shared device, Privacy Lock quietly redirects selected wellness, journal, and health pages to your chosen landing page and hides extra tools from the menu until unlocked.';
+    if (pSub) pSub.textContent = plural
+      ? 'Choose what stays visible when the mask is active. Grounding, Quiet Corner, and Care Card always stay accessible for safety.'
+      : 'Choose what stays visible while locked. Grounding and Quiet Corner always stay accessible.';
+    if (ntTitle) ntTitle.textContent = plural ? 'Neurotypical / Guest' : 'Guest / Everyday';
+    if (ntDesc) ntDesc.textContent = plural
+      ? 'Social, Nightstand, Care Card, Fronting Board, Grounding & Quiet Corner stay open.'
+      : 'Social, Nightstand, Grounding & Quiet Corner stay open.';
+    if (litBtn) litBtn.classList.toggle('hidden', !plural);
+    if (pgHead) pgHead.textContent = plural ? 'Page Visibility While Masked' : 'Page Visibility While Locked';
+    if (pinHead) pinHead.textContent = plural ? 'Passcode & Auto-Mask Timer' : 'Passcode & Auto-Lock Timer';
+    if (autoLbl) autoLbl.textContent = plural ? 'Auto-Mask After Inactivity' : 'Auto-Lock After Inactivity';
+    if (autoOff) autoOff.textContent = plural ? 'Off (manual mask only)' : 'Off (manual lock only)';
+
+    var vaultBadge = document.getElementById('gk-vault-badge');
+    var testRestoreBtn = document.getElementById('btn-test-restore');
+    var activeCount = countActiveTokens();
+    var vaulted = hasVaultedTokens();
+    if (vaultBadge) {
+      if (!plural) {
+        vaultBadge.textContent = 'Local Privacy Ready';
+      } else if (activeCount > 0) {
+        vaultBadge.textContent = 'PluralKit Active (Ready to Vault)';
+      } else if (vaulted) {
+        vaultBadge.textContent = 'Token in Vault';
+      } else {
+        vaultBadge.textContent = 'No PluralKit Token Found';
+      }
+    }
+    if (testRestoreBtn) {
+      testRestoreBtn.classList.toggle('hidden', !vaulted);
+    }
+
+    // Presets highlight
+    var pBtns = document.querySelectorAll('.gk-preset-btn');
+    for (var i = 0; i < pBtns.length; i++) {
+      var on = pBtns[i].getAttribute('data-preset') === state.preset;
+      pBtns[i].classList.toggle('gk-pill-active', on);
+    }
+
+    var redSel = document.getElementById('gk-redirect-select');
+    if (redSel) redSel.value = state.redirectTarget || '/FrontlineSocial/';
+
+    var autoSel = document.getElementById('gk-autolock-select');
+    if (autoSel) autoSel.value = String(state.autoLockMins || 0);
+
+    var pinStatus = document.getElementById('gk-pin-status');
+    var clearPinBtn = document.getElementById('btn-clear-pin');
+    if (pinStatus) pinStatus.textContent = state.pinHash ? 'Passcode is set' : 'No passcode set (1-tap unlock)';
+    if (clearPinBtn) clearPinBtn.classList.toggle('hidden', !state.pinHash);
+
+    // Pages Grid
+    var grid = document.getElementById('gk-pages-grid');
+    if (grid) {
+      var allowedNorm = state.allowedPaths.map(normPath);
+      grid.innerHTML = PAGES.filter(function (pg) { return plural || !pg.pluralOnly; }).map(function (pg) {
+        var np = normPath(pg.path);
+        var isAlways = pg.lockedOpen || SAFETY_ALWAYS_OPEN.indexOf(np) !== -1;
+        var isAllowed = isAlways || allowedNorm.indexOf(np) !== -1;
+        var btnCls = isAllowed ? 'gk-switch-on' : 'bg-[#0d0f14] border-[#252a3a] text-slate-400';
+        var stateText = isAlways ? 'Always Open' : (isAllowed ? 'Open' : 'Hidden');
+        return (
+          '<button type="button" class="gk-page-toggle tap-btn flex items-center justify-between gap-2 p-3 rounded-xl border text-left ' + btnCls + '" data-path="' + pg.path + '"' + (isAlways ? ' disabled' : '') + '>' +
+            '<div class="min-w-0">' +
+              '<p class="text-xs font-semibold text-slate-100 truncate">' + pg.icon + ' ' + pg.label + '</p>' +
+              '<p class="text-[11px] text-slate-400 truncate">' + pg.note + '</p>' +
+            '</div>' +
+            '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-[#151822] border border-[#252a3a] shrink-0">' + stateText + '</span>' +
+          '</button>'
+        );
+      }).join('');
+
+      var toggles = grid.querySelectorAll('.gk-page-toggle');
+      for (var t = 0; t < toggles.length; t++) {
+        toggles[t].addEventListener('click', function () {
+          var p = this.getAttribute('data-path');
+          var np = normPath(p);
+          if (SAFETY_ALWAYS_OPEN.indexOf(np) !== -1) return;
+          var idx = -1;
+          for (var k = 0; k < state.allowedPaths.length; k++) {
+            if (normPath(state.allowedPaths[k]) === np) { idx = k; break; }
+          }
+          if (idx !== -1) state.allowedPaths.splice(idx, 1);
+          else state.allowedPaths.push(p);
+          state.preset = 'custom';
+          saveState();
+          render();
+        });
+      }
+    }
+  }
+
+  function activateMask() {
+    vaultTokens();
+    state.locked = true;
+    state.lockedAt = Date.now();
+    saveState();
+    render();
+    showToast(isPluralMode() ? 'Neurotypical Mask activated. PluralKit tokens safely vaulted.' : 'Privacy Lock activated.');
+  }
+
+  async function tryUnlock() {
+    var inp = document.getElementById('gk-unlock-input');
+    var val = inp ? inp.value : '';
+    if (state.pinHash) {
+      var h = await hashPin(val);
+      if (h !== state.pinHash) {
+        showToast('Incorrect passcode.');
+        return;
+      }
+    }
+    restoreTokens();
+    state.locked = false;
+    state.lockedAt = null;
+    try { localStorage.setItem(LAST_ACTIVE_KEY, String(Date.now())); } catch (_) {}
+    saveState();
+    if (inp) inp.value = '';
+    render();
+    showToast(isPluralMode() ? 'System Mode unlocked and PluralKit token restored.' : 'Privacy Lock unlocked.');
+  }
+
+  // Event wiring
+  document.getElementById('btn-quick-lock').addEventListener('click', activateMask);
+  document.getElementById('btn-activate-mask').addEventListener('click', activateMask);
+  document.getElementById('btn-unlock-mask').addEventListener('click', tryUnlock);
+  document.getElementById('gk-unlock-input').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') tryUnlock();
+  });
+
+  document.getElementById('btn-test-restore').addEventListener('click', function () {
+    restoreTokens();
+    render();
+    showToast('Vaulted PluralKit token restored.');
+  });
+
+  var pBtns = document.querySelectorAll('.gk-preset-btn');
+  for (var i = 0; i < pBtns.length; i++) {
+    pBtns[i].addEventListener('click', function () {
+      var preset = this.getAttribute('data-preset');
+      state.preset = preset;
+      if (PRESETS[preset]) state.allowedPaths = PRESETS[preset].slice();
+      saveState();
+      render();
+    });
+  }
+
+  document.getElementById('gk-redirect-select').addEventListener('change', function () {
+    state.redirectTarget = this.value;
+    saveState();
+  });
+
+  document.getElementById('gk-autolock-select').addEventListener('change', function () {
+    state.autoLockMins = Number(this.value) || 0;
+    try { localStorage.setItem(LAST_ACTIVE_KEY, String(Date.now())); } catch (_) {}
+    saveState();
+    showToast(state.autoLockMins ? ('Auto-mask set to ' + state.autoLockMins + ' minutes.') : 'Auto-mask turned off.');
+  });
+
+  document.getElementById('btn-save-pin').addEventListener('click', async function () {
+    var inp = document.getElementById('gk-new-pin');
+    var v = inp ? inp.value.trim() : '';
+    if (!v) { showToast('Enter a passcode first.'); return; }
+    state.pinHash = await hashPin(v);
+    saveState();
+    inp.value = '';
+    render();
+    showToast('Passcode saved locally.');
+  });
+
+  document.getElementById('btn-clear-pin').addEventListener('click', function () {
+    state.pinHash = '';
+    saveState();
+    render();
+    showToast('Passcode removed.');
+  });
+
+  document.getElementById('btn-dismiss-toast').addEventListener('click', function () {
+    document.getElementById('gk-toast').classList.add('hidden');
+  });
+
+  if (isQuickLockReq) {
+    try {
+      var cleanUrl = window.location.pathname + window.location.hash;
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, '', cleanUrl);
+      }
+    } catch (_) {}
+    if (!state.locked) {
+      vaultTokens();
+      state.locked = true;
+      state.lockedAt = Date.now();
+      saveState();
+      window.location.replace(state.redirectTarget || '/FrontlineSocial/');
+      return;
+    }
+  }
+
+  render();
+})();
+</script>

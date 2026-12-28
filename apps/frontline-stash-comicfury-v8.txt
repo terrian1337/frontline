@@ -1,0 +1,1450 @@
+<div class="bg-[#0d0f14] text-slate-100 min-h-screen antialiased overflow-x-clip">
+  <div class="max-w-5xl mx-auto px-4 pt-5 pb-16 space-y-5">
+
+    <!-- HEADER -->
+    <div role="banner" class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#252a3a]">
+      <div class="flex items-center gap-3 min-w-0">
+        <div aria-hidden="true" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#5865f2] flex items-center justify-center text-base sm:text-lg font-bold text-white shadow-md shrink-0">FS</div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-100 leading-tight">Frontline Stash</h1>
+            <span id="stash-crypto-pill" class="px-2.5 py-0.5 rounded-full bg-white/5 border border-[#252a3a] text-[11px] font-medium text-slate-300">Locked</span>
+            <span id="stash-sync-pill" class="px-2.5 py-0.5 rounded-full bg-white/5 border border-[#252a3a] text-[11px] font-medium text-slate-400">Offline</span>
+          </div>
+          <p class="text-xs text-slate-400 truncate">E2E-encrypted, content-addressed personal storage, app backups &amp; live P2P sync.</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 max-w-full">
+        <button id="btn-stash-backup-now" type="button" class="tap-btn px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-sm">Backup Apps Now</button>
+        <button id="btn-stash-sync-now" type="button" class="tap-btn px-3 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-semibold shadow-sm">Sync Peers</button>
+        <button id="btn-stash-copy-link" type="button" class="tap-btn px-3 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-indigo-300 text-xs font-semibold">Link Device</button>
+      </div>
+    </div>
+
+    <!-- BETA WARNING BANNER -->
+    <div id="stash-beta-banner" class="rounded-2xl border border-amber-500/35 bg-amber-500/10 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="min-w-0 flex-1 space-y-0.5">
+        <div class="font-bold text-amber-200">Beta / Experimental Storage</div>
+        <p class="text-[11px] text-slate-300">Browsers (especially Safari/iOS) can clear site data under storage pressure. Keep a 24/7 Home Peer running or export a standard <code>.json</code> backup from <a href="/FrontlineExporter/" class="text-indigo-300 underline">Frontline Exporter</a> for irreplaceable files.</p>
+      </div>
+      <button id="btn-stash-dismiss-beta" type="button" class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-[11px] font-semibold text-slate-200 shrink-0">Got it</button>
+    </div>
+
+    <!-- KEY & STORAGE BAR -->
+    <section class="fl-card p-4 sm:p-5 space-y-3.5" aria-label="Vault Key and Storage">
+      <div class="flex flex-wrap items-start justify-between gap-2.5">
+        <div class="min-w-0 flex-1">
+          <h2 class="text-sm sm:text-base font-bold text-slate-100">Stash Key &amp; Device Storage</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Everything is encrypted with AES-256-GCM on your device before saving or syncing.</p>
+        </div>
+        <button id="btn-toggle-key-card" type="button" aria-expanded="true" class="tap-btn px-2 py-0.5 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-[11px] font-mono font-bold text-slate-300 hover:text-white shrink-0">[-]</button>
+      </div>
+
+      <div id="stash-key-body" class="space-y-3 pt-1">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="sm:col-span-2 flex flex-wrap items-center gap-2">
+            <input id="stash-key-input" type="password" autocomplete="off" placeholder="Paste your Stash Recovery Key or passphrase..." class="flex-1 min-w-[180px] rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 text-xs text-slate-100 font-mono placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+            <button id="btn-stash-toggle-key-vis" type="button" class="tap-btn px-2.5 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs text-slate-300">Show</button>
+            <button id="btn-stash-unlock" type="button" class="tap-btn px-3.5 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-semibold">Use Key</button>
+            <button id="btn-stash-new-key" type="button" class="tap-btn px-3 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-emerald-300 text-xs font-semibold">New Key</button>
+          </div>
+          <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-2 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Local Cache</div>
+              <div id="stash-quota-text" class="text-xs font-bold text-slate-200 truncate">Checking...</div>
+            </div>
+            <button id="btn-stash-persist" type="button" class="tap-btn px-2.5 py-1 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-[11px] font-semibold text-amber-300 shrink-0" title="Ask browser not to evict offline data">Pin Cache</button>
+          </div>
+        </div>
+        <div class="w-full h-1.5 rounded-full bg-[#0d0f14] overflow-hidden border border-[#252a3a]">
+          <div id="stash-quota-bar" class="h-full bg-[#5865f2] transition-all" style="width: 0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STORAGE LIMITS & CIRCLE PROTECTION -->
+    <section class="fl-card p-4 sm:p-5 space-y-3.5" aria-label="Storage Limits and Circle Protection">
+      <div class="flex flex-wrap items-start justify-between gap-2.5">
+        <div class="min-w-0 flex-1">
+          <h2 class="text-sm sm:text-base font-bold text-slate-100">Storage Limits &amp; Circle Protection</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Configure safe per-file and device storage caps, and see how your circle protects encrypted chunks without seeing your files.</p>
+        </div>
+        <button id="btn-toggle-limits-card" type="button" aria-expanded="true" class="tap-btn px-2 py-0.5 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-[11px] font-mono font-bold text-slate-300 hover:text-white shrink-0">[-]</button>
+      </div>
+
+      <div id="stash-limits-body" class="space-y-3 pt-1">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3 space-y-1.5">
+            <label for="stash-limit-maxfile-mb" class="block font-semibold text-slate-200">Max File Size (MB)</label>
+            <input id="stash-limit-maxfile-mb" type="number" min="1" max="250" step="1" value="50" class="w-full rounded-lg bg-[#151822] border border-[#252a3a] px-2.5 py-1.5 text-xs text-slate-100 font-mono focus:outline-none focus:border-[#5865f2]" />
+            <p class="text-[11px] text-slate-400 leading-relaxed">Default <strong>50 MB</strong> (safe max <strong>250 MB</strong>). Files are encrypted in browser RAM and split into 256 KB MQTT chunks—1 GB+ files would create 4,000+ messages and crash mobile tabs.</p>
+            <p id="stash-limit-maxfile-warn" class="hidden text-[11px] text-amber-300 font-medium">Above 100 MB may fail or run out of memory on mobile browsers.</p>
+          </div>
+
+          <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3 space-y-1.5">
+            <label for="stash-limit-browser-gb" class="block font-semibold text-slate-200">This Browser Cache Cap (GB)</label>
+            <input id="stash-limit-browser-gb" type="number" min="0.25" max="5" step="0.25" value="1" class="w-full rounded-lg bg-[#151822] border border-[#252a3a] px-2.5 py-1.5 text-xs text-slate-100 font-mono focus:outline-none focus:border-[#5865f2]" />
+            <p class="text-[11px] text-slate-400 leading-relaxed">Default <strong>1 GB</strong> (safe max <strong>5 GB</strong>). Browsers share storage per site and phones can evict large caches. Unpin files to free space once a Peer Server shows <strong>Protected</strong>.</p>
+          </div>
+
+          <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3 space-y-1.5">
+            <label for="stash-limit-peer-gb" class="block font-semibold text-slate-200">Node.js Peer Disk Cap (GB)</label>
+            <input id="stash-limit-peer-gb" type="number" min="0" max="100" step="1" value="10" class="w-full rounded-lg bg-[#151822] border border-[#252a3a] px-2.5 py-1.5 text-xs text-slate-100 font-mono focus:outline-none focus:border-[#5865f2]" />
+            <p class="text-[11px] text-slate-400 leading-relaxed">Default <strong>10 GB</strong> (<strong>1–100 GB</strong>, or <strong>0</strong> = unlimited). Applied when downloading your Node.js Peer so it stops pulling chunks before filling a friend&apos;s hard drive.</p>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-[#0d0f14] border border-indigo-500/25 p-3 text-[11px] text-slate-300 leading-relaxed space-y-1">
+          <div class="font-semibold text-indigo-300">How Circle Storage &amp; Protection Works</div>
+          <p><strong>Redundancy, not pooled drives:</strong> Adding more peers creates mirrored backup copies of your encrypted chunks—it does not combine two 10 GB drives into 20 GB. To save space on your phone, wait until a file shows <span class="text-emerald-300 font-semibold">Protected (1+ peer)</span>, then click <strong>Unpin</strong>.</p>
+          <p><strong>Blind Guardian Mode:</strong> A friend running the Node.js Peer <em>without</em> your Stash Key can donate disk space to hold your encrypted chunks and serve them back when needed—without ever seeing filenames or contents.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FILES & FOLDERS -->
+    <section class="fl-card-active p-4 sm:p-5 space-y-3.5" aria-label="Encrypted Files">
+      <div class="flex flex-wrap items-start justify-between gap-2.5">
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="text-base font-bold text-emerald-300">Encrypted Files</h2>
+            <span id="stash-file-count" class="px-2 py-0.5 rounded-full bg-emerald-950/60 border border-emerald-500/35 text-[11px] font-semibold text-emerald-300">0 files</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">Files are split into SHA-256 chunks. Pin files to keep them offline on this device, or leave them On-Demand to save space.</p>
+        </div>
+        <button id="btn-toggle-files-card" type="button" aria-expanded="true" class="tap-btn px-2 py-0.5 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-[11px] font-mono font-bold text-slate-300 hover:text-white shrink-0">[-]</button>
+      </div>
+
+      <div id="stash-files-body" class="space-y-3 pt-1">
+        <!-- Toolbar -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2 min-w-0 flex-1">
+            <label class="tap-btn cursor-pointer px-3 py-1.5 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-semibold inline-flex items-center gap-1.5 shrink-0">
+              <span>+ Upload Files</span>
+              <input id="stash-file-input" type="file" multiple class="hidden" />
+            </label>
+            <select id="stash-folder-filter" aria-label="Filter by folder" class="rounded-xl bg-[#0d0f14] border border-[#252a3a] px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-[#5865f2] max-w-full min-w-0">
+              <option value="__all__">All Folders</option>
+            </select>
+            <input id="stash-search-input" type="search" placeholder="Search files or folders..." class="flex-1 min-w-[150px] rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <input id="stash-upload-folder" type="text" placeholder="Target folder (e.g. /Docs)" value="/" class="w-36 rounded-xl bg-[#0d0f14] border border-[#252a3a] px-2.5 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+          </div>
+        </div>
+
+        <!-- File List -->
+        <div id="stash-file-list" class="space-y-2.5">
+          <p class="text-xs text-slate-400">No files in your Stash yet. Upload a file or click <strong>Backup Apps Now</strong> above.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE FOLDER SYNC & FRONTLINE APP BACKUPS -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+
+      <!-- Desktop Live Folder Sync -->
+      <section class="fl-card p-4 sm:p-5 space-y-3" aria-label="Live Folder Sync">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <h2 class="text-base font-bold text-slate-100">Live Device Folder Sync</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Bind a real folder on your computer so other apps (Word, Obsidian, etc.) can open and edit live synced files.</p>
+          </div>
+          <button id="btn-toggle-foldersync-card" type="button" aria-expanded="true" class="tap-btn px-2 py-0.5 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-[11px] font-mono font-bold text-slate-300 hover:text-white shrink-0">[-]</button>
+        </div>
+        <div id="stash-foldersync-body" class="space-y-2.5 pt-1">
+          <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3 text-xs text-slate-300 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="stash-fs-status" class="text-slate-400">No local folder bound.</span>
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="btn-stash-bind-folder" type="button" class="tap-btn px-3 py-1.5 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-indigo-300 text-xs font-semibold">Bind OS Folder</button>
+                <button id="btn-stash-sync-folder" type="button" class="hidden tap-btn px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">Sync Folder Now</button>
+              </div>
+            </div>
+            <p id="stash-fs-note" class="text-[11px] text-slate-400">Works in desktop Chrome, Edge, and Brave. On phones or other browsers, use the Node.js Home Peer below for live OS folder mirroring.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Frontline App Auto-Backup -->
+      <section class="fl-card p-4 sm:p-5 space-y-3" aria-label="Frontline App Backups">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <h2 class="text-base font-bold text-slate-100">Frontline App Auto-Backup</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Snapshots your local Frontline &amp; Backline app data into encrypted restore points inside <code>/Frontline Backups</code>.</p>
+          </div>
+          <button id="btn-toggle-appsync-card" type="button" aria-expanded="true" class="tap-btn px-2 py-0.5 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-[11px] font-mono font-bold text-slate-300 hover:text-white shrink-0">[-]</button>
+        </div>
+        <div id="stash-appsync-body" class="space-y-2.5 pt-1">
+          <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <label class="inline-flex items-center gap-2 text-slate-200 cursor-pointer select-none">
+              <input id="chk-stash-autobackup" type="checkbox" class="rounded bg-[#151822] border-[#252a3a] text-emerald-500 focus:ring-0" />
+              <span>Auto-snapshot Frontline apps when opening Stash</span>
+            </label>
+            <span id="stash-last-backup-label" class="text-[11px] text-slate-400">Never backed up</span>
+          </div>
+          <p class="text-[11px] text-slate-400">To roll back any app, click <strong>Restore</strong> on any backup file in <code>/Frontline Backups</code> above.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- 24/7 HOME ARCHIVE & LIVE FOLDER-SYNC PEER -->
+    <section class="fl-card p-4 sm:p-5 space-y-3.5" aria-label="Home Archive Peer">
+      <div class="flex flex-wrap items-start justify-between gap-2.5">
+        <div class="min-w-0 flex-1">
+          <h2 class="text-base font-bold text-indigo-300">24/7 Home Archive &amp; Folder-Sync Peer (Node.js)</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Run this lightweight peer on a home PC, Raspberry Pi, or NAS to store encrypted chunks on a real hard drive (terabyte capacity) and optionally mirror a live OS folder.</p>
+        </div>
+        <button id="btn-toggle-peer-card" type="button" aria-expanded="true" class="tap-btn px-2 py-0.5 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-[11px] font-mono font-bold text-slate-300 hover:text-white shrink-0">[-]</button>
+      </div>
+
+      <div id="stash-peer-body" class="space-y-3 pt-1">
+        <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 space-y-2.5 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="space-y-0.5">
+              <div class="font-semibold text-slate-200">Connected Peers: <span id="stash-peer-count" class="text-emerald-300">0</span></div>
+              <div class="text-[11px] text-slate-400">Topic ID: <code id="stash-topic-preview" class="text-indigo-300">—</code></div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-dl-peer-bat" type="button" class="tap-btn px-3 py-1.5 rounded-lg bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs font-semibold">Download Windows Peer (.bat)</button>
+              <button id="btn-dl-peer-js" type="button" class="tap-btn px-3 py-1.5 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-200 text-xs font-semibold">Download Node Script (.js)</button>
+            </div>
+          </div>
+          <label class="inline-flex items-center gap-2 text-[11px] text-amber-200 cursor-pointer select-none">
+            <input id="chk-peer-include-key" type="checkbox" class="rounded bg-[#151822] border-[#252a3a] text-amber-400 focus:ring-0" />
+            <span>Include Stash Key in downloaded peer config (enables live <code>./StashSync/</code> OS folder mirror on that computer; leave unchecked for zero-knowledge encrypted archive only)</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- PREVIEW MODAL -->
+    <div id="stash-preview-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="fl-card w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+        <div class="px-4 py-3 border-b border-[#252a3a] flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <h3 id="stash-pv-title" class="text-sm font-bold text-slate-100 truncate">Preview</h3>
+            <p id="stash-pv-meta" class="text-[11px] text-slate-400 truncate"></p>
+          </div>
+          <button id="btn-stash-pv-close" type="button" class="w-7 h-7 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] text-slate-300 text-xs font-bold shrink-0">✕</button>
+        </div>
+        <div id="stash-pv-body" class="p-4 overflow-y-auto flex-1 text-xs text-slate-200 space-y-3"></div>
+      </div>
+    </div>
+
+    <div id="stash-toast" aria-live="polite" class="hidden fixed bottom-5 right-5 z-[80] px-4 py-2.5 rounded-xl bg-[#1c202e] border border-[#252a3a] text-xs font-medium text-slate-100 shadow-xl"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  const STASH_KEY_STORAGE = 'frontline_stash_master_key_v1';
+  const STASH_PREFS_STORAGE = 'frontline_stash_prefs_v1';
+  const RELAY_BASE_KEY = 'frontline_social_relay_base_v1';
+  const DEFAULT_RELAY = 'wss://broker.emqx.io:8084/mqtt';
+  const DB_NAME = 'frontline_stash_db_v1';
+  const DB_VERSION = 1;
+  const CHUNK_SIZE = 256 * 1024; // 256 KB content-addressed chunks
+  const COLLAPSE_PREFIX = 'frontline_stash_collapse_v1_';
+
+  const WORDS = [
+    'amber','beacon','birch','brook','cedar','clear','clover','comet',
+    'copper','creek','echo','ember','fern','finch','forest','gentle',
+    'harbor','haven','hearth','hollow','kind','lantern','lark','lunar',
+    'lynx','maple','meadow','misty','moss','otter','pebble','pine',
+    'quiet','river','sage','silver','solar','sparrow','stone','summit',
+    'timber','velvet','willow','winter','wren','zenith','anchor','breeze'
+  ];
+
+  let masterKeyStr = '';
+  let aesKey = null;
+  let topicId = '';
+  let mqttClient = null;
+  let mqttConnected = false;
+  let dbPromise = null;
+  let dirHandle = null;
+  const activePeers = new Map();
+  const peerChunks = new Map(); // hash -> Set(peerId)
+
+  function getLimits() {
+    const p = loadPrefs();
+    const maxFileMb = Math.min(250, Math.max(1, Number(p.maxFileMb) || 50));
+    const browserCapGb = Math.min(5, Math.max(0.25, Number(p.browserCapGb) || 1));
+    const peerCapGb = p.peerCapGb === 0 ? 0 : Math.min(100, Math.max(1, Number(p.peerCapGb) || 10));
+    return { maxFileMb, browserCapGb, peerCapGb };
+  }
+
+  function recordPeerHashes(peerId, hashes) {
+    if (!peerId || !Array.isArray(hashes)) return;
+    for (const h of hashes) {
+      if (!h) continue;
+      let set = peerChunks.get(h);
+      if (!set) { set = new Set(); peerChunks.set(h, set); }
+      set.add(peerId);
+    }
+  }
+
+  function countProtectingPeers(item) {
+    if (!item || !Array.isArray(item.chunkHashes) || !item.chunkHashes.length) return 0;
+    const firstSet = peerChunks.get(item.chunkHashes[0]);
+    if (!firstSet || !firstSet.size) return 0;
+    let count = 0;
+    for (const pid of firstSet) {
+      if (!activePeers.has(pid)) continue;
+      let hasAll = true;
+      for (let i = 1; i < item.chunkHashes.length; i++) {
+        const s = peerChunks.get(item.chunkHashes[i]);
+        if (!s || !s.has(pid)) { hasAll = false; break; }
+      }
+      if (hasAll) count++;
+    }
+    return count;
+  }
+  const rtcPeers = new Map();
+  const pendingChunkWaiters = new Map();
+
+  function showToast(msg) {
+    const el = document.getElementById('stash-toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.add('hidden'), 3200);
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function formatBytes(n) {
+    const v = Number(n) || 0;
+    if (v < 1024) return v + ' B';
+    if (v < 1024 * 1024) return (v / 1024).toFixed(1) + ' KB';
+    if (v < 1024 * 1024 * 1024) return (v / (1024 * 1024)).toFixed(1) + ' MB';
+    return (v / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
+  }
+
+  function getRelayBase() {
+    try {
+      const s = (localStorage.getItem(RELAY_BASE_KEY) || '').trim().replace(/\/+$/, '');
+      if (/^wss:\/\/\S+$/.test(s)) return s;
+    } catch (_) {}
+    return DEFAULT_RELAY;
+  }
+
+  function generateRecoveryPhrase() {
+    const arr = new Uint32Array(12);
+    crypto.getRandomValues(arr);
+    return Array.from(arr, (n) => WORDS[n % WORDS.length]).join('-');
+  }
+
+  async function sha256Hex(bufOrStr) {
+    const bytes = typeof bufOrStr === 'string' ? new TextEncoder().encode(bufOrStr) : new Uint8Array(bufOrStr);
+    const digest = await crypto.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  function bytesToB64(bytes) {
+    let bin = '';
+    const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    for (let i = 0; i < u8.length; i += 0x8000) {
+      bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+    }
+    return btoa(bin);
+  }
+
+  function b64ToBytes(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  async function deriveKeyFromPassphrase(pass) {
+    const rawHash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('frontline-stash-v1:' + pass));
+    aesKey = await crypto.subtle.importKey('raw', rawHash, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+    topicId = (await sha256Hex('frontline-stash-topic-v1:' + pass)).slice(0, 24);
+  }
+
+  async function encryptBytes(plainBytes) {
+    if (!aesKey) throw new Error('Stash key not unlocked');
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aesKey, plainBytes);
+    const out = new Uint8Array(12 + ct.byteLength);
+    out.set(iv, 0);
+    out.set(new Uint8Array(ct), 12);
+    return out;
+  }
+
+  async function decryptBytes(packedBytes) {
+    if (!aesKey) throw new Error('Stash key not unlocked');
+    const u8 = packedBytes instanceof Uint8Array ? packedBytes : new Uint8Array(packedBytes);
+    const iv = u8.subarray(0, 12);
+    const ct = u8.subarray(12);
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, ct);
+    return new Uint8Array(pt);
+  }
+
+  async function encryptJson(obj) {
+    const packed = await encryptBytes(new TextEncoder().encode(JSON.stringify(obj)));
+    return bytesToB64(packed);
+  }
+
+  async function decryptJson(b64) {
+    const pt = await decryptBytes(b64ToBytes(b64));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+
+  // IndexedDB wrapper
+  function openDb() {
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains('items')) db.createObjectStore('items', { keyPath: 'id' });
+        if (!db.objectStoreNames.contains('chunks')) db.createObjectStore('chunks', { keyPath: 'hash' });
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    return dbPromise;
+  }
+
+  async function idbGetAll(storeName) {
+    const db = await openDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(storeName, 'readonly');
+      const req = tx.objectStore(storeName).getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function idbGet(storeName, key) {
+    const db = await openDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(storeName, 'readonly');
+      const req = tx.objectStore(storeName).get(key);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function idbPut(storeName, value) {
+    const db = await openDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(storeName, 'readwrite');
+      const req = tx.objectStore(storeName).put(value);
+      let settled = false;
+      const fail = (err) => {
+        if (settled) return;
+        settled = true;
+        reject(err || new DOMException('IndexedDB write failed', 'UnknownError'));
+      };
+      tx.oncomplete = () => { if (!settled) { settled = true; resolve(true); } };
+      tx.onabort = () => fail(tx.error || req.error || new DOMException('Transaction aborted', 'AbortError'));
+      tx.onerror = () => fail(tx.error || req.error);
+      req.onerror = () => fail(req.error || tx.error);
+    });
+  }
+
+  async function idbDelete(storeName, key) {
+    const db = await openDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(storeName, 'readwrite');
+      const req = tx.objectStore(storeName).delete(key);
+      req.onsuccess = () => resolve(true);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function updateQuotaUI() {
+    const qEl = document.getElementById('stash-quota-text');
+    const barEl = document.getElementById('stash-quota-bar');
+    if (!navigator.storage || !navigator.storage.estimate) {
+      if (qEl) qEl.textContent = 'IndexedDB Active';
+      return;
+    }
+    try {
+      const est = await navigator.storage.estimate();
+      const used = est.usage || 0;
+      const quota = est.quota || 0;
+      const pct = quota > 0 ? Math.min(100, Math.round((used / quota) * 100)) : 0;
+      if (qEl) qEl.textContent = formatBytes(used) + (quota ? (' / ' + formatBytes(quota)) : '');
+      if (barEl) barEl.style.width = Math.max(pct, used > 0 ? 2 : 0) + '%';
+    } catch (_) {}
+  }
+
+  function normalizeFolder(f) {
+    let s = String(f || '/').trim().replace(/\\/g, '/');
+    if (!s.startsWith('/')) s = '/' + s;
+    if (s.length > 1 && s.endsWith('/')) s = s.slice(0, -1);
+    return s || '/';
+  }
+
+  async function storePlainBytesAsItem({ id, name, folder, mime, bytes, pinned = true, source = 'file' }) {
+    const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    const fileHash = await sha256Hex(u8);
+    const chunkHashes = [];
+    const newlyWrittenChunks = [];
+    try {
+      for (let off = 0; off < u8.length; off += CHUNK_SIZE) {
+        const slice = u8.subarray(off, Math.min(off + CHUNK_SIZE, u8.length));
+        const cHash = await sha256Hex(slice);
+        chunkHashes.push(cHash);
+        const existing = await idbGet('chunks', cHash);
+        if (!existing) {
+          const encChunk = await encryptBytes(slice);
+          await idbPut('chunks', { hash: cHash, size: slice.length, data: bytesToB64(encChunk), createdAt: Date.now() });
+          newlyWrittenChunks.push(cHash);
+        }
+      }
+      const itemId = id || ('st-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7));
+      const item = {
+        id: itemId,
+        name: String(name || 'untitled'),
+        folder: normalizeFolder(folder),
+        mime: mime || 'application/octet-stream',
+        size: u8.length,
+        sha256: fileHash,
+        chunkHashes,
+        pinned: Boolean(pinned),
+        source,
+        updatedAt: Date.now(),
+        deletedAt: 0
+      };
+      await idbPut('items', item);
+      await updateQuotaUI();
+      return item;
+    } catch (err) {
+      for (const h of newlyWrittenChunks) {
+        try { await idbDelete('chunks', h); } catch (_) {}
+      }
+      await updateQuotaUI();
+      const isQuota = err && (err.name === 'QuotaExceededError' || /quota|storage|disk|full/i.test(err.message || ''));
+      if (isQuota) {
+        showToast('Browser storage full! Free up space or use a Home Node.js Peer for larger files.');
+      } else {
+        showToast('Could not save ' + String(name || 'file') + ': ' + (err && err.message ? err.message : 'storage error'));
+      }
+      throw err;
+    }
+  }
+
+  async function assembleItemBytes(item) {
+    if (!item || !Array.isArray(item.chunkHashes)) throw new Error('Invalid item');
+    const parts = [];
+    let total = 0;
+    for (const h of item.chunkHashes) {
+      let rec = await idbGet('chunks', h);
+      if (!rec) {
+        rec = await requestChunkFromPeers(h);
+        if (rec && item.pinned) {
+          await idbPut('chunks', rec);
+        }
+      }
+      if (!rec || !rec.data) throw new Error('Missing chunk ' + h.slice(0, 8) + ' (no online peer has it)');
+      const plain = await decryptBytes(b64ToBytes(rec.data));
+      parts.push(plain);
+      total += plain.length;
+    }
+    const out = new Uint8Array(total);
+    let pos = 0;
+    for (const p of parts) { out.set(p, pos); pos += p.length; }
+    return out;
+  }
+
+  async function requestChunkFromPeers(hash) {
+    if (!mqttClient || !mqttConnected || !topicId) return null;
+    return new Promise((resolve) => {
+      const timer = setTimeout(() => {
+        pendingChunkWaiters.delete(hash);
+        resolve(null);
+      }, 6000);
+      pendingChunkWaiters.set(hash, (chunkRec) => {
+        clearTimeout(timer);
+        resolve(chunkRec);
+      });
+      mqttClient.publish('fl/stash/' + topicId + '/req', JSON.stringify({ type: 'need_chunk', hash, from: clientId }), { qos: 0 });
+    });
+  }
+
+  const clientId = 'stpeer-' + Math.random().toString(36).slice(2, 9);
+
+  function loadMqttScript() {
+    return new Promise((resolve) => {
+      if (typeof mqtt !== 'undefined') return resolve(true);
+      const s = document.createElement('script');
+      s.src = 'https://unpkg.com/mqtt/dist/mqtt.min.js';
+      s.onload = () => resolve(typeof mqtt !== 'undefined');
+      s.onerror = () => resolve(false);
+      document.head.appendChild(s);
+    });
+  }
+
+  let stashHeartbeatTimer = null;
+
+  async function sendLocalInventory() {
+    if (!mqttClient || !mqttConnected || !topicId) return;
+    try {
+      const chunks = await idbGetAll('chunks');
+      const hashes = chunks.map((c) => c && c.hash).filter(Boolean);
+      if (hashes.length) {
+        mqttClient.publish('fl/stash/' + topicId + '/inv', JSON.stringify({ type: 'have_chunks', hashes, from: clientId, at: Date.now() }), { qos: 0 });
+      }
+    } catch (_) {}
+  }
+
+  function sendPresenceHello(isAck) {
+    if (!mqttClient || !mqttConnected || !topicId) return;
+    mqttClient.publish('fl/stash/' + topicId + '/hello', JSON.stringify({
+      type: isAck ? 'hello_ack' : 'hello',
+      kind: 'browser',
+      from: clientId,
+      at: Date.now()
+    }), { qos: 0 });
+    sendLocalInventory();
+  }
+
+  async function connectMqtt() {
+    if (!topicId || !aesKey) return;
+    const ok = await loadMqttScript();
+    if (!ok) { showToast('Could not load MQTT client'); return; }
+    if (stashHeartbeatTimer) { clearInterval(stashHeartbeatTimer); stashHeartbeatTimer = null; }
+    if (mqttClient) { try { mqttClient.end(true); } catch (_) {} }
+    activePeers.clear();
+    updatePeerCountUI();
+    const pill = document.getElementById('stash-sync-pill');
+    if (pill) pill.textContent = 'Connecting...';
+    mqttClient = mqtt.connect(getRelayBase(), { clean: true, reconnectPeriod: 4000, connectTimeout: 8000 });
+    mqttClient.on('connect', () => {
+      mqttConnected = true;
+      if (pill) {
+        pill.textContent = 'Relay Connected';
+        pill.className = 'px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[11px] font-medium text-emerald-300';
+      }
+      mqttClient.subscribe('fl/stash/' + topicId + '/#');
+      sendPresenceHello(false);
+      publishManifest();
+      if (stashHeartbeatTimer) clearInterval(stashHeartbeatTimer);
+      stashHeartbeatTimer = setInterval(() => {
+        sendPresenceHello(false);
+        updatePeerCountUI();
+      }, 45000);
+    });
+    mqttClient.on('close', () => {
+      mqttConnected = false;
+      if (pill) {
+        pill.textContent = 'Offline';
+        pill.className = 'px-2.5 py-0.5 rounded-full bg-white/5 border border-[#252a3a] text-[11px] font-medium text-slate-400';
+      }
+    });
+    mqttClient.on('error', (err) => {
+      mqttConnected = false;
+      console.warn('[FrontlineStash] MQTT relay error:', err);
+      if (pill) {
+        pill.textContent = 'Relay Error';
+        pill.className = 'px-2.5 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/35 text-[11px] font-medium text-rose-300';
+      }
+    });
+    mqttClient.on('message', async (topic, payload) => {
+      try {
+        const msg = JSON.parse(payload.toString());
+        if (!msg || msg.from === clientId) return;
+        if (topic.endsWith('/bye')) {
+          activePeers.delete(msg.from);
+          updatePeerCountUI();
+          return;
+        }
+        activePeers.set(msg.from, Date.now());
+        updatePeerCountUI();
+        if (topic.endsWith('/hello')) {
+          if (msg.type === 'hello') sendPresenceHello(true);
+        } else if (topic.endsWith('/manifest') && msg.enc) {
+          const remoteItems = await decryptJson(msg.enc);
+          if (Array.isArray(remoteItems)) await mergeRemoteManifest(remoteItems);
+        } else if (topic.endsWith('/req') && msg.type === 'need_chunk' && msg.hash) {
+          const rec = await idbGet('chunks', msg.hash);
+          if (rec && rec.data) {
+            mqttClient.publish('fl/stash/' + topicId + '/chunk', JSON.stringify({ type: 'chunk', hash: rec.hash, size: rec.size, data: rec.data, from: clientId }), { qos: 0 });
+          }
+        } else if (topic.endsWith('/inv') && msg.type === 'have_chunks' && Array.isArray(msg.hashes)) {
+          recordPeerHashes(msg.from, msg.hashes);
+          await renderFiles();
+        } else if (topic.endsWith('/chunk') && msg.type === 'chunk' && msg.hash && msg.data) {
+          recordPeerHashes(msg.from, [msg.hash]);
+          const waiter = pendingChunkWaiters.get(msg.hash);
+          if (waiter) {
+            pendingChunkWaiters.delete(msg.hash);
+            waiter({ hash: msg.hash, size: msg.size, data: msg.data, createdAt: Date.now() });
+          }
+          await renderFiles();
+        }
+      } catch (err) {
+        console.warn('[FrontlineStash] MQTT message error:', err);
+      }
+    });
+  }
+
+  function updatePeerCountUI() {
+    const now = Date.now();
+    for (const [k, ts] of activePeers.entries()) {
+      if (now - ts > 120000) activePeers.delete(k);
+    }
+    const el = document.getElementById('stash-peer-count');
+    if (el) el.textContent = String(activePeers.size);
+  }
+
+  async function publishManifest() {
+    if (!mqttClient || !mqttConnected || !aesKey || !topicId) return;
+    const items = await idbGetAll('items');
+    const enc = await encryptJson(items);
+    const hashes = Array.from(new Set(
+      items.filter((it) => it && !it.deletedAt).flatMap((it) => Array.isArray(it.chunkHashes) ? it.chunkHashes : [])
+    ));
+    mqttClient.publish('fl/stash/' + topicId + '/manifest', JSON.stringify({ from: clientId, at: Date.now(), enc, hashes }), { qos: 0, retain: true });
+  }
+
+  async function mergeRemoteManifest(remoteItems) {
+    let changed = false;
+    for (const rem of remoteItems) {
+      if (!rem || !rem.id) continue;
+      const loc = await idbGet('items', rem.id);
+      if (!loc) {
+        await idbPut('items', { ...rem, pinned: false });
+        changed = true;
+      } else {
+        const remTs = Math.max(Number(rem.updatedAt) || 0, Number(rem.deletedAt) || 0);
+        const locTs = Math.max(Number(loc.updatedAt) || 0, Number(loc.deletedAt) || 0);
+        if (remTs > locTs) {
+          await idbPut('items', { ...rem, pinned: loc.pinned });
+          changed = true;
+        }
+      }
+    }
+    if (changed) await renderFiles();
+  }
+
+  // Frontline App Auto-Backup & Restore
+  function collectFrontlineLocalStorage() {
+    const out = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || k === STASH_KEY_STORAGE || k === STASH_PREFS_STORAGE) continue;
+      if (/^(frontline|backline|bunnys_corner|care_card|fronting_board|pk_)/i.test(k)) {
+        out[k] = localStorage.getItem(k);
+      }
+    }
+    return out;
+  }
+
+  async function backupFrontlineAppsNow(silent) {
+    if (!aesKey) { if (!silent) showToast('Unlock or create a Stash Key first'); return; }
+    const data = collectFrontlineLocalStorage();
+    const keyCount = Object.keys(data).length;
+    if (!keyCount) { if (!silent) showToast('No Frontline app data found in this browser'); return; }
+    const payload = { v: 1, exportedAt: new Date().toISOString(), origin: window.location.origin, keys: data };
+    const bytes = new TextEncoder().encode(JSON.stringify(payload, null, 2));
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    await storePlainBytesAsItem({
+      name: 'frontline-apps-' + stamp + '.flbackup.json',
+      folder: '/Frontline Backups',
+      mime: 'application/json',
+      bytes,
+      pinned: true,
+      source: 'app-backup'
+    });
+    const prefs = loadPrefs();
+    prefs.lastBackupAt = Date.now();
+    savePrefs(prefs);
+    updateBackupUI();
+    (function initStashBetaBanner() {
+      const ACK_KEY = 'frontline_stash_beta_ack_v1';
+      const banner = document.getElementById('stash-beta-banner');
+      const btn = document.getElementById('btn-stash-dismiss-beta');
+      if (!banner) return;
+      try { if (localStorage.getItem(ACK_KEY) === '1') banner.classList.add('hidden'); } catch (_) {}
+      btn?.addEventListener('click', () => {
+        banner.classList.add('hidden');
+        try { localStorage.setItem(ACK_KEY, '1'); } catch (_) {}
+      });
+    })();
+
+    function syncLimitsInputs() {
+      const lim = getLimits();
+      const mf = document.getElementById('stash-limit-maxfile-mb');
+      const bg = document.getElementById('stash-limit-browser-gb');
+      const pg = document.getElementById('stash-limit-peer-gb');
+      const mw = document.getElementById('stash-limit-maxfile-warn');
+      if (mf) mf.value = String(lim.maxFileMb);
+      if (bg) bg.value = String(lim.browserCapGb);
+      if (pg) pg.value = String(lim.peerCapGb);
+      if (mw) mw.classList.toggle('hidden', lim.maxFileMb <= 100);
+    }
+    function saveLimitsFromInputs() {
+      const p = loadPrefs();
+      const mfVal = Number(document.getElementById('stash-limit-maxfile-mb')?.value);
+      const bgVal = Number(document.getElementById('stash-limit-browser-gb')?.value);
+      const pgVal = Number(document.getElementById('stash-limit-peer-gb')?.value);
+      p.maxFileMb = Number.isFinite(mfVal) ? Math.min(250, Math.max(1, Math.round(mfVal))) : 50;
+      p.browserCapGb = Number.isFinite(bgVal) ? Math.min(5, Math.max(0.25, bgVal)) : 1;
+      p.peerCapGb = Number.isFinite(pgVal) ? (pgVal <= 0 ? 0 : Math.min(100, Math.max(1, Math.round(pgVal)))) : 10;
+      savePrefs(p);
+      syncLimitsInputs();
+      showToast('Storage limits saved');
+    }
+    syncLimitsInputs();
+    ['stash-limit-maxfile-mb', 'stash-limit-browser-gb', 'stash-limit-peer-gb'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('change', saveLimitsFromInputs);
+    });
+    await renderFiles();
+    await publishManifest();
+    if (!silent) showToast('Backed up ' + keyCount + ' Frontline app keys to /Frontline Backups');
+  }
+
+  async function restoreAppBackupItem(item) {
+    if (!confirm('Restore Frontline app data from "' + item.name + '"? Current localStorage values for those apps will be overwritten.')) return;
+    try {
+      const bytes = await assembleItemBytes(item);
+      const parsed = JSON.parse(new TextDecoder().decode(bytes));
+      if (!parsed || typeof parsed.keys !== 'object') throw new Error('Invalid backup format');
+      let count = 0;
+      Object.entries(parsed.keys).forEach(([k, v]) => {
+        if (typeof v === 'string') { localStorage.setItem(k, v); count++; }
+      });
+      showToast('Restored ' + count + ' app keys! Refresh other tabs to see changes.');
+    } catch (err) {
+      showToast('Restore failed: ' + (err && err.message ? err.message : 'error'));
+    }
+  }
+
+  // Desktop Live OS Folder Sync (File System Access API)
+  async function bindOsFolder() {
+    if (typeof window.showDirectoryPicker !== 'function') {
+      showToast('Live OS folder binding requires desktop Chrome, Edge, or Brave');
+      return;
+    }
+    try {
+      dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+      const st = document.getElementById('stash-fs-status');
+      const btn = document.getElementById('btn-stash-sync-folder');
+      if (st) st.textContent = 'Bound folder: ' + dirHandle.name;
+      if (btn) btn.classList.remove('hidden');
+      await syncOsFolderTwoWay();
+    } catch (err) {
+      if (err && err.name !== 'AbortError') showToast('Could not bind folder');
+    }
+  }
+
+  async function syncOsFolderTwoWay() {
+    if (!dirHandle || !aesKey) return;
+    let pushed = 0, pulled = 0;
+    const items = (await idbGetAll('items')).filter((it) => !it.deletedAt);
+    const byName = new Map(items.map((it) => [it.name, it]));
+
+    // Pull from disk -> Stash
+    for await (const entry of dirHandle.values()) {
+      if (entry.kind !== 'file') continue;
+      const file = await entry.getFile();
+      const existing = byName.get(file.name);
+      if (!existing || file.lastModified > existing.updatedAt + 2000) {
+        const buf = new Uint8Array(await file.arrayBuffer());
+        await storePlainBytesAsItem({
+          id: existing ? existing.id : undefined,
+          name: file.name,
+          folder: existing ? existing.folder : '/',
+          mime: file.type || 'application/octet-stream',
+          bytes: buf,
+          pinned: true,
+          source: 'file'
+        });
+        pushed++;
+      }
+    }
+
+    // Push pinned Stash items -> disk
+    const freshItems = (await idbGetAll('items')).filter((it) => !it.deletedAt && it.pinned && it.source !== 'app-backup');
+    for (const it of freshItems) {
+      let diskMod = 0;
+      try {
+        const fh = await dirHandle.getFileHandle(it.name);
+        const f = await fh.getFile();
+        diskMod = f.lastModified;
+      } catch (_) {}
+      if (!diskMod || it.updatedAt > diskMod + 2000) {
+        try {
+          const bytes = await assembleItemBytes(it);
+          const fh = await dirHandle.getFileHandle(it.name, { create: true });
+          const wr = await fh.createWritable();
+          await wr.write(bytes);
+          await wr.close();
+          pulled++;
+        } catch (err) {
+          console.warn('[FrontlineStash] Disk write failed for', it.name, err);
+          showToast('Disk write failed for ' + it.name + ': ' + (err && err.message ? err.message : 'permission or space error'));
+        }
+      }
+    }
+    await renderFiles();
+    await publishManifest();
+    showToast('Folder synced: ' + pushed + ' uploaded, ' + pulled + ' written to disk');
+  }
+
+  // UI Rendering
+  async function renderFiles() {
+    const listEl = document.getElementById('stash-file-list');
+    const cntEl = document.getElementById('stash-file-count');
+    const folderSel = document.getElementById('stash-folder-filter');
+    const searchVal = (document.getElementById('stash-search-input')?.value || '').trim().toLowerCase();
+    if (!listEl) return;
+
+    const all = (await idbGetAll('items')).filter((it) => !it.deletedAt);
+    all.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    if (cntEl) cntEl.textContent = all.length + ' file' + (all.length === 1 ? '' : 's');
+
+    if (folderSel) {
+      const curF = folderSel.value || '__all__';
+      const folders = Array.from(new Set(all.map((it) => it.folder || '/'))).sort();
+      folderSel.innerHTML = '<option value="__all__">All Folders (' + all.length + ')</option>'
+        + folders.map((f) => '<option value="' + esc(f) + '"' + (f === curF ? ' selected' : '') + '>' + esc(f) + '</option>').join('');
+    }
+    const activeFolder = folderSel ? folderSel.value : '__all__';
+
+    const filtered = all.filter((it) => {
+      if (activeFolder !== '__all__' && (it.folder || '/') !== activeFolder) return false;
+      if (searchVal && !(it.name + ' ' + it.folder).toLowerCase().includes(searchVal)) return false;
+      return true;
+    });
+
+    if (!filtered.length) {
+      listEl.innerHTML = '<p class="text-xs text-slate-400">No files match this filter.</p>';
+      return;
+    }
+
+    listEl.innerHTML = filtered.map((it) => {
+      const isBackup = it.source === 'app-backup' || String(it.name || '').endsWith('.flbackup.json');
+      const pinBadge = it.pinned
+        ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[10px] font-semibold whitespace-nowrap">Pinned Offline</span>'
+        : '<span class="px-2 py-0.5 rounded-full bg-slate-700/40 border border-[#252a3a] text-slate-300 text-[10px] font-semibold whitespace-nowrap">On-Demand</span>';
+      const protPeers = countProtectingPeers(it);
+      const protBadge = protPeers > 0
+        ? '<span class="px-2 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-500/35 text-indigo-300 text-[10px] font-semibold whitespace-nowrap">Protected (' + protPeers + ' peer' + (protPeers === 1 ? '' : 's') + ')</span>'
+        : '<span class="px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-200 text-[10px] font-semibold whitespace-nowrap">Local Only</span>';
+      return '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl bg-[#0d0f14] border border-[#252a3a] px-3.5 py-2.5 text-xs">'
+        + '<div class="min-w-0 flex-1 space-y-0.5">'
+        + '<div class="flex items-center gap-2 flex-wrap">'
+        + '<strong class="text-slate-100 truncate max-w-full">' + esc(it.name) + '</strong>'
+        + '<span class="px-1.5 py-0.5 rounded-md bg-[#1c202e] text-[10px] text-indigo-300 font-mono">' + esc(it.folder || '/') + '</span>'
+        + pinBadge
+        + protBadge
+        + '</div>'
+        + '<p class="text-[11px] text-slate-400">' + formatBytes(it.size) + ' · ' + (it.chunkHashes ? it.chunkHashes.length : 0) + ' chunk(s) · ' + new Date(it.updatedAt).toLocaleString() + '</p>'
+        + '</div>'
+        + '<div class="flex items-center gap-1.5 flex-wrap shrink-0">'
+        + '<button type="button" data-st-preview="' + esc(it.id) + '" class="tap-btn px-2.5 py-1 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-200 text-[11px] font-semibold">Open</button>'
+        + (isBackup ? '<button type="button" data-st-restore="' + esc(it.id) + '" class="tap-btn px-2.5 py-1 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/40 text-emerald-200 text-[11px] font-semibold">Restore</button>' : '')
+        + '<button type="button" data-st-pin="' + esc(it.id) + '" class="tap-btn px-2.5 py-1 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-amber-200 text-[11px] font-semibold">' + (it.pinned ? 'Unpin' : 'Pin') + '</button>'
+        + '<button type="button" data-st-dl="' + esc(it.id) + '" class="tap-btn px-2.5 py-1 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-indigo-300 text-[11px] font-semibold">Save Copy</button>'
+        + '<button type="button" data-st-del="' + esc(it.id) + '" class="tap-btn px-2.5 py-1 rounded-lg bg-rose-950/50 hover:bg-rose-900/70 border border-rose-500/30 text-rose-200 text-[11px] font-semibold">Delete</button>'
+        + '</div></div>';
+    }).join('');
+
+    listEl.querySelectorAll('[data-st-preview]').forEach((b) => b.addEventListener('click', () => openItemPreview(b.dataset.stPreview)));
+    listEl.querySelectorAll('[data-st-restore]').forEach((b) => b.addEventListener('click', async () => {
+      const it = await idbGet('items', b.dataset.stRestore);
+      if (it) await restoreAppBackupItem(it);
+    }));
+    listEl.querySelectorAll('[data-st-pin]').forEach((b) => b.addEventListener('click', async () => {
+      const it = await idbGet('items', b.dataset.stPin);
+      if (!it) return;
+      it.pinned = !it.pinned;
+      it.updatedAt = Date.now();
+      if (!it.pinned && Array.isArray(it.chunkHashes)) {
+        // Evict local chunk copies when unpinned to free device storage (manifest stays)
+        for (const h of it.chunkHashes) await idbDelete('chunks', h);
+        showToast('Unpinned (local chunks cleared, manifest kept)');
+      } else {
+        await assembleItemBytes(it); // ensures chunks are cached locally
+        showToast('Pinned offline to this device');
+      }
+      await idbPut('items', it);
+      await updateQuotaUI();
+      await renderFiles();
+    }));
+    listEl.querySelectorAll('[data-st-dl]').forEach((b) => b.addEventListener('click', async () => {
+      const it = await idbGet('items', b.dataset.stDl);
+      if (!it) return;
+      try {
+        const bytes = await assembleItemBytes(it);
+        const blob = new Blob([bytes], { type: it.mime || 'application/octet-stream' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = it.name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      } catch (err) { showToast(err.message || 'Download failed'); }
+    }));
+    listEl.querySelectorAll('[data-st-del]').forEach((b) => b.addEventListener('click', async () => {
+      const it = await idbGet('items', b.dataset.stDel);
+      if (!it || !confirm('Delete "' + it.name + '" across your Stash?')) return;
+      it.deletedAt = Date.now();
+      it.updatedAt = it.deletedAt;
+      await idbPut('items', it);
+      await renderFiles();
+      await publishManifest();
+      showToast('Deleted "' + it.name + '"');
+    }));
+  }
+
+  async function openItemPreview(id) {
+    const it = await idbGet('items', id);
+    const modal = document.getElementById('stash-preview-modal');
+    const titleEl = document.getElementById('stash-pv-title');
+    const metaEl = document.getElementById('stash-pv-meta');
+    const bodyEl = document.getElementById('stash-pv-body');
+    if (!it || !modal || !bodyEl) return;
+    titleEl.textContent = it.name;
+    metaEl.textContent = (it.folder || '/') + ' · ' + formatBytes(it.size) + ' · SHA-256: ' + String(it.sha256 || '').slice(0, 16) + '…';
+    bodyEl.innerHTML = '<p class="text-slate-400">Decrypting chunks...</p>';
+    modal.classList.remove('hidden');
+    try {
+      const bytes = await assembleItemBytes(it);
+      if (String(it.mime || '').startsWith('image/')) {
+        const url = URL.createObjectURL(new Blob([bytes], { type: it.mime }));
+        bodyEl.innerHTML = '<img src="' + url + '" alt="' + esc(it.name) + '" class="max-w-full rounded-xl border border-[#252a3a] mx-auto" />';
+      } else if (String(it.mime || '').startsWith('text/') || /\.(json|txt|md|csv|js|html|css|log)$/i.test(it.name)) {
+        const txt = new TextDecoder().decode(bytes);
+        bodyEl.innerHTML = '<pre class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3 text-[11px] font-mono text-slate-200 whitespace-pre-wrap break-words max-h-[60vh] overflow-y-auto">' + esc(txt.slice(0, 60000)) + '</pre>';
+      } else {
+        bodyEl.innerHTML = '<p class="text-slate-300">Binary file decrypted (' + formatBytes(bytes.length) + '). Use <strong>Save Copy</strong> to open it externally.</p>';
+      }
+    } catch (err) {
+      bodyEl.innerHTML = '<p class="text-rose-300">' + esc(err && err.message ? err.message : 'Could not decrypt file') + '</p>';
+    }
+  }
+
+  function loadPrefs() {
+    try { return JSON.parse(localStorage.getItem(STASH_PREFS_STORAGE) || '{}') || {}; } catch (_) { return {}; }
+  }
+  function savePrefs(p) {
+    try { localStorage.setItem(STASH_PREFS_STORAGE, JSON.stringify(p || {})); } catch (_) {}
+  }
+
+  function updateBackupUI() {
+    const prefs = loadPrefs();
+    const chk = document.getElementById('chk-stash-autobackup');
+    const lbl = document.getElementById('stash-last-backup-label');
+    if (chk) chk.checked = Boolean(prefs.autoBackup);
+    if (lbl) lbl.textContent = prefs.lastBackupAt ? ('Last: ' + new Date(prefs.lastBackupAt).toLocaleString()) : 'Never backed up';
+  }
+
+  // Node.js Home Archive & Live Folder-Sync Peer Generator
+  function buildPeerJsSource(includeKey) {
+    const limits = getLimits();
+    const cfg = {
+      topicId: topicId,
+      relayBase: getRelayBase(),
+      vaultDir: './stash-vault',
+      syncDir: './StashSync',
+      maxStorageGb: limits.peerCapGb,
+      masterKey: includeKey ? masterKeyStr : ''
+    };
+    return [
+      '// Frontline Stash 24/7 Archive & Live Folder-Sync Peer',
+      '// Run with: node frontline-stash-peer.js  (requires: npm install mqtt)',
+      "const fs = require('fs');",
+      "const path = require('path');",
+      "const crypto = require('crypto');",
+      "const mqtt = require('mqtt');",
+      '',
+      'const CONFIG = ' + JSON.stringify(cfg, null, 2) + ';',
+      'const CHUNK_DIR = path.join(CONFIG.vaultDir, "chunks");',
+      'const MANIFEST_FILE = path.join(CONFIG.vaultDir, "manifest.enc");',
+      'const HASHES_FILE = path.join(CONFIG.vaultDir, "hashes.json");',
+      'fs.mkdirSync(CHUNK_DIR, { recursive: true });',
+      'const clientId = "stnode-" + crypto.randomBytes(4).toString("hex");',
+      'const client = mqtt.connect(CONFIG.relayBase, { clean: true, reconnectPeriod: 4000 });',
+      'let peerHeartbeat = null;',
+      'let knownHashes = [];',
+      'try { if (fs.existsSync(HASHES_FILE)) knownHashes = JSON.parse(fs.readFileSync(HASHES_FILE, "utf8")) || []; } catch (_) {}',
+      'const missingQueue = [];',
+      'const inFlightReq = new Map();',
+      'let queueTimer = null;',
+      'let diskSyncHook = null;',
+      'let capWarned = false;',
+      'const getVaultBytes = () => {',
+      '  let total = 0;',
+      '  try {',
+      '    for (const f of fs.readdirSync(CHUNK_DIR)) {',
+      '      try { total += fs.statSync(path.join(CHUNK_DIR, f)).size; } catch (_) {}',
+      '    }',
+      '  } catch (_) {}',
+      '  return total;',
+      '};',
+      'const isCapReached = () => {',
+      '  if (!CONFIG.maxStorageGb || CONFIG.maxStorageGb <= 0) return false;',
+      '  return getVaultBytes() >= CONFIG.maxStorageGb * 1024 * 1024 * 1024;',
+      '};',
+      'const sendHaveChunks = () => {',
+      '  if (!client.connected) return;',
+      '  try {',
+      '    const hashes = fs.readdirSync(CHUNK_DIR).filter((f) => f.endsWith(".enc")).map((f) => f.slice(0, -4));',
+      '    if (hashes.length) client.publish("fl/stash/" + CONFIG.topicId + "/inv", JSON.stringify({ type: "have_chunks", hashes, from: clientId, at: Date.now() }));',
+      '  } catch (_) {}',
+      '};',
+      'const processMissingQueue = () => {',
+      '  if (isCapReached()) {',
+      '    if (!capWarned) { console.log("[StashPeer] Storage cap reached (" + CONFIG.maxStorageGb + " GB). Pausing new chunk downloads."); capWarned = true; }',
+      '    missingQueue.length = 0; queueTimer = null; return;',
+      '  }',,
+      '  if (!client.connected || !missingQueue.length) { queueTimer = null; return; }',
+      '  const h = missingQueue.shift();',
+      '  const fp = path.join(CHUNK_DIR, h + ".enc");',
+      '  if (!fs.existsSync(fp)) {',
+      '    const lastTry = inFlightReq.get(h) || 0;',
+      '    if (Date.now() - lastTry > 15000) {',
+      '      inFlightReq.set(h, Date.now());',
+      '      client.publish("fl/stash/" + CONFIG.topicId + "/req", JSON.stringify({ type: "need_chunk", hash: h, from: clientId }));',
+      '    }',
+      '  }',
+      '  queueTimer = missingQueue.length ? setTimeout(processMissingQueue, 120) : null;',
+      '};',
+      'const requestMissingChunks = (hashes) => {',
+      '  if (!Array.isArray(hashes) || !hashes.length) return;',
+      '  if (isCapReached()) {',
+      '    if (!capWarned) { console.log("[StashPeer] Storage cap reached (" + CONFIG.maxStorageGb + " GB). Skipping new chunks."); capWarned = true; }',
+      '    return;',
+      '  }',
+      '  let added = 0;',
+      '  for (const h of hashes) {',
+      '    if (!h || typeof h !== "string") continue;',
+      '    const fp = path.join(CHUNK_DIR, h + ".enc");',
+      '    if (!fs.existsSync(fp) && !missingQueue.includes(h)) {',
+      '      const lastTry = inFlightReq.get(h) || 0;',
+      '      if (Date.now() - lastTry > 15000) { missingQueue.push(h); added++; }',
+      '    }',
+      '  }',
+      '  if (added > 0) console.log("[StashPeer] Syncing", added, "missing encrypted chunk(s)...");',
+      '  if (missingQueue.length && !queueTimer) queueTimer = setTimeout(processMissingQueue, 80);',
+      '};',
+      'const sendHello = (isAck) => {',
+      '  if (!client.connected) return;',
+      '  client.publish("fl/stash/" + CONFIG.topicId + "/hello", JSON.stringify({ type: isAck ? "hello_ack" : "hello", kind: "node", from: clientId, at: Date.now() }));',
+      '  sendHaveChunks();',
+      '};',
+      'client.on("connect", () => {',
+      '  console.log("[StashPeer] Connected to", CONFIG.relayBase, "topic:", CONFIG.topicId);',
+      '  client.subscribe("fl/stash/" + CONFIG.topicId + "/#");',
+      '  sendHello(false);',
+      '  if (peerHeartbeat) clearInterval(peerHeartbeat);',
+      '  peerHeartbeat = setInterval(() => sendHello(false), 45000);',
+      '  if (fs.existsSync(MANIFEST_FILE)) {',
+      '    const enc = fs.readFileSync(MANIFEST_FILE, "utf8");',
+      '    client.publish("fl/stash/" + CONFIG.topicId + "/manifest", JSON.stringify({ from: clientId, at: Date.now(), enc, hashes: knownHashes }), { retain: true });',
+      '  }',
+      '  if (knownHashes.length) requestMissingChunks(knownHashes);',
+      '});',
+      'const shutdownPeer = () => {',
+      '  try { if (client.connected) client.publish("fl/stash/" + CONFIG.topicId + "/bye", JSON.stringify({ type: "bye", from: clientId, at: Date.now() })); } catch (_) {}',
+      '  setTimeout(() => process.exit(0), 150);',
+      '};',
+      'process.on("SIGINT", shutdownPeer);',
+      'process.on("SIGTERM", shutdownPeer);',
+      'client.on("message", (topic, payload) => {',
+      '  try {',
+      '    const msg = JSON.parse(payload.toString());',
+      '    if (!msg || msg.from === clientId) return;',
+      '    if (topic.endsWith("/hello")) {',
+      '      if (msg.type === "hello") sendHello(true);',
+      '      if (knownHashes.length) requestMissingChunks(knownHashes);',
+      '    } else if (topic.endsWith("/manifest") && msg.enc) {',
+      '      fs.writeFileSync(MANIFEST_FILE, msg.enc, "utf8");',
+      '      if (Array.isArray(msg.hashes)) {',
+      '        knownHashes = msg.hashes;',
+      '        fs.writeFileSync(HASHES_FILE, JSON.stringify(knownHashes), "utf8");',
+      '        requestMissingChunks(knownHashes);',
+      '      }',
+      '    } else if (topic.endsWith("/chunk") && msg.hash && msg.data) {',
+      '      const fp = path.join(CHUNK_DIR, msg.hash + ".enc");',
+      '      if (!fs.existsSync(fp) && !isCapReached()) {',
+      '        fs.writeFileSync(fp, msg.data, "utf8");',
+      '        console.log("[StashPeer] Archived chunk", msg.hash.slice(0, 8));',
+      '        sendHaveChunks();',
+      '      }',
+      '      inFlightReq.delete(msg.hash);',
+      '      if (diskSyncHook) diskSyncHook();',
+      '    } else if (topic.endsWith("/req") && msg.type === "need_chunk" && msg.hash) {',
+      '      const fp = path.join(CHUNK_DIR, msg.hash + ".enc");',
+      '      if (fs.existsSync(fp)) {',
+      '        const data = fs.readFileSync(fp, "utf8");',
+      '        client.publish("fl/stash/" + CONFIG.topicId + "/chunk", JSON.stringify({ type: "chunk", hash: msg.hash, data, from: clientId }));',
+      '      }',
+      '    }',
+      '  } catch (_) {}',
+      '});',
+      'if (CONFIG.masterKey) {',
+      '  fs.mkdirSync(CONFIG.syncDir, { recursive: true });',
+      '  const aesKey = crypto.createHash("sha256").update("frontline-stash-v1:" + CONFIG.masterKey).digest();',
+      '  const decBuf = (b64) => {',
+      '    const raw = Buffer.from(b64, "base64");',
+      '    const iv = raw.subarray(0, 12);',
+      '    const tag = raw.subarray(raw.length - 16);',
+      '    const ct = raw.subarray(12, raw.length - 16);',
+      '    const d = crypto.createDecipheriv("aes-256-gcm", aesKey, iv);',
+      '    d.setAuthTag(tag);',
+      '    return Buffer.concat([d.update(ct), d.final()]);',
+      '  };',
+      '  const encBuf = (buf) => {',
+      '    const iv = crypto.randomBytes(12);',
+      '    const c = crypto.createCipheriv("aes-256-gcm", aesKey, iv);',
+      '    const ct = Buffer.concat([c.update(buf), c.final()]);',
+      '    return Buffer.concat([iv, ct, c.getAuthTag()]).toString("base64");',
+      '  };',
+      '  const syncToDisk = () => {',
+      '    if (!fs.existsSync(MANIFEST_FILE)) return;',
+      '    try {',
+      '      const items = JSON.parse(decBuf(fs.readFileSync(MANIFEST_FILE, "utf8")).toString("utf8"));',
+      '      items.filter((it) => it && !it.deletedAt && it.source !== "app-backup").forEach((it) => {',
+      '        const outPath = path.join(CONFIG.syncDir, path.basename(it.name));',
+      '        const parts = (it.chunkHashes || []).map((h) => {',
+      '          const cf = path.join(CHUNK_DIR, h + ".enc");',
+      '          return fs.existsSync(cf) ? decBuf(fs.readFileSync(cf, "utf8")) : null;',
+      '        });',
+      '        if (parts.every(Boolean)) fs.writeFileSync(outPath, Buffer.concat(parts));',
+      '      });',
+      '    } catch (_) {}',
+      '  };',
+      '  let diskSyncTimer = null;',
+      '  diskSyncHook = () => { if (diskSyncTimer) clearTimeout(diskSyncTimer); diskSyncTimer = setTimeout(syncToDisk, 300); };',
+      '  setInterval(syncToDisk, 10000);',
+      '  console.log("[StashPeer] Live folder mirror active at", path.resolve(CONFIG.syncDir), "(AES-256-GCM)");',
+      '}'
+    ].join('\n');
+  }
+
+  function downloadTextFile(filename, content) {
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+
+  function wireCollapsible(btnId, bodyId, key) {
+    const btn = document.getElementById(btnId);
+    const body = document.getElementById(bodyId);
+    if (!btn || !body) return;
+    let collapsed = false;
+    try { collapsed = localStorage.getItem(COLLAPSE_PREFIX + key) === '1'; } catch (_) {}
+    const apply = () => {
+      body.classList.toggle('hidden', collapsed);
+      btn.textContent = collapsed ? '[+]' : '[-]';
+      btn.setAttribute('aria-expanded', String(!collapsed));
+    };
+    apply();
+    btn.addEventListener('click', () => {
+      collapsed = !collapsed;
+      try { localStorage.setItem(COLLAPSE_PREFIX + key, collapsed ? '1' : '0'); } catch (_) {}
+      apply();
+    });
+  }
+
+  async function applyMasterKey(rawKey) {
+    const clean = String(rawKey || '').trim();
+    if (!clean) return showToast('Enter or generate a Stash Key');
+    masterKeyStr = clean;
+    try { localStorage.setItem(STASH_KEY_STORAGE, clean); } catch (_) {}
+    const inp = document.getElementById('stash-key-input');
+    if (inp) inp.value = clean;
+    await deriveKeyFromPassphrase(clean);
+    const pill = document.getElementById('stash-crypto-pill');
+    if (pill) {
+      pill.textContent = 'AES-256-GCM Unlocked';
+      pill.className = 'px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[11px] font-medium text-emerald-300';
+    }
+    const tp = document.getElementById('stash-topic-preview');
+    if (tp) tp.textContent = topicId;
+    await updateQuotaUI();
+    await renderFiles();
+    await connectMqtt();
+    const prefs = loadPrefs();
+    if (prefs.autoBackup) await backupFrontlineAppsNow(true);
+  }
+
+  async function init() {
+    wireCollapsible('btn-toggle-key-card', 'stash-key-body', 'key');
+    wireCollapsible('btn-toggle-limits-card', 'stash-limits-body', 'limits');
+    wireCollapsible('btn-toggle-files-card', 'stash-files-body', 'files');
+    wireCollapsible('btn-toggle-foldersync-card', 'stash-foldersync-body', 'foldersync');
+    wireCollapsible('btn-toggle-appsync-card', 'stash-appsync-body', 'appsync');
+    wireCollapsible('btn-toggle-peer-card', 'stash-peer-body', 'peer');
+
+    updateBackupUI();
+
+    // Check URL hash for #stash=... device link
+    let startKey = '';
+    const hash = window.location.hash || '';
+    const m = hash.match(/stash=([^&]+)/);
+    if (m && m[1]) {
+      startKey = decodeURIComponent(m[1]);
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+    } else {
+      try { startKey = localStorage.getItem(STASH_KEY_STORAGE) || ''; } catch (_) {}
+    }
+    if (!startKey) startKey = generateRecoveryPhrase();
+    await applyMasterKey(startKey);
+
+    document.getElementById('btn-stash-unlock')?.addEventListener('click', () => applyMasterKey(document.getElementById('stash-key-input')?.value));
+    document.getElementById('btn-stash-new-key')?.addEventListener('click', async () => {
+      if (!confirm('Generate a brand new Stash Key? Existing files encrypted with your old key will need the old key to decrypt.')) return;
+      await applyMasterKey(generateRecoveryPhrase());
+      showToast('New Stash Key generated');
+    });
+    document.getElementById('btn-stash-toggle-key-vis')?.addEventListener('click', (e) => {
+      const inp = document.getElementById('stash-key-input');
+      if (!inp) return;
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+      e.currentTarget.textContent = inp.type === 'password' ? 'Show' : 'Hide';
+    });
+    document.getElementById('btn-stash-persist')?.addEventListener('click', async () => {
+      if (!navigator.storage || !navigator.storage.persist) return showToast('Persistent storage API not supported here');
+      const ok = await navigator.storage.persist();
+      showToast(ok ? 'Persistent storage granted!' : 'Browser declined persistent storage (try installing as PWA)');
+    });
+    document.getElementById('btn-stash-copy-link')?.addEventListener('click', () => {
+      if (!masterKeyStr) return;
+      const url = window.location.origin + window.location.pathname + '#stash=' + encodeURIComponent(masterKeyStr);
+      navigator.clipboard?.writeText(url).then(() => showToast('Encrypted device link copied!')).catch(() => showToast('Copy failed'));
+    });
+    document.getElementById('btn-stash-backup-now')?.addEventListener('click', () => backupFrontlineAppsNow(false));
+    document.getElementById('btn-stash-sync-now')?.addEventListener('click', () => {
+      publishManifest();
+      showToast('Synced manifest to relay');
+    });
+    document.getElementById('stash-file-input')?.addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      const folder = document.getElementById('stash-upload-folder')?.value || '/';
+      const lim = getLimits();
+      const maxBytes = lim.maxFileMb * 1024 * 1024;
+      const capBytes = lim.browserCapGb * 1024 * 1024 * 1024;
+      const existingChunks = await idbGetAll('chunks');
+      let cacheBytes = existingChunks.reduce((sum, c) => sum + (Number(c && c.size) || 0), 0);
+      let stored = 0, skippedSize = 0, hitCap = false;
+      for (const f of files) {
+        if (f.size > maxBytes) { skippedSize++; continue; }
+        if (cacheBytes + f.size > capBytes) { hitCap = true; break; }
+        const bytes = new Uint8Array(await f.arrayBuffer());
+        await storePlainBytesAsItem({ name: f.name, folder, mime: f.type || 'application/octet-stream', bytes, pinned: true, source: 'file' });
+        cacheBytes += f.size;
+        stored++;
+      }
+      e.target.value = '';
+      await renderFiles();
+      await publishManifest();
+      await sendLocalInventory();
+      if (skippedSize) showToast('Skipped ' + skippedSize + ' file(s) over ' + lim.maxFileMb + ' MB limit (see Storage Limits)');
+      else if (hitCap) showToast('Browser cache cap (' + lim.browserCapGb + ' GB) reached — unpin old files or raise cap');
+      else showToast('Encrypted & stored ' + stored + ' file(s)');
+    });
+    document.getElementById('stash-folder-filter')?.addEventListener('change', renderFiles);
+    document.getElementById('stash-search-input')?.addEventListener('input', renderFiles);
+    document.getElementById('btn-stash-bind-folder')?.addEventListener('click', bindOsFolder);
+    document.getElementById('btn-stash-sync-folder')?.addEventListener('click', syncOsFolderTwoWay);
+    document.getElementById('chk-stash-autobackup')?.addEventListener('change', (e) => {
+      const p = loadPrefs();
+      p.autoBackup = Boolean(e.currentTarget.checked);
+      savePrefs(p);
+      showToast(p.autoBackup ? 'Auto-backup enabled' : 'Auto-backup disabled');
+    });
+    document.getElementById('btn-stash-pv-close')?.addEventListener('click', () => document.getElementById('stash-preview-modal')?.classList.add('hidden'));
+    document.getElementById('btn-dl-peer-js')?.addEventListener('click', () => {
+      const inc = Boolean(document.getElementById('chk-peer-include-key')?.checked);
+      downloadTextFile('frontline-stash-peer.js', buildPeerJsSource(inc));
+    });
+    document.getElementById('btn-dl-peer-bat')?.addEventListener('click', () => {
+      const inc = Boolean(document.getElementById('chk-peer-include-key')?.checked);
+      const jsB64 = btoa(unescape(encodeURIComponent(buildPeerJsSource(inc))));
+      const bat = [
+        '@echo off',
+        'setlocal',
+        'cd /d "%~dp0"',
+        'echo ==================================================',
+        'echo   Frontline Stash 24/7 Peer (Windows Launcher)',
+        'echo ==================================================',
+        'set "NODE_EXE="',
+        'for /f "delims=" %%I in (\'where node 2^>nul\') do if not defined NODE_EXE set "NODE_EXE=%%I"',
+        'if not defined NODE_EXE if exist "%ProgramFiles%\\nodejs\\node.exe" set "NODE_EXE=%ProgramFiles%\\nodejs\\node.exe"',
+        'if not defined NODE_EXE if exist "%LocalAppData%\\Programs\\nodejs\\node.exe" set "NODE_EXE=%LocalAppData%\\Programs\\nodejs\\node.exe"',
+        'set "NEED_NODE=0"',
+        'if not defined NODE_EXE set "NEED_NODE=1"',
+        'if defined NODE_EXE (',
+        '  for /f "delims=" %%V in (\'"%NODE_EXE%" -p "parseInt(process.versions.node.split(\x27.\x27)[0],10)" 2^>nul\') do if %%V LSS 18 set "NEED_NODE=1"',
+        ')',
+        'if "%NEED_NODE%"=="1" (',
+        '  echo [Setup] Node.js 18+ not found. Attempting automatic install via winget...',
+        '  where winget >nul 2>nul',
+        '  if errorlevel 1 (',
+        '    echo [ERROR] winget is unavailable on this PC. Please install Node.js 18+ LTS from https://nodejs.org/',
+        '    pause',
+        '    exit /b 1',
+        '  )',
+        '  winget install --id OpenJS.NodeJS.LTS -e --accept-package-agreements --accept-source-agreements',
+        '  if errorlevel 1 (',
+        '    echo [ERROR] Automatic Node.js install failed. Please install Node.js 18+ LTS from https://nodejs.org/',
+        '    pause',
+        '    exit /b 1',
+        '  )',
+        '  set "PATH=%ProgramFiles%\\nodejs;%LocalAppData%\\Programs\\nodejs;%PATH%"',
+        '  set "NODE_EXE="',
+        '  for /f "delims=" %%I in (\'where node 2^>nul\') do if not defined NODE_EXE set "NODE_EXE=%%I"',
+        '  if not defined NODE_EXE if exist "%ProgramFiles%\\nodejs\\node.exe" set "NODE_EXE=%ProgramFiles%\\nodejs\\node.exe"',
+        '  if not defined NODE_EXE if exist "%LocalAppData%\\Programs\\nodejs\\node.exe" set "NODE_EXE=%LocalAppData%\\Programs\\nodejs\\node.exe"',
+        '  if not defined NODE_EXE (',
+        '    echo [INFO] Node.js installed. Please close and double-click this .bat file again.',
+        '    pause',
+        '    exit /b 0',
+        '  )',
+        ')',
+        'set "PATH=%ProgramFiles%\\nodejs;%LocalAppData%\\Programs\\nodejs;%PATH%"',
+        'for %%F in ("%NODE_EXE%") do set "NODE_DIR=%%~dpF"',
+        'echo [Setup] Writing frontline-stash-peer.js...',
+        'powershell -NoProfile -Command "[System.IO.File]::WriteAllText(\'frontline-stash-peer.js\', [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String(\'' + jsB64 + '\')))"',
+        '"%NODE_EXE%" -e "require.resolve(\'mqtt\')" >nul 2>nul',
+        'if errorlevel 1 (',
+        '  echo [Setup] Installing mqtt dependency...',
+        '  if exist "%NODE_DIR%node_modules\\npm\\bin\\npm-cli.js" (',
+        '    "%NODE_EXE%" "%NODE_DIR%node_modules\\npm\\bin\\npm-cli.js" install --no-save --no-audit --no-fund mqtt',
+        '  ) else if exist "%NODE_DIR%npm.cmd" (',
+        '    call "%NODE_DIR%npm.cmd" install --no-save --no-audit --no-fund mqtt',
+        '  ) else (',
+        '    call npm install --no-save --no-audit --no-fund mqtt',
+        '  )',
+        '  if errorlevel 1 (',
+        '    echo [ERROR] Failed to install mqtt package. Check your internet connection and retry.',
+        '    pause',
+        '    exit /b 1',
+        '  )',
+        ')',
+        'echo [OK] All dependencies ready. Starting Frontline Stash Peer...',
+        '"%NODE_EXE%" frontline-stash-peer.js',
+        'pause'
+      ].join('\r\n');
+      downloadTextFile('frontline-stash-peer.bat', bat);
+    });
+  }
+
+  window.addEventListener('pagehide', () => {
+    try {
+      if (mqttClient && mqttConnected && topicId) {
+        mqttClient.publish('fl/stash/' + topicId + '/bye', JSON.stringify({ type: 'bye', from: clientId, at: Date.now() }), { qos: 0 });
+      }
+    } catch (_) {}
+  });
+
+  init();
+})();
+</script>

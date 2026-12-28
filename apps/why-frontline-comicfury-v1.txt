@@ -1,0 +1,164 @@
+<div id="why-frontline-app" class="min-h-screen bg-[#0d0f14] text-slate-100 antialiased">
+  <div class="max-w-4xl mx-auto px-4 pt-6 pb-20 space-y-6">
+
+    <!-- HERO -->
+    <header class="fl-card p-5 sm:p-7 space-y-4 border-[#5865f2]/35 bg-gradient-to-br from-[#151822] to-[#0f1320]">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div aria-hidden="true" class="w-11 h-11 rounded-xl bg-[#5865f2] flex items-center justify-center text-lg font-bold text-white shadow-md shrink-0">FL</div>
+          <div class="min-w-0">
+            <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-indigo-300">Unlisted Intro &amp; Philosophy</span>
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-100">Why Frontline Exists</h1>
+          </div>
+        </div>
+        <button id="btn-why-copy-link" type="button" class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-200">Copy Share Link</button>
+      </div>
+
+      <p class="text-sm sm:text-base text-slate-200 leading-relaxed">
+        Most apps ask for your email, track what you tap, and punish you with broken streaks when life gets hard. <strong>Frontline was built to do the opposite:</strong> a free, zero-account, encrypted toolkit that stays on your device and adapts to how your brain and body actually work.
+      </p>
+
+      <div class="flex flex-wrap items-center gap-2.5 pt-1">
+        <a href="/FrontlineSocial/?onboarding=1" class="tap-btn px-4 py-2.5 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs sm:text-sm font-bold shadow-sm no-underline">Start Setup / Onboarding &rarr;</a>
+        <a href="/FrontlineSocial/?demo=1" class="tap-btn px-4 py-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-200 text-xs sm:text-sm font-semibold no-underline">Try Interactive Demo First</a>
+      </div>
+
+      <div class="pt-2 border-t border-[#252a3a]/70 flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
+        <span>Or jump straight into an everyday tool:</span>
+        <a href="/FrontlineRoutines/" class="px-2.5 py-1 rounded-lg bg-[#0d0f14] border border-[#252a3a] text-slate-200 hover:border-[#5865f2] no-underline">Routines</a>
+        <a href="/FrontlineNightstand/" class="px-2.5 py-1 rounded-lg bg-[#0d0f14] border border-[#252a3a] text-slate-200 hover:border-[#5865f2] no-underline">Nightstand</a>
+        <a href="/FrontlineGrounding/" class="px-2.5 py-1 rounded-lg bg-[#0d0f14] border border-[#252a3a] text-slate-200 hover:border-[#5865f2] no-underline">Grounding</a>
+        <a href="/CareCard/" class="px-2.5 py-1 rounded-lg bg-[#0d0f14] border border-[#252a3a] text-slate-200 hover:border-[#5865f2] no-underline">Care Card</a>
+      </div>
+    </header>
+
+    <!-- 5 CORE WHY PILLARS -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <article class="fl-card p-4 sm:p-5 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm sm:text-base font-bold text-indigo-300">1. Why Zero Accounts &amp; Zero Tracking?</h2>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-200 font-semibold">Privacy First</span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          People skip support apps when they worry their personal notes or health habits might leak. In Frontline, there is no central database, no email/password sign-up, and no analytics scripts. Your data lives inside your own browser, and any live circle or DM you join is end-to-end encrypted (<strong>AES-256-GCM</strong>) before leaving your device.
+        </p>
+      </article>
+
+      <article class="fl-card p-4 sm:p-5 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm sm:text-base font-bold text-emerald-300">2. Why Start in Everyday Mode?</h2>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 font-semibold">For Everyone</span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          Whether you are a college student juggling deadlines, a friend looking for a private group chat, or someone managing brain fog and sleep, Frontline opens in <strong>Everyday Mode</strong> by default. Plural and system-specific tools stay tucked away unless you choose to turn them on.
+        </p>
+      </article>
+
+      <article class="fl-card p-4 sm:p-5 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm sm:text-base font-bold text-amber-300">3. Why Non-Punishing, Amnesia-Safe Design?</h2>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-200 font-semibold">Real-Life Pacing</span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          Missing a day shouldn&rsquo;t wipe out a streak or make you feel guilty. <strong>Routines</strong> uses resettable checklists and a <em>Where Things Live</em> finder for lost keys or meds. <strong>Handoff &amp; Meds</strong> resets daily checkboxes every morning, and <strong>Nightstand</strong> catches 3 a.m. thoughts without blinding you.
+        </p>
+      </article>
+
+      <article class="fl-card p-4 sm:p-5 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm sm:text-base font-bold text-rose-300">4. Why Discretion &amp; Quick Safety?</h2>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-400/30 text-rose-200 font-semibold">Control</span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          Safety shouldn&rsquo;t require explaining yourself. Press <strong>Esc twice</strong> anywhere for <strong>Quick Exit</strong>, use <strong>Take a Breather</strong> from the menu tray when overwhelmed, or lock sensitive profiles behind <strong>Gatekeeper</strong>&rsquo;s passcode-protected visitor mask.
+        </p>
+      </article>
+    </section>
+
+    <!-- HOW THE PIECES FIT TOGETHER -->
+    <section class="fl-card p-4 sm:p-5 space-y-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-base sm:text-lg font-bold text-slate-100">How Frontline Fits Together</h2>
+        <span class="text-[11px] text-slate-400">Use one tool or the whole suite</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 space-y-1.5">
+          <h3 class="font-bold text-indigo-300">Connect Privately</h3>
+          <p class="text-slate-300 leading-relaxed">Share updates in <strong>Frontline Social</strong> circles, chat 1-on-1 in <strong>Messenger</strong>, organize spaces in <strong>Channels</strong>, or share 24h check-ins in <strong>Moments</strong>—all encrypted in your browser.</p>
+        </div>
+        <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 space-y-1.5">
+          <h3 class="font-bold text-emerald-300">Stay Grounded &amp; Organized</h3>
+          <p class="text-slate-300 leading-relaxed">Use <strong>Grounding</strong>, <strong>Quiet Corner</strong>, <strong>Routines</strong>, <strong>Nightstand</strong>, <strong>Session Prep</strong>, and <strong>Patterns</strong> offline whenever you need steady footing.</p>
+        </div>
+        <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 space-y-1.5">
+          <h3 class="font-bold text-amber-300">Own Your Data &amp; Hosting</h3>
+          <p class="text-slate-300 leading-relaxed">Export JSON backups anytime in <strong>Exporter</strong>, link your own devices with a QR code, or download the static bundle in <strong>Self-Host &amp; Download</strong> so no platform controls it.</p>
+        </div>
+      </div>
+
+      <!-- OPTIONAL PLURAL & CLINICAL BRIDGE NOTE -->
+      <details class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 text-xs">
+        <summary class="cursor-pointer select-none font-semibold text-slate-200 flex items-center justify-between gap-2">
+          <span>Using Frontline as a Plural System or with Therapy Prep?</span>
+          <span class="text-[11px] text-indigo-300 font-normal">Optional Details</span>
+        </summary>
+        <div class="mt-2.5 pt-2.5 border-t border-[#252a3a]/70 text-slate-300 space-y-2 leading-relaxed">
+          <p>Switching to <strong>Plural / System Mode</strong> during setup (or in <strong>Menu &rarr; Settings &amp; Sync</strong>) unlocks <strong>PluralKit sync</strong>, the <strong>Fronting Board</strong>, <strong>Headspace</strong>, <strong>Little&rsquo;s Safe Corner</strong>, per-alter <strong>Singlet Mode</strong> for friends who only know one profile, and a <strong>Sequestered Journal</strong>.</p>
+          <p>Frontline also pairs with <strong>Backline</strong> (an offline, zero-transmission companion) to help organize non-diagnostic session notes, pacing, and care summaries without ever transmitting social feeds or private tokens.</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- BOTTOM ONBOARDING CTA -->
+    <section class="fl-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-emerald-500/35 bg-[#151822]">
+      <div class="space-y-1">
+        <h2 class="text-base sm:text-lg font-bold text-slate-100">Ready to try it for yourself?</h2>
+        <p class="text-xs sm:text-sm text-slate-300">Setup takes 30 seconds with no email or password—or explore with sample data in Demo Mode first.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+        <a href="/FrontlineSocial/?demo=1" class="tap-btn px-4 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-emerald-300 text-xs sm:text-sm font-semibold no-underline">Try Demo Mode</a>
+        <a href="/FrontlineSocial/?onboarding=1" class="tap-btn px-4 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs sm:text-sm font-bold no-underline shadow-sm">Start Onboarding &rarr;</a>
+      </div>
+    </section>
+
+    <!-- FOOTER / BOUNDARIES -->
+    <footer class="text-[11px] text-slate-400 text-center space-y-1.5 pt-2">
+      <p>Frontline is a self-directed personal &amp; community tool for adults and older teens (13+). It is not medical care, therapy, or an emergency service.</p>
+      <p class="flex flex-wrap items-center justify-center gap-3">
+        <a href="/FrontlineHelp/" class="text-indigo-300 hover:underline">Full Documentation</a>
+        <span>&middot;</span>
+        <a href="/FrontlineLegal/" class="text-indigo-300 hover:underline">Privacy &amp; Terms</a>
+        <span>&middot;</span>
+        <a href="/FrontlineHost/" class="text-indigo-300 hover:underline">Self-Host &amp; Download</a>
+      </p>
+    </footer>
+
+  </div>
+</div>
+<script>
+(function () {
+  var btn = document.getElementById('btn-why-copy-link');
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    var url = window.location.origin + window.location.pathname;
+    var done = function () {
+      var prev = btn.textContent;
+      btn.textContent = 'Link Copied!';
+      setTimeout(function () { btn.textContent = prev; }, 2000);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done).catch(done);
+    } else {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = url;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (_) {}
+      done();
+    }
+  });
+})();
+</script>

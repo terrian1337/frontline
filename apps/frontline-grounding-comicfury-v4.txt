@@ -1,0 +1,1331 @@
+<style type="text/css">
+    #grounding-app .fl-card, #grounding-app .tap-btn {
+      transition: transform 0.14s ease, background-color 0.2s ease, border-color 0.2s ease;
+      touch-action: manipulation;
+      user-select: none;
+    }
+    #grounding-app .fl-card:active, #grounding-app .tap-btn:active {
+      transform: scale(0.97);
+    }
+    #breathe-orb {
+      transition: transform 1s ease-in-out, box-shadow 1s ease-in-out, background-color 1s ease-in-out;
+    }
+    #dimmer-overlay {
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+</style>
+<div id="grounding-app" class="min-h-screen bg-[#0d0f14] text-slate-100 antialiased">
+<!-- Soft Ambient Grounding Glow -->
+<div class="fixed inset-x-0 top-0 h-72 pointer-events-none opacity-60 z-0" id="ambient-glow" style="background: radial-gradient(ellipse at top, rgba(94, 158, 138, 0.34), transparent 72%);">&nbsp;</div>
+<!-- Extra Dimmer Overlay -->
+<div class="fixed inset-0 bg-black/65 opacity-0 z-40" id="dimmer-overlay">&nbsp;</div>
+<!-- Main Container -->
+<div class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 pt-5 pb-20"><!-- Top Header -->
+<div role="banner" class="flex flex-wrap items-center justify-between gap-3 mb-5">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-11 h-11 rounded-2xl bg-teal-900/50 border border-teal-400/35 flex items-center justify-center text-2xl shrink-0 shadow-sm"></div>
+<div class="min-w-0">
+<h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-100 truncate" id="hub-title-display">Frontline Grounding</h1>
+<p class="text-xs text-slate-400 truncate" id="header-status-text">Calm, steady, one step at a time</p>
+</div>
+</div>
+<!-- Utility Controls: Voice Toggle, Extra Dim & Full-Screen Calm Anchor -->
+<div class="flex items-center gap-1.5 sm:gap-2"><button aria-pressed="false" class="tap-btn px-3 py-2.5 rounded-xl bg-fl-elevated hover:bg-[#252a3a] border border-fl-border text-xs sm:text-sm font-medium text-slate-300 flex items-center gap-1.5" id="btn-voice-toggle" type="button"> <span id="voice-toggle-label">Voice Off</span></button><button aria-pressed="false" class="tap-btn px-3 py-2.5 rounded-xl bg-fl-elevated hover:bg-[#252a3a] border border-fl-border text-xs sm:text-sm font-medium text-slate-300 flex items-center gap-1.5" id="btn-dimmer" type="button"> <span id="dimmer-label">Dim</span></button><button class="tap-btn px-3 py-2.5 rounded-xl bg-teal-900/50 hover:bg-teal-900/70 border border-teal-400/35 text-xs sm:text-sm font-medium text-teal-100 flex items-center gap-1.5" id="btn-open-anchor" type="button"> <span>Anchor</span></button></div>
+</div>
+<!-- Live Fronter Banner (Shown when PluralKit is connected) -->
+<section class="hidden mb-5 rounded-2xl bg-fl-surface border border-teal-400/25 px-4 py-3 flex flex-wrap items-center justify-between gap-2" id="fronter-banner">
+<div class="flex items-center gap-2.5 min-w-0">
+<p class="text-xs sm:text-sm text-slate-200 truncate" id="fronter-banner-text">Fronting:  - </p>
+</div>
+<button class="tap-btn px-2.5 py-1 rounded-lg bg-fl-elevated hover:bg-[#252a3a] border border-fl-border text-xs text-slate-300" id="btn-refresh-pk-banner" type="button">Refresh</button></section>
+<!-- View Navigation Tabs -->
+<nav aria-label="Sections" class="grid grid-cols-[1fr_1fr_1fr_auto] gap-2 mb-6"><button class="tab-btn tap-btn py-3 px-2 rounded-2xl text-xs sm:text-sm font-semibold border transition-colors bg-teal-900/40 border-teal-400/40 text-teal-100" data-tab="grounding" type="button"> <span>Grounding</span></button><button class="tab-btn tap-btn py-3 px-2 rounded-2xl text-xs sm:text-sm font-medium border transition-colors bg-fl-surface border-fl-border text-slate-300" data-tab="coping" type="button"> <span>Coping</span></button><button class="tab-btn tap-btn py-3 px-2 rounded-2xl text-xs sm:text-sm font-medium border transition-colors bg-fl-surface border-fl-border text-slate-300" data-tab="breathe" type="button"> <span>Breathe</span></button><button aria-label="Settings" class="tab-btn tap-btn py-3 px-3.5 sm:px-4 rounded-2xl text-base font-medium border transition-colors bg-fl-surface border-fl-border text-slate-300 flex items-center justify-center" data-tab="settings" title="Settings" type="button"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></nav>
+<!-- ============================================================ --><!-- TAB 1: GROUNDING TECHNIQUES                                  --><!-- ============================================================ -->
+<section aria-label="Grounding techniques" class="space-y-6" id="tab-grounding"><!-- Quick Relief Pinned Coping Strip -->
+<div class="hidden rounded-2xl bg-fl-surface border border-fl-border p-4" id="quick-relief-wrap">
+<div class="flex items-center justify-between gap-2 mb-2.5">
+<p class="text-xs uppercase tracking-wider text-teal-300/80 font-semibold">Pinned Quick Relief</p>
+<button class="text-xs text-slate-400 hover:text-slate-200 underline" id="btn-goto-coping" type="button">Manage pins</button></div>
+<div class="flex flex-wrap gap-2" id="quick-relief-strip">&nbsp;</div>
+</div>
+<!-- Technique 1: 5-4-3-2-1 Sensory Scan -->
+<div class="rounded-2xl bg-fl-surface border border-fl-border p-5 space-y-4">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div>
+<p class="text-xs uppercase tracking-widest text-teal-300/80 font-semibold">Sensory Scan</p>
+<h2 class="text-base sm:text-lg font-bold text-slate-100">5-4-3-2-1 Grounding</h2>
+</div>
+<div class="flex items-center gap-2"><span class="text-xs font-medium text-slate-400" id="sensory-progress-label">0 / 15</span><button class="tap-btn px-3 py-1.5 rounded-xl bg-fl-elevated hover:bg-[#252a3a] border border-fl-border text-xs font-medium text-slate-300" id="btn-reset-sensory" type="button">Reset</button></div>
+</div>
+<p class="text-xs sm:text-sm text-slate-400">Tap each circle as you notice something around you. No rush - skip any sense that feels uncomfortable.</p>
+<div class="space-y-3" id="sensory-steps-container">&nbsp;</div>
+<div class="hidden rounded-xl bg-teal-900/35 border border-teal-400/35 p-3.5 text-sm text-teal-100 flex items-center justify-between gap-3" id="sensory-complete-banner"><span>You finished the 5-4-3-2-1 scan. Take one slow breath and notice how you feel right now.</span><button class="tap-btn shrink-0 px-3 py-1.5 rounded-lg bg-teal-800/60 border border-teal-400/40 text-xs font-semibold" id="btn-speak-sensory-done" type="button"><span class="inline-flex items-center gap-1.5"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg><span>Read Aloud</span></span></button></div>
+</div>
+<!-- Technique 2: Body & Temperature Anchor -->
+<div class="rounded-2xl bg-fl-surface border border-fl-border p-5 space-y-4">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div>
+<p class="text-xs uppercase tracking-widest text-teal-300/80 font-semibold">Somatic Reset</p>
+<h2 class="text-base sm:text-lg font-bold text-slate-100">Body &amp; Temperature Anchors</h2>
+</div>
+<button class="tap-btn px-3 py-1.5 rounded-xl bg-fl-elevated hover:bg-[#252a3a] border border-fl-border text-xs font-medium text-slate-300" id="btn-reset-body" type="button">Clear Checks</button></div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="body-anchors-grid">&nbsp;</div>
+</div>
+<!-- Technique 3: Cognitive & Reality Orientation -->
+<div class="rounded-2xl bg-fl-surface border border-fl-border p-5 space-y-4">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div>
+<p class="text-xs uppercase tracking-widest text-teal-300/80 font-semibold">Present Moment</p>
+<h2 class="text-base sm:text-lg font-bold text-slate-100">Reality &amp; Cognitive Orientation</h2>
+</div>
+<button class="tap-btn px-3 py-1.5 rounded-xl bg-fl-elevated hover:bg-[#252a3a] border border-fl-border text-xs font-medium text-slate-200" id="btn-speak-reality" type="button">Read Anchor</button></div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+<div class="rounded-xl bg-fl-elevated border border-fl-border p-4 space-y-1">
+<p class="text-xs text-slate-400">Right now, the date &amp; time is:</p>
+<p class="text-sm sm:text-base font-semibold text-teal-200" id="live-date-display"> - </p>
+<p class="text-xl font-bold text-slate-100 tabular-nums" id="live-time-display"> - </p>
+</div>
+<div class="rounded-xl bg-fl-elevated border border-fl-border p-4 flex flex-col justify-between gap-2">
+<p class="text-xs text-slate-400">Your reality anchor:</p>
+<p class="text-sm font-medium text-slate-100 leading-relaxed" id="reality-statement-display">&nbsp;</p>
+</div>
+</div>
+<!-- Category Naming Game -->
+<div class="rounded-xl bg-fl-elevated border border-fl-border p-4 flex flex-wrap items-center justify-between gap-3">
+<div class="space-y-1 min-w-0">
+<p class="text-xs text-teal-300/80 font-semibold uppercase tracking-wider">Gentle Focus Prompt</p>
+<p class="text-sm sm:text-base font-medium text-slate-100" id="category-prompt-text">Name 4 blue or green things you can see.</p>
+</div>
+<button class="tap-btn px-3.5 py-2 rounded-xl bg-teal-900/45 hover:bg-teal-900/65 border border-teal-400/35 text-xs sm:text-sm font-semibold text-teal-100 shrink-0" id="btn-next-category" type="button">Next Prompt</button></div>
+</div>
+</section>
+<!-- ============================================================ --><!-- TAB 2: CUSTOMIZABLE COPING BOARD                             --><!-- ============================================================ -->
+<section aria-label="Coping mechanisms board" class="hidden space-y-5" id="tab-coping"><!-- Active Coping Focus Panel -->
+<div class="hidden rounded-2xl bg-fl-surface border border-teal-400/35 p-5 space-y-3 shadow-lg" id="coping-focus-card">
+<div class="flex items-start justify-between gap-3">
+<div class="flex items-center gap-3 min-w-0"><span class="text-3xl shrink-0" id="focus-emoji"></span>
+<div class="min-w-0"><span class="inline-block text-[11px] uppercase tracking-wider font-semibold text-teal-300 bg-teal-900/40 border border-teal-400/30 px-2 py-0.5 rounded-full mb-1" id="focus-category">Sensory</span>
+<h2 class="text-base sm:text-lg font-bold text-slate-100 truncate" id="focus-title">Cold Water Reset</h2>
+</div>
+</div>
+<button aria-label="Close coping details" class="tap-btn px-2.5 py-1.5 rounded-lg bg-fl-elevated border border-fl-border text-xs text-slate-300" id="btn-close-focus" type="button">✕</button></div>
+<p class="text-sm text-slate-200 leading-relaxed whitespace-pre-line" id="focus-steps">&nbsp;</p>
+<div class="flex flex-wrap items-center gap-2 pt-1"><button class="tap-btn px-3.5 py-2 rounded-xl bg-fl-elevated hover:bg-[#252a3a] border border-fl-border text-xs sm:text-sm font-medium text-slate-200" id="btn-focus-speak" type="button">Read Aloud</button><button class="tap-btn px-3.5 py-2 rounded-xl bg-fl-elevated hover:bg-[#252a3a] border border-fl-border text-xs sm:text-sm font-medium text-slate-200" id="btn-focus-pin" type="button">Pin to Grounding</button><button class="tap-btn px-3.5 py-2 rounded-xl bg-teal-900/50 hover:bg-teal-900/70 border border-teal-400/40 text-xs sm:text-sm font-semibold text-teal-100 ml-auto" id="btn-focus-helped" type="button">✓ This Helped (<span id="focus-helped-count">0</span>)</button></div>
+</div>
+<!-- Filter Pills + Add Button -->
+<div class="flex flex-wrap items-center justify-between gap-3">
+<div class="flex flex-wrap gap-1.5" id="coping-filter-pills">&nbsp;</div>
+<button class="tap-btn px-3.5 py-2 rounded-xl bg-teal-900/50 hover:bg-teal-900/70 border border-teal-400/40 text-xs sm:text-sm font-semibold text-teal-100" id="btn-open-add-coping" type="button">+ Add Coping Tool</button></div>
+<!-- Inline Add / Edit Coping Form (Hidden by default) -->
+<form class="hidden rounded-2xl bg-fl-surface border border-teal-400/35 p-5 space-y-3" id="coping-editor-form">
+<div class="flex items-center justify-between">
+<h3 class="text-sm font-bold text-slate-100" id="coping-form-heading">Add Custom Coping Mechanism</h3>
+<button class="text-xs text-slate-400 hover:text-slate-200" id="btn-cancel-coping-form" type="button">Cancel</button></div>
+<div class="grid grid-cols-1 sm:grid-cols-[80px_1fr_160px] gap-2.5">
+<div><label class="block text-xs text-slate-400 mb-1" for="coping-input-emoji">Emoji</label> <input class="w-full px-3 py-2 rounded-xl bg-fl-bg border border-fl-border text-center text-base text-slate-100 focus:outline-none focus:border-teal-400" id="coping-input-emoji" maxlength="4" type="text" value="" /></div>
+<div><label class="block text-xs text-slate-400 mb-1" for="coping-input-title">Title</label> <input class="w-full px-3 py-2 rounded-xl bg-fl-bg border border-fl-border text-sm text-slate-100 focus:outline-none focus:border-teal-400" id="coping-input-title" placeholder="e.g., Mint Tea &amp; Warm Mug" required="" type="text" /></div>
+<div><label class="block text-xs text-slate-400 mb-1" for="coping-input-category">Category</label> <select class="w-full px-3 py-2 rounded-xl bg-fl-bg border border-fl-border text-sm text-slate-100 focus:outline-none focus:border-teal-400" id="coping-input-category"><option value="Sensory">Sensory</option><option value="Emotional">Emotional</option><option value="Dissociation">Dissociation</option><option value="Physical">Physical</option><option value="Custom">Custom</option> </select></div>
+</div>
+<div><label class="block text-xs text-slate-400 mb-1" for="coping-input-steps">Steps / Calming Script</label><textarea class="w-full px-3 py-2 rounded-xl bg-fl-bg border border-fl-border text-sm text-slate-100 focus:outline-none focus:border-teal-400" id="coping-input-steps" placeholder="Write gentle, step-by-step instructions or a reminder..." required="" rows="3"></textarea></div>
+<div class="flex justify-end gap-2"><button class="tap-btn px-4 py-2 rounded-xl bg-teal-800/70 hover:bg-teal-700/70 border border-teal-400/40 text-xs sm:text-sm font-semibold text-teal-50" type="submit">Save Coping Tool</button></div>
+</form>
+<!-- Coping Cards Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="coping-cards-grid">&nbsp;</div>
+</section>
+<!-- ============================================================ --><!-- TAB 3: VISUAL BREATHING PACER                                --><!-- ============================================================ -->
+<section aria-label="Visual breathing pacer" class="hidden space-y-6" id="tab-breathe">
+<div class="rounded-2xl bg-fl-surface border border-fl-border p-5 sm:p-8 flex flex-col items-center text-center">
+<p class="text-xs uppercase tracking-widest text-teal-300/80 font-semibold mb-1">Silent Visual Pacer</p>
+<h2 class="text-lg font-bold text-slate-100 mb-2">Guided Breathing</h2>
+<p class="text-sm text-slate-400 max-w-md mb-6" id="breathe-pattern-desc">Breathe in gently for 4 seconds as the orb expands, then breathe out slowly for 6 seconds as it softens.</p>
+<!-- Pattern Selector -->
+<div class="flex flex-wrap justify-center gap-2 mb-8" id="breathe-pattern-buttons"><button class="breathe-pattern-btn tap-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border bg-teal-900/45 border-teal-400/45 text-teal-100" data-pattern="calm46" type="button">4-6 Calm</button><button class="breathe-pattern-btn tap-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border bg-fl-elevated border-fl-border text-slate-300" data-pattern="box4444" type="button">4-4-4-4 Box</button><button class="breathe-pattern-btn tap-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border bg-fl-elevated border-fl-border text-slate-300" data-pattern="reset478" type="button">4-7-8 Deep Reset</button></div>
+<!-- Visual Breathing Orb -->
+<div class="relative w-52 h-52 flex items-center justify-center mb-8">
+<div class="absolute inset-0 rounded-full border border-teal-400/20">&nbsp;</div>
+<div class="w-28 h-28 rounded-full bg-teal-500/25 border border-teal-300/45 flex flex-col items-center justify-center shadow-[0_0_40px_rgba(45,212,191,0.18)]" id="breathe-orb" style="transform: scale(1);"><span class="text-sm font-semibold text-teal-100" id="breathe-phase-text">Ready</span> <span class="text-xs text-teal-200/80 tabular-nums mt-0.5" id="breathe-timer-text"> - </span></div>
+</div>
+<div class="flex flex-wrap items-center justify-center gap-3"><button class="tap-btn px-7 py-3.5 rounded-2xl bg-teal-900/55 hover:bg-teal-900/75 border border-teal-400/40 text-teal-50 font-semibold text-sm sm:text-base" id="btn-toggle-breathe" type="button">Start Breathing</button><span class="text-xs text-slate-400" id="breathe-cycles-label">Cycles: 0</span></div>
+</div>
+</section>
+<!-- ============================================================ --><!-- TAB 4: SETTINGS, PLURALKIT SYNC & BACKUP                     --><!-- ============================================================ -->
+<section aria-label="Settings" class="hidden space-y-6" id="tab-settings"><!-- Personalize & Reality Anchor -->
+<div class="rounded-2xl bg-fl-surface border border-fl-border p-5 space-y-4">
+<h2 class="text-base font-bold text-slate-100">Personalize Grounding Hub</h2>
+<div class="grid grid-cols-1 sm:grid-cols-[90px_1fr] gap-3">
+<div><label class="block text-xs text-slate-400 mb-1" for="cfg-hub-icon">Icon</label> <input class="w-full px-3 py-2 rounded-xl bg-fl-bg border border-fl-border text-center text-base text-slate-100" id="cfg-hub-icon" maxlength="4" type="text" /></div>
+<div><label class="block text-xs text-slate-400 mb-1" for="cfg-hub-title">Hub Title</label> <input class="w-full px-3 py-2 rounded-xl bg-fl-bg border border-fl-border text-sm text-slate-100" id="cfg-hub-title" type="text" /></div>
+</div>
+<div><label class="block text-xs text-slate-400 mb-1" for="cfg-reality-statement">Custom Reality Anchor Statement</label><textarea class="w-full px-3 py-2 rounded-xl bg-fl-bg border border-fl-border text-sm text-slate-100" id="cfg-reality-statement" rows="2"></textarea></div>
+<div class="flex justify-end"><button class="tap-btn px-4 py-2 rounded-xl bg-teal-900/55 hover:bg-teal-900/75 border border-teal-400/40 text-xs sm:text-sm font-semibold text-teal-100" id="btn-save-profile" type="button">Save Personalization</button></div>
+</div>
+<!-- Manage Coping Cards (Hide/Restore Defaults & Delete Custom) -->
+<div class="rounded-2xl bg-fl-surface border border-fl-border p-5 space-y-4">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div>
+<h2 class="text-base font-bold text-slate-100">Manage Coping Tools</h2>
+<p class="text-xs text-slate-400">Hide built-in tools you don&#39;t use, or edit/remove custom ones.</p>
+</div>
+<button class="tap-btn px-3 py-1.5 rounded-xl bg-fl-elevated hover:bg-[#252a3a] border border-fl-border text-xs font-medium text-slate-200" id="btn-restore-defaults" type="button">Restore Hidden Defaults</button></div>
+<div class="space-y-2" id="manage-coping-list">&nbsp;</div>
+</div>
+<!-- Voice & Sensory Preferences -->
+<div class="rounded-2xl bg-fl-surface border border-fl-border p-5 space-y-4">
+<h2 class="text-base font-bold text-slate-100">Voice &amp; Sensory Controls</h2>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div><label class="block text-xs text-slate-400 mb-1" for="cfg-voice-select">Voice</label> <select class="w-full px-3 py-2 rounded-xl bg-fl-bg border border-fl-border text-sm text-slate-100" id="cfg-voice-select"></select></div>
+<div><label class="block text-xs text-slate-400 mb-1" for="cfg-voice-rate">Speaking Pace (<span id="voice-rate-label">0.9x</span>)</label> <input class="w-full accent-teal-400" id="cfg-voice-rate" max="1.2" min="0.6" step="0.05" type="range" value="0.9" /></div>
+</div>
+</div>
+<!-- PluralKit & Frontline Sync -->
+<details id="gr-pk-details" class="rounded-2xl bg-fl-surface border border-fl-border p-5">
+<summary class="text-sm font-bold text-slate-200 cursor-pointer select-none">Optional: PluralKit &amp; Frontline Sync (For Plural Systems)</summary>
+<div class="pt-4 space-y-4">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div>
+<h2 class="text-base font-bold text-slate-100">PluralKit Connection</h2>
+<p class="text-xs text-slate-400" id="pk-status-text">Not connected</p>
+</div>
+<button class="tap-btn px-3 py-1.5 rounded-xl bg-fl-elevated hover:bg-[#252a3a] border border-fl-border text-xs font-medium text-slate-200" id="btn-rescan-pk" type="button">Rescan Frontline</button></div>
+<div class="flex flex-wrap gap-2"><input class="flex-1 min-w-[200px] px-3 py-2 rounded-xl bg-fl-bg border border-fl-border text-sm text-slate-100" id="pk-token-input" placeholder="Paste PluralKit token..." type="password" /><button class="tap-btn px-4 py-2 rounded-xl bg-teal-900/55 hover:bg-teal-900/75 border border-teal-400/40 text-xs sm:text-sm font-semibold text-teal-100" id="btn-save-pk" type="button">Save Token</button><button class="hidden tap-btn px-3.5 py-2 rounded-xl bg-rose-900/35 hover:bg-rose-900/55 border border-rose-400/35 text-xs sm:text-sm font-medium text-rose-200" id="btn-disconnect-pk" type="button">Disconnect</button></div>
+<div class="flex flex-wrap gap-2 pt-2 border-t border-fl-border"><input class="flex-1 min-w-[200px] px-3 py-2 rounded-xl bg-fl-bg border border-fl-border text-sm text-slate-100" id="pk-public-id-input" placeholder="Or 5-letter Public System ID (read-only)..." type="text" /><button class="tap-btn px-4 py-2 rounded-xl bg-fl-elevated hover:bg-[#252a3a] border border-fl-border text-xs sm:text-sm font-medium text-slate-200" id="btn-save-public-id" type="button">Save ID</button><button class="hidden tap-btn px-3 py-2 rounded-xl bg-fl-elevated border border-fl-border text-xs text-slate-300" id="btn-clear-public-id" type="button">Clear ID</button></div>
+</div>
+</details>
+<!-- Backup & Restore -->
+<div class="rounded-2xl bg-fl-surface border border-fl-border p-5 space-y-3">
+<h2 class="text-base font-bold text-slate-100">Backup &amp; Restore</h2>
+<p class="text-xs text-slate-400">Export your custom coping tools, pinned favorites, and anchor statement as a JSON file.</p>
+<div class="flex flex-wrap gap-2"><button class="tap-btn px-4 py-2 rounded-xl bg-fl-elevated hover:bg-[#252a3a] border border-fl-border text-xs sm:text-sm font-medium text-slate-200" id="btn-export-json" type="button">Export Backup (.json)</button><label class="tap-btn px-4 py-2 rounded-xl bg-fl-elevated hover:bg-[#252a3a] border border-fl-border text-xs sm:text-sm font-medium text-slate-200 cursor-pointer">Import Backup (.json) <input accept="application/json,.json" class="hidden" id="input-import-json" type="file" /> </label></div>
+</div>
+</section>
+</div>
+<!-- Full-Screen Calm Anchor Modal (Calm Focus Mode) -->
+<div class="hidden fixed inset-0 z-50 flex flex-col items-center justify-between p-6 text-center" id="anchor-modal" style="background: linear-gradient(180deg, #102a27 0%, #0a1214 100%);">
+<div class="w-full max-w-2xl flex justify-between items-center"><span class="text-xs uppercase tracking-widest text-teal-200/75 font-semibold">Calm Anchor</span><button class="tap-btn px-3 py-1.5 rounded-xl bg-black/30 border border-white/15 text-xs text-white/80" id="btn-close-anchor-top" type="button">Close</button></div>
+<div class="max-w-xl my-auto py-8 flex flex-col items-center gap-5">
+<p class="text-xl sm:text-2xl font-bold text-white leading-snug" id="anchor-modal-statement">&nbsp;</p>
+<p class="text-sm text-teal-200/80 tabular-nums" id="anchor-modal-time">&nbsp;</p>
+<div class="flex flex-wrap justify-center gap-2" id="anchor-modal-pins">&nbsp;</div>
+</div>
+<div class="w-full max-w-2xl flex flex-wrap justify-center gap-3"><button class="tap-btn px-7 py-3.5 rounded-2xl bg-black/35 hover:bg-black/50 border border-white/25 text-white font-semibold text-sm sm:text-base" id="btn-speak-anchor-modal" type="button">Read Aloud</button><button class="tap-btn px-8 py-3.5 rounded-2xl bg-black/25 hover:bg-black/40 border border-white/15 text-white/90 font-semibold text-sm sm:text-base" id="btn-close-anchor-bottom" type="button">Return to Grounding</button></div>
+</div>
+<!-- Gentle Toast -->
+<div class="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-fl-elevated border border-teal-400/35 text-xs sm:text-sm font-medium text-teal-100 shadow-xl opacity-0 transition-opacity duration-200" id="toast">&nbsp;</div>
+</div>
+<script>
+    (function () {
+      'use strict';
+      // ============================================================
+      // 1. CONSTANTS & DEFAULT DATA
+      // ============================================================
+      const PROFILE_KEY = 'frontline_grounding_profile_v1';
+      const CUSTOM_COPING_KEY = 'frontline_grounding_custom_coping_v1';
+      const HIDDEN_DEFAULTS_KEY = 'frontline_grounding_hidden_defaults_v1';
+      const PINNED_COPING_KEY = 'frontline_grounding_pinned_v1';
+      const HELPED_COUNTS_KEY = 'frontline_grounding_helped_v1';
+      const VOICE_PREFS_KEY = 'frontline_grounding_voice_v1';
+      const PK_TOKEN_KEY = 'frontline_pk_token';
+      const LEGACY_PK_TOKEN_KEY = 'frontline_grounding_pk_token_v1';
+      const PK_PUBLIC_ID_KEY = 'frontline_grounding_pk_public_id_v1';
+      const SHARED_FRONTERS_KEY = 'frontline_live_fronters_v1';
+      const DEFAULT_PROFILE = {
+        icon: '',
+        title: 'Frontline Grounding',
+        realityStatement: 'I am in the present. I am safe right now, and I only need to take the next gentle step.'
+      };
+      const SENSORY_STEPS = [
+        { id: 'see', count: 5, label: '5 Things You Can See', hint: 'Colors, shapes, light, or small details around you.' },
+        { id: 'touch', count: 4, label: '4 Things You Can Feel', hint: 'Chair beneath you, fabric, cool air, or feet on the floor.' },
+        { id: 'hear', count: 3, label: '3 Things You Can Hear', hint: 'Distant hum, breathing, birds, or quiet room sounds.' },
+        { id: 'smell', count: 2, label: '2 Things You Can Smell', hint: 'Soap, tea, fresh air, or your sleeve.' },
+        { id: 'taste', count: 1, label: '1 Thing You Can Taste', hint: 'Water, mint, or simply noticing your mouth.' }
+      ];
+      const BODY_ANCHORS = [
+        { id: 'feet', emoji: '', title: 'Feet Flat on the Floor', desc: 'Press both heels down and notice the solid ground holding you up.' },
+        { id: 'cool', emoji: '', title: 'Cool Temperature Cue', desc: 'Hold a cool glass, splash cool water on your wrists, or touch something cold.' },
+        { id: 'jaw', emoji: '‍', title: 'Drop Shoulders & Unclench Jaw', desc: 'Let your tongue rest gently and drop your shoulders an inch.' },
+        { id: 'palm', emoji: '', title: '5-Finger Palm Trace', desc: 'Slowly trace up and down each finger with your other hand.' },
+        { id: 'press', emoji: '', title: 'Press Palms Together', desc: 'Press your hands together firmly for 5 seconds, then release.' },
+        { id: 'corners', emoji: '', title: 'Orient to the Room', desc: 'Look slowly at three corners of the room and name where you are.' }
+      ];
+      const CATEGORY_PROMPTS = [
+        'Name 4 blue or green things you can see right now.',
+        'Name 3 calm songs, albums, or comforting shows you like.',
+        'Name 4 soft or cozy textures you enjoy.',
+        'Name 3 animals that start with different letters.',
+        'Name 4 foods or drinks that feel comforting.',
+        'Name 3 places where you have felt safe or peaceful.'
+      ];
+      const DEFAULT_COPING_TOOLS = [
+        {
+          id: 'def_cold_reset',
+          emoji: '',
+          title: 'Cold Water / Ice Reset',
+          category: 'Sensory',
+          steps: '1. Hold an ice cube in your palm or run cool water over your wrists for 20–30 seconds.\n2. Focus only on the temperature sensation.\n3. Take one slow exhale as the intensity settles.'
+        },
+        {
+          id: 'def_weighted',
+          emoji: '',
+          title: 'Weighted Blanket or Firm Wrap',
+          category: 'Physical',
+          steps: '1. Wrap a heavy blanket or hoodie snugly around your shoulders.\n2. Notice the steady, even pressure against your back and arms.\n3. Stay still for 2 minutes while breathing gently.'
+        },
+        {
+          id: 'def_safe_place',
+          emoji: '',
+          title: 'Safe Place Visualization',
+          category: 'Dissociation',
+          steps: '1. Picture a real or imagined room where nothing can bother you.\n2. Notice what the lighting, temperature, and seating look like.\n3. Remind yourself you can step back into that calm space mentally.'
+        },
+        {
+          id: 'def_low_stim',
+          emoji: '',
+          title: 'Low-Stimulation Reset',
+          category: 'Sensory',
+          steps: '1. Turn on the Dim button at the top of this page.\n2. Lower room lights or put on noise-reducing headphones.\n3. Give yourself permission to pause demands for 10 minutes.'
+        },
+        {
+          id: 'def_comfort_obj',
+          emoji: '',
+          title: 'Comfort Object Anchor',
+          category: 'Emotional',
+          steps: '1. Pick up a plushie, smooth stone, ring, or soft fabric.\n2. Describe its texture, weight, and temperature out loud or in your head.\n3. Let it remind you of the present day.'
+        },
+        {
+          id: 'def_sip_water',
+          emoji: '',
+          title: 'Slow Sip of Water',
+          category: 'Physical',
+          steps: '1. Take a small sip of cool or warm water.\n2. Notice the temperature as you swallow.\n3. Set the cup down gently and unclench your hands.'
+        },
+        {
+          id: 'def_flashback_diff',
+          emoji: '',
+          title: 'Flashback vs. Now Check',
+          category: 'Dissociation',
+          steps: '1. Look at today’s date and time on the Grounding tab.\n2. Name one thing in this room that did not exist in the past.\n3. Say gently: "That was then; this is now, and I am here."'
+        },
+        {
+          id: 'def_safe_person',
+          emoji: '',
+          title: 'Safe Person / Partner Signal',
+          category: 'Emotional',
+          steps: '1. You do not have to explain everything.\n2. Send a simple emoji or "Need grounding company" message.\n3. Let someone trusted sit quietly or help you orient.'
+        }
+      ];
+      const BREATHE_PATTERNS = {
+        calm46: {
+          desc: 'Breathe in gently for 4 seconds as the orb expands, then breathe out slowly for 6 seconds as it softens.',
+          phases: [
+            { label: 'Breathe In', sec: 4, scale: 1.42 },
+            { label: 'Breathe Out', sec: 6, scale: 0.95 }
+          ]
+        },
+        box4444: {
+          desc: 'Steady 4-second rhythm: inhale, hold gently, exhale, and rest.',
+          phases: [
+            { label: 'Breathe In', sec: 4, scale: 1.42 },
+            { label: 'Hold', sec: 4, scale: 1.42 },
+            { label: 'Breathe Out', sec: 4, scale: 0.95 },
+            { label: 'Rest', sec: 4, scale: 0.95 }
+          ]
+        },
+        reset478: {
+          desc: 'Deep calming reset: inhale for 4 seconds, hold for 7 seconds, and exhale slowly for 8 seconds.',
+          phases: [
+            { label: 'Breathe In', sec: 4, scale: 1.42 },
+            { label: 'Hold', sec: 7, scale: 1.42 },
+            { label: 'Breathe Out', sec: 8, scale: 0.95 }
+          ]
+        }
+      };
+      // ============================================================
+      // 2. STATE
+      // ============================================================
+      let profile = { ...DEFAULT_PROFILE };
+      let customCoping = [];
+      let hiddenDefaultIds = [];
+      let pinnedIds = ['def_cold_reset', 'def_flashback_diff'];
+      let helpedCounts = {};
+      let activeFilter = 'All';
+      let focusedCopingId = null;
+      let editingCopingId = null;
+      let sensoryChecked = {}; // { 'see_0': true, ... }
+      let bodyChecked = {};    // { 'feet': true, ... }
+      let categoryIdx = 0;
+      let isDimmed = false;
+      let voiceEnabled = false;
+      let voiceRate = 0.9;
+      let selectedVoiceURI = '';
+      let activeBreatheKey = 'calm46';
+      let isBreathing = false;
+      let breatheTimer = null;
+      let breathePhaseIdx = 0;
+      let breatheSecLeft = 0;
+      let breatheCycles = 0;
+      let pkToken = '';
+      let pkTokenSource = '';
+      let pkPublicSysId = '';
+      let currentSystemId = '';
+      let currentFronters = [];
+      // ============================================================
+      // 3. SAFE HELPERS & SYSTEM-SCOPED STORAGE
+      // ============================================================
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+      function scopeId() {
+        return (currentSystemId || pkPublicSysId || 'default').toLowerCase();
+      }
+      function scopedKey(baseKey) {
+        return `${baseKey}_${scopeId()}`;
+      }
+      function safeGetScoped(baseKey, fallback) {
+        try {
+          const sk = scopedKey(baseKey);
+          const rawScoped = localStorage.getItem(sk);
+          if (rawScoped !== null) return JSON.parse(rawScoped);
+          const rawLegacy = localStorage.getItem(baseKey);
+          if (rawLegacy !== null) {
+            localStorage.setItem(sk, rawLegacy);
+            return JSON.parse(rawLegacy);
+          }
+          return fallback;
+        } catch (err) {
+          return fallback;
+        }
+      }
+      function safeSetScoped(baseKey, val) {
+        try {
+          localStorage.setItem(scopedKey(baseKey), JSON.stringify(val));
+        } catch (err) {}
+      }
+      function safeGet(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (err) {
+          return fallback;
+        }
+      }
+      function safeSet(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (err) {}
+      }
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('opacity-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2400);
+      }
+      function speakText(text, force = false) {
+        if (!force && !voiceEnabled) return;
+        if (!('speechSynthesis' in window) || !text) return;
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.volume = 0.75;
+          utter.rate = voiceRate;
+          if (selectedVoiceURI) {
+            const match = window.speechSynthesis.getVoices().find((v) => v.voiceURI === selectedVoiceURI);
+            if (match) utter.voice = match;
+          }
+          window.speechSynthesis.speak(utter);
+        } catch (err) {}
+      }
+      // ============================================================
+      // 4. LOAD & SAVE STATE
+      // ============================================================
+      function migrateLegacyToken() {
+        try {
+          const legacy = localStorage.getItem(LEGACY_PK_TOKEN_KEY);
+          const shared = localStorage.getItem(PK_TOKEN_KEY);
+          if (legacy && !shared) {
+            localStorage.setItem(PK_TOKEN_KEY, legacy);
+          }
+          if (legacy) {
+            localStorage.removeItem(LEGACY_PK_TOKEN_KEY);
+          }
+        } catch (err) {}
+      }
+      function loadAllState() {
+        const savedProfile = safeGetScoped(PROFILE_KEY, null);
+        profile = (savedProfile && typeof savedProfile === 'object')
+          ? { ...DEFAULT_PROFILE, ...savedProfile }
+          : { ...DEFAULT_PROFILE };
+        const savedCustom = safeGetScoped(CUSTOM_COPING_KEY, []);
+        customCoping = Array.isArray(savedCustom) ? savedCustom : [];
+        const savedHidden = safeGetScoped(HIDDEN_DEFAULTS_KEY, []);
+        hiddenDefaultIds = Array.isArray(savedHidden) ? savedHidden : [];
+        const savedPinned = safeGetScoped(PINNED_COPING_KEY, null);
+        pinnedIds = Array.isArray(savedPinned) ? savedPinned : ['def_cold_reset', 'def_flashback_diff'];
+        const savedHelped = safeGetScoped(HELPED_COUNTS_KEY, {});
+        helpedCounts = savedHelped && typeof savedHelped === 'object' ? savedHelped : {};
+        const voicePrefs = safeGet(VOICE_PREFS_KEY, null);
+        if (voicePrefs && typeof voicePrefs === 'object') {
+          voiceEnabled = Boolean(voicePrefs.enabled);
+          voiceRate = Number(voicePrefs.rate) || 0.9;
+          selectedVoiceURI = voicePrefs.voiceURI || '';
+        }
+      }
+      function getAllVisibleCoping() {
+        const visibleDefaults = DEFAULT_COPING_TOOLS.filter((c) => !hiddenDefaultIds.includes(c.id));
+        return [...visibleDefaults, ...customCoping];
+      }
+      // ============================================================
+      // 5. RENDERING: HEADER, TABS & GROUNDING
+      // ============================================================
+      function applyProfileUI() {
+        const hubIconEl = document.getElementById('hub-icon-display');
+        if (hubIconEl) hubIconEl.textContent = profile.icon || '';
+        document.getElementById('hub-title-display').textContent = profile.title || 'Frontline Grounding';
+        document.getElementById('reality-statement-display').textContent = profile.realityStatement || DEFAULT_PROFILE.realityStatement;
+        document.getElementById('anchor-modal-statement').textContent = profile.realityStatement || DEFAULT_PROFILE.realityStatement;
+        document.getElementById('cfg-hub-icon').value = profile.icon || '';
+        document.getElementById('cfg-hub-title').value = profile.title || 'Frontline Grounding';
+        document.getElementById('cfg-reality-statement').value = profile.realityStatement || DEFAULT_PROFILE.realityStatement;
+      }
+      function updateVoiceUI() {
+        const btn = document.getElementById('btn-voice-toggle');
+        const icon = document.getElementById('voice-toggle-icon');
+        const label = document.getElementById('voice-toggle-label');
+        btn.setAttribute('aria-pressed', String(voiceEnabled));
+        if (icon) icon.textContent = voiceEnabled ? '' : '';
+        label.textContent = voiceEnabled ? 'Voice On' : 'Voice Off';
+        btn.className = voiceEnabled
+          ? 'tap-btn px-3 py-2.5 rounded-xl bg-teal-900/50 hover:bg-teal-900/70 border border-teal-400/35 text-xs sm:text-sm font-medium text-teal-100 flex items-center gap-1.5'
+          : 'tap-btn px-3 py-2.5 rounded-xl bg-fl-elevated hover:bg-[#252a3a] border border-fl-border text-xs sm:text-sm font-medium text-slate-300 flex items-center gap-1.5';
+        document.getElementById('cfg-voice-rate').value = String(voiceRate);
+        document.getElementById('voice-rate-label').textContent = `${voiceRate.toFixed(2).replace(/0$/, '')}x`;
+      }
+      function updateDimmerUI() {
+        const overlay = document.getElementById('dimmer-overlay');
+        const btn = document.getElementById('btn-dimmer');
+        const label = document.getElementById('dimmer-label');
+        overlay.style.opacity = isDimmed ? '1' : '0';
+        btn.setAttribute('aria-pressed', String(isDimmed));
+        label.textContent = isDimmed ? 'Dimmed' : 'Dim';
+      }
+      function renderQuickReliefStrip() {
+        const wrap = document.getElementById('quick-relief-wrap');
+        const strip = document.getElementById('quick-relief-strip');
+        const allTools = getAllVisibleCoping();
+        const pinned = allTools.filter((t) => pinnedIds.includes(t.id));
+        if (!pinned.length) {
+          wrap.classList.add('hidden');
+          return;
+        }
+        wrap.classList.remove('hidden');
+        strip.innerHTML = pinned.map((t) => `
+          <button type="button" data-quick-coping="${escapeHtml(t.id)}"
+            class="tap-btn px-3 py-2 rounded-xl bg-fl-elevated hover:bg-[#252a3a] border border-teal-400/25 text-xs sm:text-sm font-medium text-slate-100 flex items-center gap-1.5">
+            <span aria-hidden="true">${escapeHtml(t.emoji)}</span>
+            <span>${escapeHtml(t.title)}</span>
+          </button>
+        `).join('');
+      }
+      function renderSensoryScan() {
+        const container = document.getElementById('sensory-steps-container');
+        let totalDone = 0;
+        container.innerHTML = SENSORY_STEPS.map((step) => {
+          const pills = [];
+          for (let i = 0; i < step.count; i++) {
+            const key = `${step.id}_${i}`;
+            const checked = Boolean(sensoryChecked[key]);
+            if (checked) totalDone++;
+            pills.push(`
+              <button type="button" data-sensory-key="${key}" aria-pressed="${checked}"
+                class="tap-btn w-9 h-9 rounded-full border text-xs font-bold flex items-center justify-center transition-colors ${
+                  checked
+                    ? 'bg-teal-600/70 border-teal-300 text-white'
+                    : 'bg-fl-bg border-fl-border text-slate-400 hover:border-teal-400/40'
+                }">
+                ${checked ? '✓' : i + 1}
+              </button>
+            `);
+          }
+          return `
+            <div class="rounded-xl bg-fl-elevated border border-fl-border p-3.5 flex flex-wrap items-center justify-between gap-3">
+              <div class="min-w-0">
+                <p class="text-sm font-semibold text-slate-100">${escapeHtml(step.label)}</p>
+                <p class="text-xs text-slate-400">${escapeHtml(step.hint)}</p>
+              </div>
+              <div class="flex items-center gap-1.5">${pills.join('')}</div>
+            </div>
+          `;
+        }).join('');
+        document.getElementById('sensory-progress-label').textContent = `${totalDone} / 15`;
+        document.getElementById('sensory-complete-banner').classList.toggle('hidden', totalDone < 15);
+      }
+      function renderBodyAnchors() {
+        const grid = document.getElementById('body-anchors-grid');
+        grid.innerHTML = BODY_ANCHORS.map((item) => {
+          const checked = Boolean(bodyChecked[item.id]);
+          return `
+            <button type="button" data-body-id="${escapeHtml(item.id)}" aria-pressed="${checked}"
+              class="fl-card text-left rounded-xl p-4 border transition-colors flex items-start gap-3 ${
+                checked
+                  ? 'bg-teal-900/35 border-teal-400/45'
+                  : 'bg-fl-elevated border-fl-border hover:border-white/20'
+              }">
+              <span class="text-2xl shrink-0" aria-hidden="true">${escapeHtml(item.emoji)}</span>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <p class="text-sm font-semibold text-slate-100">${escapeHtml(item.title)}</p>
+                  <span class="text-xs font-bold ${checked ? 'text-teal-300' : 'text-slate-500'}">${checked ? '✓' : '○'}</span>
+                </div>
+                <p class="text-xs text-slate-400 mt-1 leading-relaxed">${escapeHtml(item.desc)}</p>
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+      function updateLiveClock() {
+        const now = new Date();
+        const dateStr = now.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        const timeStr = now.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+        document.getElementById('live-date-display').textContent = dateStr;
+        document.getElementById('live-time-display').textContent = timeStr;
+        document.getElementById('anchor-modal-time').textContent = `${dateStr} • ${timeStr}`;
+      }
+      // ============================================================
+      // 6. RENDERING: COPING BOARD & SETTINGS LIST
+      // ============================================================
+      function renderCopingFilters() {
+        const cats = ['All', 'Sensory', 'Emotional', 'Dissociation', 'Physical', 'Custom'];
+        const wrap = document.getElementById('coping-filter-pills');
+        wrap.innerHTML = cats.map((cat) => {
+          const active = activeFilter === cat;
+          return `
+            <button type="button" data-filter-cat="${cat}"
+              class="tap-btn px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+                active
+                  ? 'bg-teal-900/55 border-teal-400/50 text-teal-100'
+                  : 'bg-fl-surface border-fl-border text-slate-300 hover:border-white/20'
+              }">
+              ${cat}
+            </button>
+          `;
+        }).join('');
+      }
+      function renderCopingGrid() {
+        const grid = document.getElementById('coping-cards-grid');
+        const tools = getAllVisibleCoping().filter((t) => activeFilter === 'All' || t.category === activeFilter);
+        if (!tools.length) {
+          grid.innerHTML = `<div class="col-span-full rounded-2xl bg-fl-surface border border-fl-border p-6 text-center text-sm text-slate-400">No coping tools in this category yet. Tap "+ Add Coping Tool" to create one.</div>`;
+          return;
+        }
+        grid.innerHTML = tools.map((t) => {
+          const isPinned = pinnedIds.includes(t.id);
+          const count = helpedCounts[t.id] || 0;
+          return `
+            <div class="rounded-2xl bg-fl-surface border ${focusedCopingId === t.id ? 'border-teal-400/50' : 'border-fl-border'} p-4 flex flex-col justify-between gap-3">
+              <button type="button" data-open-coping="${escapeHtml(t.id)}" class="fl-card text-left flex items-start gap-3 w-full">
+                <span class="text-2xl shrink-0" aria-hidden="true">${escapeHtml(t.emoji)}</span>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2">
+                    <span class="text-[10px] uppercase tracking-wider font-semibold text-teal-300/90">${escapeHtml(t.category)}</span>
+                    ${isPinned ? '<span class="text-[10px] text-amber-300">Pinned</span>' : ''}
+                  </div>
+                  <p class="text-sm font-bold text-slate-100 mt-0.5">${escapeHtml(t.title)}</p>
+                  <p class="text-xs text-slate-400 mt-1 line-clamp-2">${escapeHtml(t.steps)}</p>
+                </div>
+              </button>
+              <div class="flex items-center justify-between gap-2 pt-2 border-t border-fl-border text-xs text-slate-400">
+                <span>Helped: ${count}</span>
+                <button type="button" data-open-coping="${escapeHtml(t.id)}" class="text-teal-300 hover:text-teal-200 font-semibold">Open Steps →</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      function openCopingFocus(id) {
+        const tool = getAllVisibleCoping().find((t) => t.id === id);
+        if (!tool) return;
+        focusedCopingId = id;
+        document.getElementById('focus-emoji').textContent = tool.emoji;
+        document.getElementById('focus-category').textContent = tool.category;
+        document.getElementById('focus-title').textContent = tool.title;
+        document.getElementById('focus-steps').textContent = tool.steps;
+        document.getElementById('focus-helped-count').textContent = String(helpedCounts[id] || 0);
+        const isPinned = pinnedIds.includes(id);
+        document.getElementById('btn-focus-pin').textContent = isPinned ? 'Pinned' : 'Pin to Grounding';
+        document.getElementById('coping-focus-card').classList.remove('hidden');
+        renderCopingGrid();
+        speakText(`${tool.title}. ${tool.steps}`);
+      }
+      function renderManageCopingList() {
+        const list = document.getElementById('manage-coping-list');
+        const defaultRows = DEFAULT_COPING_TOOLS.map((t) => {
+          const isHidden = hiddenDefaultIds.includes(t.id);
+          return `
+            <div class="rounded-xl bg-fl-elevated border border-fl-border px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span aria-hidden="true">${escapeHtml(t.emoji)}</span>
+                <span class="text-sm ${isHidden ? 'text-slate-500 line-through' : 'text-slate-200'} truncate">${escapeHtml(t.title)}</span>
+              </div>
+              <button type="button" data-toggle-default="${escapeHtml(t.id)}"
+                class="tap-btn px-2.5 py-1 rounded-lg bg-fl-bg border border-fl-border text-xs text-slate-300 shrink-0">
+                ${isHidden ? 'Show' : 'Hide'}
+              </button>
+            </div>
+          `;
+        });
+        const customRows = customCoping.map((t) => `
+          <div class="rounded-xl bg-fl-elevated border border-teal-400/20 px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span aria-hidden="true">${escapeHtml(t.emoji)}</span>
+              <span class="text-sm text-slate-100 truncate">${escapeHtml(t.title)}</span>
+              <span class="text-[10px] text-teal-300 uppercase">Custom</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-edit-custom="${escapeHtml(t.id)}"
+                class="tap-btn px-2.5 py-1 rounded-lg bg-fl-bg border border-fl-border text-xs text-slate-200">Edit</button>
+              <button type="button" data-delete-custom="${escapeHtml(t.id)}"
+                class="tap-btn px-2.5 py-1 rounded-lg bg-rose-900/35 border border-rose-400/30 text-xs text-rose-200">Delete</button>
+            </div>
+          </div>
+        `);
+        list.innerHTML = [...customRows, ...defaultRows].join('');
+      }
+      // ============================================================
+      // 7. VISUAL BREATHING PACER
+      // ============================================================
+      function stopBreathing() {
+        isBreathing = false;
+        clearInterval(breatheTimer);
+        breatheTimer = null;
+        const orb = document.getElementById('breathe-orb');
+        orb.style.transform = 'scale(1)';
+        document.getElementById('breathe-phase-text').textContent = 'Ready';
+        document.getElementById('breathe-timer-text').textContent = ' - ';
+        document.getElementById('btn-toggle-breathe').textContent = 'Start Breathing';
+      }
+      function applyBreathePhase() {
+        const pattern = BREATHE_PATTERNS[activeBreatheKey];
+        const phase = pattern.phases[breathePhaseIdx];
+        const orb = document.getElementById('breathe-orb');
+        orb.style.transitionDuration = `${phase.sec}s`;
+        orb.style.transform = `scale(${phase.scale})`;
+        document.getElementById('breathe-phase-text').textContent = phase.label;
+        document.getElementById('breathe-timer-text').textContent = `${breatheSecLeft}s`;
+      }
+      function startBreathing() {
+        isBreathing = true;
+        breathePhaseIdx = 0;
+        const pattern = BREATHE_PATTERNS[activeBreatheKey];
+        breatheSecLeft = pattern.phases[0].sec;
+        document.getElementById('btn-toggle-breathe').textContent = 'Pause Breathing';
+        applyBreathePhase();
+        clearInterval(breatheTimer);
+        breatheTimer = setInterval(() => {
+          breatheSecLeft--;
+          if (breatheSecLeft <= 0) {
+            breathePhaseIdx++;
+            if (breathePhaseIdx >= pattern.phases.length) {
+              breathePhaseIdx = 0;
+              breatheCycles++;
+              document.getElementById('breathe-cycles-label').textContent = `Cycles: ${breatheCycles}`;
+            }
+            breatheSecLeft = pattern.phases[breathePhaseIdx].sec;
+            applyBreathePhase();
+          } else {
+            document.getElementById('breathe-timer-text').textContent = `${breatheSecLeft}s`;
+          }
+        }, 1000);
+      }
+      // ============================================================
+      // 8. PLURALKIT & FRONTLINE SUITE SYNC
+      // ============================================================
+      function looksLikePkToken(val) {
+        return typeof val === 'string' && val.trim().length >= 30 && !/\s/.test(val.trim());
+      }
+      function extractTokenFromValue(raw) {
+        if (!raw) return '';
+        if (looksLikePkToken(raw)) return raw.trim();
+        try {
+          const obj = JSON.parse(raw);
+          if (obj && typeof obj === 'object') {
+            for (const f of ['token', 'pkToken', 'pk_token', 'pluralkitToken', 'apiToken', 'authToken']) {
+              if (looksLikePkToken(obj[f])) return obj[f].trim();
+            }
+          }
+        } catch (err) {}
+        return '';
+      }
+      function detectFrontlineToken() {
+        try {
+          const own = localStorage.getItem(PK_TOKEN_KEY);
+          if (looksLikePkToken(own)) return { token: own.trim(), source: 'Shared Frontline token' };
+          const priorityKeys = [
+            'frontline_pk_token', 'frontline_social_pk_token_v1', 'pk_token', 'frontline_token',
+            'pluralkit_token', 'fl_token', 'pkToken', 'frontlineToken', 'pluralkitToken',
+            'frontline_handoff_pk_token_v1', 'frontline_care_pk_token_v1',
+            'bunnys_corner_pk_token_v1', 'frontline_littles_pk_token_v1', 'token'
+          ];
+          for (const key of priorityKeys) {
+            const candidate = extractTokenFromValue(localStorage.getItem(key));
+            if (candidate) return { token: candidate, source: `Auto-synced from Frontline (${key})` };
+          }
+          for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (!key || key.startsWith('frontline_grounding_') || key === SHARED_FRONTERS_KEY) continue;
+            if (/(frontline|pluralkit|pk|token|switch)/i.test(key)) {
+              const candidate = extractTokenFromValue(localStorage.getItem(key));
+              if (candidate) return { token: candidate, source: `Auto-synced from browser memory (${key})` };
+            }
+          }
+        } catch (err) {}
+        return { token: '', source: '' };
+      }
+      function publishSharedFronters(members) {
+        try {
+          localStorage.setItem(SHARED_FRONTERS_KEY, JSON.stringify({
+            updatedAt: Date.now(),
+            source: 'grounding',
+            members: Array.isArray(members) ? members : []
+          }));
+        } catch (err) {}
+      }
+      function loadSharedFronters() {
+        try {
+          const raw = localStorage.getItem(SHARED_FRONTERS_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.members)) return parsed.members;
+        } catch (err) {}
+        return null;
+      }
+      function renderFronterBanner() {
+        var pkDet = document.getElementById('gr-pk-details');
+        var sm = '';
+        try { sm = localStorage.getItem('frontline_suite_mode_v1') || ''; } catch (_) {}
+        if (pkDet) pkDet.open = Boolean(pkToken || pkPublicSysId || sm === 'plural');
+        const banner = document.getElementById('fronter-banner');
+        const bannerText = document.getElementById('fronter-banner-text');
+        const statusText = document.getElementById('pk-status-text');
+        if (!pkToken && !pkPublicSysId) {
+          if (currentFronters.length) {
+            const names = currentFronters.map((m) => m.display_name || m.name).filter(Boolean);
+            bannerText.textContent = names.length ? `Fronting: ${names.join(', ')}` : 'Fronting: Switched out / None listed';
+            banner.classList.remove('hidden');
+            statusText.textContent = 'Synced from active Frontline tab';
+          } else {
+            banner.classList.add('hidden');
+            statusText.textContent = 'Not connected';
+          }
+          return;
+        }
+        const names = currentFronters.map((m) => m.display_name || m.name).filter(Boolean);
+        bannerText.textContent = names.length ? `Fronting: ${names.join(', ')}` : 'Fronting: Switched out / None listed';
+        banner.classList.remove('hidden');
+        statusText.textContent = pkToken ? `Connected (${pkTokenSource})` : `Connected via Public ID (${pkPublicSysId})`;
+      }
+      function refreshAllUI() {
+        applyProfileUI();
+        renderQuickReliefStrip();
+        renderCopingGrid();
+        renderManageCopingList();
+      }
+      async function fetchLiveFronters(notify = false) {
+        const statusText = document.getElementById('pk-status-text');
+        if (!pkToken && !pkPublicSysId) {
+          renderFronterBanner();
+          return;
+        }
+        try {
+          let frontersData = null;
+          if (pkToken) {
+            if (!currentSystemId) {
+              const sysRes = await fetch('https://api.pluralkit.me/v2/systems/@me', {
+                headers: { Authorization: pkToken },
+                cache: 'no-store'
+              });
+              if (sysRes.ok) {
+                const sysObj = await sysRes.json();
+                if (sysObj && sysObj.id && sysObj.id !== currentSystemId) {
+                  currentSystemId = sysObj.id;
+                  loadAllState();
+                  refreshAllUI();
+                }
+              }
+            }
+            const res = await fetch('https://api.pluralkit.me/v2/systems/@me/fronters', {
+              headers: { Authorization: pkToken },
+              cache: 'no-store'
+            });
+            if (res.status === 204) {
+              frontersData = { members: [] };
+            } else {
+              if (!res.ok) throw new Error('Token fetch failed');
+              frontersData = await res.json();
+            }
+          } else if (pkPublicSysId) {
+            const res = await fetch(`https://api.pluralkit.me/v2/systems/${encodeURIComponent(pkPublicSysId)}/fronters`, {
+              cache: 'no-store'
+            });
+            if (res.status === 204) {
+              frontersData = { members: [] };
+            } else {
+              if (!res.ok) throw new Error('Public ID fetch failed');
+              frontersData = await res.json();
+            }
+          }
+          currentFronters = Array.isArray(frontersData?.members) ? frontersData.members : [];
+          publishSharedFronters(currentFronters);
+          renderFronterBanner();
+          if (notify) showToast('Synced live fronters');
+        } catch (err) {
+          statusText.textContent = 'Could not reach PluralKit right now';
+          if (notify) showToast('Could not refresh PluralKit');
+        }
+      }
+      function initFrontlineSync(notify = false) {
+        migrateLegacyToken();
+        const found = detectFrontlineToken();
+        pkToken = found.token;
+        pkTokenSource = found.source;
+        try {
+          pkPublicSysId = localStorage.getItem(PK_PUBLIC_ID_KEY) || '';
+        } catch (err) {
+          pkPublicSysId = '';
+        }
+        if (!pkToken) currentSystemId = '';
+        const shared = loadSharedFronters();
+        if (Array.isArray(shared) && shared.length && !currentFronters.length) {
+          currentFronters = shared;
+        }
+        let hasSharedToken = false;
+        try { hasSharedToken = looksLikePkToken(localStorage.getItem(PK_TOKEN_KEY)); } catch (err) {}
+        document.getElementById('btn-disconnect-pk').classList.toggle('hidden', !hasSharedToken);
+        document.getElementById('btn-clear-public-id').classList.toggle('hidden', !pkPublicSysId);
+        document.getElementById('pk-public-id-input').value = pkPublicSysId;
+        loadAllState();
+        refreshAllUI();
+        renderFronterBanner();
+        fetchLiveFronters(notify);
+      }
+      // ============================================================
+      // 9. EVENT LISTENERS
+      // ============================================================
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          ['grounding', 'coping', 'breathe', 'settings'].forEach((t) => {
+            document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== target);
+          });
+          document.querySelectorAll('.tab-btn').forEach((b) => {
+            const active = b.dataset.tab === target;
+            b.className = b.dataset.tab === 'settings'
+              ? `tab-btn tap-btn py-3 px-3.5 sm:px-4 rounded-2xl text-base font-medium border transition-colors flex items-center justify-center ${active ? 'bg-teal-900/40 border-teal-400/40 text-teal-100' : 'bg-fl-surface border-fl-border text-slate-300'}`
+              : `tab-btn tap-btn py-3 px-2 rounded-2xl text-xs sm:text-sm border transition-colors ${active ? 'font-semibold bg-teal-900/40 border-teal-400/40 text-teal-100' : 'font-medium bg-fl-surface border-fl-border text-slate-300'}`;
+          });
+        });
+      });
+      // Header utility buttons
+      document.getElementById('btn-voice-toggle').addEventListener('click', () => {
+        voiceEnabled = !voiceEnabled;
+        safeSet(VOICE_PREFS_KEY, { enabled: voiceEnabled, rate: voiceRate, voiceURI: selectedVoiceURI });
+        updateVoiceUI();
+        if (voiceEnabled) speakText('Voice guidance enabled.', true);
+      });
+      document.getElementById('btn-dimmer').addEventListener('click', () => {
+        isDimmed = !isDimmed;
+        updateDimmerUI();
+      });
+      function openAnchorModal() {
+        const pinsWrap = document.getElementById('anchor-modal-pins');
+        const pinned = getAllVisibleCoping().filter((t) => pinnedIds.includes(t.id));
+        pinsWrap.innerHTML = pinned.map((t) => `
+          <span class="px-3 py-1.5 rounded-full bg-black/30 border border-white/15 text-xs text-teal-100">${escapeHtml(t.emoji)} ${escapeHtml(t.title)}</span>
+        `).join('');
+        document.getElementById('anchor-modal').classList.remove('hidden');
+      }
+      document.getElementById('btn-open-anchor').addEventListener('click', openAnchorModal);
+      document.getElementById('btn-close-anchor-top').addEventListener('click', () => document.getElementById('anchor-modal').classList.add('hidden'));
+      document.getElementById('btn-close-anchor-bottom').addEventListener('click', () => document.getElementById('anchor-modal').classList.add('hidden'));
+      document.getElementById('btn-speak-anchor-modal').addEventListener('click', () => speakText(profile.realityStatement, true));
+      // Grounding tab interactions
+      document.getElementById('sensory-steps-container').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-sensory-key]');
+        if (!btn) return;
+        const key = btn.dataset.sensoryKey;
+        sensoryChecked[key] = !sensoryChecked[key];
+        renderSensoryScan();
+      });
+      document.getElementById('btn-reset-sensory').addEventListener('click', () => {
+        sensoryChecked = {};
+        renderSensoryScan();
+      });
+      document.getElementById('btn-speak-sensory-done').addEventListener('click', () => {
+        speakText('You finished the 5 4 3 2 1 scan. Take one slow breath and notice how you feel right now.', true);
+      });
+      document.getElementById('body-anchors-grid').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-body-id]');
+        if (!btn) return;
+        const id = btn.dataset.bodyId;
+        bodyChecked[id] = !bodyChecked[id];
+        const item = BODY_ANCHORS.find((b) => b.id === id);
+        if (bodyChecked[id] && item) speakText(`${item.title}. ${item.desc}`);
+        renderBodyAnchors();
+      });
+      document.getElementById('btn-reset-body').addEventListener('click', () => {
+        bodyChecked = {};
+        renderBodyAnchors();
+      });
+      document.getElementById('btn-speak-reality').addEventListener('click', () => {
+        const dateStr = document.getElementById('live-date-display').textContent;
+        const timeStr = document.getElementById('live-time-display').textContent;
+        speakText(`Today is ${dateStr}, ${timeStr}. ${profile.realityStatement}`, true);
+      });
+      document.getElementById('btn-next-category').addEventListener('click', () => {
+        categoryIdx = (categoryIdx + 1) % CATEGORY_PROMPTS.length;
+        const nextPrompt = CATEGORY_PROMPTS[categoryIdx];
+        document.getElementById('category-prompt-text').textContent = nextPrompt;
+        speakText(nextPrompt);
+      });
+      document.getElementById('quick-relief-strip').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-quick-coping]');
+        if (!btn) return;
+        document.querySelector('[data-tab="coping"]').click();
+        openCopingFocus(btn.dataset.quickCoping);
+      });
+      document.getElementById('btn-goto-coping').addEventListener('click', () => {
+        document.querySelector('[data-tab="coping"]').click();
+      });
+      // Coping board interactions
+      document.getElementById('coping-filter-pills').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-filter-cat]');
+        if (!btn) return;
+        activeFilter = btn.dataset.filterCat;
+        renderCopingFilters();
+        renderCopingGrid();
+      });
+      document.getElementById('coping-cards-grid').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-open-coping]');
+        if (!btn) return;
+        openCopingFocus(btn.dataset.openCoping);
+      });
+      document.getElementById('btn-close-focus').addEventListener('click', () => {
+        focusedCopingId = null;
+        document.getElementById('coping-focus-card').classList.add('hidden');
+        renderCopingGrid();
+      });
+      document.getElementById('btn-focus-speak').addEventListener('click', () => {
+        const tool = getAllVisibleCoping().find((t) => t.id === focusedCopingId);
+        if (tool) speakText(`${tool.title}. ${tool.steps}`, true);
+      });
+      document.getElementById('btn-focus-pin').addEventListener('click', () => {
+        if (!focusedCopingId) return;
+        if (pinnedIds.includes(focusedCopingId)) {
+          pinnedIds = pinnedIds.filter((id) => id !== focusedCopingId);
+          showToast('Unpinned from Grounding');
+        } else {
+          pinnedIds.push(focusedCopingId);
+          showToast('Pinned to Grounding');
+        }
+        safeSetScoped(PINNED_COPING_KEY, pinnedIds);
+        document.getElementById('btn-focus-pin').textContent = pinnedIds.includes(focusedCopingId) ? 'Pinned' : 'Pin to Grounding';
+        renderQuickReliefStrip();
+        renderCopingGrid();
+      });
+      document.getElementById('btn-focus-helped').addEventListener('click', () => {
+        if (!focusedCopingId) return;
+        helpedCounts[focusedCopingId] = (helpedCounts[focusedCopingId] || 0) + 1;
+        safeSetScoped(HELPED_COUNTS_KEY, helpedCounts);
+        document.getElementById('focus-helped-count').textContent = String(helpedCounts[focusedCopingId]);
+        renderCopingGrid();
+        showToast('Logged as helpful');
+      });
+      // Add / Edit custom coping tool
+      document.getElementById('btn-open-add-coping').addEventListener('click', () => {
+        editingCopingId = null;
+        document.getElementById('coping-form-heading').textContent = 'Add Custom Coping Mechanism';
+        document.getElementById('coping-input-emoji').value = '';
+        document.getElementById('coping-input-title').value = '';
+        document.getElementById('coping-input-category').value = 'Custom';
+        document.getElementById('coping-input-steps').value = '';
+        document.getElementById('coping-editor-form').classList.remove('hidden');
+      });
+      document.getElementById('btn-cancel-coping-form').addEventListener('click', () => {
+        editingCopingId = null;
+        document.getElementById('coping-editor-form').classList.add('hidden');
+      });
+      document.getElementById('coping-editor-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const emoji = document.getElementById('coping-input-emoji').value.trim() || '';
+        const title = document.getElementById('coping-input-title').value.trim();
+        const category = document.getElementById('coping-input-category').value;
+        const steps = document.getElementById('coping-input-steps').value.trim();
+        if (!title || !steps) return;
+        if (editingCopingId) {
+          const idx = customCoping.findIndex((c) => c.id === editingCopingId);
+          if (idx !== -1) customCoping[idx] = { ...customCoping[idx], emoji, title, category, steps };
+          showToast('Updated coping tool');
+        } else {
+          customCoping.push({ id: `cust_${Date.now()}`, emoji, title, category, steps });
+          showToast('Added custom coping tool');
+        }
+        editingCopingId = null;
+        safeSetScoped(CUSTOM_COPING_KEY, customCoping);
+        document.getElementById('coping-editor-form').classList.add('hidden');
+        renderCopingGrid();
+        renderManageCopingList();
+      });
+      // Breathing pacer interactions
+      document.getElementById('breathe-pattern-buttons').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-pattern]');
+        if (!btn) return;
+        activeBreatheKey = btn.dataset.pattern;
+        document.getElementById('breathe-pattern-desc').textContent = BREATHE_PATTERNS[activeBreatheKey].desc;
+        document.querySelectorAll('.breathe-pattern-btn').forEach((b) => {
+          const active = b.dataset.pattern === activeBreatheKey;
+          b.className = `breathe-pattern-btn tap-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm border ${
+            active
+              ? 'font-semibold bg-teal-900/45 border-teal-400/45 text-teal-100'
+              : 'font-medium bg-fl-elevated border-fl-border text-slate-300'
+          }`;
+        });
+        if (isBreathing) {
+          stopBreathing();
+          startBreathing();
+        }
+      });
+      document.getElementById('btn-toggle-breathe').addEventListener('click', () => {
+        if (isBreathing) stopBreathing();
+        else startBreathing();
+      });
+      // Settings interactions
+      document.getElementById('btn-save-profile').addEventListener('click', () => {
+        profile.icon = document.getElementById('cfg-hub-icon').value.trim() || '';
+        profile.title = document.getElementById('cfg-hub-title').value.trim() || 'Frontline Grounding';
+        profile.realityStatement = document.getElementById('cfg-reality-statement').value.trim() || DEFAULT_PROFILE.realityStatement;
+        safeSetScoped(PROFILE_KEY, profile);
+        applyProfileUI();
+        showToast('Saved personalization');
+      });
+      document.getElementById('manage-coping-list').addEventListener('click', (e) => {
+        const toggleBtn = e.target.closest('[data-toggle-default]');
+        if (toggleBtn) {
+          const id = toggleBtn.dataset.toggleDefault;
+          if (hiddenDefaultIds.includes(id)) hiddenDefaultIds = hiddenDefaultIds.filter((x) => x !== id);
+          else hiddenDefaultIds.push(id);
+          safeSetScoped(HIDDEN_DEFAULTS_KEY, hiddenDefaultIds);
+          renderManageCopingList();
+          renderCopingGrid();
+          renderQuickReliefStrip();
+          return;
+        }
+        const editBtn = e.target.closest('[data-edit-custom]');
+        if (editBtn) {
+          const item = customCoping.find((c) => c.id === editBtn.dataset.editCustom);
+          if (!item) return;
+          editingCopingId = item.id;
+          document.querySelector('[data-tab="coping"]').click();
+          document.getElementById('coping-form-heading').textContent = 'Edit Custom Coping Mechanism';
+          document.getElementById('coping-input-emoji').value = item.emoji;
+          document.getElementById('coping-input-title').value = item.title;
+          document.getElementById('coping-input-category').value = item.category;
+          document.getElementById('coping-input-steps').value = item.steps;
+          document.getElementById('coping-editor-form').classList.remove('hidden');
+          return;
+        }
+        const delBtn = e.target.closest('[data-delete-custom]');
+        if (delBtn) {
+          const id = delBtn.dataset.deleteCustom;
+          customCoping = customCoping.filter((c) => c.id !== id);
+          pinnedIds = pinnedIds.filter((p) => p !== id);
+          safeSetScoped(CUSTOM_COPING_KEY, customCoping);
+          safeSetScoped(PINNED_COPING_KEY, pinnedIds);
+          renderManageCopingList();
+          renderCopingGrid();
+          renderQuickReliefStrip();
+          showToast('Deleted custom coping tool');
+        }
+      });
+      document.getElementById('btn-restore-defaults').addEventListener('click', () => {
+        hiddenDefaultIds = [];
+        safeSetScoped(HIDDEN_DEFAULTS_KEY, hiddenDefaultIds);
+        renderManageCopingList();
+        renderCopingGrid();
+        renderQuickReliefStrip();
+        showToast('Restored default coping tools');
+      });
+      function populateVoices() {
+        if (!('speechSynthesis' in window)) return;
+        const select = document.getElementById('cfg-voice-select');
+        const voices = window.speechSynthesis.getVoices();
+        select.innerHTML = `<option value="">System Default</option>` + voices.map((v) =>
+          `<option value="${escapeHtml(v.voiceURI)}" ${v.voiceURI === selectedVoiceURI ? 'selected' : ''}>${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`
+        ).join('');
+      }
+      document.getElementById('cfg-voice-select').addEventListener('change', (e) => {
+        selectedVoiceURI = e.target.value;
+        safeSet(VOICE_PREFS_KEY, { enabled: voiceEnabled, rate: voiceRate, voiceURI: selectedVoiceURI });
+      });
+      document.getElementById('cfg-voice-rate').addEventListener('input', (e) => {
+        voiceRate = Number(e.target.value) || 0.9;
+        document.getElementById('voice-rate-label').textContent = `${voiceRate.toFixed(2).replace(/0$/, '')}x`;
+        safeSet(VOICE_PREFS_KEY, { enabled: voiceEnabled, rate: voiceRate, voiceURI: selectedVoiceURI });
+      });
+      // PluralKit settings
+      document.getElementById('btn-refresh-pk-banner').addEventListener('click', () => fetchLiveFronters(true));
+      document.getElementById('btn-rescan-pk').addEventListener('click', () => initFrontlineSync(true));
+      document.getElementById('btn-save-pk').addEventListener('click', () => {
+        const val = document.getElementById('pk-token-input').value.trim();
+        if (!looksLikePkToken(val)) {
+          showToast('Paste a valid PluralKit token first');
+          return;
+        }
+        try { localStorage.setItem(PK_TOKEN_KEY, val); } catch (err) {}
+        currentSystemId = '';
+        document.getElementById('pk-token-input').value = '';
+        initFrontlineSync(true);
+      });
+      document.getElementById('btn-disconnect-pk').addEventListener('click', () => {
+        try {
+          localStorage.removeItem(PK_TOKEN_KEY);
+          localStorage.removeItem(LEGACY_PK_TOKEN_KEY);
+        } catch (err) {}
+        currentSystemId = '';
+        currentFronters = [];
+        initFrontlineSync(false);
+        showToast('Disconnected saved token');
+      });
+      document.getElementById('btn-save-public-id').addEventListener('click', () => {
+        const id = document.getElementById('pk-public-id-input').value.trim();
+        if (!/^[a-z0-9-]{5,36}$/i.test(id)) {
+          showToast('Enter a valid 5-letter PluralKit System ID');
+          return;
+        }
+        try { localStorage.setItem(PK_PUBLIC_ID_KEY, id); } catch (err) {}
+        initFrontlineSync(true);
+      });
+      document.getElementById('btn-clear-public-id').addEventListener('click', () => {
+        try { localStorage.removeItem(PK_PUBLIC_ID_KEY); } catch (err) {}
+        currentFronters = [];
+        initFrontlineSync(false);
+        showToast('Cleared Public System ID');
+      });
+      // Export / Import JSON
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const payload = {
+          app: 'frontline_grounding',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          data: {
+            profile,
+            customCoping,
+            hiddenDefaultIds,
+            pinnedIds,
+            helpedCounts
+          }
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `frontline-grounding-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Exported backup');
+      });
+      document.getElementById('input-import-json').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || '{}'));
+            if (parsed.app && parsed.app !== 'frontline_grounding') {
+              showToast('This backup belongs to another Frontline app');
+              e.target.value = '';
+              return;
+            }
+            const src = (parsed && parsed.data && typeof parsed.data === 'object') ? parsed.data : parsed;
+            if (src.profile) {
+              profile = { ...DEFAULT_PROFILE, ...src.profile };
+              safeSetScoped(PROFILE_KEY, profile);
+            }
+            if (Array.isArray(src.customCoping)) {
+              customCoping = src.customCoping;
+              safeSetScoped(CUSTOM_COPING_KEY, customCoping);
+            }
+            if (Array.isArray(src.hiddenDefaultIds)) {
+              hiddenDefaultIds = src.hiddenDefaultIds;
+              safeSetScoped(HIDDEN_DEFAULTS_KEY, hiddenDefaultIds);
+            }
+            if (Array.isArray(src.pinnedIds)) {
+              pinnedIds = src.pinnedIds;
+              safeSetScoped(PINNED_COPING_KEY, pinnedIds);
+            }
+            if (src.helpedCounts && typeof src.helpedCounts === 'object') {
+              helpedCounts = src.helpedCounts;
+              safeSetScoped(HELPED_COUNTS_KEY, helpedCounts);
+            }
+            refreshAllUI();
+            showToast('Imported Grounding backup');
+          } catch (err) {
+            showToast('Invalid backup file');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+      // Cross-tab sync for Frontline token, shared fronters, and grounding data
+      window.addEventListener('storage', (e) => {
+        if (!e.key || e.key.startsWith('frontline_grounding_')) {
+          loadAllState();
+          refreshAllUI();
+        }
+        if (e.key === SHARED_FRONTERS_KEY) {
+          const shared = loadSharedFronters();
+          if (shared) {
+            currentFronters = shared;
+            renderFronterBanner();
+          }
+          return;
+        }
+        if (!e.key || /(frontline|pluralkit|pk|token|switch)/i.test(e.key)) {
+          if (e.key !== SHARED_FRONTERS_KEY && !(e.key && e.key.startsWith('frontline_grounding_'))) {
+            initFrontlineSync(false);
+          }
+        }
+      });
+      // ============================================================
+      // 10. INITIALIZE APP
+      // ============================================================
+      migrateLegacyToken();
+      loadAllState();
+      applyProfileUI();
+      updateVoiceUI();
+      updateDimmerUI();
+      renderQuickReliefStrip();
+      renderSensoryScan();
+      renderBodyAnchors();
+      renderCopingFilters();
+      renderCopingGrid();
+      renderManageCopingList();
+      updateLiveClock();
+      setInterval(updateLiveClock, 15000);
+      populateVoices();
+      if ('speechSynthesis' in window && 'onvoiceschanged' in window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = populateVoices;
+      }
+      initFrontlineSync(false);
+      setInterval(() => {
+        if (!document.hidden && (pkToken || pkPublicSysId)) fetchLiveFronters(false);
+      }, 30000);
+    })();
+</script>

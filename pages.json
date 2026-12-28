@@ -1,0 +1,182 @@
+{
+  "siteName": "Frontline",
+  "layoutHtml": "layout/comicfury-overall-layout-v84.txt",
+  "layoutCss": "layout/comicfury-layout-css-v18.txt",
+  "pages": [
+    {
+      "slug": "FrontlineSocial",
+      "title": "Frontline Social",
+      "file": "apps/frontline-social-comicfury-v140.txt",
+      "default": true,
+      "ogImage": "og-preview.png",
+      "ogDescription": "Free, local-first wellness tools and encrypted peer circles in your browser. No sign-up, no tracking, no central database."
+    },
+    {
+      "slug": "FrontlineMessenger",
+      "title": "Frontline Messenger",
+      "file": "apps/frontline-messenger-comicfury-v30.txt",
+      "ogImage": "og-messenger.png",
+      "ogDescription": "End-to-end encrypted DMs and group threads, P2P voice/video calls, and a quiet Body Doubling focus timer."
+    },
+    {
+      "slug": "FrontlineMoments",
+      "title": "Frontline Moments",
+      "file": "apps/frontline-moments-comicfury-v16.txt",
+      "ogImage": "og-preview.png",
+      "ogDescription": "24-hour ephemeral check-ins for private Frontline circles."
+    },
+    {
+      "slug": "FrontlineChannels",
+      "title": "Frontline Channels",
+      "file": "apps/frontline-channels-comicfury-v19.txt",
+      "ogImage": "og-preview.png",
+      "ogDescription": "Topic-based encrypted peer channels with background sync across Frontline, with no central account database."
+    },
+    {
+      "slug": "FrontlineProfile",
+      "title": "Frontline Public Profiles",
+      "file": "apps/frontline-profile-comicfury-v25.txt"
+    },
+    {
+      "slug": "Frontline",
+      "title": "Frontline Hub",
+      "file": "apps/frontline-comicfury-v8.txt"
+    },
+    {
+      "slug": "FrontlineJournal",
+      "title": "Frontline Journal & Polls",
+      "file": "apps/frontline-journal-comicfury-v13.txt"
+    },
+    {
+      "slug": "FrontingBoard",
+      "title": "Fronting Board",
+      "file": "apps/fronting-board-comicfury-v4.txt"
+    },
+    {
+      "slug": "FrontlineHandoff",
+      "title": "Handoff & Meds",
+      "file": "apps/frontline-handoff-comicfury-v14.txt"
+    },
+    {
+      "slug": "CareCard",
+      "title": "Live Care Card",
+      "file": "apps/care-card-comicfury-v6.txt",
+      "ogImage": "og-preview.png",
+      "ogDescription": "Shareable communication cards for boundaries, sensory preferences, and support needs when talking feels hard."
+    },
+    {
+      "slug": "BunnysCorner",
+      "title": "Bunny's Corner",
+      "file": "apps/bunnys-corner-comicfury-v12.txt"
+    },
+    {
+      "slug": "FrontlineLittles",
+      "title": "Little's Safe Corner",
+      "file": "apps/littles-safe-corner-comicfury-v9.txt"
+    },
+    {
+      "slug": "FrontlineHeadspace",
+      "title": "Frontline Headspace",
+      "file": "apps/frontline-headspace-comicfury-v4.txt"
+    },
+    {
+      "slug": "FrontlineGrounding",
+      "title": "Frontline Grounding",
+      "file": "apps/frontline-grounding-comicfury-v10.txt",
+      "ogImage": "og-grounding.png",
+      "ogDescription": "Immediate nervous-system regulation: 5-4-3-2-1 sensory check-ins, guided breathing pacer, body anchors, and cold-water resets."
+    },
+    {
+      "slug": "FrontlineGarden",
+      "title": "Frontline Garden",
+      "file": "apps/frontline-garden-comicfury-v2.txt"
+    },
+    {
+      "slug": "FrontlineSessionPrep",
+      "title": "Frontline Session Prep",
+      "file": "apps/frontline-session-prep-comicfury-v8.txt"
+    },
+    {
+      "slug": "FrontlineRoutines",
+      "title": "Frontline Routines",
+      "file": "apps/frontline-routines-comicfury-v10.txt",
+      "ogImage": "og-routines.png",
+      "ogDescription": "Resettable daily checklists and a Where Things Live note for lost keys or meds, built for bad memory days with zero streak guilt."
+    },
+    {
+      "slug": "FrontlineNightstand",
+      "title": "Frontline Nightstand",
+      "file": "apps/frontline-nightstand-comicfury-v8.txt",
+      "ogImage": "og-nightstand.png",
+      "ogDescription": "A dim, low-stimulation wind-down space built for 3 a.m. overwhelm and late-night brain fog."
+    },
+    {
+      "slug": "FrontlineAgreements",
+      "title": "Frontline Agreements",
+      "file": "apps/frontline-agreements-comicfury-v6.txt"
+    },
+    {
+      "slug": "FrontlinePatterns",
+      "title": "Frontline Patterns",
+      "file": "apps/frontline-patterns-comicfury-v7.txt"
+    },
+    {
+      "slug": "FrontlineGatekeeper",
+      "title": "Frontline Gatekeeper",
+      "file": "apps/frontline-gatekeeper-comicfury-v8.txt"
+    },
+    {
+      "slug": "FrontlineExporter",
+      "title": "Frontline Exporter",
+      "file": "apps/frontline-exporter-comicfury-v23.txt"
+    },
+    {
+      "slug": "FrontlineStash",
+      "title": "Frontline Stash",
+      "file": "apps/frontline-stash-comicfury-v9.txt"
+    },
+    {
+      "slug": "FrontlineServer",
+      "title": "Circle Server Peer",
+      "file": "apps/frontline-server-peer-comicfury-v6.txt"
+    },
+    {
+      "slug": "FrontlineHost",
+      "title": "Self-Host & Download",
+      "file": "apps/frontline-self-host-comicfury-v5.txt"
+    },
+    {
+      "slug": "FrontlineHelp",
+      "title": "Frontline Help",
+      "file": "apps/frontline-help-comicfury-v9.txt",
+      "ogImage": "og-help.png",
+      "ogDescription": "Plain-language documentation covering Everyday Mode, client-side AES-256-GCM encryption, device sync, and self-hosting."
+    },
+    {
+      "slug": "FrontlineFeedback",
+      "title": "Frontline Feedback & Bugs",
+      "file": "apps/frontline-feedback-comicfury-v11.txt"
+    },
+    {
+      "slug": "FrontlineLegal",
+      "title": "Legal, Privacy & Accessibility",
+      "file": "apps/frontline-legal-comicfury-v6.txt",
+      "ogImage": "og-preview.png",
+      "ogDescription": "Local-first privacy architecture, accessibility toggles, and community boundaries for Frontline."
+    },
+    {
+      "slug": "WhyFrontline",
+      "title": "Why Frontline",
+      "file": "apps/why-frontline-comicfury-v9.txt",
+      "ogImage": "og-why-frontline.png",
+      "ogDescription": "Why Frontline exists: free, encrypted browser tools for bad memory days, plus an invite to the Primary Frontline Social Circle."
+    },
+    {
+      "slug": "FrontlineAbout",
+      "title": "About Us",
+      "file": "apps/frontline-about-comicfury-v1.txt",
+      "ogImage": "og-about.png",
+      "ogDescription": "About Frontline: built by Tessa Esquibel (RobotGirlfriend) over two years for anxiety and autonomy without corporate owners."
+    }
+  ]
+}

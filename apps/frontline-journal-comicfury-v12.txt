@@ -1,0 +1,1609 @@
+<style type="text/css">
+  #journal-app .jp-tab-active {
+    background-color: #5865f2;
+    border-color: #5865f2;
+    color: #ffffff;
+  }
+</style>
+
+<div id="journal-app" class="min-h-screen bg-[#0d0f14] text-slate-100 antialiased">
+  <div class="max-w-5xl mx-auto px-4 pt-5 pb-24 space-y-5">
+
+    <!-- HEADER -->
+    <div role="banner" class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#252a3a]">
+      <div class="flex items-center gap-3 min-w-0">
+        <div aria-hidden="true" class="w-11 h-11 rounded-xl bg-[#5865f2] flex items-center justify-center text-xl font-bold text-white shadow-md shrink-0"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-100 leading-tight">Frontline Journal &amp; Polls</h1>
+            <span id="conn-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-[11px] font-medium text-slate-400">
+              <span id="conn-status-dot" class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+              <span id="conn-status-label">Local Mode</span>
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400 truncate">Private alter entries &amp; internal system decision polls - stored locally in your browser</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button type="button" id="btn-refresh-pk" class="tap-btn px-3 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-medium text-slate-200 inline-flex items-center gap-1.5" title="Sync PluralKit &amp; Fronters">
+          <span aria-hidden="true">↻</span>
+          <span class="hidden sm:inline">Sync</span>
+        </button>
+        <button type="button" id="btn-toggle-settings" aria-label="Settings &amp; Backup" title="Settings &amp; Backup" aria-expanded="false" class="tap-btn px-3 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-medium text-slate-200 inline-flex items-center gap-1.5">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span class="hidden sm:inline">Settings &amp; Backup</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="jp-toast" role="status" aria-live="polite" class="hidden fl-card px-4 py-2.5 text-xs font-medium text-emerald-200 border-emerald-500/40 bg-emerald-950/30 flex items-center justify-between gap-2">
+      <span id="jp-toast-text">&nbsp;</span>
+      <button type="button" id="btn-dismiss-toast" class="text-slate-400 hover:text-slate-200 text-xs px-2 py-0.5 rounded bg-[#1c202e]">Dismiss</button>
+    </div>
+
+    <!-- SETTINGS & BACKUP DRAWER -->
+    <section id="settings-panel" class="hidden fl-card overflow-hidden">
+      <div class="h-1 w-full bg-[#5865f2]">&nbsp;</div>
+      <div class="p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-100">Sync &amp; Backup</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Reads your local PluralKit alters or Social profiles. Journal entries and polls never leave your device unless you export a backup.</p>
+          </div>
+          <button type="button" id="btn-close-settings" class="tap-btn px-3 py-1.5 rounded-lg bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-medium text-slate-300">Close</button>
+        </div>
+
+        <details id="jp-pk-details" class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 space-y-3">
+          <summary class="text-xs font-semibold uppercase tracking-wider text-slate-400 cursor-pointer select-none">Optional: PluralKit Connection</summary>
+          <div class="pt-2 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs text-slate-400">Connection Status</span>
+              <span id="pk-source-text" class="text-xs text-slate-400">Not connected</span>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="pk-token-input" type="password" autocomplete="off" placeholder="Paste pk;token here (optional)..." class="flex-1 min-w-0 rounded-xl bg-[#151822] border border-[#252a3a] px-3.5 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+              <button type="button" id="btn-save-token" class="tap-btn px-4 py-2 rounded-xl bg-[#5865f2] hover:bg-[#6875f5] text-white text-xs sm:text-sm font-semibold shrink-0">Connect</button>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <button type="button" id="btn-rescan-token" class="tap-btn text-xs font-medium text-indigo-300 hover:text-indigo-200 py-1">Re-scan browser memory for Frontline</button>
+              <button type="button" id="btn-disconnect-token" class="tap-btn hidden text-xs font-medium text-rose-300 hover:text-rose-200 py-1">Disconnect saved token</button>
+            </div>
+          </div>
+        </details>
+
+        <div class="rounded-xl bg-[#0d0f14] border border-[#252a3a] p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Backup &amp; Restore</p>
+            <p class="text-xs text-slate-400 mt-0.5">Export, merge/append entries, or restore journal backups in Frontline Exporter.</p>
+          </div>
+          <a href="/FrontlineExporter/?app=journal" class="tap-btn px-3.5 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-xs font-semibold text-indigo-100 inline-flex items-center gap-1.5">Backups in Exporter &rarr;</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUB-NAVIGATION -->
+    <nav class="flex items-center gap-2" aria-label="Journal and Polls sections">
+      <button type="button" id="btn-tab-journal" data-jp-tab="journal" class="tap-btn jp-tab-active px-4 py-2 rounded-xl border border-[#252a3a] text-xs sm:text-sm font-semibold inline-flex items-center gap-2">
+        
+        <span>Journal</span>
+        <span id="journal-count-pill" class="px-1.5 py-0.5 rounded-md bg-black/20 text-[11px] font-mono">0</span>
+      </button>
+      <button type="button" id="btn-tab-polls" data-jp-tab="polls" class="tap-btn px-4 py-2 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-300 text-xs sm:text-sm font-semibold inline-flex items-center gap-2">
+        
+        <span>Polls</span>
+        <span id="polls-count-pill" class="px-1.5 py-0.5 rounded-md bg-white/10 text-[11px] font-mono">0</span>
+      </button>
+    </nav>
+
+    <!-- TAB: JOURNAL -->
+    <section id="panel-journal" class="space-y-4">
+      <div class="fl-card p-4 sm:p-5 space-y-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-100">New Journal Entry</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Entries are sequestered by default - minimized and locked unless the authoring alter is currently fronting.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="relative">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="block text-xs font-semibold text-slate-300">Written by</span>
+              <button type="button" id="btnJournalUseFronters" class="hidden text-[11px] font-medium text-emerald-300 hover:text-emerald-200">Use fronting</button>
+            </div>
+            <button type="button" id="btnJournalAuthors" aria-expanded="false" class="w-full px-3 py-2 rounded-xl bg-[#0d0f14] border border-[#252a3a] hover:border-[#5865f2]/60 text-sm text-slate-100 flex items-center justify-between gap-2 text-left">
+              <span id="journalAuthorsSummary" class="truncate">Select alter(s)...</span>
+              <span aria-hidden="true" class="text-xs text-slate-400 shrink-0">▾</span>
+            </button>
+            <div id="journalAuthorPicker" class="hidden mt-1.5 rounded-xl bg-[#0d0f14] border border-[#252a3a] p-2 max-h-52 overflow-y-auto space-y-1 shadow-xl"></div>
+          </div>
+          <div class="sm:col-span-2">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <label for="journalTitleInput" class="block text-xs font-semibold text-slate-300">Title <span class="font-normal text-slate-500">(optional)</span></label>
+              <span id="journalTitleCount" class="text-[11px] font-mono text-slate-500">0 / 100</span>
+            </div>
+            <input id="journalTitleInput" type="text" maxlength="100" placeholder="Entry title..." class="w-full px-3 py-2 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] text-slate-500 mr-0.5">Starters:</span>
+            <button type="button" data-jr-prompt="brain" class="tap-btn px-2 py-1 rounded-lg bg-[#0d0f14] hover:bg-[#1c202e] border border-[#252a3a] text-[11px] text-slate-300">Brain Dump</button>
+            <button type="button" data-jr-prompt="grounding" class="tap-btn px-2 py-1 rounded-lg bg-[#0d0f14] hover:bg-[#1c202e] border border-[#252a3a] text-[11px] text-slate-300">Grounding Check-In</button>
+            <button type="button" data-jr-prompt="therapy" class="tap-btn px-2 py-1 rounded-lg bg-[#0d0f14] hover:bg-[#1c202e] border border-[#252a3a] text-[11px] text-slate-300">Therapy Note</button>
+            <button type="button" data-jr-prompt="gratitude" class="tap-btn px-2 py-1 rounded-lg bg-[#0d0f14] hover:bg-[#1c202e] border border-[#252a3a] text-[11px] text-slate-300">Gratitude</button>
+          </div>
+          <div class="flex items-center gap-2 ml-auto">
+            <span id="journalDraftStatus" class="hidden text-[11px] text-emerald-300 font-medium">Draft saved</span>
+            <button type="button" id="btnJournalClearDraft" class="hidden text-[11px] text-slate-400 hover:text-rose-300 underline cursor-pointer">Clear draft</button>
+            <span id="journalBodyCount" class="text-[11px] font-mono text-slate-500">0 / 5000</span>
+          </div>
+        </div>
+
+        <textarea id="journalBodyInput" rows="5" maxlength="5000" placeholder="What's on your mind?" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2] resize-y"></textarea>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1 min-w-0">
+            <input id="journalTagInput" list="journalTagSuggestions" type="text" maxlength="30" placeholder="Tag (optional), e.g. dream, note, mood" class="sm:max-w-[220px] w-full px-3 py-2 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+            <datalist id="journalTagSuggestions"></datalist>
+            <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none" title="Allow any fronting alter to read this entry (still locks automatically with Gatekeeper)">
+              <input id="journalSystemWideCheck" type="checkbox" class="rounded bg-[#0d0f14] border-[#252a3a] text-[#5865f2] focus:ring-0" />
+              <span>Open to whole system</span>
+            </label>
+          </div>
+          <div class="flex items-center gap-2 sm:ml-auto shrink-0">
+            <button type="button" id="btnJournalCancelEdit" class="hidden tap-btn px-4 py-2 rounded-xl text-xs font-semibold bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-300">Cancel Edit</button>
+            <button type="button" id="btnJournalSave" class="tap-btn px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#5865f2] hover:bg-[#6875f5] text-white shadow-sm">Save Entry</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- FILTER & BROWSE CONTROLS -->
+      <div class="space-y-2">
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="journalSearchInput" type="text" placeholder="Search entries..." class="flex-1 w-full px-3.5 py-2 rounded-xl bg-[#151822] border border-[#252a3a] text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+          <select id="journalFilterSelect" aria-label="Filter by author" class="sm:max-w-[180px] w-full px-3 py-2 rounded-xl bg-[#151822] border border-[#252a3a] text-sm text-slate-100 font-medium focus:outline-none focus:border-[#5865f2] cursor-pointer"></select>
+          <select id="journalDateFilter" aria-label="Filter by date range" class="sm:max-w-[140px] w-full px-3 py-2 rounded-xl bg-[#151822] border border-[#252a3a] text-sm text-slate-100 font-medium focus:outline-none focus:border-[#5865f2] cursor-pointer">
+            <option value="all">All dates</option>
+            <option value="today">Today</option>
+            <option value="week">Past 7 days</option>
+            <option value="month">Past 30 days</option>
+          </select>
+          <select id="journalSortSelect" aria-label="Sort entries" class="sm:max-w-[155px] w-full px-3 py-2 rounded-xl bg-[#151822] border border-[#252a3a] text-sm text-slate-100 font-medium focus:outline-none focus:border-[#5865f2] cursor-pointer">
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="edited">Recently edited</option>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="btnJournalUnlockedOnly" aria-pressed="false" class="tap-btn px-2.5 py-1 rounded-lg bg-[#151822] hover:bg-[#1c202e] border border-[#252a3a] text-xs font-medium text-slate-300">Unlocked Only</button>
+            <div id="journalTagPills" class="flex flex-wrap items-center gap-1.5"></div>
+          </div>
+          <div class="flex items-center gap-1.5 ml-auto">
+            <button type="button" id="btnJournalExpandAll" class="tap-btn px-2.5 py-1 rounded-lg bg-[#151822] hover:bg-[#1c202e] border border-[#252a3a] text-[11px] font-medium text-slate-300">Expand All</button>
+            <button type="button" id="btnJournalCollapseAll" class="tap-btn px-2.5 py-1 rounded-lg bg-[#151822] hover:bg-[#1c202e] border border-[#252a3a] text-[11px] font-medium text-slate-300">Collapse All</button>
+            <button type="button" id="btnJournalCopySummary" class="tap-btn px-2.5 py-1 rounded-lg bg-[#151822] hover:bg-[#1c202e] border border-[#252a3a] text-[11px] font-medium text-indigo-300" title="Copy all visible unlocked entries">Copy Unlocked</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="journalList" class="space-y-3">&nbsp;</div>
+    </section>
+
+    <!-- TAB: POLLS -->
+    <section id="panel-polls" class="hidden space-y-4">
+      <div class="fl-card p-4 sm:p-5 space-y-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-100">Create a Poll</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Let your alters vote on decisions. Each alter gets one vote per poll (or several, for multiple-choice).</p>
+        </div>
+        <input id="pollQuestionInput" type="text" maxlength="200" placeholder="Question, e.g. What should we do tonight?" class="w-full px-3.5 py-2 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2]" />
+        <textarea id="pollOptionsInput" rows="4" placeholder="One option per line (2 to 10)" class="w-full px-3.5 py-2 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#5865f2] resize-y"></textarea>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-300 cursor-pointer select-none">
+              <input id="pollMultiCheck" type="checkbox" class="rounded bg-[#0d0f14] border-[#252a3a] text-[#5865f2] focus:ring-0" />
+              <span>Allow multiple choices</span>
+            </label>
+            <button type="button" id="btnPollPresetYesNo" class="tap-btn px-2.5 py-1 rounded-lg bg-[#0d0f14] hover:bg-[#1c202e] border border-[#252a3a] text-[11px] font-medium text-slate-300">Preset: Yes / No / Abstain</button>
+          </div>
+          <button type="button" id="btnCreatePoll" class="tap-btn px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm">Create Poll</button>
+        </div>
+      </div>
+
+      <div class="fl-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 flex-1 min-w-0">
+          <label for="pollVoterSelect" class="text-xs font-semibold text-slate-300 shrink-0">Voting as</label>
+          <select id="pollVoterSelect" class="sm:max-w-[240px] w-full px-3 py-2 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-sm text-slate-100 font-medium focus:outline-none focus:border-[#5865f2] cursor-pointer"></select>
+          <span class="text-xs text-slate-400">Tap an option to vote or change your vote. Tap it again to take it back.</span>
+        </div>
+        <select id="pollStatusFilter" aria-label="Filter polls by status" class="sm:max-w-[140px] w-full px-3 py-2 rounded-xl bg-[#0d0f14] border border-[#252a3a] text-xs text-slate-100 font-medium focus:outline-none focus:border-[#5865f2] cursor-pointer shrink-0">
+          <option value="all">All polls</option>
+          <option value="open">Open only</option>
+          <option value="closed">Closed only</option>
+        </select>
+      </div>
+
+      <div id="pollsList" class="space-y-4">&nbsp;</div>
+    </section>
+
+  </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div id="jp-confirm-modal" role="dialog" aria-modal="true" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+  <div class="w-full max-w-sm fl-card p-5 space-y-3 shadow-2xl border border-[#252a3a]">
+    <h3 id="jp-confirm-title" class="text-sm font-bold text-slate-100">Confirm</h3>
+    <p id="jp-confirm-msg" class="text-xs text-slate-300 leading-relaxed">&nbsp;</p>
+    <div class="flex justify-end gap-2 pt-1">
+      <button type="button" id="btn-confirm-cancel" class="tap-btn px-3 py-1.5 rounded-xl bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-xs font-semibold text-slate-300">Cancel</button>
+      <button type="button" id="btn-confirm-ok" class="tap-btn px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var PK_TOKEN_KEY = 'frontline_pk_token';
+  var LEGACY_PK_KEY = 'frontline_social_pk_token_v1';
+  var SHARED_FRONTERS_KEY = 'frontline_live_fronters_v1';
+  var SOCIAL_STATE_KEY = 'frontline_social_state_v1';
+  var JOURNAL_BASE_KEY = 'frontline_journal';
+  var POLLS_BASE_KEY = 'frontline_polls';
+  var LAST_SYS_ID_KEY = 'frontline_journal_last_sys_v1';
+  var DRAFTS_KEY = 'fl_jrn_drafts_v1';
+
+  var pkToken = '';
+  var pkSource = 'Not connected';
+  var pkSystemId = '';
+  var members = [];
+  var currentFronterIds = [];
+  var journal = [];
+  var polls = [];
+  var activeTab = 'journal';
+  var journalEditId = null;
+  var journalAuthorIds = [];
+  var journalFilter = 'all';
+  var journalDateFilter = 'all';
+  var journalSort = 'newest';
+  var journalUnlockedOnly = false;
+  var journalTagFilter = '';
+  var journalSearch = '';
+  var pollVoterId = null;
+  var pollStatusFilter = 'all';
+  var pendingConfirmCb = null;
+  var expandedJournalIds = new Set();
+  var activeDraftAuthorId = '';
+
+  function isGatekeeperLocked() {
+    try {
+      var gk = JSON.parse(localStorage.getItem('frontline_gatekeeper_state_v1') || 'null');
+      return Boolean(gk && gk.locked);
+    } catch (_) { return false; }
+  }
+
+  function looksLikePkToken(val) {
+    var v = String(val || '').trim();
+    return v.length >= 32 && v.length <= 128 && /^[A-Za-z0-9+/=_-]+$/.test(v);
+  }
+
+  function esc(str) {
+    return String(str == null ? '' : str).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function showToast(msg) {
+    var box = document.getElementById('jp-toast');
+    var txt = document.getElementById('jp-toast-text');
+    if (!box || !txt) return;
+    txt.textContent = msg;
+    box.classList.remove('hidden');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function () { box.classList.add('hidden'); }, 3200);
+  }
+
+  function scopeSuffix() {
+    return pkSystemId || 'demo';
+  }
+
+  function readScopedArray(baseKey) {
+    var suffix = scopeSuffix();
+    var raw = null;
+    try {
+      raw = localStorage.getItem(baseKey + ':' + suffix);
+      if (raw === null && pkSystemId) raw = localStorage.getItem(baseKey);
+      if (raw === null && suffix !== 'demo') raw = localStorage.getItem(baseKey + ':demo');
+      var parsed = JSON.parse(raw || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) { return []; }
+  }
+
+  function writeScopedArray(baseKey, list) {
+    try {
+      localStorage.setItem(baseKey + ':' + scopeSuffix(), JSON.stringify(list));
+    } catch (_) {}
+  }
+
+  function newLocalId(prefix) {
+    return prefix + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+
+  function validIso(v) {
+    var d = new Date(v);
+    return isNaN(d.getTime()) ? new Date().toISOString() : d.toISOString();
+  }
+
+  function formatDateTime(iso) {
+    try {
+      return new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    } catch (_) { return ''; }
+  }
+
+  function sanitizeJournal(list) {
+    var str = function (v, n) { return typeof v === 'string' ? v.slice(0, n) : ''; };
+    return (Array.isArray(list) ? list : []).filter(function (e) {
+      return e && str(e.body, 5000).trim();
+    }).map(function (e) {
+      var rawIds = Array.isArray(e.authorIds) ? e.authorIds : (e.authorId ? [e.authorId] : []);
+      var seenIds = new Set();
+      var authorIds = [];
+      rawIds.forEach(function (aid) {
+        var clean = str(aid, 40).trim();
+        if (clean && !seenIds.has(clean)) {
+          seenIds.add(clean);
+          authorIds.push(clean);
+        }
+      });
+      authorIds = authorIds.slice(0, 20);
+      var obj = {
+        id: str(e.id, 40) || newLocalId('jr'),
+        authorId: authorIds[0] || str(e.authorId, 40),
+        authorIds: authorIds,
+        title: str(e.title, 100),
+        body: str(e.body, 5000),
+        tag: str(e.tag, 30),
+        ts: validIso(e.ts)
+      };
+      if (e.pinned) obj.pinned = true;
+      if (e.systemWide) obj.systemWide = true;
+      if (e.edited) obj.edited = validIso(e.edited);
+      return obj;
+    });
+  }
+
+  function sanitizePolls(list) {
+    var str = function (v, n) { return typeof v === 'string' ? v.slice(0, n) : ''; };
+    return (Array.isArray(list) ? list : []).map(function (pl) {
+      if (!pl || !str(pl.question, 200).trim() || !Array.isArray(pl.options)) return null;
+      var options = pl.options.map(function (o) {
+        return { id: str(o && o.id, 40), text: str(o && o.text, 100).trim() };
+      }).filter(function (o) { return o.id && o.text; }).slice(0, 10);
+      if (options.length < 2) return null;
+      var ids = new Set(options.map(function (o) { return o.id; }));
+      var votes = {};
+      if (pl.votes && typeof pl.votes === 'object') {
+        Object.keys(pl.votes).forEach(function (who) {
+          var arr = pl.votes[who];
+          var kept = Array.isArray(arr) ? arr.filter(function (x) { return ids.has(x); }) : [];
+          if (kept.length) votes[who] = pl.multi ? kept : kept.slice(0, 1);
+        });
+      }
+      return {
+        id: str(pl.id, 40) || newLocalId('pl'),
+        question: str(pl.question, 200),
+        options: options,
+        multi: Boolean(pl.multi),
+        closed: Boolean(pl.closed),
+        created: validIso(pl.created),
+        votes: votes
+      };
+    }).filter(Boolean);
+  }
+
+  function loadLocalData() {
+    journal = sanitizeJournal(readScopedArray(JOURNAL_BASE_KEY));
+    polls = sanitizePolls(readScopedArray(POLLS_BASE_KEY));
+  }
+
+  function saveJournal() { writeScopedArray(JOURNAL_BASE_KEY, journal); }
+  function savePolls() { writeScopedArray(POLLS_BASE_KEY, polls); }
+
+  function getTokenScopeForSocial() {
+    if (isGatekeeperLocked()) return '';
+    try {
+      var keys = [
+        PK_TOKEN_KEY, LEGACY_PK_KEY, 'frontline_social_pk_token', 'pk_token', 'frontline_token',
+        'pluralkit_token', 'fl_token', 'pkToken', 'frontlineToken', 'pluralkitToken',
+        'frontline_handoff_pk_token_v1', 'frontline_care_pk_token_v1',
+        'bunnys_corner_pk_token_v1', 'frontline_littles_pk_token_v1', 'token'
+      ];
+      var t = '';
+      for (var i = 0; i < keys.length; i++) {
+        var v = (localStorage.getItem(keys[i]) || '').trim();
+        if (looksLikePkToken(v)) { t = v; break; }
+      }
+      if (!t) return '';
+      var h = 0;
+      for (var j = 0; j < t.length; j++) h = ((h << 5) - h + t.charCodeAt(j)) | 0;
+      return 'pk_' + Math.abs(h).toString(36);
+    } catch (_) { return ''; }
+  }
+
+  function loadFallbackMembersFromLocal() {
+    var byId = new Map();
+    if (!isGatekeeperLocked()) {
+      try {
+        var lf = JSON.parse(localStorage.getItem(SHARED_FRONTERS_KEY) || 'null');
+        var arr = Array.isArray(lf) ? lf : (lf && Array.isArray(lf.members) ? lf.members : []);
+        currentFronterIds = [];
+        arr.forEach(function (m) {
+          if (!m || !m.id) return;
+          currentFronterIds.push(m.id);
+          byId.set(m.id, {
+            id: m.id,
+            name: m.name || m.display_name || 'Alter',
+            display_name: m.display_name || m.name || '',
+            avatar_url: m.avatar_url || '',
+            color: m.color || '5865f2'
+          });
+        });
+      } catch (_) {}
+    }
+    try {
+      var sc = getTokenScopeForSocial();
+      var rawSoc = localStorage.getItem(sc ? (SOCIAL_STATE_KEY + '_' + sc) : SOCIAL_STATE_KEY) || localStorage.getItem(SOCIAL_STATE_KEY);
+      var soc = JSON.parse(rawSoc || 'null');
+      if (soc && Array.isArray(soc.profiles)) {
+        soc.profiles.forEach(function (p) {
+          if (!p) return;
+          var pid = p.pkId || p.id || '';
+          if (!pid || byId.has(pid)) return;
+          byId.set(pid, {
+            id: pid,
+            name: p.displayName || p.handle || 'Profile',
+            display_name: p.displayName || p.handle || '',
+            avatar_url: p.avatar || '',
+            color: String(p.accent || '#5865f2').replace(/^#/, '')
+          });
+        });
+      }
+    } catch (_) {}
+    if (currentFronterIds.length === 0 && !pkToken) {
+      try {
+        var sc2 = getTokenScopeForSocial();
+        var rawSoc2 = localStorage.getItem(sc2 ? (SOCIAL_STATE_KEY + '_' + sc2) : SOCIAL_STATE_KEY) || localStorage.getItem(SOCIAL_STATE_KEY);
+        var soc2 = JSON.parse(rawSoc2 || 'null');
+        if (soc2 && soc2.activeProfileId) {
+          var aid = String(soc2.activeProfileId);
+          currentFronterIds.push(aid);
+          if (aid.indexOf('pk-') === 0) currentFronterIds.push(aid.slice(3));
+        }
+      } catch (_) {}
+    }
+    if (byId.size === 0) {
+      byId.set('local', { id: 'local', name: 'Local Profile', display_name: 'Local Profile', avatar_url: '', color: '5865f2' });
+      if (currentFronterIds.length === 0) currentFronterIds.push('local');
+    }
+    members = Array.from(byId.values());
+  }
+
+  function findStoredPkToken() {
+    if (isGatekeeperLocked()) return { token: '', source: 'Locked by Gatekeeper' };
+    var keys = [
+      PK_TOKEN_KEY, LEGACY_PK_KEY, 'frontline_social_pk_token', 'pk_token', 'frontline_token',
+      'pluralkit_token', 'fl_token', 'pkToken', 'frontlineToken', 'pluralkitToken',
+      'frontline_handoff_pk_token_v1', 'frontline_care_pk_token_v1',
+      'bunnys_corner_pk_token_v1', 'frontline_littles_pk_token_v1', 'token'
+    ];
+    for (var i = 0; i < keys.length; i++) {
+      try {
+        var v = (localStorage.getItem(keys[i]) || '').trim();
+        if (looksLikePkToken(v)) {
+          return { token: v, source: keys[i] === PK_TOKEN_KEY ? 'Frontline Token' : ('Synced from ' + keys[i]) };
+        }
+      } catch (_) {}
+    }
+    return { token: '', source: 'Not connected' };
+  }
+
+  function updateConnUI(mode, label) {
+    var dot = document.getElementById('conn-status-dot');
+    var lbl = document.getElementById('conn-status-label');
+    var src = document.getElementById('pk-source-text');
+    var dis = document.getElementById('btn-disconnect-token');
+    if (lbl) lbl.textContent = label;
+    if (dot) {
+      dot.className = 'w-1.5 h-1.5 rounded-full ' + (mode === 'on' ? 'bg-emerald-400' : mode === 'wait' ? 'bg-amber-400 animate-pulse' : 'bg-slate-500');
+    }
+    if (src) src.textContent = pkSource;
+    if (dis) dis.classList.toggle('hidden', !pkToken);
+  }
+
+  async function syncPluralKit(showFeedback) {
+    var found = findStoredPkToken();
+    pkToken = found.token;
+    pkSource = found.source;
+    if (!pkToken) {
+      pkSystemId = '';
+      loadFallbackMembersFromLocal();
+      loadLocalData();
+      updateConnUI('off', 'Local Mode');
+      renderAll();
+      if (showFeedback) showToast('No PluralKit token found - using local profiles');
+      return;
+    }
+    updateConnUI('wait', 'Syncing...');
+    try {
+      var headers = { Authorization: pkToken };
+      var [sysRes, memRes, frRes] = await Promise.all([
+        fetch('https://api.pluralkit.me/v2/systems/@me', { headers: headers, cache: 'no-store' }),
+        fetch('https://api.pluralkit.me/v2/systems/@me/members', { headers: headers, cache: 'no-store' }),
+        fetch('https://api.pluralkit.me/v2/systems/@me/fronters', { headers: headers, cache: 'no-store' })
+      ]);
+      if (!sysRes.ok || !memRes.ok) throw new Error('API ' + sysRes.status);
+      var sys = await sysRes.json();
+      var mems = await memRes.json();
+      var fr = frRes.ok ? await frRes.json() : null;
+      pkSystemId = (sys && sys.id) ? String(sys.id) : '';
+      if (pkSystemId) { try { localStorage.setItem(LAST_SYS_ID_KEY, pkSystemId); } catch (_) {} }
+      members = Array.isArray(mems) ? mems : [];
+      currentFronterIds = (fr && Array.isArray(fr.members)) ? fr.members.map(function (m) { return m.id; }) : [];
+      loadLocalData();
+      updateConnUI('on', (sys && sys.name ? sys.name + ' · ' : '') + 'PluralKit Synced');
+      renderAll();
+      if (showFeedback) showToast('Synced ' + members.length + ' alters from PluralKit');
+    } catch (_) {
+      if (!pkSystemId) { try { pkSystemId = localStorage.getItem(LAST_SYS_ID_KEY) || ''; } catch (_) {} }
+      var prevFronters = currentFronterIds.slice();
+      loadFallbackMembersFromLocal();
+      if (currentFronterIds.length === 0 && prevFronters.length > 0 && !isGatekeeperLocked()) {
+        currentFronterIds = prevFronters;
+      }
+      loadLocalData();
+      updateConnUI('off', 'Offline / Local');
+      renderAll();
+      if (showFeedback) showToast('Could not reach PluralKit - using cached local profiles');
+    }
+  }
+
+  function getMemberById(id) {
+    return members.find(function (m) { return m && m.id === id; }) || null;
+  }
+
+  function getMemberDisplayName(m) {
+    if (!m) return 'Unknown alter';
+    return m.display_name || m.name || m.id || 'Alter';
+  }
+
+  function isAuthorFronting(authorId) {
+    if (!authorId || isGatekeeperLocked()) return false;
+    var sid = String(authorId);
+    var altId = sid.indexOf('pk-') === 0 ? sid.slice(3) : ('pk-' + sid);
+    if (currentFronterIds.indexOf(sid) !== -1 || currentFronterIds.indexOf(altId) !== -1) return true;
+    var m = getMemberById(sid);
+    if (m && m.id && currentFronterIds.indexOf(m.id) !== -1) return true;
+    return false;
+  }
+
+  function getEntryAuthorIds(entry) {
+    if (!entry) return [];
+    if (Array.isArray(entry.authorIds) && entry.authorIds.length) return entry.authorIds;
+    return entry.authorId ? [entry.authorId] : [];
+  }
+
+  function canOpenEntry(entry) {
+    if (!entry || isGatekeeperLocked()) return false;
+    if (entry.systemWide) return currentFronterIds.length > 0;
+    var ids = getEntryAuthorIds(entry);
+    for (var i = 0; i < ids.length; i++) {
+      if (isAuthorFronting(ids[i])) return true;
+    }
+    return false;
+  }
+
+  function formatAuthorNames(ids) {
+    if (!ids.length) return 'Unknown alter';
+    var names = ids.map(function (id) {
+      var m = getMemberById(id);
+      return m ? getMemberDisplayName(m) : id;
+    });
+    if (names.length === 1) return names[0];
+    if (names.length === 2) return names[0] + ' & ' + names[1];
+    return names[0] + ', ' + names[1] + ' +' + (names.length - 2);
+  }
+
+  function renderAuthorsAvatarStack(ids) {
+    if (!ids.length) return renderAvatarHtml(null, 'w-9 h-9', 'text-xs', 'rounded-xl');
+    if (ids.length === 1) return renderAvatarHtml(getMemberById(ids[0]), 'w-9 h-9', 'text-xs', 'rounded-xl');
+    var shown = ids.slice(0, 3);
+    return '<div class="flex -space-x-2 shrink-0">' + shown.map(function (id) {
+      return renderAvatarHtml(getMemberById(id), 'w-7 h-7 ring-2 ring-[#151822]', 'text-[10px]', 'rounded-full');
+    }).join('') + (ids.length > 3 ? '<div class="w-7 h-7 rounded-full ring-2 ring-[#151822] bg-[#1c202e] border border-[#252a3a] flex items-center justify-center text-[10px] font-bold text-slate-300">+' + (ids.length - 3) + '</div>' : '') + '</div>';
+  }
+
+  function normalizeHex(c) {
+    var s = String(c || '').trim().replace(/^#/, '');
+    return /^[0-9a-f]{6}$/i.test(s) ? ('#' + s) : '#5865f2';
+  }
+
+  function renderAvatarHtml(m, sizeCls, textCls, radiusCls) {
+    var name = getMemberDisplayName(m);
+    var initial = esc(name.charAt(0).toUpperCase());
+    var bg = normalizeHex(m && m.color);
+    if (m && m.avatar_url) {
+      return '<img src="' + esc(m.avatar_url) + '" alt="" class="' + sizeCls + ' ' + radiusCls + ' object-cover border border-[#252a3a] shrink-0" />';
+    }
+    return '<div class="' + sizeCls + ' ' + radiusCls + ' flex items-center justify-center font-bold text-white shrink-0 ' + textCls + '" style="background:' + esc(bg) + '">' + initial + '</div>';
+  }
+
+  function defaultActorId() {
+    return currentFronterIds[0] || (members[0] && members[0].id) || '';
+  }
+
+  function memberOptionsHtml(selectedId) {
+    return members.map(function (m) {
+      return '<option value="' + esc(m.id) + '"' + (m.id === selectedId ? ' selected="selected"' : '') + '>' + esc(getMemberDisplayName(m)) + '</option>';
+    }).join('');
+  }
+
+  function openConfirmModal(title, msg, cb) {
+    pendingConfirmCb = cb;
+    document.getElementById('jp-confirm-title').textContent = title;
+    document.getElementById('jp-confirm-msg').textContent = msg;
+    var modal = document.getElementById('jp-confirm-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  function closeConfirmModal() {
+    pendingConfirmCb = null;
+    var modal = document.getElementById('jp-confirm-modal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+
+  // ---- JOURNAL ----
+  function resolveJournalAuthorIds() {
+    var valid = (Array.isArray(journalAuthorIds) ? journalAuthorIds : []).filter(function (id) {
+      return Boolean(getMemberById(id));
+    });
+    if (valid.length) return valid;
+    var def = defaultActorId();
+    return def ? [def] : [];
+  }
+
+  function renderJournalAuthorPicker() {
+    var sumEl = document.getElementById('journalAuthorsSummary');
+    var pickerEl = document.getElementById('journalAuthorPicker');
+    var useFrBtn = document.getElementById('btnJournalUseFronters');
+    if (!sumEl || !pickerEl) return;
+    var chosen = resolveJournalAuthorIds();
+    journalAuthorIds = chosen;
+    sumEl.textContent = chosen.length ? formatAuthorNames(chosen) : 'Select alter(s)...';
+    if (useFrBtn) {
+      var frValid = currentFronterIds.filter(function (id) { return Boolean(getMemberById(id)); });
+      useFrBtn.classList.toggle('hidden', frValid.length < 2);
+    }
+    var sorted = members.slice().sort(function (a, b) {
+      var af = isAuthorFronting(a.id) ? 1 : 0;
+      var bf = isAuthorFronting(b.id) ? 1 : 0;
+      if (af !== bf) return bf - af;
+      return getMemberDisplayName(a).localeCompare(getMemberDisplayName(b));
+    });
+    pickerEl.innerHTML = sorted.map(function (m) {
+      var checked = chosen.indexOf(m.id) !== -1;
+      var fronting = isAuthorFronting(m.id);
+      return '<label class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg hover:bg-[#1c202e] cursor-pointer text-xs text-slate-200 select-none">'
+        + '<span class="flex items-center gap-2 min-w-0">'
+        + '<input type="checkbox" class="jr-author-chk rounded bg-[#0d0f14] border-[#252a3a] text-[#5865f2] focus:ring-0" value="' + esc(m.id) + '"' + (checked ? ' checked="checked"' : '') + ' />'
+        + renderAvatarHtml(m, 'w-5 h-5', 'text-[9px]', 'rounded-md')
+        + '<span class="truncate font-medium">' + esc(getMemberDisplayName(m)) + '</span>'
+        + '</span>'
+        + (fronting ? '<span class="text-[10px] font-semibold text-emerald-300 shrink-0">● Fronting</span>' : '')
+        + '</label>';
+    }).join('');
+    pickerEl.querySelectorAll('.jr-author-chk').forEach(function (chk) {
+      chk.addEventListener('change', function () {
+        var val = chk.value;
+        var cur = resolveJournalAuthorIds().slice();
+        if (chk.checked) {
+          if (cur.indexOf(val) === -1) cur.push(val);
+        } else {
+          if (cur.length <= 1) {
+            chk.checked = true;
+            return showToast('Pick at least one author');
+          }
+          cur = cur.filter(function (x) { return x !== val; });
+        }
+        journalAuthorIds = cur;
+        sumEl.textContent = formatAuthorNames(cur);
+        syncDraftOnAuthorOrFronterChange();
+      });
+    });
+  }
+
+  function updateComposerCounters() {
+    var tEl = document.getElementById('journalTitleInput');
+    var bEl = document.getElementById('journalBodyInput');
+    var tc = document.getElementById('journalTitleCount');
+    var bc = document.getElementById('journalBodyCount');
+    if (tc && tEl) tc.textContent = String((tEl.value || '').length) + ' / 100';
+    if (bc && bEl) bc.textContent = String((bEl.value || '').length) + ' / 5000';
+  }
+
+  function readDraftStore() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(DRAFTS_KEY) || '{}');
+      return (raw && typeof raw === 'object') ? raw : {};
+    } catch (_) { return {}; }
+  }
+
+  function writeDraftStore(store) {
+    try { localStorage.setItem(DRAFTS_KEY, JSON.stringify(store)); } catch (_) {}
+  }
+
+  function setDraftIndicator(stateText) {
+    var st = document.getElementById('journalDraftStatus');
+    var clr = document.getElementById('btnJournalClearDraft');
+    if (st) {
+      if (stateText) {
+        st.textContent = stateText;
+        st.classList.remove('hidden');
+      } else {
+        st.classList.add('hidden');
+      }
+    }
+    if (clr) clr.classList.toggle('hidden', !stateText || Boolean(journalEditId));
+  }
+
+  function getComposerDraftAuthorId() {
+    var ids = resolveJournalAuthorIds();
+    return ids.length ? ids[0] : '';
+  }
+
+  function saveCurrentAuthorDraft() {
+    if (journalEditId || isGatekeeperLocked()) return;
+    var aid = getComposerDraftAuthorId();
+    if (!aid || !isAuthorFronting(aid)) return;
+    var title = (document.getElementById('journalTitleInput').value || '').slice(0, 100);
+    var body = (document.getElementById('journalBodyInput').value || '').slice(0, 5000);
+    var tag = (document.getElementById('journalTagInput').value || '').slice(0, 30);
+    var sysWide = Boolean(document.getElementById('journalSystemWideCheck') && document.getElementById('journalSystemWideCheck').checked);
+    var store = readDraftStore();
+    var sc = scopeSuffix();
+    if (!store[sc] || typeof store[sc] !== 'object') store[sc] = {};
+    if (!title.trim() && !body.trim() && !tag.trim() && !sysWide) {
+      delete store[sc][aid];
+      writeDraftStore(store);
+      setDraftIndicator('');
+    } else {
+      store[sc][aid] = { title: title, body: body, tag: tag, systemWide: sysWide, updatedAt: Date.now() };
+      writeDraftStore(store);
+      activeDraftAuthorId = aid;
+      setDraftIndicator('Draft saved');
+    }
+  }
+
+  function deleteAuthorDraft(aid) {
+    if (!aid) return;
+    var store = readDraftStore();
+    var sc = scopeSuffix();
+    if (store[sc] && store[sc][aid]) {
+      delete store[sc][aid];
+      writeDraftStore(store);
+    }
+    if (activeDraftAuthorId === aid) activeDraftAuthorId = '';
+    setDraftIndicator('');
+  }
+
+  function clearComposerInputs() {
+    ['journalTitleInput', 'journalBodyInput', 'journalTagInput'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    var sw = document.getElementById('journalSystemWideCheck');
+    if (sw) sw.checked = false;
+    updateComposerCounters();
+    setDraftIndicator('');
+  }
+
+  function syncDraftOnAuthorOrFronterChange() {
+    if (journalEditId) return;
+    if (isGatekeeperLocked()) {
+      if (activeDraftAuthorId) {
+        activeDraftAuthorId = '';
+        clearComposerInputs();
+      }
+      return;
+    }
+    // If a draft was loaded for an author who stopped fronting, clear the inputs immediately (draft stays sequestered in storage)
+    if (activeDraftAuthorId && !isAuthorFronting(activeDraftAuthorId)) {
+      activeDraftAuthorId = '';
+      clearComposerInputs();
+    }
+    var aid = getComposerDraftAuthorId();
+    if (!aid || !isAuthorFronting(aid)) return;
+    if (aid === activeDraftAuthorId) return;
+    var store = readDraftStore();
+    var draft = store[scopeSuffix()] && store[scopeSuffix()][aid];
+    var tEl = document.getElementById('journalTitleInput');
+    var bEl = document.getElementById('journalBodyInput');
+    var gEl = document.getElementById('journalTagInput');
+    var sEl = document.getElementById('journalSystemWideCheck');
+    if (draft && (draft.title || draft.body || draft.tag || draft.systemWide)) {
+      if (tEl) tEl.value = draft.title || '';
+      if (bEl) bEl.value = draft.body || '';
+      if (gEl) gEl.value = draft.tag || '';
+      if (sEl) sEl.checked = Boolean(draft.systemWide);
+      activeDraftAuthorId = aid;
+      updateComposerCounters();
+      setDraftIndicator('Restored draft');
+    } else {
+      activeDraftAuthorId = '';
+      setDraftIndicator('');
+    }
+  }
+
+  function resetJournalForm() {
+    clearComposerInputs();
+    journalEditId = null;
+    activeDraftAuthorId = '';
+    document.getElementById('btnJournalSave').textContent = 'Save Entry';
+    document.getElementById('btnJournalCancelEdit').classList.add('hidden');
+  }
+
+  function saveJournalEntry() {
+    var body = document.getElementById('journalBodyInput').value.trim();
+    if (!body) return showToast('Write something first');
+    var authorIds = resolveJournalAuthorIds();
+    if (!authorIds.length) return showToast('Add an alter or profile first');
+    var title = document.getElementById('journalTitleInput').value.trim().slice(0, 100);
+    var tag = document.getElementById('journalTagInput').value.trim().slice(0, 30);
+    var systemWide = Boolean(document.getElementById('journalSystemWideCheck') && document.getElementById('journalSystemWideCheck').checked);
+    if (journalEditId) {
+      var ex = journal.find(function (x) { return x.id === journalEditId; });
+      if (ex) {
+        ex.authorId = authorIds[0];
+        ex.authorIds = authorIds.slice();
+        ex.title = title;
+        ex.body = body;
+        ex.tag = tag;
+        if (systemWide) ex.systemWide = true;
+        else delete ex.systemWide;
+        ex.edited = new Date().toISOString();
+      }
+      showToast('Entry updated');
+    } else {
+      var entry = { id: newLocalId('jr'), authorId: authorIds[0], authorIds: authorIds.slice(), title: title, body: body, tag: tag, ts: new Date().toISOString() };
+      if (systemWide) entry.systemWide = true;
+      journal.unshift(entry);
+      deleteAuthorDraft(authorIds[0]);
+      showToast('Entry saved');
+    }
+    if (journalEditId) expandedJournalIds.delete(journalEditId);
+    resetJournalForm();
+    saveJournal();
+    renderJournal();
+    updateCounts();
+  }
+
+  function formatEntryForCopy(e) {
+    var ids = getEntryAuthorIds(e);
+    var header = formatAuthorNames(ids) + ' (' + formatDateTime(e.ts) + (e.edited ? ', edited' : '') + ')';
+    if (e.systemWide) header += ' [Whole System]';
+    if (e.tag) header += ' #' + e.tag;
+    var parts = [header];
+    if (e.title) parts.push('**' + e.title + '**');
+    parts.push(String(e.body || ''));
+    return parts.join('\n');
+  }
+
+  function getFilteredSortedJournal() {
+    var q = journalSearch.trim().toLowerCase();
+    var nowMs = Date.now();
+    var startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+    var todayMs = startOfToday.getTime();
+
+    return journal.filter(function (e) {
+      return journalFilter === 'all' || getEntryAuthorIds(e).indexOf(journalFilter) !== -1;
+    }).filter(function (e) {
+      if (journalUnlockedOnly && !canOpenEntry(e)) return false;
+      return true;
+    }).filter(function (e) {
+      if (journalDateFilter === 'all') return true;
+      var t = new Date(e.ts).getTime() || 0;
+      if (journalDateFilter === 'today') return t >= todayMs;
+      if (journalDateFilter === 'week') return t >= (nowMs - 7 * 86400000);
+      if (journalDateFilter === 'month') return t >= (nowMs - 30 * 86400000);
+      return true;
+    }).filter(function (e) {
+      if (!journalTagFilter) return true;
+      if (!canOpenEntry(e)) return false;
+      return String(e.tag || '').trim().toLowerCase() === journalTagFilter.toLowerCase();
+    }).filter(function (e) {
+      if (!q) return true;
+      var ids = getEntryAuthorIds(e);
+      var authorTxt = ids.map(function (id) {
+        var m = getMemberById(id);
+        return m ? getMemberDisplayName(m) : id;
+      }).join(' ').toLowerCase();
+      if (authorTxt.indexOf(q) !== -1) return true;
+      // Only search title/body/tag if entry is unlocked for the current fronter (keeps sequestered entries private)
+      if (!canOpenEntry(e)) return false;
+      return (String(e.title || '') + ' ' + String(e.body || '') + ' ' + String(e.tag || '')).toLowerCase().indexOf(q) !== -1;
+    }).sort(function (a, b) {
+      var ap = (a.pinned && canOpenEntry(a)) ? 1 : 0;
+      var bp = (b.pinned && canOpenEntry(b)) ? 1 : 0;
+      if (ap !== bp) return bp - ap;
+      if (journalSort === 'oldest') {
+        return new Date(a.ts).getTime() - new Date(b.ts).getTime();
+      }
+      if (journalSort === 'edited') {
+        var ae = new Date(a.edited || a.ts).getTime();
+        var be = new Date(b.edited || b.ts).getTime();
+        return be - ae;
+      }
+      return new Date(b.ts).getTime() - new Date(a.ts).getTime();
+    });
+  }
+
+  function renderJournal() {
+    var filterSel = document.getElementById('journalFilterSelect');
+    var listEl = document.getElementById('journalList');
+    var tagPillsEl = document.getElementById('journalTagPills');
+    var tagDataListEl = document.getElementById('journalTagSuggestions');
+    var unlockBtn = document.getElementById('btnJournalUnlockedOnly');
+    if (!filterSel || !listEl) return;
+    renderJournalAuthorPicker();
+    syncDraftOnAuthorOrFronterChange();
+
+    filterSel.innerHTML = '<option value="all">All authors</option>' + members.map(function (m) {
+      return '<option value="' + esc(m.id) + '"' + (journalFilter === m.id ? ' selected="selected"' : '') + '>' + esc(getMemberDisplayName(m)) + '</option>';
+    }).join('');
+
+    if (unlockBtn) {
+      unlockBtn.setAttribute('aria-pressed', journalUnlockedOnly ? 'true' : 'false');
+      unlockBtn.className = 'tap-btn px-2.5 py-1 rounded-lg border text-xs font-medium '
+        + (journalUnlockedOnly
+          ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200'
+          : 'bg-[#151822] hover:bg-[#1c202e] border-[#252a3a] text-slate-300');
+    }
+
+    // Auto-lock any previously opened entries if none of the authoring alters are fronting (or Gatekeeper locked)
+    Array.from(expandedJournalIds).forEach(function (eid) {
+      var entry = journal.find(function (x) { return x.id === eid; });
+      if (!entry || !canOpenEntry(entry)) {
+        expandedJournalIds.delete(eid);
+      }
+    });
+    if (journalEditId) {
+      var editEntry = journal.find(function (x) { return x.id === journalEditId; });
+      if (!editEntry || !canOpenEntry(editEntry)) {
+        resetJournalForm();
+      }
+    }
+
+    // Collect tags strictly from unlocked entries so sequestered tags remain private
+    var unlockedTagsMap = new Map();
+    journal.forEach(function (e) {
+      if (!canOpenEntry(e)) return;
+      var t = String(e.tag || '').trim();
+      if (!t) return;
+      var low = t.toLowerCase();
+      if (!unlockedTagsMap.has(low)) unlockedTagsMap.set(low, t);
+    });
+    if (journalTagFilter && !unlockedTagsMap.has(journalTagFilter.toLowerCase())) {
+      journalTagFilter = '';
+    }
+    if (tagDataListEl) {
+      tagDataListEl.innerHTML = Array.from(unlockedTagsMap.values()).slice(0, 20).map(function (t) {
+        return '<option value="' + esc(t) + '"></option>';
+      }).join('');
+    }
+    if (tagPillsEl) {
+      var tagVals = Array.from(unlockedTagsMap.values()).slice(0, 12);
+      tagPillsEl.innerHTML = tagVals.map(function (t) {
+        var active = journalTagFilter && journalTagFilter.toLowerCase() === t.toLowerCase();
+        return '<button type="button" data-jr-tag-pill="' + esc(t) + '" class="tap-btn px-2 py-1 rounded-lg border text-[11px] font-mono '
+          + (active ? 'bg-[#5865f2]/25 border-[#5865f2] text-indigo-100' : 'bg-[#151822] hover:bg-[#1c202e] border-[#252a3a] text-slate-300')
+          + '">#' + esc(t) + '</button>';
+      }).join('');
+      tagPillsEl.querySelectorAll('[data-jr-tag-pill]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var clicked = btn.getAttribute('data-jr-tag-pill') || '';
+          journalTagFilter = (journalTagFilter && journalTagFilter.toLowerCase() === clicked.toLowerCase()) ? '' : clicked;
+          renderJournal();
+        });
+      });
+    }
+
+    var filtered = getFilteredSortedJournal();
+    if (!filtered.length) {
+      listEl.innerHTML = '<div class="fl-card border-dashed p-10 text-center text-sm text-slate-400">' + (journal.length ? 'No matching entries (sequestered entries are hidden from content search).' : 'No entries yet. Write the first one above.') + '</div>';
+      return;
+    }
+    listEl.innerHTML = filtered.map(function (e) {
+      var ids = getEntryAuthorIds(e);
+      var authorNames = formatAuthorNames(ids);
+      var eid = esc(e.id);
+      var canOpen = canOpenEntry(e);
+      var isOpen = canOpen && expandedJournalIds.has(e.id);
+      var statusBadge = canOpen
+        ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-semibold">● Fronting</span>'
+        : '<span class="px-2 py-0.5 rounded-full bg-[#1c202e] border border-[#252a3a] text-slate-400 text-[10px] font-medium">Sequestered</span>';
+      var sysBadge = e.systemWide
+        ? '<span class="px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 text-[10px] font-medium">Shared with whole system</span>'
+        : '';
+      var pinBadge = (canOpen && e.pinned)
+        ? '<span class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-[10px] font-semibold">Pinned</span>'
+        : '';
+      var coBadge = ids.length > 1
+        ? '<span class="px-2 py-0.5 rounded-full bg-[#5865f2]/15 border border-[#5865f2]/30 text-indigo-300 text-[10px] font-medium">Co-authored (' + ids.length + ')</span>'
+        : '';
+      var actionBtns = '';
+      if (canOpen) {
+        actionBtns = '<button type="button" data-jr-toggle="' + eid + '" aria-expanded="' + (isOpen ? 'true' : 'false') + '" class="tap-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold ' + (isOpen ? 'bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-300' : 'bg-[#5865f2]/20 hover:bg-[#5865f2]/35 border border-[#5865f2]/40 text-indigo-200') + '">' + (isOpen ? 'Minimize ▴' : 'Open ▾') + '</button>'
+          + '<button type="button" data-jr-pin="' + eid + '" class="tap-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold ' + (e.pinned ? 'bg-amber-500/20 border border-amber-400/40 text-amber-200' : 'bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-300') + '">' + (e.pinned ? 'Unpin' : 'Pin') + '</button>'
+          + (isOpen ? '<button type="button" data-jr-copy="' + eid + '" class="tap-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-indigo-200">Copy</button>' : '')
+          + (isOpen ? '<button type="button" data-jr-edit="' + eid + '" class="tap-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-200">Edit</button>' : '')
+          + '<button type="button" data-jr-del="' + eid + '" class="tap-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-950/50 hover:bg-rose-900/70 border border-rose-500/30 text-rose-200">Delete</button>';
+      } else {
+        actionBtns = '<span class="text-[11px] text-slate-500 italic hidden sm:inline">' + (isGatekeeperLocked() ? 'Locked by Gatekeeper' : ('Front as ' + esc(authorNames) + ' to open')) + '</span>'
+          + '<button type="button" disabled="disabled" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#151822] border border-[#252a3a] text-slate-500 cursor-not-allowed">Locked</button>';
+      }
+      var bodyHtml = '';
+      if (isOpen) {
+        var bodyLines = String(e.body || '').replace(/\r\n?/g, '\n').split('\n');
+        var bodyParas = bodyLines.map(function (ln) {
+          if (!ln.trim()) return '<div class="h-2" aria-hidden="true"></div>';
+          return '<p class="text-sm leading-relaxed text-slate-200 break-words m-0">' + esc(ln) + '</p>';
+        }).join('');
+        bodyHtml = '<div class="pt-2.5 mt-2.5 border-t border-[#252a3a] space-y-2">'
+          + (e.title ? '<h3 class="font-bold text-sm text-slate-100">' + esc(e.title) + '</h3>' : '')
+          + '<div class="space-y-1.5">' + bodyParas + '</div>'
+          + (e.tag ? '<span class="inline-block px-2 py-0.5 rounded-md bg-[#1c202e] border border-[#252a3a] text-[11px] font-mono text-slate-300">#' + esc(e.tag) + '</span>' : '')
+          + '</div>';
+      }
+      return '<article style="overflow:visible;" class="fl-card p-3.5 sm:p-4 ' + (journalEditId === e.id ? 'border-[#5865f2] ring-2 ring-[#5865f2]/30' : '') + '">'
+        + '<div class="flex flex-wrap items-center justify-between gap-2.5">'
+        + '<div class="flex items-center gap-2.5 min-w-0">'
+        + renderAuthorsAvatarStack(ids)
+        + '<div class="min-w-0"><div class="flex items-center gap-1.5 flex-wrap"><span class="text-sm font-bold text-slate-100 truncate">' + esc(authorNames) + '</span>' + statusBadge + pinBadge + sysBadge + coBadge + '</div>'
+        + '<div class="text-[11px] text-slate-400">' + esc(formatDateTime(e.ts)) + (e.edited ? ' • edited' : '') + '</div></div></div>'
+        + '<div class="flex items-center gap-1.5 flex-wrap shrink-0">' + actionBtns + '</div>'
+        + '</div>'
+        + bodyHtml
+        + '</article>';
+    }).join('');
+    listEl.querySelectorAll('[data-jr-toggle]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-jr-toggle');
+        var entry = journal.find(function (x) { return x.id === id; });
+        if (!entry || !canOpenEntry(entry)) {
+          return showToast('Only an authoring alter can open this entry while fronting');
+        }
+        if (expandedJournalIds.has(id)) expandedJournalIds.delete(id);
+        else expandedJournalIds.add(id);
+        renderJournal();
+      });
+    });
+    listEl.querySelectorAll('[data-jr-pin]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-jr-pin');
+        var entry = journal.find(function (x) { return x.id === id; });
+        if (!entry || !canOpenEntry(entry)) {
+          return showToast('Only an authoring alter can pin or unpin this entry while fronting');
+        }
+        if (entry.pinned) delete entry.pinned;
+        else entry.pinned = true;
+        saveJournal();
+        renderJournal();
+        showToast(entry.pinned ? 'Entry pinned to top' : 'Entry unpinned');
+      });
+    });
+    listEl.querySelectorAll('[data-jr-copy]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-jr-copy');
+        var entry = journal.find(function (x) { return x.id === id; });
+        if (!entry || !canOpenEntry(entry)) return;
+        var txt = formatEntryForCopy(entry);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function () { showToast('Copied entry to clipboard'); }).catch(function () { showToast('Could not copy to clipboard'); });
+        }
+      });
+    });
+    listEl.querySelectorAll('[data-jr-edit]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-jr-edit');
+        var e = journal.find(function (x) { return x.id === id; });
+        if (!e || !canOpenEntry(e)) {
+          return showToast('Only an authoring alter can edit this entry while fronting');
+        }
+        journalEditId = id;
+        journalAuthorIds = getEntryAuthorIds(e).slice();
+        expandedJournalIds.add(id);
+        document.getElementById('journalTitleInput').value = e.title || '';
+        document.getElementById('journalBodyInput').value = e.body || '';
+        document.getElementById('journalTagInput').value = e.tag || '';
+        var sw = document.getElementById('journalSystemWideCheck');
+        if (sw) sw.checked = Boolean(e.systemWide);
+        updateComposerCounters();
+        setDraftIndicator('');
+        document.getElementById('btnJournalSave').textContent = 'Update Entry';
+        document.getElementById('btnJournalCancelEdit').classList.remove('hidden');
+        renderJournal();
+        document.getElementById('journalBodyInput').focus();
+      });
+    });
+    listEl.querySelectorAll('[data-jr-del]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-jr-del');
+        var e = journal.find(function (x) { return x.id === id; });
+        if (!e || !canOpenEntry(e)) {
+          return showToast('Only an authoring alter can delete this entry while fronting');
+        }
+        openConfirmModal('Delete this entry?', 'This removes the journal entry from this browser. It cannot be undone unless you have a backup.', function () {
+          journal = journal.filter(function (x) { return x.id !== id; });
+          expandedJournalIds.delete(id);
+          if (journalEditId === id) resetJournalForm();
+          saveJournal();
+          renderJournal();
+          updateCounts();
+          showToast('Entry deleted');
+        });
+      });
+    });
+  }
+
+  // ---- POLLS ----
+  function resolvePollVoterId() {
+    return (pollVoterId && getMemberById(pollVoterId)) ? pollVoterId : defaultActorId();
+  }
+
+  function createPoll() {
+    var question = document.getElementById('pollQuestionInput').value.trim().slice(0, 200);
+    var seen = new Set();
+    var options = document.getElementById('pollOptionsInput').value.split('\n').map(function (t) {
+      return t.trim().slice(0, 100);
+    }).filter(function (t) {
+      if (!t || seen.has(t.toLowerCase())) return false;
+      seen.add(t.toLowerCase());
+      return true;
+    }).slice(0, 10).map(function (text) {
+      return { id: newLocalId('op'), text: text };
+    });
+    if (!question) return showToast('Add a question first');
+    if (options.length < 2) return showToast('Add at least two different options (one per line)');
+    polls.unshift({
+      id: newLocalId('pl'),
+      question: question,
+      options: options,
+      multi: document.getElementById('pollMultiCheck').checked,
+      closed: false,
+      created: new Date().toISOString(),
+      votes: {}
+    });
+    document.getElementById('pollQuestionInput').value = '';
+    document.getElementById('pollOptionsInput').value = '';
+    document.getElementById('pollMultiCheck').checked = false;
+    savePolls();
+    renderPolls();
+    updateCounts();
+    showToast('Poll created');
+  }
+
+  function renderPolls() {
+    var voterSel = document.getElementById('pollVoterSelect');
+    var listEl = document.getElementById('pollsList');
+    if (!voterSel || !listEl) return;
+    var voter = resolvePollVoterId();
+    voterSel.innerHTML = memberOptionsHtml(voter);
+    var visiblePolls = polls.filter(function (pl) {
+      if (pollStatusFilter === 'open') return !pl.closed;
+      if (pollStatusFilter === 'closed') return Boolean(pl.closed);
+      return true;
+    });
+    if (!visiblePolls.length) {
+      listEl.innerHTML = '<div class="fl-card border-dashed p-10 text-center text-sm text-slate-400">' + (polls.length ? 'No polls match the selected status filter.' : 'No polls yet. Create one above.') + '</div>';
+      return;
+    }
+    listEl.innerHTML = visiblePolls.map(function (poll) {
+      var votes = poll.votes || {};
+      var voterIds = Object.keys(votes).filter(function (id) { return getMemberById(id) && Array.isArray(votes[id]) && votes[id].length; });
+      var total = voterIds.length;
+      var counts = poll.options.map(function (o) {
+        return voterIds.filter(function (id) { return votes[id].indexOf(o.id) !== -1; }).length;
+      });
+      var max = Math.max.apply(null, [0].concat(counts));
+      var leaders = counts.filter(function (c) { return max > 0 && c === max; }).length;
+      var mine = new Set(votes[voter] || []);
+      var waiting = members.filter(function (m) { return voterIds.indexOf(m.id) === -1; });
+      var pid = esc(poll.id);
+      var optsHtml = poll.options.map(function (o, i) {
+        var c = counts[i];
+        var pct = total ? Math.round((c / total) * 100) : 0;
+        var lead = max > 0 && c === max;
+        var badge = lead ? (leaders > 1 ? 'Tied' : (poll.closed ? 'Winner' : 'Leading')) : '';
+        var chips = voterIds.filter(function (id) { return votes[id].indexOf(o.id) !== -1; }).slice(0, 8).map(function (id) {
+          return renderAvatarHtml(getMemberById(id), 'w-5 h-5', 'text-[9px]', 'rounded-full');
+        }).join('');
+        return '<button type="button"' + (poll.closed ? ' disabled="disabled"' : '') + ' data-vote-poll="' + pid + '" data-vote-opt="' + esc(o.id) + '" class="relative w-full text-left rounded-xl overflow-hidden border transition ' + (mine.has(o.id) ? 'border-[#5865f2] ring-2 ring-[#5865f2]/30' : 'border-[#252a3a]') + ' ' + (poll.closed ? 'cursor-default' : 'hover:border-[#5865f2]/60') + '">'
+          + '<span class="absolute inset-y-0 left-0 ' + (lead ? 'bg-emerald-500/20' : 'bg-[#5865f2]/15') + '" style="width:' + pct + '%"></span>'
+          + '<span class="relative flex items-center justify-between gap-3 px-3 py-2.5">'
+          + '<span class="text-sm font-medium text-slate-100 break-words min-w-0">' + esc(o.text) + (badge ? ' <span class="ml-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/20 text-emerald-300">' + badge + '</span>' : '') + '</span>'
+          + '<span class="flex items-center gap-2 shrink-0"><span class="flex -space-x-1.5">' + chips + '</span><span class="font-mono text-xs text-slate-400">' + c + ' (' + pct + '%)</span></span>'
+          + '</span></button>';
+      }).join('');
+      var waitNames = waiting.slice(0, 6).map(function (m) { return esc(getMemberDisplayName(m)); }).join(', ') + (waiting.length > 6 ? (' +' + (waiting.length - 6) + ' more') : '');
+      return '<div class="fl-card p-4 sm:p-5 space-y-3 ' + (poll.closed ? 'opacity-90' : '') + '">'
+        + '<div class="flex items-start justify-between gap-3">'
+        + '<div class="min-w-0"><h3 class="font-bold text-base text-slate-100 break-words">' + esc(poll.question) + '</h3>'
+        + '<div class="flex flex-wrap items-center gap-1.5 mt-1 text-[11px] text-slate-400">'
+        + '<span class="px-2 py-0.5 rounded-full font-semibold ' + (poll.closed ? 'bg-[#1c202e] text-slate-400' : 'bg-emerald-500/15 text-emerald-300') + '">' + (poll.closed ? 'Closed' : 'Open') + '</span>'
+        + (poll.multi ? '<span class="px-2 py-0.5 rounded-full bg-[#5865f2]/20 text-indigo-300 font-semibold">Multiple choice</span>' : '')
+        + '<span>' + esc(formatDateTime(poll.created)) + '</span>'
+        + '<span>• ' + total + ' of ' + members.length + ' alters voted</span>'
+        + '</div></div>'
+        + '<div class="flex items-center gap-1.5 shrink-0">'
+        + '<button type="button" data-poll-copy="' + pid + '" class="tap-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-indigo-200">Copy</button>'
+        + '<button type="button" data-poll-toggle="' + pid + '" class="tap-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#1c202e] hover:bg-[#252a3a] border border-[#252a3a] text-slate-200">' + (poll.closed ? 'Reopen' : 'Close') + '</button>'
+        + '<button type="button" data-poll-del="' + pid + '" class="tap-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-950/50 hover:bg-rose-900/70 border border-rose-500/30 text-rose-200">Delete</button>'
+        + '</div></div>'
+        + '<div class="space-y-1.5">' + optsHtml + '</div>'
+        + (!poll.closed && waiting.length ? '<div class="text-[11px] text-slate-400">Waiting on: ' + waitNames + '</div>' : '')
+        + '</div>';
+    }).join('');
+    listEl.querySelectorAll('[data-vote-poll]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var pid = btn.getAttribute('data-vote-poll');
+        var oid = btn.getAttribute('data-vote-opt');
+        var poll = polls.find(function (x) { return x.id === pid; });
+        var v = resolvePollVoterId();
+        if (!poll || poll.closed || !v) return;
+        var cur = poll.votes[v] || [];
+        var next;
+        if (poll.multi) next = cur.indexOf(oid) !== -1 ? cur.filter(function (x) { return x !== oid; }) : cur.concat([oid]);
+        else next = (cur.length === 1 && cur[0] === oid) ? [] : [oid];
+        if (next.length) poll.votes[v] = next;
+        else delete poll.votes[v];
+        savePolls();
+        renderPolls();
+      });
+    });
+    listEl.querySelectorAll('[data-poll-copy]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var pid = btn.getAttribute('data-poll-copy');
+        var poll = polls.find(function (x) { return x.id === pid; });
+        if (!poll) return;
+        var votes = poll.votes || {};
+        var voterIds = Object.keys(votes).filter(function (id) { return getMemberById(id) && Array.isArray(votes[id]) && votes[id].length; });
+        var total = voterIds.length;
+        var lines = ['**' + poll.question + '** (' + (poll.closed ? 'Closed' : 'Open') + ' · ' + total + ' voted)'];
+        poll.options.forEach(function (o) {
+          var c = voterIds.filter(function (id) { return votes[id].indexOf(o.id) !== -1; }).length;
+          var pct = total ? Math.round((c / total) * 100) : 0;
+          lines.push('- ' + o.text + ': ' + c + ' (' + pct + '%)');
+        });
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(lines.join('\n')).then(function () { showToast('Copied poll results'); }).catch(function () { showToast('Could not copy'); });
+        }
+      });
+    });
+    listEl.querySelectorAll('[data-poll-toggle]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var pid = btn.getAttribute('data-poll-toggle');
+        var poll = polls.find(function (x) { return x.id === pid; });
+        if (!poll) return;
+        poll.closed = !poll.closed;
+        savePolls();
+        renderPolls();
+      });
+    });
+    listEl.querySelectorAll('[data-poll-del]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var pid = btn.getAttribute('data-poll-del');
+        openConfirmModal('Delete this poll?', 'This removes the poll and all votes from this browser.', function () {
+          polls = polls.filter(function (x) { return x.id !== pid; });
+          savePolls();
+          renderPolls();
+          updateCounts();
+          showToast('Poll deleted');
+        });
+      });
+    });
+  }
+
+  function updateCounts() {
+    var jc = document.getElementById('journal-count-pill');
+    var pc = document.getElementById('polls-count-pill');
+    if (jc) jc.textContent = String(journal.length);
+    if (pc) pc.textContent = String(polls.length);
+  }
+
+  function switchTab(tab) {
+    activeTab = tab;
+    document.getElementById('panel-journal').classList.toggle('hidden', tab !== 'journal');
+    document.getElementById('panel-polls').classList.toggle('hidden', tab !== 'polls');
+    var bJ = document.getElementById('btn-tab-journal');
+    var bP = document.getElementById('btn-tab-polls');
+    if (bJ && bP) {
+      bJ.className = 'tap-btn px-4 py-2 rounded-xl border text-xs sm:text-sm font-semibold inline-flex items-center gap-2 ' + (tab === 'journal' ? 'jp-tab-active' : 'bg-[#1c202e] hover:bg-[#252a3a] border-[#252a3a] text-slate-300');
+      bP.className = 'tap-btn px-4 py-2 rounded-xl border text-xs sm:text-sm font-semibold inline-flex items-center gap-2 ' + (tab === 'polls' ? 'jp-tab-active' : 'bg-[#1c202e] hover:bg-[#252a3a] border-[#252a3a] text-slate-300');
+    }
+  }
+
+  function renderAll() {
+    renderJournal();
+    renderPolls();
+    updateCounts();
+  }
+
+  // ---- EVENTS ----
+  document.getElementById('btn-tab-journal').addEventListener('click', function () { switchTab('journal'); });
+  document.getElementById('btn-tab-polls').addEventListener('click', function () { switchTab('polls'); });
+  document.getElementById('btn-dismiss-toast').addEventListener('click', function () { document.getElementById('jp-toast').classList.add('hidden'); });
+  document.getElementById('btn-refresh-pk').addEventListener('click', function () { syncPluralKit(true); });
+  document.getElementById('btn-toggle-settings').addEventListener('click', function () {
+    var p = document.getElementById('settings-panel');
+    var open = p.classList.toggle('hidden');
+    document.getElementById('btn-toggle-settings').setAttribute('aria-expanded', open ? 'false' : 'true');
+  });
+  document.getElementById('btn-close-settings').addEventListener('click', function () {
+    document.getElementById('settings-panel').classList.add('hidden');
+    document.getElementById('btn-toggle-settings').setAttribute('aria-expanded', 'false');
+  });
+  document.getElementById('btn-save-token').addEventListener('click', function () {
+    var val = document.getElementById('pk-token-input').value.trim();
+    if (!looksLikePkToken(val)) return showToast('Paste a valid PluralKit token first');
+    try { localStorage.setItem(PK_TOKEN_KEY, val); } catch (_) {}
+    document.getElementById('pk-token-input').value = '';
+    syncPluralKit(true);
+  });
+  document.getElementById('btn-rescan-token').addEventListener('click', function () { syncPluralKit(true); });
+  document.getElementById('btn-disconnect-token').addEventListener('click', function () {
+    try { localStorage.removeItem(PK_TOKEN_KEY); localStorage.removeItem(LAST_SYS_ID_KEY); } catch (_) {}
+    syncPluralKit(true);
+  });
+  (document.getElementById('btn-export-json')||{addEventListener:function(){}}).addEventListener('click', function () {
+    var payload = {
+      app: 'frontline-journal',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      data: { system: scopeSuffix(), journal: journal, polls: polls }
+    };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'frontline-journal-polls-' + scopeSuffix() + '-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    showToast('Journal & Polls backup downloaded');
+  });
+  function extractBackupPayload(rawText) {
+    var parsed = JSON.parse(rawText);
+    var src = (parsed && parsed.data && typeof parsed.data === 'object') ? parsed.data : parsed;
+    if (!src || (!Array.isArray(src.journal) && !Array.isArray(src.polls))) {
+      return null;
+    }
+    return src;
+  }
+
+  (document.getElementById('input-merge-json')||{addEventListener:function(){}}).addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var src = extractBackupPayload(reader.result);
+        if (!src) return showToast('File does not contain journal or polls data');
+
+        var addedEntries = 0;
+        var skippedEntries = 0;
+        if (Array.isArray(src.journal)) {
+          var incomingJournal = sanitizeJournal(src.journal);
+          var existingEntryIds = new Set(journal.map(function (item) { return item.id; }));
+          var newEntries = [];
+          incomingJournal.forEach(function (item) {
+            if (existingEntryIds.has(item.id)) {
+              skippedEntries++;
+            } else {
+              existingEntryIds.add(item.id);
+              newEntries.push(item);
+              addedEntries++;
+            }
+          });
+          if (newEntries.length) {
+            journal = newEntries.concat(journal);
+            journal.sort(function (a, b) {
+              var ta = Date.parse(a.ts || '') || 0;
+              var tb = Date.parse(b.ts || '') || 0;
+              return tb - ta;
+            });
+            saveJournal();
+          }
+        }
+
+        var addedPolls = 0;
+        var skippedPolls = 0;
+        if (Array.isArray(src.polls)) {
+          var incomingPolls = sanitizePolls(src.polls);
+          var existingPollIds = new Set(polls.map(function (item) { return item.id; }));
+          var newPolls = [];
+          incomingPolls.forEach(function (item) {
+            if (existingPollIds.has(item.id)) {
+              skippedPolls++;
+            } else {
+              existingPollIds.add(item.id);
+              newPolls.push(item);
+              addedPolls++;
+            }
+          });
+          if (newPolls.length) {
+            polls = newPolls.concat(polls);
+            polls.sort(function (a, b) {
+              var ta = Date.parse(a.ts || '') || 0;
+              var tb = Date.parse(b.ts || '') || 0;
+              return tb - ta;
+            });
+            savePolls();
+          }
+        }
+
+        renderAll();
+        var msg = 'Merged +' + addedEntries + ' entr' + (addedEntries === 1 ? 'y' : 'ies') + ', +' + addedPolls + ' poll' + (addedPolls === 1 ? '' : 's');
+        if (skippedEntries + skippedPolls > 0) {
+          msg += ' (' + (skippedEntries + skippedPolls) + ' duplicate' + (skippedEntries + skippedPolls === 1 ? '' : 's') + ' skipped)';
+        }
+        showToast(msg);
+      } catch (_) {
+        showToast('Invalid JSON file');
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  (document.getElementById('input-import-json')||{addEventListener:function(){}}).addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var src = extractBackupPayload(reader.result);
+        if (!src) return showToast('Backup does not contain journal or polls data');
+        if ((journal.length > 0 || polls.length > 0) && !window.confirm('Replace all existing journal entries and polls with this backup? (Use "Merge / Append Entries" instead if you want to keep your current entries.)')) {
+          return;
+        }
+        if (Array.isArray(src.journal)) { journal = sanitizeJournal(src.journal); saveJournal(); }
+        if (Array.isArray(src.polls)) { polls = sanitizePolls(src.polls); savePolls(); }
+        renderAll();
+        showToast('Replaced with ' + journal.length + ' entries and ' + polls.length + ' polls');
+      } catch (_) {
+        showToast('Invalid JSON backup file');
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById('btnJournalAuthors').addEventListener('click', function () {
+    var picker = document.getElementById('journalAuthorPicker');
+    var btn = document.getElementById('btnJournalAuthors');
+    var isHidden = picker.classList.toggle('hidden');
+    btn.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
+  });
+  document.getElementById('btnJournalUseFronters').addEventListener('click', function () {
+    var frValid = currentFronterIds.filter(function (id) { return Boolean(getMemberById(id)); });
+    if (!frValid.length) return;
+    journalAuthorIds = frValid.slice();
+    renderJournalAuthorPicker();
+  });
+  var PROMPT_STARTERS = {
+    brain: { tag: 'brain-dump', body: 'Right now my head feels like:\n\nThings I need to get out of my brain:\n- ' },
+    grounding: { tag: 'grounding', body: '5 things I can see:\n4 things I can feel:\n3 things I can hear:\nHow I feel right now: ' },
+    therapy: { tag: 'therapy', body: 'Topic to bring to session:\nWhat happened / what I noticed:\nWhat I need support with: ' },
+    gratitude: { tag: 'gratitude', body: 'One small thing that helped today:\nSomeone or something I appreciate: ' }
+  };
+  document.querySelectorAll('[data-jr-prompt]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var p = PROMPT_STARTERS[btn.getAttribute('data-jr-prompt')];
+      if (!p) return;
+      var bEl = document.getElementById('journalBodyInput');
+      var gEl = document.getElementById('journalTagInput');
+      if (bEl) {
+        var cur = (bEl.value || '').trim();
+        bEl.value = cur ? (cur + '\n\n' + p.body) : p.body;
+        bEl.focus();
+      }
+      if (gEl && !(gEl.value || '').trim()) gEl.value = p.tag;
+      updateComposerCounters();
+      saveCurrentAuthorDraft();
+    });
+  });
+
+  ['journalTitleInput', 'journalBodyInput', 'journalTagInput'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('input', function () {
+      updateComposerCounters();
+      saveCurrentAuthorDraft();
+    });
+  });
+  document.getElementById('journalSystemWideCheck')?.addEventListener('change', saveCurrentAuthorDraft);
+  document.getElementById('btnJournalClearDraft')?.addEventListener('click', function () {
+    deleteAuthorDraft(getComposerDraftAuthorId());
+    clearComposerInputs();
+    showToast('Draft cleared');
+  });
+
+  document.getElementById('btnJournalSave').addEventListener('click', saveJournalEntry);
+  document.getElementById('btnJournalCancelEdit').addEventListener('click', resetJournalForm);
+  document.getElementById('journalSearchInput').addEventListener('input', function (e) { journalSearch = e.target.value; renderJournal(); });
+  document.getElementById('journalFilterSelect').addEventListener('change', function (e) { journalFilter = e.target.value; renderJournal(); });
+  document.getElementById('journalDateFilter')?.addEventListener('change', function (e) { journalDateFilter = e.target.value; renderJournal(); });
+  document.getElementById('journalSortSelect')?.addEventListener('change', function (e) { journalSort = e.target.value; renderJournal(); });
+  document.getElementById('btnJournalUnlockedOnly')?.addEventListener('click', function () {
+    journalUnlockedOnly = !journalUnlockedOnly;
+    renderJournal();
+  });
+  document.getElementById('btnJournalExpandAll')?.addEventListener('click', function () {
+    var list = getFilteredSortedJournal();
+    var opened = 0;
+    list.forEach(function (e) {
+      if (canOpenEntry(e)) { expandedJournalIds.add(e.id); opened++; }
+    });
+    renderJournal();
+    if (!opened) showToast('No unlocked entries in current view');
+  });
+  document.getElementById('btnJournalCollapseAll')?.addEventListener('click', function () {
+    expandedJournalIds.clear();
+    renderJournal();
+  });
+  document.getElementById('btnJournalCopySummary')?.addEventListener('click', function () {
+    var unlocked = getFilteredSortedJournal().filter(canOpenEntry);
+    if (!unlocked.length) return showToast('No unlocked entries to copy');
+    var text = unlocked.map(formatEntryForCopy).join('\n\n---\n\n');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        showToast('Copied ' + unlocked.length + ' unlocked entr' + (unlocked.length === 1 ? 'y' : 'ies'));
+      }).catch(function () { showToast('Could not copy to clipboard'); });
+    }
+  });
+
+  document.getElementById('btnPollPresetYesNo')?.addEventListener('click', function () {
+    var optEl = document.getElementById('pollOptionsInput');
+    if (optEl) optEl.value = 'Yes\nNo\nAbstain';
+    var qEl = document.getElementById('pollQuestionInput');
+    if (qEl && !(qEl.value || '').trim()) qEl.focus();
+  });
+  document.getElementById('btnCreatePoll').addEventListener('click', createPoll);
+  document.getElementById('pollVoterSelect').addEventListener('change', function (e) { pollVoterId = e.target.value; renderPolls(); });
+  document.getElementById('pollStatusFilter')?.addEventListener('change', function (e) { pollStatusFilter = e.target.value; renderPolls(); });
+  document.getElementById('btn-confirm-cancel').addEventListener('click', closeConfirmModal);
+  document.getElementById('btn-confirm-ok').addEventListener('click', function () {
+    var cb = pendingConfirmCb;
+    closeConfirmModal();
+    if (typeof cb === 'function') cb();
+  });
+
+  // Boot & live fronter refresh
+  window.addEventListener('storage', function (e) {
+    if (!e || !e.key || e.key === SHARED_FRONTERS_KEY || e.key === 'frontline_gatekeeper_state_v1' || e.key === PK_TOKEN_KEY) {
+      syncPluralKit(false);
+    }
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) syncPluralKit(false);
+  });
+  syncPluralKit(false);
+})();
+</script>
