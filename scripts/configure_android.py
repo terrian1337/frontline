@@ -1,10 +1,9 @@
 import os
-import glob
-import shutil
 import xml.etree.ElementTree as ET
 
-RES_DIR = os.path.join("android", "app", "src", "main", "res")
 MANIFEST_PATH = os.path.join("android", "app", "src", "main", "AndroidManifest.xml")
+RES_DIR = os.path.join("android", "app", "src", "main", "res")
+DIST_DIR = "dist"
 
 REQUIRED_PERMISSIONS = [
     "android.permission.INTERNET",
@@ -14,52 +13,119 @@ REQUIRED_PERMISSIONS = [
     "android.permission.MODIFY_AUDIO_SETTINGS",
 ]
 
+ADAPTIVE_ICON_XML = """<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_launcher_background"/>
+    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+</adaptive-icon>
+"""
+
+ICON_BG_COLORS_XML = """<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#0d0f14</color>
+</resources>
+"""
+
+ANDROID_NAV_HEAD_SCRIPT = """<script id="fl-android-nav-norm">
+(function () {
+  try {
+    var p = window.location.pathname || "/";
+    if (/\\/index\\.html$/i.test(p)) {
+      var clean = p.replace(/\\/index\\.html$/i, "/");
+      history.replaceState(null, "", clean + window.location.search + window.location.hash);
+    }
+  } catch (_) {}
+})();
+</script>
+"""
+
+ANDROID_NAV_CLICK_SCRIPT = """<script id="fl-android-nav-fix">
+(function () {
+  if (window.__flAndroidNavFixInstalled) return;
+  window.__flAndroidNavFixInstalled = true;
+  document.addEventListener("click", function (e) {
+    try {
+      if (e.defaultPrevented) return;
+      if (e.target && e.target.closest && e.target.closest(".fl-nav-pin-btn")) return;
+      var a = e.target && e.target.closest ? e.target.closest("a") : null;
+      if (!a) return;
+      if (a.hasAttribute("download")) return;
+      var raw = a.getAttribute("href") || "";
+      if (!raw || raw.charAt(0) === "#" || raw.indexOf("mailto:") === 0 || raw.indexOf("tel:") === 0 || raw.indexOf("javascript:") === 0 || raw.indexOf("blob:") === 0 || raw.indexOf("data:") === 0) return;
+      var u = new URL(raw, window.location.href);
+      if (u.origin !== window.location.origin) return;
+      var path = u.pathname || "/";
+      if (path.slice(-1) === "/") {
+        e.preventDefault();
+        var drawer = document.getElementById("fl-nav-drawer");
+        var backdrop = document.getElementById("fl-nav-backdrop");
+        if (drawer) drawer.classList.remove("open");
+        if (backdrop) backdrop.classList.remove("open");
+        window.location.assign(path + "index.html" + u.search + u.hash);
+      }
+    } catch (_) {}
+  }, false);
+})();
+</script>
+"""
+
 
 def fix_adaptive_icons():
+    colors_dir = os.path.join(RES_DIR, "values")
+    os.makedirs(colors_dir, exist_ok=True)
+    bg_color_file = os.path.join(colors_dir, "ic_launcher_background.xml")
+    with open(bg_color_file, "w", encoding="utf-8") as f:
+        f.write(ICON_BG_COLORS_XML)
+
     anydpi_dir = os.path.join(RES_DIR, "mipmap-anydpi-v26")
-    if not os.path.isdir(anydpi_dir):
+    if os.path.isdir(anydpi_dir):
+        for name in ("ic_launcher.xml", "ic_launcher_round.xml"):
+            path = os.path.join(anydpi_dir, name)
+            if os.path.exists(path):
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(ADAPTIVE_ICON_XML)
+                print(f"Fixed adaptive icon reference in {path}")
+
+
+def patch_dist_navigation():
+    if not os.path.isdir(DIST_DIR):
+        print(f"Warning: {DIST_DIR} not found, skipping Android navigation patch.")
         return
 
-    # Check if any mipmap-* folder actually has ic_launcher_background.*
-    bg_files = glob.glob(os.path.join(RES_DIR, "mipmap-*", "ic_launcher_background.*"))
-    fg_files = glob.glob(os.path.join(RES_DIR, "mipmap-*", "ic_launcher_foreground.*"))
+    patched = 0
+    for root_dir, _, files in os.walk(DIST_DIR):
+        for fn in files:
+            if not fn.lower().endswith(".html"):
+                continue
+            fpath = os.path.join(root_dir, fn)
+            with open(fpath, "r", encoding="utf-8") as f:
+                html = f.read()
 
-    if not fg_files and os.path.exists(os.path.join("assets", "icon-foreground.png")):
-        target_dir = os.path.join(RES_DIR, "mipmap-xxxhdpi")
-        os.makedirs(target_dir, exist_ok=True)
-        shutil.copy2(
-            os.path.join("assets", "icon-foreground.png"),
-            os.path.join(target_dir, "ic_launcher_foreground.png"),
-        )
-        print("Copied assets/icon-foreground.png to mipmap-xxxhdpi/ic_launcher_foreground.png")
+            changed = False
+            if 'id="fl-android-nav-norm"' not in html:
+                if "<head>" in html:
+                    html = html.replace("<head>", "<head>\n" + ANDROID_NAV_HEAD_SCRIPT, 1)
+                    changed = True
+                elif "<head " in html:
+                    idx = html.find(">", html.find("<head "))
+                    if idx != -1:
+                        html = html[: idx + 1] + "\n" + ANDROID_NAV_HEAD_SCRIPT + html[idx + 1 :]
+                        changed = True
 
-    if not bg_files:
-        values_dir = os.path.join(RES_DIR, "values")
-        os.makedirs(values_dir, exist_ok=True)
-        bg_color_xml = os.path.join(values_dir, "ic_launcher_background.xml")
-        if not os.path.exists(bg_color_xml):
-            with open(bg_color_xml, "w", encoding="utf-8") as f:
-                f.write(
-                    '<?xml version="1.0" encoding="utf-8"?>\n'
-                    "<resources>\n"
-                    '    <color name="ic_launcher_background">#0d0f14</color>\n'
-                    "</resources>\n"
-                )
-            print("Created res/values/ic_launcher_background.xml (#0d0f14)")
+            if 'id="fl-android-nav-fix"' not in html:
+                if "</body>" in html:
+                    html = html.replace("</body>", ANDROID_NAV_CLICK_SCRIPT + "\n</body>", 1)
+                    changed = True
+                else:
+                    html = html + "\n" + ANDROID_NAV_CLICK_SCRIPT
+                    changed = True
 
-        for xml_name in ("ic_launcher.xml", "ic_launcher_round.xml"):
-            xml_path = os.path.join(anydpi_dir, xml_name)
-            if os.path.exists(xml_path):
-                with open(xml_path, "r", encoding="utf-8") as f:
-                    content = f.read()
-                if "@mipmap/ic_launcher_background" in content:
-                    content = content.replace(
-                        "@mipmap/ic_launcher_background",
-                        "@color/ic_launcher_background",
-                    )
-                    with open(xml_path, "w", encoding="utf-8") as f:
-                        f.write(content)
-                    print(f"Updated {xml_name} to use @color/ic_launcher_background")
+            if changed:
+                with open(fpath, "w", encoding="utf-8") as f:
+                    f.write(html)
+                patched += 1
+
+    print(f"Patched Android navigation in {patched} HTML file(s) under {DIST_DIR}/.")
 
 
 def main():
@@ -88,6 +154,7 @@ def main():
     print("AndroidManifest.xml configured.")
 
     fix_adaptive_icons()
+    patch_dist_navigation()
 
 
 if __name__ == "__main__":
