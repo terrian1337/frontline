@@ -11,6 +11,7 @@ REQUIRED_PERMISSIONS = [
     "android.permission.RECORD_AUDIO",
     "android.permission.CAMERA",
     "android.permission.MODIFY_AUDIO_SETTINGS",
+    "android.permission.POST_NOTIFICATIONS",
 ]
 
 ADAPTIVE_ICON_XML = """<?xml version="1.0" encoding="utf-8"?>
